@@ -1,0 +1,157 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The LIVRPS Composition Stack | OpenUSD Learning Portal</title>
+<!-- v13 lesson — sticky right rail (visual summary + on-page + takeaways), wide layout. -->
+<link rel="stylesheet" href="../../assets/css/site.css">
+</head>
+<body>
+
+<header class="topbar">
+  <a class="brand" href="../../index.html"><span class="brand-mark"></span>OpenUSD Portal</a>
+  <nav class="topnav">
+    <a href="../../what-is-usd/index.html">What is USD?</a>
+    <a href="../../installation/index.html">Installation</a>
+    <a class="active" href="../../learning-path/index.html">Learning Path</a>
+    <a href="../../dcc-guides/index.html">DCC Guides</a>
+    <a href="../../reference/index.html">Reference</a>
+    <a href="../../all-topics.html">All Topics</a>
+  </nav>
+  <button class="theme-toggle" type="button" aria-label="Toggle theme">Light</button>
+</header>
+
+<div class="shell">
+
+  <aside class="sidebar" aria-label="Section navigation">
+    <a class="sec" href="index.html">Foundations</a>
+    <nav>
+      <a href="what-usd-is.html">What USD Is &amp; the Problem It Solves</a>
+      <a href="mental-model.html">Stage, Layer, Prim &amp; Property</a>
+      <a href="opinions-strength.html">Opinions, Strength &amp; Composition</a>
+      <a class="active" href="livrps.html">The LIVRPS Composition Stack</a>
+      <a href="omniverse-relation.html">What Omniverse Is</a>
+      <a href="core-vocabulary.html">Core Vocabulary</a>
+      <a href="good-habits.html">Good Habits from the Start</a>
+    </nav>
+    <div class="div"></div>
+    <div class="label">All sections</div>
+    <nav class="jump">
+      <a class="active" href="index.html">Foundations</a>
+      <a href="../first-hands-on/index.html">First Hands-On</a>
+      <a href="../composer/index.html">USD Composer</a>
+      <a href="../patterns/index.html">Intermediate Patterns</a>
+      <a href="../scripting/index.html">Scripting &amp; Automation</a>
+      <a href="../kit/index.html">Kit &amp; Extensions</a>
+      <a href="../omnigraph/index.html">OmniGraph</a>
+      <a href="../robotics/index.html">Robotics &amp; Isaac Sim</a>
+      <a href="../production/index.html">Production &amp; Expert</a>
+    </nav>
+  </aside>
+
+  <main class="content">
+
+    <div class="breadcrumbs">
+      <a href="../../index.html">Home</a><span>/</span><a href="../index.html">Learning Path</a><span>/</span><a href="index.html">Foundations</a><span>/</span><span>The LIVRPS Composition Stack</span>
+    </div>
+
+    <header class="lesson-head">
+      <p class="eyebrow">Foundations · 4 of 7</p>
+      <h1>The LIVRPS Composition Stack</h1>
+      <div class="badge-row"><span class="badge">intermediate</span><span class="badge">concept</span></div>
+    </header>
+
+    <div class="learn-grid">
+      <div class="learn-box">
+        <h2>What you'll learn</h2>
+        <ul>
+          <li>What each letter of LIVRPS stands for</li>
+          <li>Why the order is fixed and what each arc is for</li>
+          <li>How to debug a surprising value by walking the stack</li>
+        </ul>
+      </div>
+      <div class="learn-box">
+        <h2>Prerequisites</h2>
+        <ul>
+          <li><a href="opinions-strength.html">Opinions, Strength &amp; Composition</a></li>
+        </ul>
+      </div>
+    </div>
+
+    <p class="lede">Opinions arrive through several kinds of <strong>composition arc</strong>. LIVRPS is the fixed order USD ranks them in, strongest first — and knowing it turns "why is this value wrong?" into a checklist.</p>
+
+    <div class="lesson-cols">
+      <div class="lesson-main prose">
+
+      <h2 id="arcs">The six arcs, strongest first</h2>
+
+      <div class="diagram-with-explainer"><figure class="diagram"><img src="../../assets/diagrams/livrps.svg" alt="The LIVRPS composition strength order"><figcaption>LIVRPS, strongest arc at the top, weakest at the bottom.</figcaption></figure><div class="explain">      <p>Each letter is a way data can contribute to a prim. Higher in the list = more specific intent, so it wins.</p>
+
+      <p><strong>Local</strong> is your direct edit; <strong>Specializes</strong> is a deliberately weak base.</p></div></div>
+
+      <div class="concept-grid"><div class="panel"><p class="h">L — Local</p><p>Opinions in the current layer stack (sublayers). Your most direct say; strongest.</p></div><div class="panel"><p class="h">I — Inherits</p><p>Class-style broadcast edits to many prims at once.</p></div><div class="panel"><p class="h">V — Variants</p><p>The selected option of a variant set.</p></div><div class="panel"><p class="h">R — References</p><p>Data pulled in from another asset.</p></div><div class="panel"><p class="h">P — Payloads</p><p>Like references, but loaded on demand (same strength, just deferred).</p></div><div class="panel"><p class="h">S — Specializes</p><p>A weak base that everything above can refine.</p></div></div>
+
+      <h2 id="try-livrps">Walk the arcs</h2>
+
+      <div class="widget lz"><p class="wlabel">Interactive · layer stack</p><div class="lz-layers"><div class="lz-layer" data-value="your edit"><span class="ln">L · Local</span><span><span class="lv">your edit</span> <span class="tagwin">wins</span></span></div><div class="lz-layer" data-value="class edit"><span class="ln">I · Inherits</span><span><span class="lv">class edit</span> <span class="tagwin">wins</span></span></div><div class="lz-layer" data-value="selected option"><span class="ln">V · Variant</span><span><span class="lv">selected option</span> <span class="tagwin">wins</span></span></div><div class="lz-layer" data-value="asset data"><span class="ln">R · References</span><span><span class="lv">asset data</span> <span class="tagwin">wins</span></span></div><div class="lz-layer" data-value="deferred data"><span class="ln">P · Payloads</span><span><span class="lv">deferred data</span> <span class="tagwin">wins</span></span></div><div class="lz-layer" data-value="weak base"><span class="ln">S · Specializes</span><span><span class="lv">weak base</span> <span class="tagwin">wins</span></span></div></div><div class="lz-result">Composed value: <b></b></div><p class="whint">Mute arcs from the top — the first one with an opinion wins (that's LIVRPS).</p></div>
+
+      <h2 id="debug">Debugging with LIVRPS</h2>
+
+      <p>When a value isn't what you expect, walk the arcs from the top. The first arc with an opinion for that property wins.</p>
+
+      <ol>
+        <li>Local opinion in this layer stack? It wins.</li>
+        <li>No? Check Inherits (a class), then the selected Variant.</li>
+        <li>Still nothing? It's from a Reference or Payload.</li>
+        <li>Only then does a Specializes base apply.</li>
+      </ol>
+
+      <details class="adv" id="mistakes"><summary>Common failure modes<span class="tag">advanced</span></summary><div class="adv-body">      <div class="callout warn">
+        <p class="h">Watch out for</p>
+        <p>Confusing references and payloads — identical strength, only the load timing differs. Expecting a specialize to beat a local edit — it's the weakest arc by design.</p>
+      </div></div></details>
+
+      <h2 id="further">Further reading</h2>
+
+      <ul>
+        <li><a href="../patterns/references.html">References</a> &amp; <a href="../patterns/payloads.html">Payloads</a> — the R and P arcs</li>
+        <li><a href="../../reference/livrps-table.html">LIVRPS quick table</a></li>
+      </ul>
+
+      </div>
+
+      <aside class="lesson-rail" aria-label="Lesson summary">
+        <nav class="rail-nav" aria-label="On this page">
+          <span class="label">On this page</span>
+          <ol>
+          <li><a href="#arcs">The six arcs, strongest first</a></li>
+          <li><a href="#try-livrps">Walk the arcs</a></li>
+          <li><a href="#debug">Debugging with LIVRPS</a></li>
+          <li><a href="#further">Further reading</a></li>
+          </ol>
+        </nav>
+        <div class="rail-take">
+          <span class="label">Takeaways</span>
+          <ul>
+          <li>LIVRPS = Local, Inherits, Variants, References, Payloads, Specializes — strongest first.</li>
+          <li>Order reflects specificity: your local intent wins; specializes is a weak base.</li>
+          <li>Debug a wrong value by walking the arcs top-down to the first opinion.</li>
+          </ul>
+        </div>
+      </aside>
+
+    </div>
+
+    <nav class="prevnext">
+      <a class="prev" href="opinions-strength.html"><span class="dir">← Previous</span><span>Opinions, Strength &amp; Composition</span></a>
+      <a class="next" href="omniverse-relation.html"><span class="dir">Next →</span><span>What Omniverse Is</span></a>
+    </nav>
+
+  </main>
+</div>
+
+<footer class="footer">Built from curated NVIDIA OpenUSD, USD Composer, and robotics learning content. Static files, no build step.</footer>
+<script src="../../assets/js/site.js"></script>
+</body>
+</html>

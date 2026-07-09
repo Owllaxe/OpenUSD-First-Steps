@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>USD vs. a DCC Scene File | OpenUSD Learning Portal</title>
+<!-- v4 section page — Mode B, readability rhythm. -->
+<link rel="stylesheet" href="../assets/css/site.css">
+</head>
+<body>
+
+<header class="topbar">
+  <a class="brand" href="../index.html"><span class="brand-mark"></span>OpenUSD Portal</a>
+  <nav class="topnav">
+    <a class="active" href="../what-is-usd/index.html">What is USD?</a>
+    <a href="../installation/index.html">Installation</a>
+    <a href="../learning-path/index.html">Learning Path</a>
+    <a href="../dcc-guides/index.html">DCC Guides</a>
+    <a href="../reference/index.html">Reference</a>
+    <a href="../all-topics.html">All Topics</a>
+  </nav>
+  <button class="theme-toggle" type="button" aria-label="Toggle theme">Light</button>
+</header>
+
+<div class="shell">
+
+  <aside class="sidebar" aria-label="Section navigation">
+    <a class="sec" href="index.html">What is USD?</a>
+    <nav>
+      <a href="the-problem.html">The Problem USD Solves</a>
+      <a href="why-usd-wins.html">Why USD Won</a>
+      <a class="active" href="usd-vs-dcc.html">USD vs. a DCC Scene File</a>
+      <a href="file-structure.html">How a USD File Is Structured</a>
+    </nav>
+    <div class="div"></div>
+    <div class="label">Sections</div>
+    <nav class="jump">
+      <a class="active" href="../what-is-usd/index.html">What is USD?</a>
+      <a href="../installation/index.html">Installation</a>
+      <a href="../learning-path/index.html">Learning Path</a>
+      <a href="../dcc-guides/index.html">DCC Guides</a>
+      <a href="../reference/index.html">Reference</a>
+      <a href="../all-topics.html">All Topics</a>
+    </nav>
+  </aside>
+
+  <main class="content">
+
+    <div class="breadcrumbs">
+      <a href="../index.html">Home</a><span>/</span><a href="index.html">What is USD?</a><span>/</span><span>USD vs. a DCC Scene File</span>
+    </div>
+
+    <header class="lesson-head">
+      <p class="eyebrow">What is USD?</p>
+      <h1>USD vs. a DCC Scene File</h1>
+      <div class="badge-row"><span class="badge">concept</span></div>
+    </header>
+
+    <p class="lede">If you've only ever saved a Maya or Blender file, a USD stage feels familiar at first and then very different. The difference is where the scene actually lives.</p>
+
+    <nav class="on-page" aria-label="On this page">
+      <span class="label">On this page</span>
+      <ol>
+        <li><a href="#monolith">The monolithic save file</a></li>
+        <li><a href="#stage">The composed stage</a></li>
+        <li><a href="#bridge">They coexist</a></li>
+      </ol>
+    </nav>
+
+    <figure class="diagram">
+      <img src="../assets/diagrams/dcc-vs-usd-file.svg" alt="A monolithic DCC file vs. a composed USD stage">
+      <figcaption>A DCC file is one document; a USD stage composes from layers.</figcaption>
+    </figure>
+
+    <div class="prose">
+
+      <h2 id="monolith">The monolithic save file</h2>
+
+      <p>A DCC scene file is usually one self-contained document. Everything — geometry, materials, layout — sits inside it, and opening it loads the whole thing.</p>
+
+      <p>That's simple for one artist, but it makes sharing and parallel work hard: there's only one file and one editor.</p>
+
+      <h2 id="stage">The composed stage</h2>
+
+      <p>A USD stage is computed from a stack of layers and referenced files. The scene you see is the result of composition, not a single blob on disk.</p>
+
+      <p>Many people can own different layers of the same stage and their work merges by rule rather than by manual export.</p>
+
+      <table>
+        <thead><tr><th></th><th>DCC save file</th><th>USD stage</th></tr></thead>
+        <tbody>
+          <tr><td>Storage</td><td>One document</td><td>Many layers + references</td></tr>
+          <tr><td>Editing</td><td>One artist at a time</td><td>Many, by layer</td></tr>
+          <tr><td>Reuse</td><td>Copy/paste</td><td>Reference in place</td></tr>
+          <tr><td>Result</td><td>What's stored</td><td>What's composed</td></tr>
+        </tbody>
+      </table>
+
+      <h2 id="bridge">They coexist</h2>
+
+      <p>This isn't either/or. Most DCCs now import and export USD, so you keep modeling where you're fluent and hand a composed stage to the pipeline.</p>
+
+      <div class="callout good">
+        <p class="h">Good habit</p>
+        <p>Treat the DCC as a tool for authoring one layer, not as the home of the whole scene. The stage is the source of truth.</p>
+      </div>
+
+    </div>
+
+    <div class="takeaways">
+      <span class="label">Takeaways</span>
+      <ul>
+        <li>A DCC file is one monolithic document; a USD stage is composed from many layers.</li>
+        <li>Composition is what enables parallel, non-destructive collaboration.</li>
+        <li>DCCs and USD coexist — author in your tool, compose in USD.</li>
+      </ul>
+    </div>
+
+    <nav class="prevnext">
+      <a class="prev" href="why-usd-wins.html"><span class="dir">← Previous</span><span>Why USD Won</span></a>
+      <a class="next" href="file-structure.html"><span class="dir">Next →</span><span>How a USD File Is Structured</span></a>
+    </nav>
+
+  </main>
+</div>
+
+<footer class="footer">Built from curated NVIDIA OpenUSD, USD Composer, and robotics learning content. Static files, no build step.</footer>
+<script src="../assets/js/site.js"></script>
+</body>
+</html>

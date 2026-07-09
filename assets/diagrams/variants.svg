@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 920 250" role="img" aria-labelledby="variants-title">
+<title id="variants-title">Variant sets</title>
+<style>.bg{fill:#111}.node{fill:#1a1a1a;stroke:#76B900;stroke-width:3}.line{stroke:#76B900;stroke-width:4;fill:none;opacity:.75}text{fill:#f0f0f0;font:600 20px Inter,Arial}</style>
+<rect class="bg" width="920" height="250" rx="24"/>
+<circle cx="184" cy="130" r="42" class="node"/><text x="184" y="135" text-anchor="middle">Car</text><circle cx="368" cy="90" r="42" class="node"/><text x="368" y="95" text-anchor="middle">Red</text><path d="M 230 130 L 322 90" class="line"/><circle cx="552" cy="130" r="42" class="node"/><text x="552" y="135" text-anchor="middle">Blue</text><path d="M 414 90 L 506 130" class="line"/><circle cx="736" cy="90" r="42" class="node"/><text x="736" y="95" text-anchor="middle">Black</text><path d="M 598 130 L 690 90" class="line"/>
+</svg>

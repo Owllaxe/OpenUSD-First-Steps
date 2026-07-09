@@ -1,0 +1,161 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Writing USD by Hand | OpenUSD Learning Portal</title>
+<!-- v13 lesson — sticky right rail (visual summary + on-page + takeaways), wide layout. -->
+<link rel="stylesheet" href="../../assets/css/site.css">
+</head>
+<body>
+
+<header class="topbar">
+  <a class="brand" href="../../index.html"><span class="brand-mark"></span>OpenUSD Portal</a>
+  <nav class="topnav">
+    <a href="../../what-is-usd/index.html">What is USD?</a>
+    <a href="../../installation/index.html">Installation</a>
+    <a class="active" href="../../learning-path/index.html">Learning Path</a>
+    <a href="../../dcc-guides/index.html">DCC Guides</a>
+    <a href="../../reference/index.html">Reference</a>
+    <a href="../../all-topics.html">All Topics</a>
+  </nav>
+  <button class="theme-toggle" type="button" aria-label="Toggle theme">Light</button>
+</header>
+
+<div class="shell">
+
+  <aside class="sidebar" aria-label="Section navigation">
+    <a class="sec" href="index.html">First Hands-On</a>
+    <nav>
+      <a href="installing-usd-core.html">Installing usd-core</a>
+      <a class="active" href="usda-by-hand.html">Writing USD by Hand</a>
+      <a href="python-first-stage.html">Your First Stage in Python</a>
+      <a href="python-camera-light-material.html">Adding a Camera, Light &amp; Material</a>
+      <a href="python-traverse-stage.html">Traversing a Stage</a>
+      <a href="usdview-stage-tree.html">Reading a Scene in usdview</a>
+      <a href="usdview-composition-panels.html">Seeing Composition in usdview</a>
+    </nav>
+    <div class="div"></div>
+    <div class="label">All sections</div>
+    <nav class="jump">
+      <a href="../foundations/index.html">Foundations</a>
+      <a class="active" href="index.html">First Hands-On</a>
+      <a href="../composer/index.html">USD Composer</a>
+      <a href="../patterns/index.html">Intermediate Patterns</a>
+      <a href="../scripting/index.html">Scripting &amp; Automation</a>
+      <a href="../kit/index.html">Kit &amp; Extensions</a>
+      <a href="../omnigraph/index.html">OmniGraph</a>
+      <a href="../robotics/index.html">Robotics &amp; Isaac Sim</a>
+      <a href="../production/index.html">Production &amp; Expert</a>
+    </nav>
+  </aside>
+
+  <main class="content">
+
+    <div class="breadcrumbs">
+      <a href="../../index.html">Home</a><span>/</span><a href="../index.html">Learning Path</a><span>/</span><a href="index.html">First Hands-On</a><span>/</span><span>Writing USD by Hand</span>
+    </div>
+
+    <header class="lesson-head">
+      <p class="eyebrow">First Hands-On · 2 of 7</p>
+      <h1>Writing USD by Hand</h1>
+      <div class="badge-row"><span class="badge beginner">beginner</span><span class="badge">practice</span></div>
+    </header>
+
+    <div class="learn-grid">
+      <div class="learn-box">
+        <h2>What you'll learn</h2>
+        <ul>
+          <li>The structure of a .usda file</li>
+          <li>How to declare a typed prim</li>
+          <li>How to open your file in usdview</li>
+        </ul>
+      </div>
+      <div class="learn-box">
+        <h2>Prerequisites</h2>
+        <ul>
+          <li><a href="installing-usd-core.html">Installing usd-core</a></li>
+        </ul>
+      </div>
+    </div>
+
+    <p class="lede">The fastest way to understand USD is to type some. A .usda file is plain text, and a working scene is only a few lines.</p>
+
+    <div class="lesson-cols">
+      <div class="lesson-main prose">
+
+      <h2 id="write">Type a scene</h2>
+
+      <p>Open a new file called <code>first.usda</code> and write a world with one sphere inside it.</p>
+
+      <div class="code">
+        <div class="bar"><span>first.usda</span><button class="copy" type="button">Copy</button></div>
+<pre><span class='tok-com'>#usda 1.0</span>
+<span class='tok-kw'>def</span> Xform <span class='tok-str'>"World"</span> {
+  <span class='tok-kw'>def</span> Sphere <span class='tok-str'>"Ball"</span> {
+    <span class='tok-kw'>double</span> radius = <span class='tok-num'>2</span>
+  }
+}</pre>
+      </div>
+
+      <p>The first line declares the version. <code>def</code> defines a prim, the type follows, and the name is quoted.</p>
+
+      <h2 id="read">Read it back</h2>
+
+      <p>Every line maps to something concrete: <code>World</code> is a group prim, <code>Ball</code> is a sphere inside it, and <code>radius</code> is an attribute on the sphere.</p>
+
+      <div class="keyidea">
+        <span class="k">Key idea</span>
+        <p>Indentation and braces show the prim hierarchy. The nesting in the file is the nesting in the stage.</p>
+      </div>
+
+      <h2 id="view">View it</h2>
+
+      <p>Open the file in the viewer to see your scene rendered.</p>
+
+      <div class="code">
+        <div class="bar"><span>shell</span><button class="copy" type="button">Copy</button></div>
+<pre>usdview first.usda</pre>
+      </div>
+
+      <div class="callout good">
+        <p class="h">Good habit</p>
+        <p>Keep early scenes in <code>.usda</code> so you can read and diff exactly what you authored.</p>
+      </div>
+
+      </div>
+
+      <aside class="lesson-rail" aria-label="Lesson summary">
+        <nav class="rail-nav" aria-label="On this page">
+          <span class="label">On this page</span>
+          <ol>
+          <li><a href="#write">Type a scene</a></li>
+          <li><a href="#read">Read it back</a></li>
+          <li><a href="#view">View it</a></li>
+          </ol>
+        </nav>
+        <figure class="diagram rail-fig"><img src="../../assets/diagrams/formats.svg" alt="USD file formats"><figcaption>You're writing the .usda text encoding by hand.</figcaption></figure>
+        <div class="rail-take">
+          <span class="label">Takeaways</span>
+          <ul>
+          <li>A working .usda scene is just a few readable lines.</li>
+          <li>def declares a typed, named prim; braces show hierarchy.</li>
+          <li>usdview opens any file so you can see what you wrote.</li>
+          </ul>
+        </div>
+      </aside>
+
+    </div>
+
+    <nav class="prevnext">
+      <a class="prev" href="installing-usd-core.html"><span class="dir">← Previous</span><span>Installing usd-core</span></a>
+      <a class="next" href="python-first-stage.html"><span class="dir">Next →</span><span>Your First Stage in Python</span></a>
+    </nav>
+
+  </main>
+</div>
+
+<footer class="footer">Built from curated NVIDIA OpenUSD, USD Composer, and robotics learning content. Static files, no build step.</footer>
+<script src="../../assets/js/site.js"></script>
+</body>
+</html>

@@ -1,0 +1,155 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Installing usd-core | OpenUSD Learning Portal</title>
+<!-- v13 lesson — sticky right rail (visual summary + on-page + takeaways), wide layout. -->
+<link rel="stylesheet" href="../../assets/css/site.css">
+</head>
+<body>
+
+<header class="topbar">
+  <a class="brand" href="../../index.html"><span class="brand-mark"></span>OpenUSD Portal</a>
+  <nav class="topnav">
+    <a href="../../what-is-usd/index.html">What is USD?</a>
+    <a href="../../installation/index.html">Installation</a>
+    <a class="active" href="../../learning-path/index.html">Learning Path</a>
+    <a href="../../dcc-guides/index.html">DCC Guides</a>
+    <a href="../../reference/index.html">Reference</a>
+    <a href="../../all-topics.html">All Topics</a>
+  </nav>
+  <button class="theme-toggle" type="button" aria-label="Toggle theme">Light</button>
+</header>
+
+<div class="shell">
+
+  <aside class="sidebar" aria-label="Section navigation">
+    <a class="sec" href="index.html">First Hands-On</a>
+    <nav>
+      <a class="active" href="installing-usd-core.html">Installing usd-core</a>
+      <a href="usda-by-hand.html">Writing USD by Hand</a>
+      <a href="python-first-stage.html">Your First Stage in Python</a>
+      <a href="python-camera-light-material.html">Adding a Camera, Light &amp; Material</a>
+      <a href="python-traverse-stage.html">Traversing a Stage</a>
+      <a href="usdview-stage-tree.html">Reading a Scene in usdview</a>
+      <a href="usdview-composition-panels.html">Seeing Composition in usdview</a>
+    </nav>
+    <div class="div"></div>
+    <div class="label">All sections</div>
+    <nav class="jump">
+      <a href="../foundations/index.html">Foundations</a>
+      <a class="active" href="index.html">First Hands-On</a>
+      <a href="../composer/index.html">USD Composer</a>
+      <a href="../patterns/index.html">Intermediate Patterns</a>
+      <a href="../scripting/index.html">Scripting &amp; Automation</a>
+      <a href="../kit/index.html">Kit &amp; Extensions</a>
+      <a href="../omnigraph/index.html">OmniGraph</a>
+      <a href="../robotics/index.html">Robotics &amp; Isaac Sim</a>
+      <a href="../production/index.html">Production &amp; Expert</a>
+    </nav>
+  </aside>
+
+  <main class="content">
+
+    <div class="breadcrumbs">
+      <a href="../../index.html">Home</a><span>/</span><a href="../index.html">Learning Path</a><span>/</span><a href="index.html">First Hands-On</a><span>/</span><span>Installing usd-core</span>
+    </div>
+
+    <header class="lesson-head">
+      <p class="eyebrow">First Hands-On · 1 of 7</p>
+      <h1>Installing usd-core</h1>
+      <div class="badge-row"><span class="badge beginner">beginner</span><span class="badge">practice</span></div>
+    </header>
+
+    <div class="learn-grid">
+      <div class="learn-box">
+        <h2>What you'll learn</h2>
+        <ul>
+          <li>How to install USD with pip</li>
+          <li>How to confirm the install works</li>
+          <li>What you get beyond the Python library</li>
+        </ul>
+      </div>
+      <div class="learn-box">
+        <h2>Prerequisites</h2>
+        <ul>
+          <li><strong>Recommended first</strong></li>
+          <li><a href="../foundations/what-usd-is.html">What USD Is &amp; the Problem It Solves</a></li>
+          <li><a href="../foundations/good-habits.html">Good Habits from the Start</a></li>
+        </ul>
+      </div>
+    </div>
+
+    <p class="lede">You don't need the full Omniverse stack to start writing USD. The <code>usd-core</code> package gives you the libraries and tools in one pip install.</p>
+
+    <div class="lesson-cols">
+      <div class="lesson-main prose">
+
+      <h2 id="install">Install it</h2>
+
+      <p>A virtual environment keeps this isolated from the rest of your system. Create one, activate it, then install.</p>
+
+      <div class="code">
+        <div class="bar"><span>shell</span><button class="copy" type="button">Copy</button></div>
+<pre>python3 -m venv usdenv
+source usdenv/bin/activate
+pip install usd-core</pre>
+      </div>
+
+      <p>That single package ships the <code>pxr</code> Python modules you'll import throughout this section.</p>
+
+      <h2 id="verify">Verify it</h2>
+
+      <p>Confirm the import works before going further. A clean import and version print means you're ready.</p>
+
+      <div class="code">
+        <div class="bar"><span>python</span><button class="copy" type="button">Copy</button></div>
+<pre><span class='tok-kw'>from</span> pxr <span class='tok-kw'>import</span> Usd
+<span class='tok-kw'>print</span>(Usd.GetVersion())</pre>
+      </div>
+
+      <div class="callout good">
+        <p class="h">Good habit</p>
+        <p>Always work inside a virtual environment. It keeps USD versions per-project and avoids clashing with system Python.</p>
+      </div>
+
+      <h2 id="beyond">What else you get</h2>
+
+      <p>The package isn't only a library. Depending on the build it also provides command-line tools like <code>usdcat</code> for converting and inspecting files.</p>
+
+      </div>
+
+      <aside class="lesson-rail" aria-label="Lesson summary">
+        <nav class="rail-nav" aria-label="On this page">
+          <span class="label">On this page</span>
+          <ol>
+          <li><a href="#install">Install it</a></li>
+          <li><a href="#verify">Verify it</a></li>
+          <li><a href="#beyond">What else you get</a></li>
+          </ol>
+        </nav>
+        <div class="rail-take">
+          <span class="label">Takeaways</span>
+          <ul>
+          <li>pip install usd-core gives you the pxr libraries in one step.</li>
+          <li>Verify with a from-pxr import and a version print.</li>
+          <li>Always install inside a per-project virtual environment.</li>
+          </ul>
+        </div>
+      </aside>
+
+    </div>
+
+    <nav class="prevnext">
+      <a class="prev" href="../foundations/good-habits.html"><span class="dir">← Prev section</span><span>Foundations: Good Habits from the Start</span></a>
+      <a class="next" href="usda-by-hand.html"><span class="dir">Next →</span><span>Writing USD by Hand</span></a>
+    </nav>
+
+  </main>
+</div>
+
+<footer class="footer">Built from curated NVIDIA OpenUSD, USD Composer, and robotics learning content. Static files, no build step.</footer>
+<script src="../../assets/js/site.js"></script>
+</body>
+</html>

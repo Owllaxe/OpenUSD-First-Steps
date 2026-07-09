@@ -1,0 +1,173 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Build USD Composer | OpenUSD Learning Portal</title>
+<!-- v4 section page — Mode B, readability rhythm. -->
+<link rel="stylesheet" href="../assets/css/site.css">
+</head>
+<body>
+
+<header class="topbar">
+  <a class="brand" href="../index.html"><span class="brand-mark"></span>OpenUSD Portal</a>
+  <nav class="topnav">
+    <a href="../what-is-usd/index.html">What is USD?</a>
+    <a class="active" href="../installation/index.html">Installation</a>
+    <a href="../learning-path/index.html">Learning Path</a>
+    <a href="../dcc-guides/index.html">DCC Guides</a>
+    <a href="../reference/index.html">Reference</a>
+    <a href="../all-topics.html">All Topics</a>
+  </nav>
+  <button class="theme-toggle" type="button" aria-label="Toggle theme">Light</button>
+</header>
+
+<div class="shell">
+
+  <aside class="sidebar" aria-label="Section navigation">
+    <a class="sec" href="index.html">Installation</a>
+    <nav>
+      <a href="overview.html">Choose What You Need</a>
+      <a href="usd-core.html">Install usd-core (Python)</a>
+      <a href="usdview.html">Get usdview</a>
+      <a class="active" href="usd-composer.html">Build USD Composer</a>
+      <a href="kit-app-template.html">The Kit App Template</a>
+      <a href="isaac-sim.html">Install Isaac Sim</a>
+      <a href="troubleshooting.html">Troubleshooting</a>
+    </nav>
+    <div class="div"></div>
+    <div class="label">Sections</div>
+    <nav class="jump">
+      <a href="../what-is-usd/index.html">What is USD?</a>
+      <a class="active" href="../installation/index.html">Installation</a>
+      <a href="../learning-path/index.html">Learning Path</a>
+      <a href="../dcc-guides/index.html">DCC Guides</a>
+      <a href="../reference/index.html">Reference</a>
+      <a href="../all-topics.html">All Topics</a>
+    </nav>
+  </aside>
+
+  <main class="content">
+
+    <div class="breadcrumbs">
+      <a href="../index.html">Home</a><span>/</span><a href="index.html">Installation</a><span>/</span><span>Build USD Composer</span>
+    </div>
+
+    <header class="lesson-head">
+      <p class="eyebrow">Installation</p>
+      <h1>Build USD Composer</h1>
+      <div class="badge-row"><span class="badge">guide</span></div>
+    </header>
+
+    <p class="lede">Heads up: USD Composer is no longer a one-click Launcher install. Per NVIDIA's current docs it's "an app template available to be built using the Kit SDK" — you build it from the Kit App Template repository. Use the Windows / Linux tabs below for the exact commands.</p>
+
+    <nav class="on-page" aria-label="On this page">
+      <span class="label">On this page</span>
+      <ol>
+        <li><a href="#what-changed">What changed</a></li>
+        <li><a href="#prereqs">Prerequisites</a></li>
+        <li><a href="#build">Clone, create, build, launch</a></li>
+        <li><a href="#firstrun">First launch &amp; where files live</a></li>
+        <li><a href="#trouble">Troubleshooting the build</a></li>
+      </ol>
+    </nav>
+
+    <div class="prose">
+
+      <h2 id="what-changed">What changed</h2>
+
+      <div class="big-idea-layout"><div class="idea">USD Composer is now a developer-oriented <strong>app template</strong> you build from source with the Kit SDK — a starting point to extend, not a fixed binary from the old Omniverse Launcher.</div><div class="points">      <p>NVIDIA's "How to Build USD Composer" page points you to the Kit App Template repository and its README.</p>
+
+      <p>If you expected the old Launcher workflow: that path is gone; the build below is the supported way now.</p></div></div>
+
+      <h2 id="prereqs">Prerequisites</h2>
+
+      <p>From the Kit App Template README:</p>
+
+      <table>
+        <thead><tr><th>Requirement</th><th>Detail</th></tr></thead>
+        <tbody>
+          <tr><td>OS</td><td>Windows 10/11, or Linux (Ubuntu 22.04+)</td></tr>
+          <tr><td>GPU</td><td>NVIDIA RTX-capable (RTX 3070+ recommended)</td></tr>
+          <tr><td>Driver</td><td>Linux ≥ 550.54.15 · Windows ≥ 551.78</td></tr>
+          <tr><td>Internet</td><td>Required (downloads the Kit SDK, extensions, tools)</td></tr>
+          <tr><td>Git</td><td>For cloning the repository</td></tr>
+        </tbody>
+      </table>
+
+      <details class="adv"><summary>Windows C++ extras<span class="tag">advanced</span></summary><div class="adv-body">      <p>If you'll build C++ templates on Windows, also install Visual Studio 2019/2022 with the "Desktop development with C++" workload and the Windows SDK. On Linux, install <code>build-essential</code> (<code>sudo apt-get install build-essential</code>).</p></div></details>
+
+      <h2 id="build">Clone, create, build, launch</h2>
+
+      <p>Four steps take you from clone to a running app. Pick your OS:</p>
+
+      <div class="tabs"><div class="tab-row" role="tablist"><button class="tab-btn" role="tab" aria-selected="true">Linux</button><button class="tab-btn" role="tab" aria-selected="false">Windows</button></div><div class="tab-panel" role="tabpanel">      <div class="code">
+        <div class="bar"><span>linux</span><button class="copy" type="button">Copy</button></div>
+<pre>git clone https://github.com/NVIDIA-Omniverse/kit-app-template.git
+cd kit-app-template
+./repo.sh template new      <span class='tok-com'># wizard: Application → USD Composer</span>
+./repo.sh build
+./repo.sh launch</pre>
+      </div></div><div class="tab-panel" role="tabpanel" hidden>      <div class="code">
+        <div class="bar"><span>windows (PowerShell)</span><button class="copy" type="button">Copy</button></div>
+<pre>git clone https://github.com/NVIDIA-Omniverse/kit-app-template.git
+cd kit-app-template
+.\repo.bat template new     <span class='tok-com'># wizard: Application -> USD Composer</span>
+.\repo.bat build
+.\repo.bat launch</pre>
+      </div></div></div>
+
+      <div class="workflow-strip"><div class="workflow-step"><span class="num">1</span><div class="h">Clone</div><p>Clone the repo and <code>cd</code> into it.</p></div><div class="workflow-step"><span class="num">2</span><div class="h">Create</div><p><code>template new</code> → Application → <strong>USD Composer</strong></p></div><div class="workflow-step"><span class="num">3</span><div class="h">Build</div><p><code>build</code> → "BUILD (RELEASE) SUCCEEDED"</p></div><div class="workflow-step"><span class="num">4</span><div class="h">Launch</div><p><code>launch</code> → pick your app</p></div></div>
+
+      <details class="adv"><summary>What the wizard asks<span class="tag">under the hood</span></summary><div class="adv-body">      <ul>
+        <li>A <code>.kit</code> file name (lowercase, alphanumeric)</li>
+        <li>A display name and a version (semantic, e.g. 0.1.0)</li>
+        <li>First run prompts you to accept the Omniverse license</li>
+        <li>Optional application layers (web streaming) — skip for desktop</li>
+      </ul></div></details>
+
+      <h2 id="firstrun">First launch &amp; where files live</h2>
+
+      <div class="callout warn">
+        <p class="h">First launch is slow</p>
+        <p>The initial startup may take 5–8 minutes while shaders compile for the first time. After that, startup is dramatically faster — don't kill it thinking it hung.</p>
+      </div>
+
+      <p>Your generated application is created under <code>source/apps/</code> in the cloned repo; the <code>.kit</code> file defines it.</p>
+
+      <h2 id="trouble">Troubleshooting the build</h2>
+
+      <details class="adv"><summary>Common build failures<span class="tag">troubleshooting</span></summary><div class="adv-body">      <table>
+        <thead><tr><th>Symptom</th><th>Fix</th></tr></thead>
+        <tbody>
+          <tr><td>Driver/RTX error on launch</td><td>Update to Linux ≥550.54.15 / Windows ≥551.78</td></tr>
+          <tr><td>Build fails immediately (Windows)</td><td>Install VS + "Desktop development with C++" + Windows SDK</td></tr>
+          <tr><td>Build fails immediately (Linux)</td><td><code>sudo apt-get install build-essential</code></td></tr>
+          <tr><td>repo/git not found</td><td>Install Git and ensure it's on PATH</td></tr>
+          <tr><td>Downloads stall</td><td>No internet to NVIDIA registries, or a proxy/firewall</td></tr>
+        </tbody>
+      </table></div></details>
+
+    </div>
+
+    <div class="takeaways">
+      <span class="label">Takeaways</span>
+      <ul>
+        <li>Composer is now a Kit-SDK app template built from kit-app-template, not a Launcher install.</li>
+        <li>Flow: git clone → repo template new (USD Composer) → repo build → repo launch (Win: repo.bat).</li>
+        <li>First launch takes 5–8 min (shader compile); the app is generated under source/apps/.</li>
+      </ul>
+    </div>
+
+    <nav class="prevnext">
+      <a class="prev" href="usdview.html"><span class="dir">← Previous</span><span>Get usdview</span></a>
+      <a class="next" href="kit-app-template.html"><span class="dir">Next →</span><span>The Kit App Template</span></a>
+    </nav>
+
+  </main>
+</div>
+
+<footer class="footer">Built from curated NVIDIA OpenUSD, USD Composer, and robotics learning content. Static files, no build step.</footer>
+<script src="../assets/js/site.js"></script>
+</body>
+</html>

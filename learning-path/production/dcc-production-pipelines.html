@@ -1,0 +1,151 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>USD in a Production Pipeline | OpenUSD Learning Portal</title>
+<!-- v13 lesson — sticky right rail (visual summary + on-page + takeaways), wide layout. -->
+<link rel="stylesheet" href="../../assets/css/site.css">
+</head>
+<body>
+
+<header class="topbar">
+  <a class="brand" href="../../index.html"><span class="brand-mark"></span>OpenUSD Portal</a>
+  <nav class="topnav">
+    <a href="../../what-is-usd/index.html">What is USD?</a>
+    <a href="../../installation/index.html">Installation</a>
+    <a class="active" href="../../learning-path/index.html">Learning Path</a>
+    <a href="../../dcc-guides/index.html">DCC Guides</a>
+    <a href="../../reference/index.html">Reference</a>
+    <a href="../../all-topics.html">All Topics</a>
+  </nav>
+  <button class="theme-toggle" type="button" aria-label="Toggle theme">Light</button>
+</header>
+
+<div class="shell">
+
+  <aside class="sidebar" aria-label="Section navigation">
+    <a class="sec" href="index.html">Production &amp; Expert</a>
+    <nav>
+      <a href="reference-scenes.html">Structuring Reference Scenes</a>
+      <a href="large-scene-optimization.html">Optimizing Large Scenes</a>
+      <a class="active" href="dcc-production-pipelines.html">USD in a Production Pipeline</a>
+      <a href="custom-schemas.html">Authoring Custom Schemas</a>
+      <a href="simready.html">SimReady Assets</a>
+      <a href="nucleus.html">Nucleus &amp; Collaboration</a>
+      <a href="multi-user-collaboration.html">Multi-User Collaboration Patterns</a>
+      <a href="profiling-deploying-kit.html">Profiling &amp; Deploying Kit Apps</a>
+    </nav>
+    <div class="div"></div>
+    <div class="label">All sections</div>
+    <nav class="jump">
+      <a href="../foundations/index.html">Foundations</a>
+      <a href="../first-hands-on/index.html">First Hands-On</a>
+      <a href="../composer/index.html">USD Composer</a>
+      <a href="../patterns/index.html">Intermediate Patterns</a>
+      <a href="../scripting/index.html">Scripting &amp; Automation</a>
+      <a href="../kit/index.html">Kit &amp; Extensions</a>
+      <a href="../omnigraph/index.html">OmniGraph</a>
+      <a href="../robotics/index.html">Robotics &amp; Isaac Sim</a>
+      <a class="active" href="index.html">Production &amp; Expert</a>
+    </nav>
+  </aside>
+
+  <main class="content">
+
+    <div class="breadcrumbs">
+      <a href="../../index.html">Home</a><span>/</span><a href="../index.html">Learning Path</a><span>/</span><a href="index.html">Production &amp; Expert</a><span>/</span><span>USD in a Production Pipeline</span>
+    </div>
+
+    <header class="lesson-head">
+      <p class="eyebrow">Production &amp; Expert · 3 of 8</p>
+      <h1>USD in a Production Pipeline</h1>
+      <div class="badge-row"><span class="badge">expert</span><span class="badge">concept</span></div>
+    </header>
+
+    <div class="learn-grid">
+      <div class="learn-box">
+        <h2>What you'll learn</h2>
+        <ul>
+          <li>How USD connects DCCs end to end</li>
+          <li>Where publishing and versioning fit</li>
+          <li>What conventions hold it together</li>
+        </ul>
+      </div>
+      <div class="learn-box">
+        <h2>Prerequisites</h2>
+        <ul>
+          <li><a href="large-scene-optimization.html">Optimizing Large Scenes</a></li>
+        </ul>
+      </div>
+    </div>
+
+    <p class="lede">USD's real payoff is at the pipeline level: many tools, many departments, one coherent scene description flowing between them. Here's how the pieces connect.</p>
+
+    <div class="lesson-cols">
+      <div class="lesson-main prose">
+
+      <h2 id="flow">The end-to-end flow</h2>
+
+      <p>Artists author in their DCCs and publish USD assets. Shots reference those assets, departments layer their work, and the final stage composes everything for render.</p>
+
+      <p>USD is the common currency at every handoff, so nothing is re-exported lossily between steps.</p>
+
+      <h2 id="flow">The pipeline flow</h2>
+
+      <div class="widget"><p class="wlabel">Data flow</p><div class="dataflow"><div class="df-node">DCC</div><div class="df-arrow"><span class="df-dot"></span></div><div class="df-node">Publish USD</div><div class="df-arrow"><span class="df-dot"></span></div><div class="df-node">Reference in shot</div><div class="df-arrow"><span class="df-dot"></span></div><div class="df-node">Composed stage</div></div><p class="whint">Artists publish USD; shots reference it; departments layer their work.</p></div>
+
+      <h2 id="publish">Publishing and versioning</h2>
+
+      <p>A publish step turns an artist's working file into a clean, validated, versioned asset others can reference. Versioning lets shots pin a known-good asset.</p>
+
+      <div class="keyidea">
+        <span class="k">Key idea</span>
+        <p>The publish boundary is where conventions get enforced — naming, structure, validation. Downstream trusts it so it can stay simple.</p>
+      </div>
+
+      <h2 id="conventions">Conventions hold it together</h2>
+
+      <p>Agreed paths, kinds, default prims, and layer roles are what let independent tools and people interoperate. The technology enables it; conventions make it work.</p>
+
+      <div class="callout good">
+        <p class="h">Good habit</p>
+        <p>Write the conventions down and validate them on publish. An unwritten convention is one new hires break on day one.</p>
+      </div>
+
+      </div>
+
+      <aside class="lesson-rail" aria-label="Lesson summary">
+        <nav class="rail-nav" aria-label="On this page">
+          <span class="label">On this page</span>
+          <ol>
+          <li><a href="#flow">The end-to-end flow</a></li>
+          <li><a href="#flow">The pipeline flow</a></li>
+          <li><a href="#publish">Publishing and versioning</a></li>
+          <li><a href="#conventions">Conventions hold it together</a></li>
+          </ol>
+        </nav>
+        <div class="rail-take">
+          <span class="label">Takeaways</span>
+          <ul>
+          <li>USD is the common format at every pipeline handoff, avoiding lossy re-export.</li>
+          <li>Publishing produces clean, validated, versioned assets to reference.</li>
+          <li>Shared conventions — enforced on publish — make interop actually work.</li>
+          </ul>
+        </div>
+      </aside>
+
+    </div>
+
+    <nav class="prevnext">
+      <a class="prev" href="large-scene-optimization.html"><span class="dir">← Previous</span><span>Optimizing Large Scenes</span></a>
+      <a class="next" href="custom-schemas.html"><span class="dir">Next →</span><span>Authoring Custom Schemas</span></a>
+    </nav>
+
+  </main>
+</div>
+
+<footer class="footer">Built from curated NVIDIA OpenUSD, USD Composer, and robotics learning content. Static files, no build step.</footer>
+<script src="../../assets/js/site.js"></script>
+</body>
+</html>

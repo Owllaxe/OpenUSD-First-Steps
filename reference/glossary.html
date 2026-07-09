@@ -1,0 +1,147 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Glossary | OpenUSD Learning Portal</title>
+<!-- v4 section page — Mode B, readability rhythm. -->
+<link rel="stylesheet" href="../assets/css/site.css">
+</head>
+<body>
+
+<header class="topbar">
+  <a class="brand" href="../index.html"><span class="brand-mark"></span>OpenUSD Portal</a>
+  <nav class="topnav">
+    <a href="../what-is-usd/index.html">What is USD?</a>
+    <a href="../installation/index.html">Installation</a>
+    <a href="../learning-path/index.html">Learning Path</a>
+    <a href="../dcc-guides/index.html">DCC Guides</a>
+    <a class="active" href="../reference/index.html">Reference</a>
+    <a href="../all-topics.html">All Topics</a>
+  </nav>
+  <button class="theme-toggle" type="button" aria-label="Toggle theme">Light</button>
+</header>
+
+<div class="shell">
+
+  <aside class="sidebar" aria-label="Section navigation">
+    <a class="sec" href="index.html">Reference</a>
+    <nav>
+      <a class="active" href="glossary.html">Glossary</a>
+      <a href="file-formats.html">File Formats</a>
+      <a href="data-types.html">Attribute Data Types</a>
+      <a href="tools.html">Command-Line Tools</a>
+      <a href="python-api.html">Python API Cheat Sheet</a>
+      <a href="livrps-table.html">LIVRPS Quick Table</a>
+      <a href="conceptual-data-mapping.html">Concept → Data Mapping</a>
+      <a href="residential-lobby.html">Case Study: Residential Lobby</a>
+      <a href="davinci-workshop.html">Case Study: da Vinci's Workshop</a>
+      <a href="sample-content.html">Sample Content &amp; Downloads</a>
+    </nav>
+    <div class="div"></div>
+    <div class="label">Sections</div>
+    <nav class="jump">
+      <a href="../what-is-usd/index.html">What is USD?</a>
+      <a href="../installation/index.html">Installation</a>
+      <a href="../learning-path/index.html">Learning Path</a>
+      <a href="../dcc-guides/index.html">DCC Guides</a>
+      <a class="active" href="../reference/index.html">Reference</a>
+      <a href="../all-topics.html">All Topics</a>
+    </nav>
+  </aside>
+
+  <main class="content">
+
+    <div class="breadcrumbs">
+      <a href="../index.html">Home</a><span>/</span><a href="index.html">Reference</a><span>/</span><span>Glossary</span>
+    </div>
+
+    <header class="lesson-head">
+      <p class="eyebrow">Reference</p>
+      <h1>Glossary</h1>
+      <div class="badge-row"><span class="badge">reference</span></div>
+    </header>
+
+    <p class="lede">Every term used across the path, defined in one line. This is the one place the full glossary lives — skim it, then bookmark it.</p>
+
+    <nav class="on-page" aria-label="On this page">
+      <span class="label">On this page</span>
+      <ol>
+        <li><a href="#core">Core scene terms</a></li>
+        <li><a href="#composition">Composition terms</a></li>
+        <li><a href="#omni">Omniverse terms</a></li>
+      </ol>
+    </nav>
+
+    <div class="prose">
+
+      <h2 id="core">Core scene terms</h2>
+
+      <table>
+        <thead><tr><th>Term</th><th>Meaning</th></tr></thead>
+        <tbody>
+          <tr><td>Stage</td><td>The composed, in-memory view of a whole scene.</td></tr>
+          <tr><td>Layer</td><td>A file of edits that contributes to a stage.</td></tr>
+          <tr><td>Prim</td><td>One object in the scene tree, addressed by path.</td></tr>
+          <tr><td>Property</td><td>Data on a prim — an attribute or a relationship.</td></tr>
+          <tr><td>Attribute</td><td>A typed value property, e.g. <code>points</code>.</td></tr>
+          <tr><td>Relationship</td><td>A property that points at other prims.</td></tr>
+          <tr><td>Path</td><td>The address of a prim, e.g. <code>/World/Car</code>.</td></tr>
+          <tr><td>Schema</td><td>A typed definition of a prim's properties.</td></tr>
+        </tbody>
+      </table>
+
+      <h2 id="composition">Composition terms</h2>
+
+      <table>
+        <thead><tr><th>Term</th><th>Meaning</th></tr></thead>
+        <tbody>
+          <tr><td>Opinion</td><td>A single layer's statement about a property.</td></tr>
+          <tr><td>Composition</td><td>Resolving many opinions into one value.</td></tr>
+          <tr><td>Override</td><td>A stronger opinion on a prim defined elsewhere.</td></tr>
+          <tr><td>Reference</td><td>Pulling another asset's prims into your scene.</td></tr>
+          <tr><td>Payload</td><td>A reference that loads on demand.</td></tr>
+          <tr><td>Variant</td><td>A named, switchable version of a prim's data.</td></tr>
+          <tr><td>Inherit</td><td>A class-style broadcast edit to many prims.</td></tr>
+          <tr><td>Specialize</td><td>A weak base that other opinions refine.</td></tr>
+          <tr><td>LIVRPS</td><td>The fixed order USD resolves opinions in.</td></tr>
+        </tbody>
+      </table>
+
+      <h2 id="omni">Omniverse terms</h2>
+
+      <table>
+        <thead><tr><th>Term</th><th>Meaning</th></tr></thead>
+        <tbody>
+          <tr><td>Kit</td><td>The SDK apps are built from.</td></tr>
+          <tr><td>Extension</td><td>A loadable unit of Kit functionality.</td></tr>
+          <tr><td>OmniGraph</td><td>Omniverse's node-based compute engine.</td></tr>
+          <tr><td>Nucleus</td><td>Collaboration/storage service for live USD.</td></tr>
+          <tr><td>Isaac Sim</td><td>Robotics simulation app on Kit.</td></tr>
+          <tr><td>SimReady</td><td>Assets prepared for physically accurate sim.</td></tr>
+        </tbody>
+      </table>
+
+    </div>
+
+    <div class="takeaways">
+      <span class="label">Takeaways</span>
+      <ul>
+        <li>Scene terms name what's in a stage; composition terms name how it combines.</li>
+        <li>This is the only page that carries the full glossary.</li>
+        <li>Use it as a lookup, not a read-through.</li>
+      </ul>
+    </div>
+
+    <nav class="prevnext">
+      <a class="prev" href="index.html"><span class="dir">← Up</span><span>Reference</span></a>
+      <a class="next" href="file-formats.html"><span class="dir">Next →</span><span>File Formats</span></a>
+    </nav>
+
+  </main>
+</div>
+
+<footer class="footer">Built from curated NVIDIA OpenUSD, USD Composer, and robotics learning content. Static files, no build step.</footer>
+<script src="../assets/js/site.js"></script>
+</body>
+</html>

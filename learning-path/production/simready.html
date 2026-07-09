@@ -1,0 +1,151 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SimReady Assets | OpenUSD Learning Portal</title>
+<!-- v13 lesson — sticky right rail (visual summary + on-page + takeaways), wide layout. -->
+<link rel="stylesheet" href="../../assets/css/site.css">
+</head>
+<body>
+
+<header class="topbar">
+  <a class="brand" href="../../index.html"><span class="brand-mark"></span>OpenUSD Portal</a>
+  <nav class="topnav">
+    <a href="../../what-is-usd/index.html">What is USD?</a>
+    <a href="../../installation/index.html">Installation</a>
+    <a class="active" href="../../learning-path/index.html">Learning Path</a>
+    <a href="../../dcc-guides/index.html">DCC Guides</a>
+    <a href="../../reference/index.html">Reference</a>
+    <a href="../../all-topics.html">All Topics</a>
+  </nav>
+  <button class="theme-toggle" type="button" aria-label="Toggle theme">Light</button>
+</header>
+
+<div class="shell">
+
+  <aside class="sidebar" aria-label="Section navigation">
+    <a class="sec" href="index.html">Production &amp; Expert</a>
+    <nav>
+      <a href="reference-scenes.html">Structuring Reference Scenes</a>
+      <a href="large-scene-optimization.html">Optimizing Large Scenes</a>
+      <a href="dcc-production-pipelines.html">USD in a Production Pipeline</a>
+      <a href="custom-schemas.html">Authoring Custom Schemas</a>
+      <a class="active" href="simready.html">SimReady Assets</a>
+      <a href="nucleus.html">Nucleus &amp; Collaboration</a>
+      <a href="multi-user-collaboration.html">Multi-User Collaboration Patterns</a>
+      <a href="profiling-deploying-kit.html">Profiling &amp; Deploying Kit Apps</a>
+    </nav>
+    <div class="div"></div>
+    <div class="label">All sections</div>
+    <nav class="jump">
+      <a href="../foundations/index.html">Foundations</a>
+      <a href="../first-hands-on/index.html">First Hands-On</a>
+      <a href="../composer/index.html">USD Composer</a>
+      <a href="../patterns/index.html">Intermediate Patterns</a>
+      <a href="../scripting/index.html">Scripting &amp; Automation</a>
+      <a href="../kit/index.html">Kit &amp; Extensions</a>
+      <a href="../omnigraph/index.html">OmniGraph</a>
+      <a href="../robotics/index.html">Robotics &amp; Isaac Sim</a>
+      <a class="active" href="index.html">Production &amp; Expert</a>
+    </nav>
+  </aside>
+
+  <main class="content">
+
+    <div class="breadcrumbs">
+      <a href="../../index.html">Home</a><span>/</span><a href="../index.html">Learning Path</a><span>/</span><a href="index.html">Production &amp; Expert</a><span>/</span><span>SimReady Assets</span>
+    </div>
+
+    <header class="lesson-head">
+      <p class="eyebrow">Production &amp; Expert · 5 of 8</p>
+      <h1>SimReady Assets</h1>
+      <div class="badge-row"><span class="badge">expert</span><span class="badge">concept</span></div>
+    </header>
+
+    <div class="learn-grid">
+      <div class="learn-box">
+        <h2>What you'll learn</h2>
+        <ul>
+          <li>What makes an asset SimReady</li>
+          <li>Why simulation needs more than geometry</li>
+          <li>How SimReady assets speed up scene building</li>
+        </ul>
+      </div>
+      <div class="learn-box">
+        <h2>Prerequisites</h2>
+        <ul>
+          <li><a href="custom-schemas.html">Authoring Custom Schemas</a></li>
+        </ul>
+      </div>
+    </div>
+
+    <p class="lede">A pretty mesh isn't ready to simulate. <strong>SimReady</strong> assets come with the physics, materials, and metadata a simulator needs, so they drop into a scene and just work.</p>
+
+    <div class="lesson-cols">
+      <div class="lesson-main prose">
+
+      <h2 id="what">What SimReady means</h2>
+
+      <p>A SimReady asset carries more than geometry: mass and physics, accurate materials, semantic labels, and consistent units and orientation.</p>
+
+      <p>It's an asset built to the standard a physically accurate sim requires.</p>
+
+      <h2 id="scene">What makes it SimReady</h2>
+
+      <div class="scenario"><span class="smark">Checklist</span><div class="sbody"><p class="sh">A SimReady asset carries more than geometry</p><p>Mass &amp; physics, accurate materials, semantic labels, and consistent units/orientation — so it drops into a physics scene and just works, instead of needing per-asset fixing.</p></div></div>
+
+      <h2 id="why">Why geometry isn't enough</h2>
+
+      <p>Simulation needs to know how heavy a thing is, how it collides, and what it is. A render-only mesh has none of that, so it can't be dropped into a physics scene as-is.</p>
+
+      <div class="keyidea">
+        <span class="k">Key idea</span>
+        <p>SimReady front-loads the boring, essential prep so the asset behaves correctly the moment it's referenced.</p>
+      </div>
+
+      <h2 id="speed">Faster scene building</h2>
+
+      <p>Because the prep is already done, building a simulation from SimReady assets is mostly assembly — reference, place, run — instead of per-asset fixing.</p>
+
+      <div class="callout good">
+        <p class="h">Good habit</p>
+        <p>Prefer SimReady assets for sim work, or bring your own up to the same bar. Half-prepared assets cost more time than they save.</p>
+      </div>
+
+      </div>
+
+      <aside class="lesson-rail" aria-label="Lesson summary">
+        <nav class="rail-nav" aria-label="On this page">
+          <span class="label">On this page</span>
+          <ol>
+          <li><a href="#what">What SimReady means</a></li>
+          <li><a href="#scene">What makes it SimReady</a></li>
+          <li><a href="#why">Why geometry isn't enough</a></li>
+          <li><a href="#speed">Faster scene building</a></li>
+          </ol>
+        </nav>
+        <div class="rail-take">
+          <span class="label">Takeaways</span>
+          <ul>
+          <li>SimReady assets ship with physics, materials, labels, and consistent units.</li>
+          <li>Render-only geometry can't be simulated without that metadata.</li>
+          <li>They turn scene building into assembly instead of per-asset prep.</li>
+          </ul>
+        </div>
+      </aside>
+
+    </div>
+
+    <nav class="prevnext">
+      <a class="prev" href="custom-schemas.html"><span class="dir">← Previous</span><span>Authoring Custom Schemas</span></a>
+      <a class="next" href="nucleus.html"><span class="dir">Next →</span><span>Nucleus &amp; Collaboration</span></a>
+    </nav>
+
+  </main>
+</div>
+
+<footer class="footer">Built from curated NVIDIA OpenUSD, USD Composer, and robotics learning content. Static files, no build step.</footer>
+<script src="../../assets/js/site.js"></script>
+</body>
+</html>

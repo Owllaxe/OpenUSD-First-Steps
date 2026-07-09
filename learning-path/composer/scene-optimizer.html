@@ -1,0 +1,158 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Optimizing Scenes &amp; Performance | OpenUSD Learning Portal</title>
+<!-- v13 lesson — sticky right rail (visual summary + on-page + takeaways), wide layout. -->
+<link rel="stylesheet" href="../../assets/css/site.css">
+</head>
+<body>
+
+<header class="topbar">
+  <a class="brand" href="../../index.html"><span class="brand-mark"></span>OpenUSD Portal</a>
+  <nav class="topnav">
+    <a href="../../what-is-usd/index.html">What is USD?</a>
+    <a href="../../installation/index.html">Installation</a>
+    <a class="active" href="../../learning-path/index.html">Learning Path</a>
+    <a href="../../dcc-guides/index.html">DCC Guides</a>
+    <a href="../../reference/index.html">Reference</a>
+    <a href="../../all-topics.html">All Topics</a>
+  </nav>
+  <button class="theme-toggle" type="button" aria-label="Toggle theme">Light</button>
+</header>
+
+<div class="shell">
+
+  <aside class="sidebar" aria-label="Section navigation">
+    <a class="sec" href="index.html">USD Composer</a>
+    <nav>
+      <a href="interface-tour.html">A Tour of USD Composer</a>
+      <a href="importing-assets.html">Importing &amp; Referencing Assets</a>
+      <a href="visual-layer-stack.html">The Layer Stack, Visually</a>
+      <a href="rtx-rendering.html">RTX Rendering &amp; Lighting</a>
+      <a class="active" href="scene-optimizer.html">Optimizing Scenes &amp; Performance</a>
+      <a href="live-sync.html">Live Sync &amp; Collaboration</a>
+      <a href="omnilive.html">Working with Live Layers</a>
+      <a href="advanced-ui-reference.html">Composer UI Reference</a>
+      <a href="common-workflows.html">Composer Common Workflows</a>
+    </nav>
+    <div class="div"></div>
+    <div class="label">All sections</div>
+    <nav class="jump">
+      <a href="../foundations/index.html">Foundations</a>
+      <a href="../first-hands-on/index.html">First Hands-On</a>
+      <a class="active" href="index.html">USD Composer</a>
+      <a href="../patterns/index.html">Intermediate Patterns</a>
+      <a href="../scripting/index.html">Scripting &amp; Automation</a>
+      <a href="../kit/index.html">Kit &amp; Extensions</a>
+      <a href="../omnigraph/index.html">OmniGraph</a>
+      <a href="../robotics/index.html">Robotics &amp; Isaac Sim</a>
+      <a href="../production/index.html">Production &amp; Expert</a>
+    </nav>
+  </aside>
+
+  <main class="content">
+
+    <div class="breadcrumbs">
+      <a href="../../index.html">Home</a><span>/</span><a href="../index.html">Learning Path</a><span>/</span><a href="index.html">USD Composer</a><span>/</span><span>Optimizing Scenes &amp; Performance</span>
+    </div>
+
+    <header class="lesson-head">
+      <p class="eyebrow">USD Composer · 5 of 9</p>
+      <h1>Optimizing Scenes &amp; Performance</h1>
+      <div class="badge-row"><span class="badge">intermediate</span><span class="badge">practice</span></div>
+    </header>
+
+    <div class="learn-grid">
+      <div class="learn-box">
+        <h2>What you'll learn</h2>
+        <ul>
+          <li>What the Scene Optimizer does</li>
+          <li>How to monitor GPU usage and memory</li>
+          <li>The baseline performance workflow and the Profiler</li>
+        </ul>
+      </div>
+      <div class="learn-box">
+        <h2>Prerequisites</h2>
+        <ul>
+          <li><a href="rtx-rendering.html">RTX Rendering &amp; Lighting</a></li>
+        </ul>
+      </div>
+    </div>
+
+    <p class="lede">Big scenes get sluggish. Composer's Scene Optimizer reduces and restructures geometry, and its performance tools tell you <em>where</em> the cost is — because Kit apps use the full range of RTX, GPU usage and GPU memory are what you watch.</p>
+
+    <div class="lesson-cols">
+      <div class="lesson-main prose">
+
+      <h2 id="optimizer">What the Scene Optimizer does</h2>
+
+      <p>Scene Optimizer runs operations like merging meshes, deduplicating, and generating instances to shrink the working set the renderer must handle. It changes the runtime cost, not what the scene describes.</p>
+
+      <div class="callout warn">
+        <p class="h">Watch out for</p>
+        <p>Some operations are lossy (merging makes per-object editing harder) — optimize into a separate output, never over your authored source.</p>
+      </div>
+
+      <h2 id="perf">Monitoring performance</h2>
+
+      <p>The two things to watch are <strong>GPU usage</strong> and <strong>GPU memory</strong> — though CPU usage and memory can also be overrun. If any hit their limit, performance suffers.</p>
+
+      <details class="adv"><summary>Baseline workflow &amp; the Profiler (source)<span class="tag">advanced</span></summary><div class="adv-body">      <ol>
+        <li>Establish a <strong>baseline</strong>: measure GPU usage and GPU memory on the scene as-is.</li>
+        <li>Open the <strong>Profiler extension</strong> to see where frame time goes (loading, evaluation, rendering).</li>
+        <li>Apply one targeted optimization (payload, instance, mesh merge, simpler colliders).</li>
+        <li>Re-measure; keep only changes that actually helped.</li>
+      </ol>
+
+      <p>Because Omniverse Kit apps use a full range of RTX capabilities, some optimizations benefit one renderer over another — profile under the renderer you'll ship with.</p></div></details>
+
+      <h2 id="mount">Mount Content</h2>
+
+      <details class="adv"><summary>Mount Content (source)<span class="tag">reference</span></summary><div class="adv-body">      <p><strong>Mount Content</strong> connects external content locations (local folders or Nucleus mounts) into the Content Browser so assets resolve consistently across a team. Mount the shared library once and reference assets by their mounted path rather than copying files around.</p></div></details>
+
+      <h2 id="further">Further reading</h2>
+
+      <ul>
+        <li><a href="../production/large-scene-optimization.html">Optimizing Large Scenes</a></li>
+        <li><a href="../production/profiling-deploying-kit.html">Profiling &amp; Deploying Kit Apps</a></li>
+      </ul>
+
+      </div>
+
+      <aside class="lesson-rail" aria-label="Lesson summary">
+        <nav class="rail-nav" aria-label="On this page">
+          <span class="label">On this page</span>
+          <ol>
+          <li><a href="#optimizer">What the Scene Optimizer does</a></li>
+          <li><a href="#perf">Monitoring performance</a></li>
+          <li><a href="#mount">Mount Content</a></li>
+          <li><a href="#further">Further reading</a></li>
+          </ol>
+        </nav>
+        <figure class="diagram rail-fig"><img src="../../assets/diagrams/instancing.svg" alt="Instancing for scale"><figcaption>Optimization leans on shared prototypes.</figcaption></figure>
+        <div class="rail-take">
+          <span class="label">Takeaways</span>
+          <ul>
+          <li>Scene Optimizer merges/dedupes/instances to cut runtime cost; optimize a copy, not the source.</li>
+          <li>Watch GPU usage and GPU memory; use a baseline then the Profiler to find the real bottleneck.</li>
+          <li>Mount Content connects shared/Nucleus locations into the Content Browser.</li>
+          </ul>
+        </div>
+      </aside>
+
+    </div>
+
+    <nav class="prevnext">
+      <a class="prev" href="rtx-rendering.html"><span class="dir">← Previous</span><span>RTX Rendering &amp; Lighting</span></a>
+      <a class="next" href="live-sync.html"><span class="dir">Next →</span><span>Live Sync &amp; Collaboration</span></a>
+    </nav>
+
+  </main>
+</div>
+
+<footer class="footer">Built from curated NVIDIA OpenUSD, USD Composer, and robotics learning content. Static files, no build step.</footer>
+<script src="../../assets/js/site.js"></script>
+</body>
+</html>

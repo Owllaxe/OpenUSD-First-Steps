@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 920 200" role="img" aria-labelledby="kl-title">
+<title id="kl-title">Kit extension lifecycle</title>
+<style>.bg{fill:#111}.box{fill:#1a1a1a;stroke:#76B900;stroke-width:2.5}.hot{fill:#15240a;stroke:#76B900;stroke-width:3}.lbl{fill:#f0f0f0;font:600 16px Inter,Arial}.ar{stroke:#76B900;stroke-width:3;fill:none;marker-end:url(#a)}</style>
+<defs><marker id="a" markerWidth="10" markerHeight="10" refX="7" refY="3" orient="auto"><path d="M0,0 L7,3 L0,6 Z" fill="#76B900"/></marker></defs>
+<rect class="bg" width="920" height="200" rx="24"/>
+<rect x="20" y="78" width="120" height="58" rx="12" class="box"/><text x="80" y="113" text-anchor="middle" class="lbl">discovered</text>
+<rect x="168" y="78" width="110" height="58" rx="12" class="box"/><text x="223" y="113" text-anchor="middle" class="lbl">enabled</text>
+<rect x="306" y="78" width="150" height="58" rx="12" class="hot"/><text x="381" y="113" text-anchor="middle" class="lbl">on_startup()</text>
+<rect x="484" y="78" width="110" height="58" rx="12" class="box"/><text x="539" y="113" text-anchor="middle" class="lbl">running</text>
+<rect x="622" y="78" width="160" height="58" rx="12" class="hot"/><text x="702" y="113" text-anchor="middle" class="lbl">on_shutdown()</text>
+<rect x="810" y="78" width="90" height="58" rx="12" class="box"/><text x="855" y="113" text-anchor="middle" class="lbl">disabled</text>
+<path d="M142 107 L166 107" class="ar"/><path d="M280 107 L304 107" class="ar"/><path d="M458 107 L482 107" class="ar"/><path d="M596 107 L620 107" class="ar"/><path d="M784 107 L808 107" class="ar"/>
+</svg>

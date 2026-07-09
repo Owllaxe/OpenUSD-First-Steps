@@ -1,0 +1,192 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Building a UI Extension | OpenUSD Learning Portal</title>
+<!-- v13 lesson — sticky right rail (visual summary + on-page + takeaways), wide layout. -->
+<link rel="stylesheet" href="../../assets/css/site.css">
+</head>
+<body>
+
+<header class="topbar">
+  <a class="brand" href="../../index.html"><span class="brand-mark"></span>OpenUSD Portal</a>
+  <nav class="topnav">
+    <a href="../../what-is-usd/index.html">What is USD?</a>
+    <a href="../../installation/index.html">Installation</a>
+    <a class="active" href="../../learning-path/index.html">Learning Path</a>
+    <a href="../../dcc-guides/index.html">DCC Guides</a>
+    <a href="../../reference/index.html">Reference</a>
+    <a href="../../all-topics.html">All Topics</a>
+  </nav>
+  <button class="theme-toggle" type="button" aria-label="Toggle theme">Light</button>
+</header>
+
+<div class="shell">
+
+  <aside class="sidebar" aria-label="Section navigation">
+    <a class="sec" href="index.html">Kit &amp; Extensions</a>
+    <nav>
+      <a href="kit-architecture.html">Kit Architecture</a>
+      <a href="extension-anatomy.html">Anatomy of an Extension</a>
+      <a class="active" href="ui-extension.html">Building a UI Extension</a>
+      <a href="menu-hotkeys.html">Menus &amp; Hotkeys</a>
+      <a href="extension-registry.html">The Extension Registry</a>
+      <a href="testing-extensions.html">Testing Extensions</a>
+      <a href="kit-app-template.html">The Kit App Template</a>
+    </nav>
+    <div class="div"></div>
+    <div class="label">All sections</div>
+    <nav class="jump">
+      <a href="../foundations/index.html">Foundations</a>
+      <a href="../first-hands-on/index.html">First Hands-On</a>
+      <a href="../composer/index.html">USD Composer</a>
+      <a href="../patterns/index.html">Intermediate Patterns</a>
+      <a href="../scripting/index.html">Scripting &amp; Automation</a>
+      <a class="active" href="index.html">Kit &amp; Extensions</a>
+      <a href="../omnigraph/index.html">OmniGraph</a>
+      <a href="../robotics/index.html">Robotics &amp; Isaac Sim</a>
+      <a href="../production/index.html">Production &amp; Expert</a>
+    </nav>
+  </aside>
+
+  <main class="content">
+
+    <div class="breadcrumbs">
+      <a href="../../index.html">Home</a><span>/</span><a href="../index.html">Learning Path</a><span>/</span><a href="index.html">Kit &amp; Extensions</a><span>/</span><span>Building a UI Extension</span>
+    </div>
+
+    <header class="lesson-head">
+      <p class="eyebrow">Kit &amp; Extensions · 3 of 7</p>
+      <h1>Building a UI Extension</h1>
+      <div class="badge-row"><span class="badge">advanced</span><span class="badge">practice</span></div>
+    </header>
+
+    <div class="learn-grid">
+      <div class="learn-box">
+        <h2>What you'll learn</h2>
+        <ul>
+          <li>How to build a window with omni.ui</li>
+          <li>How to wire a button to USD-authoring logic</li>
+          <li>How to clean the window up on shutdown</li>
+        </ul>
+      </div>
+      <div class="learn-box">
+        <h2>Prerequisites</h2>
+        <ul>
+          <li><a href="extension-anatomy.html">Anatomy of an Extension</a></li>
+        </ul>
+      </div>
+    </div>
+
+    <p class="lede">Most extensions show something. <code>omni.ui</code> is Kit's immediate-mode UI toolkit. Here's a complete extension with a window, a button, and a real action that edits the stage.</p>
+
+    <div class="lesson-cols">
+      <div class="lesson-main prose">
+
+      <h2 id="full">A complete UI extension</h2>
+
+      <p>This builds a window with a button that creates a sphere on the current stage. It keeps a reference to the window and destroys it on shutdown.</p>
+
+      <div class="code">
+        <div class="bar"><span>extension.py</span><button class="copy" type="button">Copy</button></div>
+<pre><span class='tok-kw'>import</span> omni.ext, omni.ui <span class='tok-kw'>as</span> ui, omni.usd
+<span class='tok-kw'>from</span> pxr <span class='tok-kw'>import</span> UsdGeom, Sdf
+
+<span class='tok-kw'>class</span> ToolExtension(omni.ext.IExt):
+    <span class='tok-kw'>def</span> on_startup(self, ext_id):
+        self._win = ui.Window(<span class='tok-str'>"Sphere Tool"</span>, width=280, height=120)
+        <span class='tok-kw'>with</span> self._win.frame:
+            <span class='tok-kw'>with</span> ui.VStack(spacing=<span class='tok-num'>8</span>):
+                ui.Label(<span class='tok-str'>"Add a sphere to the stage"</span>)
+                ui.Button(<span class='tok-str'>"Add sphere"</span>, clicked_fn=self._add)
+
+    <span class='tok-kw'>def</span> _add(self):
+        stage = omni.usd.get_context().get_stage()
+        path = Sdf.Path(<span class='tok-str'>"/World/Ball"</span>)
+        UsdGeom.Sphere.Define(stage, path).GetRadiusAttr().Set(<span class='tok-num'>1.0</span>)
+
+    <span class='tok-kw'>def</span> on_shutdown(self):
+        <span class='tok-kw'>if</span> self._win:
+            self._win.destroy()
+            self._win = <span class='tok-kw'>None</span></pre>
+      </div>
+
+      <h2 id="anatomy">Reading the code</h2>
+
+      <p><code>ui.Window</code> creates the panel; the <code>with frame:</code> / <code>VStack</code> block declares its contents top to bottom. A button's <code>clicked_fn</code> calls a method.</p>
+
+      <p><code>omni.usd.get_context().get_stage()</code> is how an extension reaches the stage the user currently has open — the bridge between your UI and real USD.</p>
+
+      <div class="keyidea">
+        <span class="k">Key idea</span>
+        <p>Keep callbacks thin. <code>_add</code> gathers context and calls authoring code; if it grew complex you'd move the logic to a separate, testable function.</p>
+      </div>
+
+      <h2 id="persist">Window persistence and cleanup</h2>
+
+      <p>Holding <code>self._win</code> keeps the window alive across frames. Destroying it in <code>on_shutdown</code> is what lets Kit hot-reload your extension cleanly during development.</p>
+
+      <div class="callout good">
+        <p class="h">Good habit</p>
+        <p>Author through the app's context stage, not a stage you open yourself — that way your edits land where the user is looking, on the right layer.</p>
+      </div>
+
+      <details class="adv" id="mistakes"><summary>Common failure modes<span class="tag">advanced</span></summary><div class="adv-body">      <div class="callout warn">
+        <p class="h">Watch out for</p>
+        <p>Building UI outside the <code>with self._win.frame:</code> block — it won't appear. Opening your own stage instead of the context stage — your sphere shows up in a file nobody sees. Forgetting <code>destroy()</code> — the window lingers after reload.</p>
+      </div></div></details>
+
+      <h2 id="checklist">Checklist</h2>
+
+      <ul>
+        <li>Window stored on <code>self</code> and destroyed on shutdown</li>
+        <li>UI built inside the frame / layout block</li>
+        <li>Actions author through <code>omni.usd.get_context()</code></li>
+        <li>Callbacks stay thin; real logic is separable</li>
+      </ul>
+
+      <h2 id="further">Further reading</h2>
+
+      <ul>
+        <li><a href="menu-hotkeys.html">Menus &amp; Hotkeys</a> — make the action discoverable</li>
+        <li><a href="testing-extensions.html">Testing Extensions</a> — test the authoring logic headlessly</li>
+      </ul>
+
+      </div>
+
+      <aside class="lesson-rail" aria-label="Lesson summary">
+        <nav class="rail-nav" aria-label="On this page">
+          <span class="label">On this page</span>
+          <ol>
+          <li><a href="#full">A complete UI extension</a></li>
+          <li><a href="#anatomy">Reading the code</a></li>
+          <li><a href="#persist">Window persistence and cleanup</a></li>
+          <li><a href="#checklist">Checklist</a></li>
+          <li><a href="#further">Further reading</a></li>
+          </ol>
+        </nav>
+        <div class="rail-take">
+          <span class="label">Takeaways</span>
+          <ul>
+          <li>omni.ui builds windows immediate-mode inside a frame/layout block.</li>
+          <li>Reach the user's stage via omni.usd.get_context().get_stage().</li>
+          <li>Store the window and destroy() it on shutdown for clean hot-reloads.</li>
+          </ul>
+        </div>
+      </aside>
+
+    </div>
+
+    <nav class="prevnext">
+      <a class="prev" href="extension-anatomy.html"><span class="dir">← Previous</span><span>Anatomy of an Extension</span></a>
+      <a class="next" href="menu-hotkeys.html"><span class="dir">Next →</span><span>Menus &amp; Hotkeys</span></a>
+    </nav>
+
+  </main>
+</div>
+
+<footer class="footer">Built from curated NVIDIA OpenUSD, USD Composer, and robotics learning content. Static files, no build step.</footer>
+<script src="../../assets/js/site.js"></script>
+</body>
+</html>

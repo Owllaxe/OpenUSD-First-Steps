@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Install Isaac Sim | OpenUSD Learning Portal</title>
+<!-- v4 section page — Mode B, readability rhythm. -->
+<link rel="stylesheet" href="../assets/css/site.css">
+</head>
+<body>
+
+<header class="topbar">
+  <a class="brand" href="../index.html"><span class="brand-mark"></span>OpenUSD Portal</a>
+  <nav class="topnav">
+    <a href="../what-is-usd/index.html">What is USD?</a>
+    <a class="active" href="../installation/index.html">Installation</a>
+    <a href="../learning-path/index.html">Learning Path</a>
+    <a href="../dcc-guides/index.html">DCC Guides</a>
+    <a href="../reference/index.html">Reference</a>
+    <a href="../all-topics.html">All Topics</a>
+  </nav>
+  <button class="theme-toggle" type="button" aria-label="Toggle theme">Light</button>
+</header>
+
+<div class="shell">
+
+  <aside class="sidebar" aria-label="Section navigation">
+    <a class="sec" href="index.html">Installation</a>
+    <nav>
+      <a href="overview.html">Choose What You Need</a>
+      <a href="usd-core.html">Install usd-core (Python)</a>
+      <a href="usdview.html">Get usdview</a>
+      <a href="usd-composer.html">Build USD Composer</a>
+      <a href="kit-app-template.html">The Kit App Template</a>
+      <a class="active" href="isaac-sim.html">Install Isaac Sim</a>
+      <a href="troubleshooting.html">Troubleshooting</a>
+    </nav>
+    <div class="div"></div>
+    <div class="label">Sections</div>
+    <nav class="jump">
+      <a href="../what-is-usd/index.html">What is USD?</a>
+      <a class="active" href="../installation/index.html">Installation</a>
+      <a href="../learning-path/index.html">Learning Path</a>
+      <a href="../dcc-guides/index.html">DCC Guides</a>
+      <a href="../reference/index.html">Reference</a>
+      <a href="../all-topics.html">All Topics</a>
+    </nav>
+  </aside>
+
+  <main class="content">
+
+    <div class="breadcrumbs">
+      <a href="../index.html">Home</a><span>/</span><a href="index.html">Installation</a><span>/</span><span>Install Isaac Sim</span>
+    </div>
+
+    <header class="lesson-head">
+      <p class="eyebrow">Installation</p>
+      <h1>Install Isaac Sim</h1>
+      <div class="badge-row"><span class="badge">guide</span></div>
+    </header>
+
+    <p class="lede">Isaac Sim is NVIDIA's robotics simulation application, built on the same Kit/USD foundation. It's a larger install than the others and needs an RTX GPU — here's the practical shape of getting it.</p>
+
+    <nav class="on-page" aria-label="On this page">
+      <span class="label">On this page</span>
+      <ol>
+        <li><a href="#what">What you're installing</a></li>
+        <li><a href="#paths">Common install paths</a></li>
+        <li><a href="#then">Then head to the robotics path</a></li>
+      </ol>
+    </nav>
+
+    <div class="prose">
+
+      <h2 id="what">What you're installing</h2>
+
+      <p>Isaac Sim adds physically accurate simulation, robot import, sensors, and synthetic-data tools on top of Omniverse. Because it's GPU- and physics-heavy, its requirements are stricter than the USD Python tools.</p>
+
+      <table>
+        <thead><tr><th>Requirement</th><th>Detail</th></tr></thead>
+        <tbody>
+          <tr><td>GPU</td><td>NVIDIA RTX (the more VRAM the better for big scenes)</td></tr>
+          <tr><td>Driver</td><td>A recent NVIDIA driver (match the release notes)</td></tr>
+          <tr><td>OS</td><td>Windows or Linux (Ubuntu)</td></tr>
+          <tr><td>Disk / network</td><td>Several GB download; plan for it</td></tr>
+        </tbody>
+      </table>
+
+      <h2 id="paths">Common install paths</h2>
+
+      <p>Isaac Sim is distributed as a standalone application and is also available through Python packaging for headless/CI use. Pick based on whether you want the full GUI or a scripted environment, and follow the current Isaac Sim release notes for exact steps and supported driver versions.</p>
+
+      <div class="callout">
+        <p class="h">Verify against current docs</p>
+        <p>Isaac Sim versions and supported drivers move quickly. Confirm the exact download and driver requirements against the current NVIDIA Isaac Sim documentation before installing.</p>
+      </div>
+
+      <h2 id="then">Then head to the robotics path</h2>
+
+      <p>Once it's installed, the <a href='../learning-path/robotics/index.html'>Robotics &amp; Isaac Sim</a> section walks through importing a robot, applying physics schemas, generating synthetic data, and running navigation.</p>
+
+    </div>
+
+    <div class="takeaways">
+      <span class="label">Takeaways</span>
+      <ul>
+        <li>Isaac Sim is a larger, RTX-GPU-required install built on Kit/USD.</li>
+        <li>Available as a standalone app and via Python packaging for headless use.</li>
+        <li>Verify driver/version against current Isaac Sim docs, then start the robotics path.</li>
+      </ul>
+    </div>
+
+    <nav class="prevnext">
+      <a class="prev" href="kit-app-template.html"><span class="dir">← Previous</span><span>The Kit App Template</span></a>
+      <a class="next" href="troubleshooting.html"><span class="dir">Next →</span><span>Troubleshooting</span></a>
+    </nav>
+
+  </main>
+</div>
+
+<footer class="footer">Built from curated NVIDIA OpenUSD, USD Composer, and robotics learning content. Static files, no build step.</footer>
+<script src="../assets/js/site.js"></script>
+</body>
+</html>

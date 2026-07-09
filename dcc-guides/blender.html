@@ -1,0 +1,190 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Blender → USD | OpenUSD Learning Portal</title>
+<!-- v4 section page — Mode B, readability rhythm. -->
+<link rel="stylesheet" href="../assets/css/site.css">
+</head>
+<body>
+
+<header class="topbar">
+  <a class="brand" href="../index.html"><span class="brand-mark"></span>OpenUSD Portal</a>
+  <nav class="topnav">
+    <a href="../what-is-usd/index.html">What is USD?</a>
+    <a href="../installation/index.html">Installation</a>
+    <a href="../learning-path/index.html">Learning Path</a>
+    <a class="active" href="../dcc-guides/index.html">DCC Guides</a>
+    <a href="../reference/index.html">Reference</a>
+    <a href="../all-topics.html">All Topics</a>
+  </nav>
+  <button class="theme-toggle" type="button" aria-label="Toggle theme">Light</button>
+</header>
+
+<div class="shell">
+
+  <aside class="sidebar" aria-label="Section navigation">
+    <a class="sec" href="index.html">DCC Guides</a>
+    <nav>
+      <a class="active" href="blender.html">Blender → USD</a>
+      <a href="maya.html">Maya → USD</a>
+      <a href="houdini.html">Houdini → USD (Solaris)</a>
+      <a href="cinema-4d.html">Cinema 4D → USD</a>
+    </nav>
+    <div class="div"></div>
+    <div class="label">Sections</div>
+    <nav class="jump">
+      <a href="../what-is-usd/index.html">What is USD?</a>
+      <a href="../installation/index.html">Installation</a>
+      <a href="../learning-path/index.html">Learning Path</a>
+      <a class="active" href="../dcc-guides/index.html">DCC Guides</a>
+      <a href="../reference/index.html">Reference</a>
+      <a href="../all-topics.html">All Topics</a>
+    </nav>
+  </aside>
+
+  <main class="content">
+
+    <div class="breadcrumbs">
+      <a href="../index.html">Home</a><span>/</span><a href="index.html">DCC Guides</a><span>/</span><span>Blender → USD</span>
+    </div>
+
+    <header class="lesson-head">
+      <p class="eyebrow">DCC Guides</p>
+      <h1>Blender → USD</h1>
+      <div class="badge-row"><span class="badge">guide</span></div>
+    </header>
+
+    <p class="lede">You already think in Blender. This guide translates that fluency into USD's model — what maps cleanly, what to unlearn, and how to make your first clean export.</p>
+
+    <nav class="on-page" aria-label="On this page">
+      <span class="label">On this page</span>
+      <ol>
+        <li><a href="#map">Concept mapping</a></li>
+        <li><a href="#flow">Blender → USD flow</a></li>
+        <li><a href="#unlearn">Three things to unlearn</a></li>
+        <li><a href="#compare">Workflow, side by side</a></li>
+        <li><a href="#exercise">Your first USD scene</a></li>
+        <li><a href="#gotchas">Export / import gotchas</a></li>
+        <li><a href="#goodfor">What Blender is good for in a USD pipeline</a></li>
+        <li><a href="#checklist">Checklist</a></li>
+        <li><a href="#further">Further reading</a></li>
+      </ol>
+    </nav>
+
+    <figure class="diagram">
+      <img src="../assets/diagrams/dcc-blender2.svg" alt="Blender concepts mapped to USD">
+      <figcaption>Collections, objects, and materials map to USD, with the common pitfall.</figcaption>
+    </figure>
+
+    <div class="prose">
+
+      <h2 id="map">Concept mapping</h2>
+
+      <p>Most of what you build in Blender has a direct USD equivalent. Start from this map.</p>
+
+      <table>
+        <thead><tr><th>Blender</th><th>USD</th></tr></thead>
+        <tbody>
+          <tr><td>Collection</td><td>Xform (group) prim</td></tr>
+          <tr><td>Object</td><td>Prim with a typed schema</td></tr>
+          <tr><td>Mesh data</td><td>UsdGeomMesh attributes</td></tr>
+          <tr><td>Material (Principled BSDF)</td><td>UsdShade / MaterialX network</td></tr>
+          <tr><td>Empty</td><td>Xform with no geometry</td></tr>
+        </tbody>
+      </table>
+
+      <h2 id="flow">Blender → USD flow</h2>
+
+      <div class="widget"><p class="wlabel">Data flow</p><div class="dataflow"><div class="df-node">Blender scene</div><div class="df-arrow"><span class="df-dot"></span></div><div class="df-node">Export USD</div><div class="df-arrow"><span class="df-dot"></span></div><div class="df-node">.usd asset</div><div class="df-arrow"><span class="df-dot"></span></div><div class="df-node">Reference in shot</div></div><p class="whint">Author in Blender, export clean USD, reference it downstream.</p></div>
+
+      <h2 id="unlearn">Three things to unlearn</h2>
+
+      <p>A few Blender habits actively fight USD. Drop these first.</p>
+
+      <ul>
+        <li>Stop thinking of the .blend as the scene — it's one authoring source; the USD stage is the scene.</li>
+        <li>Stop relying on object-name auto-numbering (Cube.001) — those become brittle prim paths.</li>
+        <li>Stop flattening modifiers blindly — decide what should be baked vs. left procedural before export.</li>
+      </ul>
+
+      <h2 id="compare">Workflow, side by side</h2>
+
+      <p>The same task, the Blender way versus the USD way.</p>
+
+      <table>
+        <thead><tr><th>Task</th><th>Blender way</th><th>USD way</th></tr></thead>
+        <tbody>
+          <tr><td>Reuse an asset</td><td>Linked/appended library</td><td>Reference a published .usd</td></tr>
+          <tr><td>Combine work</td><td>One .blend, one editor</td><td>Layer over a shared stage</td></tr>
+          <tr><td>Share downstream</td><td>Export FBX/OBJ</td><td>Hand off the USD layer directly</td></tr>
+        </tbody>
+      </table>
+
+      <h2 id="exercise">Your first USD scene</h2>
+
+      <p>Do this once end to end — it makes the rest concrete.</p>
+
+      <ol>
+        <li>Build a small scene (a named collection with a couple of objects)</li>
+        <li>Rename collections and objects to meaningful names</li>
+        <li>File ▸ Export ▸ USD, exporting the selected collection to .usdc</li>
+        <li>Open the result with usdview and confirm the hierarchy</li>
+      </ol>
+
+      <div class="callout good">
+        <p class="h">Good habit</p>
+        <p>Name objects deliberately before export. Those names become USD prim paths that scripts and other tools depend on.</p>
+      </div>
+
+      <h2 id="gotchas">Export / import gotchas</h2>
+
+      <div class="callout warn">
+        <p class="h">Watch out for</p>
+        <p>Blender re-imports USD by flattening composition into editable Blender data — treat Blender as an authoring tool for one layer, not the keeper of the stage. Auto-numbered names and un-baked modifiers are the two most common export surprises.</p>
+      </div>
+
+      <h2 id="goodfor">What Blender is good for in a USD pipeline</h2>
+
+      <p>Blender is excellent for modeling, sculpting, and look-dev authoring that you publish as clean USD components for the pipeline to reference and assemble.</p>
+
+      <h2 id="checklist">Checklist</h2>
+
+      <ul>
+        <li>Hierarchy named and organized before export</li>
+        <li>Units and up-axis match the target pipeline</li>
+        <li>Exported as a referenceable asset with one default prim</li>
+        <li>Opened the result in usdview to verify</li>
+      </ul>
+
+      <h2 id="further">Further reading</h2>
+
+      <ul>
+        <li><a href="../learning-path/patterns/references.html">References</a> — how your exported asset gets used</li>
+        <li><a href="../reference/file-formats.html">File formats</a> — .usd vs .usdc vs .usdz for delivery</li>
+      </ul>
+
+    </div>
+
+    <div class="takeaways">
+      <span class="label">Takeaways</span>
+      <ul>
+        <li>Collections become Xform groups; objects become typed prims.</li>
+        <li>Name deliberately and decide modifier baking before export.</li>
+        <li>Blender authors a layer; the composed stage lives in USD.</li>
+      </ul>
+    </div>
+
+    <nav class="prevnext">
+      <a class="prev" href="index.html"><span class="dir">← Up</span><span>DCC Guides</span></a>
+      <a class="next" href="maya.html"><span class="dir">Next →</span><span>Maya → USD</span></a>
+    </nav>
+
+  </main>
+</div>
+
+<footer class="footer">Built from curated NVIDIA OpenUSD, USD Composer, and robotics learning content. Static files, no build step.</footer>
+<script src="../assets/js/site.js"></script>
+</body>
+</html>

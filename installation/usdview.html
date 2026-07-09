@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Get usdview | OpenUSD Learning Portal</title>
+<!-- v4 section page — Mode B, readability rhythm. -->
+<link rel="stylesheet" href="../assets/css/site.css">
+</head>
+<body>
+
+<header class="topbar">
+  <a class="brand" href="../index.html"><span class="brand-mark"></span>OpenUSD Portal</a>
+  <nav class="topnav">
+    <a href="../what-is-usd/index.html">What is USD?</a>
+    <a class="active" href="../installation/index.html">Installation</a>
+    <a href="../learning-path/index.html">Learning Path</a>
+    <a href="../dcc-guides/index.html">DCC Guides</a>
+    <a href="../reference/index.html">Reference</a>
+    <a href="../all-topics.html">All Topics</a>
+  </nav>
+  <button class="theme-toggle" type="button" aria-label="Toggle theme">Light</button>
+</header>
+
+<div class="shell">
+
+  <aside class="sidebar" aria-label="Section navigation">
+    <a class="sec" href="index.html">Installation</a>
+    <nav>
+      <a href="overview.html">Choose What You Need</a>
+      <a href="usd-core.html">Install usd-core (Python)</a>
+      <a class="active" href="usdview.html">Get usdview</a>
+      <a href="usd-composer.html">Build USD Composer</a>
+      <a href="kit-app-template.html">The Kit App Template</a>
+      <a href="isaac-sim.html">Install Isaac Sim</a>
+      <a href="troubleshooting.html">Troubleshooting</a>
+    </nav>
+    <div class="div"></div>
+    <div class="label">Sections</div>
+    <nav class="jump">
+      <a href="../what-is-usd/index.html">What is USD?</a>
+      <a class="active" href="../installation/index.html">Installation</a>
+      <a href="../learning-path/index.html">Learning Path</a>
+      <a href="../dcc-guides/index.html">DCC Guides</a>
+      <a href="../reference/index.html">Reference</a>
+      <a href="../all-topics.html">All Topics</a>
+    </nav>
+  </aside>
+
+  <main class="content">
+
+    <div class="breadcrumbs">
+      <a href="../index.html">Home</a><span>/</span><a href="index.html">Installation</a><span>/</span><span>Get usdview</span>
+    </div>
+
+    <header class="lesson-head">
+      <p class="eyebrow">Installation</p>
+      <h1>Get usdview</h1>
+      <div class="badge-row"><span class="badge">guide</span></div>
+    </header>
+
+    <p class="lede">usdview is the interactive inspector for a stage — tree, properties, viewport, and composition panels. It comes with a complete OpenUSD build; here's how to launch it and fix the usual snags.</p>
+
+    <nav class="on-page" aria-label="On this page">
+      <span class="label">On this page</span>
+      <ol>
+        <li><a href="#get">Getting usdview</a></li>
+        <li><a href="#launch">Launch it</a></li>
+        <li><a href="#path">PATH / environment snags</a></li>
+      </ol>
+    </nav>
+
+    <div class="prose">
+
+      <h2 id="get">Getting usdview</h2>
+
+      <p>usdview is part of a full OpenUSD build (the Pixar/NVIDIA distributions, or a USD you build yourself). Some pip <code>usd-core</code> distributions include the command-line tools; whether the usdview GUI is present depends on the build.</p>
+
+      <p>If <code>usdview</code> isn't on your PATH after installing usd-core, use a prebuilt USD distribution that bundles it, or build USD from source with the viewer enabled.</p>
+
+      <h2 id="launch">Launch it</h2>
+
+      <div class="code">
+        <div class="bar"><span>shell</span><button class="copy" type="button">Copy</button></div>
+<pre>usdview scene.usda</pre>
+      </div>
+
+      <p>It opens the Viewport with the Tree View on the left and the Properties panel on the right. The First Hands-On lessons walk through reading a scene and seeing composition in it.</p>
+
+      <h2 id="path">PATH / environment snags</h2>
+
+      <div class="callout warn">
+        <p class="h">If usdview won't start</p>
+        <p>"Command not found" usually means the USD <code>bin</code> dir isn't on your PATH — add it, or call usdview by full path. A Qt/OpenGL error usually means a missing GUI dependency (PySide/PyQt) or no display; install the GUI bindings or run on a machine with a display. Mixing a system Python with a USD built against a different Python is another common cause.</p>
+      </div>
+
+    </div>
+
+    <div class="takeaways">
+      <span class="label">Takeaways</span>
+      <ul>
+        <li>usdview ships with a complete USD build; pip usd-core may or may not include the GUI.</li>
+        <li>Launch with `usdview file.usda`.</li>
+        <li>Most failures are PATH, missing Qt bindings, or a Python-version mismatch.</li>
+      </ul>
+    </div>
+
+    <nav class="prevnext">
+      <a class="prev" href="usd-core.html"><span class="dir">← Previous</span><span>Install usd-core (Python)</span></a>
+      <a class="next" href="usd-composer.html"><span class="dir">Next →</span><span>Build USD Composer</span></a>
+    </nav>
+
+  </main>
+</div>
+
+<footer class="footer">Built from curated NVIDIA OpenUSD, USD Composer, and robotics learning content. Static files, no build step.</footer>
+<script src="../assets/js/site.js"></script>
+</body>
+</html>

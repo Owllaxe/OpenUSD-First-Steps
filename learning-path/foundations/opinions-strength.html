@@ -1,0 +1,159 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Opinions, Strength &amp; Composition | OpenUSD Learning Portal</title>
+<!-- v13 lesson — sticky right rail (visual summary + on-page + takeaways), wide layout. -->
+<link rel="stylesheet" href="../../assets/css/site.css">
+</head>
+<body>
+
+<header class="topbar">
+  <a class="brand" href="../../index.html"><span class="brand-mark"></span>OpenUSD Portal</a>
+  <nav class="topnav">
+    <a href="../../what-is-usd/index.html">What is USD?</a>
+    <a href="../../installation/index.html">Installation</a>
+    <a class="active" href="../../learning-path/index.html">Learning Path</a>
+    <a href="../../dcc-guides/index.html">DCC Guides</a>
+    <a href="../../reference/index.html">Reference</a>
+    <a href="../../all-topics.html">All Topics</a>
+  </nav>
+  <button class="theme-toggle" type="button" aria-label="Toggle theme">Light</button>
+</header>
+
+<div class="shell">
+
+  <aside class="sidebar" aria-label="Section navigation">
+    <a class="sec" href="index.html">Foundations</a>
+    <nav>
+      <a href="what-usd-is.html">What USD Is &amp; the Problem It Solves</a>
+      <a href="mental-model.html">Stage, Layer, Prim &amp; Property</a>
+      <a class="active" href="opinions-strength.html">Opinions, Strength &amp; Composition</a>
+      <a href="livrps.html">The LIVRPS Composition Stack</a>
+      <a href="omniverse-relation.html">What Omniverse Is</a>
+      <a href="core-vocabulary.html">Core Vocabulary</a>
+      <a href="good-habits.html">Good Habits from the Start</a>
+    </nav>
+    <div class="div"></div>
+    <div class="label">All sections</div>
+    <nav class="jump">
+      <a class="active" href="index.html">Foundations</a>
+      <a href="../first-hands-on/index.html">First Hands-On</a>
+      <a href="../composer/index.html">USD Composer</a>
+      <a href="../patterns/index.html">Intermediate Patterns</a>
+      <a href="../scripting/index.html">Scripting &amp; Automation</a>
+      <a href="../kit/index.html">Kit &amp; Extensions</a>
+      <a href="../omnigraph/index.html">OmniGraph</a>
+      <a href="../robotics/index.html">Robotics &amp; Isaac Sim</a>
+      <a href="../production/index.html">Production &amp; Expert</a>
+    </nav>
+  </aside>
+
+  <main class="content">
+
+    <div class="breadcrumbs">
+      <a href="../../index.html">Home</a><span>/</span><a href="../index.html">Learning Path</a><span>/</span><a href="index.html">Foundations</a><span>/</span><span>Opinions, Strength &amp; Composition</span>
+    </div>
+
+    <header class="lesson-head">
+      <p class="eyebrow">Foundations · 3 of 7</p>
+      <h1>Opinions, Strength &amp; Composition</h1>
+      <div class="badge-row"><span class="badge beginner">beginner</span><span class="badge">concept</span></div>
+    </header>
+
+    <div class="learn-grid">
+      <div class="learn-box">
+        <h2>What you'll learn</h2>
+        <ul>
+          <li>What an "opinion" is and how strength is decided</li>
+          <li>Why composition is non-destructive</li>
+          <li>How sublayer order changes the result</li>
+        </ul>
+      </div>
+      <div class="learn-box">
+        <h2>Prerequisites</h2>
+        <ul>
+          <li><a href="mental-model.html">Stage, Layer, Prim &amp; Property</a></li>
+        </ul>
+      </div>
+    </div>
+
+    <p class="lede">When two layers say different things about the same property, USD doesn't error or average — it picks a winner by strength. That rule is the heart of composition.</p>
+
+    <div class="lesson-cols">
+      <div class="lesson-main prose">
+
+      <h2 id="opinion">Opinions and strength</h2>
+
+      <p>An <strong>opinion</strong> is one layer's statement about a property. A property can carry many opinions at once; <strong>composition</strong> resolves them into the one value the stage shows. USD never blends — it picks the strongest opinion whole.</p>
+
+      <div class="compare-grid"><div class="compare-card is-pri"><span class="tag">top</span><p class="h">shot.usda (top layer)</p><ul><li>Says radius = 3</li><li>Higher in the stack</li><li><strong>Wins → 3</strong></li></ul></div><div class="compare-card"><span class="tag">base</span><p class="h">asset.usda (base layer)</p><ul><li>Says radius = 2</li><li>Lower in the stack</li><li>Overridden</li></ul></div></div>
+
+      <h2 id="try-winner">See the winner change</h2>
+
+      <div class="widget lz"><p class="wlabel">Interactive · layer stack</p><div class="lz-layers"><div class="lz-layer" data-value="radius = 3"><span class="ln">shot.usda (top / strongest)</span><span><span class="lv">radius = 3</span> <span class="tagwin">wins</span></span></div><div class="lz-layer" data-value="(no opinion)"><span class="ln">look.usda</span><span><span class="lv">(no opinion)</span> <span class="tagwin">wins</span></span></div><div class="lz-layer" data-value="radius = 2"><span class="ln">asset.usda (base)</span><span><span class="lv">radius = 2</span> <span class="tagwin">wins</span></span></div></div><div class="lz-result">Composed value: <b></b></div><p class="whint">Click a layer to mute it — the strongest remaining layer's value wins.</p></div>
+
+      <h2 id="check">Quick check</h2>
+
+      <div class="kcheck"><p class="q">Two layers set the same prim's radius: the base layer says 2, and a stronger layer on top says 3. What does the stage show?</p><button class="opt" data-correct="0">2 — the base value</button><button class="opt" data-correct="1">3 — the stronger layer wins</button><button class="opt" data-correct="0">2.5 — USD averages them</button><p class="explain">USD never averages. The stronger (higher) layer's opinion wins whole, so the stage shows <strong>3</strong> — and removing that layer reverts it to 2, untouched.</p></div>
+
+      <h2 id="nondestructive">Why it's non-destructive</h2>
+
+      <p>Overriding means <em>adding</em> a stronger opinion, so the original is never modified. Remove your layer and the old value returns exactly as it was — the basis of safe collaboration.</p>
+
+      <div class="callout good">
+        <p class="h">Good habit</p>
+        <p>Prefer adding an override in your own layer to editing a shared source file. The source stays canonical and your change stays reversible.</p>
+      </div>
+
+      <details class="adv" id="mistakes"><summary>Common failure modes<span class="tag">advanced</span></summary><div class="adv-body">      <div class="callout warn">
+        <p class="h">Watch out for</p>
+        <p>Expecting USD to blend two values — one opinion wins whole. Editing a source asset for a shot-specific change instead of layering. And forgetting there are more arcs than sublayers — LIVRPS is next.</p>
+      </div></div></details>
+
+      <h2 id="further">Further reading</h2>
+
+      <ul>
+        <li><a href="livrps.html">The LIVRPS Composition Stack</a> — the full strength order</li>
+        <li><a href="../first-hands-on/usdview-composition-panels.html">Seeing Composition in usdview</a></li>
+      </ul>
+
+      </div>
+
+      <aside class="lesson-rail" aria-label="Lesson summary">
+        <nav class="rail-nav" aria-label="On this page">
+          <span class="label">On this page</span>
+          <ol>
+          <li><a href="#opinion">Opinions and strength</a></li>
+          <li><a href="#try-winner">See the winner change</a></li>
+          <li><a href="#check">Quick check</a></li>
+          <li><a href="#nondestructive">Why it's non-destructive</a></li>
+          <li><a href="#further">Further reading</a></li>
+          </ol>
+        </nav>
+        <figure class="diagram rail-fig"><img src="../../assets/diagrams/opinion-strength-2.svg" alt="Two layers disagree; the stronger wins"><figcaption>When layers disagree, the stronger opinion wins whole.</figcaption></figure>
+        <div class="rail-take">
+          <span class="label">Takeaways</span>
+          <ul>
+          <li>An opinion is one layer's statement about a property; USD picks the strongest, never blends.</li>
+          <li>More-local (higher) layers override less-local ones.</li>
+          <li>Overriding by layering is non-destructive — the source stays intact and reversible.</li>
+          </ul>
+        </div>
+      </aside>
+
+    </div>
+
+    <nav class="prevnext">
+      <a class="prev" href="mental-model.html"><span class="dir">← Previous</span><span>Stage, Layer, Prim &amp; Property</span></a>
+      <a class="next" href="livrps.html"><span class="dir">Next →</span><span>The LIVRPS Composition Stack</span></a>
+    </nav>
+
+  </main>
+</div>
+
+<footer class="footer">Built from curated NVIDIA OpenUSD, USD Composer, and robotics learning content. Static files, no build step.</footer>
+<script src="../../assets/js/site.js"></script>
+</body>
+</html>

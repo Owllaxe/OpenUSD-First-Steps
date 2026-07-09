@@ -1,0 +1,147 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Live Sync &amp; Collaboration | OpenUSD Learning Portal</title>
+<!-- v13 lesson — sticky right rail (visual summary + on-page + takeaways), wide layout. -->
+<link rel="stylesheet" href="../../assets/css/site.css">
+</head>
+<body>
+
+<header class="topbar">
+  <a class="brand" href="../../index.html"><span class="brand-mark"></span>OpenUSD Portal</a>
+  <nav class="topnav">
+    <a href="../../what-is-usd/index.html">What is USD?</a>
+    <a href="../../installation/index.html">Installation</a>
+    <a class="active" href="../../learning-path/index.html">Learning Path</a>
+    <a href="../../dcc-guides/index.html">DCC Guides</a>
+    <a href="../../reference/index.html">Reference</a>
+    <a href="../../all-topics.html">All Topics</a>
+  </nav>
+  <button class="theme-toggle" type="button" aria-label="Toggle theme">Light</button>
+</header>
+
+<div class="shell">
+
+  <aside class="sidebar" aria-label="Section navigation">
+    <a class="sec" href="index.html">USD Composer</a>
+    <nav>
+      <a href="interface-tour.html">A Tour of USD Composer</a>
+      <a href="importing-assets.html">Importing &amp; Referencing Assets</a>
+      <a href="visual-layer-stack.html">The Layer Stack, Visually</a>
+      <a href="rtx-rendering.html">RTX Rendering &amp; Lighting</a>
+      <a href="scene-optimizer.html">Optimizing Scenes &amp; Performance</a>
+      <a class="active" href="live-sync.html">Live Sync &amp; Collaboration</a>
+      <a href="omnilive.html">Working with Live Layers</a>
+      <a href="advanced-ui-reference.html">Composer UI Reference</a>
+      <a href="common-workflows.html">Composer Common Workflows</a>
+    </nav>
+    <div class="div"></div>
+    <div class="label">All sections</div>
+    <nav class="jump">
+      <a href="../foundations/index.html">Foundations</a>
+      <a href="../first-hands-on/index.html">First Hands-On</a>
+      <a class="active" href="index.html">USD Composer</a>
+      <a href="../patterns/index.html">Intermediate Patterns</a>
+      <a href="../scripting/index.html">Scripting &amp; Automation</a>
+      <a href="../kit/index.html">Kit &amp; Extensions</a>
+      <a href="../omnigraph/index.html">OmniGraph</a>
+      <a href="../robotics/index.html">Robotics &amp; Isaac Sim</a>
+      <a href="../production/index.html">Production &amp; Expert</a>
+    </nav>
+  </aside>
+
+  <main class="content">
+
+    <div class="breadcrumbs">
+      <a href="../../index.html">Home</a><span>/</span><a href="../index.html">Learning Path</a><span>/</span><a href="index.html">USD Composer</a><span>/</span><span>Live Sync &amp; Collaboration</span>
+    </div>
+
+    <header class="lesson-head">
+      <p class="eyebrow">USD Composer · 6 of 9</p>
+      <h1>Live Sync &amp; Collaboration</h1>
+      <div class="badge-row"><span class="badge">intermediate</span><span class="badge">concept</span></div>
+    </header>
+
+    <div class="learn-grid">
+      <div class="learn-box">
+        <h2>What you'll learn</h2>
+        <ul>
+          <li>What Live mode does</li>
+          <li>How simultaneous edits stay coherent</li>
+          <li>Where Nucleus fits in</li>
+        </ul>
+      </div>
+      <div class="learn-box">
+        <h2>Prerequisites</h2>
+        <ul>
+          <li><a href="scene-optimizer.html">Optimizing Scenes</a></li>
+        </ul>
+      </div>
+    </div>
+
+    <p class="lede">Live Sync lets several people — and several apps — edit one USD stage at once and see each other's changes immediately. It's USD's collaboration promise made real.</p>
+
+    <div class="lesson-cols">
+      <div class="lesson-main prose">
+
+      <h2 id="live">What Live mode is</h2>
+
+      <p>When a stage is in a live session, edits are streamed to everyone connected. Move a prim and a collaborator sees it move in their viewport.</p>
+
+      <p>This works because USD edits are small, structured deltas, not whole-file saves.</p>
+
+      <h2 id="flow">Live editing flow</h2>
+
+      <div class="widget"><p class="wlabel">Data flow</p><div class="dataflow"><div class="df-node">Client A</div><div class="df-arrow"><span class="df-dot"></span></div><div class="df-node">Nucleus</div><div class="df-arrow"><span class="df-dot"></span></div><div class="df-node">Client B</div></div><p class="whint">Edits stream between collaborators through Nucleus in real time.</p></div>
+
+      <h2 id="coherent">Staying coherent</h2>
+
+      <p>Because each contributor typically owns different prims or layers, edits compose rather than clash — the same layering model that makes offline collaboration safe.</p>
+
+      <div class="keyidea">
+        <span class="k">Key idea</span>
+        <p>Live Sync is composition happening in real time across machines. The rules are the LIVRPS rules you already know.</p>
+      </div>
+
+      <h2 id="nucleus">Nucleus underneath</h2>
+
+      <p>A Nucleus server hosts the shared stage and routes the live deltas. It's the storage and collaboration backbone the Production section covers in depth.</p>
+
+      </div>
+
+      <aside class="lesson-rail" aria-label="Lesson summary">
+        <nav class="rail-nav" aria-label="On this page">
+          <span class="label">On this page</span>
+          <ol>
+          <li><a href="#live">What Live mode is</a></li>
+          <li><a href="#flow">Live editing flow</a></li>
+          <li><a href="#coherent">Staying coherent</a></li>
+          <li><a href="#nucleus">Nucleus underneath</a></li>
+          </ol>
+        </nav>
+        <div class="rail-take">
+          <span class="label">Takeaways</span>
+          <ul>
+          <li>Live Sync streams structured USD edits to all collaborators instantly.</li>
+          <li>Edits compose by the same layering rules as offline work.</li>
+          <li>Nucleus hosts the shared stage and routes the deltas.</li>
+          </ul>
+        </div>
+      </aside>
+
+    </div>
+
+    <nav class="prevnext">
+      <a class="prev" href="scene-optimizer.html"><span class="dir">← Previous</span><span>Optimizing Scenes &amp; Performance</span></a>
+      <a class="next" href="omnilive.html"><span class="dir">Next →</span><span>Working with Live Layers</span></a>
+    </nav>
+
+  </main>
+</div>
+
+<footer class="footer">Built from curated NVIDIA OpenUSD, USD Composer, and robotics learning content. Static files, no build step.</footer>
+<script src="../../assets/js/site.js"></script>
+</body>
+</html>

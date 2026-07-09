@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Choose What You Need | OpenUSD Learning Portal</title>
+<!-- v4 section page — Mode B, readability rhythm. -->
+<link rel="stylesheet" href="../assets/css/site.css">
+</head>
+<body>
+
+<header class="topbar">
+  <a class="brand" href="../index.html"><span class="brand-mark"></span>OpenUSD Portal</a>
+  <nav class="topnav">
+    <a href="../what-is-usd/index.html">What is USD?</a>
+    <a class="active" href="../installation/index.html">Installation</a>
+    <a href="../learning-path/index.html">Learning Path</a>
+    <a href="../dcc-guides/index.html">DCC Guides</a>
+    <a href="../reference/index.html">Reference</a>
+    <a href="../all-topics.html">All Topics</a>
+  </nav>
+  <button class="theme-toggle" type="button" aria-label="Toggle theme">Light</button>
+</header>
+
+<div class="shell">
+
+  <aside class="sidebar" aria-label="Section navigation">
+    <a class="sec" href="index.html">Installation</a>
+    <nav>
+      <a class="active" href="overview.html">Choose What You Need</a>
+      <a href="usd-core.html">Install usd-core (Python)</a>
+      <a href="usdview.html">Get usdview</a>
+      <a href="usd-composer.html">Build USD Composer</a>
+      <a href="kit-app-template.html">The Kit App Template</a>
+      <a href="isaac-sim.html">Install Isaac Sim</a>
+      <a href="troubleshooting.html">Troubleshooting</a>
+    </nav>
+    <div class="div"></div>
+    <div class="label">Sections</div>
+    <nav class="jump">
+      <a href="../what-is-usd/index.html">What is USD?</a>
+      <a class="active" href="../installation/index.html">Installation</a>
+      <a href="../learning-path/index.html">Learning Path</a>
+      <a href="../dcc-guides/index.html">DCC Guides</a>
+      <a href="../reference/index.html">Reference</a>
+      <a href="../all-topics.html">All Topics</a>
+    </nav>
+  </aside>
+
+  <main class="content">
+
+    <div class="breadcrumbs">
+      <a href="../index.html">Home</a><span>/</span><a href="index.html">Installation</a><span>/</span><span>Choose What You Need</span>
+    </div>
+
+    <header class="lesson-head">
+      <p class="eyebrow">Installation</p>
+      <h1>Choose What You Need</h1>
+      <div class="badge-row"><span class="badge">guide</span></div>
+    </header>
+
+    <p class="lede">You don't need everything. What you install depends entirely on what you want to do — from a one-line pip install for scripting, to building a full Omniverse app from source. Start here and pick a lane.</p>
+
+    <nav class="on-page" aria-label="On this page">
+      <span class="label">On this page</span>
+      <ol>
+        <li><a href="#decide">Pick your path</a></li>
+        <li><a href="#decide-it">Pick your path</a></li>
+        <li><a href="#hardware">A word on hardware</a></li>
+      </ol>
+    </nav>
+
+    <div class="prose">
+
+      <h2 id="decide">Pick your path</h2>
+
+      <p>Match your goal to the smallest install that gets you there. You can always add more later.</p>
+
+      <div class="compare-grid"><div class="compare-card is-pri"><span class="tag">scripting</span><p class="h">Python USD scripting</p><ul><li>Goal: read/write USD from code</li><li>Install: <code>pip install usd-core</code></li><li>→ <a href='usd-core.html'>Install usd-core</a></li></ul></div><div class="compare-card"><span class="tag">inspect</span><p class="h">Inspect USD files</p><ul><li>Goal: open and explore a stage visually</li><li>Install: usdview (from a USD build)</li><li>→ <a href='usdview.html'>Get usdview</a></li></ul></div><div class="compare-card"><span class="tag">app</span><p class="h">A visual Omniverse app</p><ul><li>Goal: world-building in USD Composer</li><li>Install: build it from the Kit App Template</li><li>→ <a href='usd-composer.html'>Build USD Composer</a></li></ul></div><div class="compare-card"><span class="tag">tools</span><p class="h">Build tools / extensions</p><ul><li>Goal: custom Omniverse apps + extensions</li><li>Install: the Kit SDK via the template repo</li><li>→ <a href='kit-app-template.html'>Kit App Template</a></li></ul></div><div class="compare-card"><span class="tag">robotics</span><p class="h">Robotics simulation</p><ul><li>Goal: physical-AI simulation</li><li>Install: Isaac Sim (RTX GPU)</li><li>→ <a href='isaac-sim.html'>Install Isaac Sim</a></li></ul></div><div class="compare-card"><span class="tag">none</span><p class="h">Just learning the concepts</p><ul><li>Goal: understand USD before installing anything</li><li>Install: nothing yet</li><li>→ <a href='../learning-path/foundations/index.html'>Start Foundations</a></li></ul></div></div>
+
+      <h2 id="decide-it">Pick your path</h2>
+
+      <div class="widget dtree"><p class="wlabel">Interactive · decision guide</p><p style="font-weight:600;margin:0 0 var(--s3)">What do you mainly want to do?</p><button class="opt" type="button" data-i="0" style="display:block;width:100%;text-align:left;margin:5px 0;border:1px solid var(--line);border-radius:8px;background:var(--raised);color:var(--text);font:inherit;font-size:14px;padding:8px 12px;cursor:pointer">Script USD in Python</button><button class="opt" type="button" data-i="1" style="display:block;width:100%;text-align:left;margin:5px 0;border:1px solid var(--line);border-radius:8px;background:var(--raised);color:var(--text);font:inherit;font-size:14px;padding:8px 12px;cursor:pointer">Use the visual Omniverse app</button><button class="opt" type="button" data-i="2" style="display:block;width:100%;text-align:left;margin:5px 0;border:1px solid var(--line);border-radius:8px;background:var(--raised);color:var(--text);font:inherit;font-size:14px;padding:8px 12px;cursor:pointer">Simulate robots</button><button class="opt" type="button" data-i="3" style="display:block;width:100%;text-align:left;margin:5px 0;border:1px solid var(--line);border-radius:8px;background:var(--raised);color:var(--text);font:inherit;font-size:14px;padding:8px 12px;cursor:pointer">Just learn the concepts</button><div class="dt-result" data-i="0">Install <strong>usd-core</strong> — one pip install, no GPU needed. → <a href='usd-core.html'>usd-core</a></div><div class="dt-result" data-i="1"><strong>Build USD Composer</strong> from the Kit App Template (RTX GPU). → <a href='usd-composer.html'>USD Composer</a></div><div class="dt-result" data-i="2"><strong>Install Isaac Sim</strong> (RTX GPU). → <a href='isaac-sim.html'>Isaac Sim</a></div><div class="dt-result" data-i="3">Install nothing yet — start the <a href='../learning-path/foundations/index.html'>Foundations</a>.</div><p class="whint">Answer one question to find your install path.</p></div>
+
+      <h2 id="hardware">A word on hardware</h2>
+
+      <p>The Python tools (<code>usd-core</code>, usdview) run on almost anything. The visual Omniverse apps do not — Composer, Kit apps, and Isaac Sim need an NVIDIA RTX GPU and a recent driver.</p>
+
+      <table>
+        <thead><tr><th>You're installing</th><th>Needs an RTX GPU?</th></tr></thead>
+        <tbody>
+          <tr><td>usd-core / usdview</td><td>No</td></tr>
+          <tr><td>USD Composer / Kit apps</td><td>Yes (RTX 3070+ recommended)</td></tr>
+          <tr><td>Isaac Sim</td><td>Yes</td></tr>
+        </tbody>
+      </table>
+
+    </div>
+
+    <div class="takeaways">
+      <span class="label">Takeaways</span>
+      <ul>
+        <li>Install the smallest thing that meets your goal; add more later.</li>
+        <li>Scripting/inspection = pip usd-core / usdview, no special hardware.</li>
+        <li>Composer, Kit apps, and Isaac Sim need an NVIDIA RTX GPU + recent driver.</li>
+      </ul>
+    </div>
+
+    <nav class="prevnext">
+      <a class="prev" href="index.html"><span class="dir">← Up</span><span>Installation</span></a>
+      <a class="next" href="usd-core.html"><span class="dir">Next →</span><span>Install usd-core (Python)</span></a>
+    </nav>
+
+  </main>
+</div>
+
+<footer class="footer">Built from curated NVIDIA OpenUSD, USD Composer, and robotics learning content. Static files, no build step.</footer>
+<script src="../assets/js/site.js"></script>
+</body>
+</html>

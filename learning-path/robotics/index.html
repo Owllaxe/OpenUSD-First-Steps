@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Robotics &amp; Isaac Sim | OpenUSD Learning Portal</title>
+<!-- v6 group hub — how-to-use + skill outcomes. -->
+<link rel="stylesheet" href="../../assets/css/site.css">
+</head>
+<body>
+
+<header class="topbar">
+  <a class="brand" href="../../index.html"><span class="brand-mark"></span>OpenUSD Portal</a>
+  <nav class="topnav">
+    <a href="../../what-is-usd/index.html">What is USD?</a>
+    <a href="../../installation/index.html">Installation</a>
+    <a class="active" href="../../learning-path/index.html">Learning Path</a>
+    <a href="../../dcc-guides/index.html">DCC Guides</a>
+    <a href="../../reference/index.html">Reference</a>
+    <a href="../../all-topics.html">All Topics</a>
+  </nav>
+  <button class="theme-toggle" type="button" aria-label="Toggle theme">Light</button>
+</header>
+
+<div class="shell">
+
+  <aside class="sidebar" aria-label="Section navigation">
+    <a class="sec" href="index.html">Robotics &amp; Isaac Sim</a>
+    <nav>
+      <a href="isaac-sim-overview.html">Isaac Sim Overview</a>
+      <a href="robot-asset-structure.html">Structuring a Robot Asset</a>
+      <a href="urdf-mjcf-ur10e.html">Importing from URDF &amp; MJCF</a>
+      <a href="physics-schemas.html">Physics Schemas</a>
+      <a href="robot-variants.html">Robot Variants &amp; Asset Optimization</a>
+      <a href="training-scene-ik.html">A Training Scene with IK</a>
+      <a href="replicator.html">Synthetic Data with Replicator</a>
+      <a href="multi-robot-nav2.html">Multi-Robot Navigation &amp; Simulation Interfaces</a>
+      <a href="digital-twins-h1.html">Digital Twin: the H1 Humanoid</a>
+      <a href="grid-robot-intelligence.html">GRID: Robot Intelligence &amp; AI Models</a>
+    </nav>
+    <div class="div"></div>
+    <div class="label">All sections</div>
+    <nav class="jump">
+      <a href="../foundations/index.html">Foundations</a>
+      <a href="../first-hands-on/index.html">First Hands-On</a>
+      <a href="../composer/index.html">USD Composer</a>
+      <a href="../patterns/index.html">Intermediate Patterns</a>
+      <a href="../scripting/index.html">Scripting &amp; Automation</a>
+      <a href="../kit/index.html">Kit &amp; Extensions</a>
+      <a href="../omnigraph/index.html">OmniGraph</a>
+      <a class="active" href="index.html">Robotics &amp; Isaac Sim</a>
+      <a href="../production/index.html">Production &amp; Expert</a>
+    </nav>
+  </aside>
+
+  <main class="content">
+
+    <div class="breadcrumbs">
+      <a href="../../index.html">Home</a><span>/</span><a href="../index.html">Learning Path</a><span>/</span><span>Robotics &amp; Isaac Sim</span>
+    </div>
+
+    <header class="lesson-head">
+      <p class="eyebrow">Section 8 of 9 · advanced</p>
+      <h1>Robotics &amp; Isaac Sim</h1>
+      <p class="dek">Bring it together in Isaac Sim. Import robots from URDF, apply physics schemas, generate synthetic data with Replicator, and stand up a navigation stack and a digital twin.</p>
+    </header>
+
+    <div class="callout">
+      <p class="h">How to use this section</p>
+      <p>The capstone: USD, Kit, and OmniGraph aimed at physical AI. Grounded in NVIDIA's robotics learning path. Get one robot moving end-to-end before adding complexity.</p>
+    </div>
+
+    <div class="takeaways">
+      <span class="label">After this section you can</span>
+      <ul>
+        <li>Import and structure a robot asset</li>
+        <li>Apply physics schemas and joints correctly</li>
+        <li>Generate synthetic data and run navigation</li>
+      </ul>
+    </div>
+
+    <div class="grid cols-2" style="margin-top:var(--s7)">
+      <a class="card" href="isaac-sim-overview.html"><span class="idx">01</span><span class="t">Isaac Sim Overview</span><span class="d">What Isaac Sim is and how it builds on everything so far.</span><span class="meta"><span class="badge">advanced</span> · concept</span></a>
+      <a class="card" href="robot-asset-structure.html"><span class="idx">02</span><span class="t">Structuring a Robot Asset</span><span class="d">Links, joints, and modular structure — with the URDF↔USD mapping from NVIDIA's course.</span><span class="meta"><span class="badge">advanced</span> · practice</span></a>
+      <a class="card" href="urdf-mjcf-ur10e.html"><span class="idx">03</span><span class="t">Importing from URDF &amp; MJCF</span><span class="d">The exact UR10e ROS/URDF import lab — clone, build, enable, publish, import.</span><span class="meta"><span class="badge">advanced</span> · practice</span></a>
+      <a class="card" href="physics-schemas.html"><span class="idx">04</span><span class="t">Physics Schemas</span><span class="d">The UsdPhysics schemas that make geometry move, collide, and articulate — with code.</span><span class="meta"><span class="badge">advanced</span> · concept</span></a>
+      <a class="card" href="robot-variants.html"><span class="idx">05</span><span class="t">Robot Variants &amp; Asset Optimization</span><span class="d">The 2F-140 gripper variant + the source mesh-merging / instanceable optimization lab.</span><span class="meta"><span class="badge">advanced</span> · practice</span></a>
+      <a class="card" href="training-scene-ik.html"><span class="idx">06</span><span class="t">A Training Scene with IK</span><span class="d">Assemble a manipulation scene and drive the arm with the Follow Target IK example.</span><span class="meta"><span class="badge">advanced</span> · practice</span></a>
+      <a class="card" href="replicator.html"><span class="idx">07</span><span class="t">Synthetic Data with Replicator</span><span class="d">A full Replicator workflow: randomize a scene and write a labeled dataset.</span><span class="meta"><span class="badge">advanced</span> · practice</span></a>
+      <a class="card" href="multi-robot-nav2.html"><span class="idx">08</span><span class="t">Multi-Robot Navigation &amp; Simulation Interfaces</span><span class="d">Nova Carter ROS graphs, automatic namespacing, Nav2, and the ROS 2 Simulation Interfaces.</span><span class="meta"><span class="badge">advanced</span> · practice</span></a>
+      <a class="card" href="digital-twins-h1.html"><span class="idx">09</span><span class="t">Digital Twin: the H1 Humanoid</span><span class="d">The H1 SIL lab: config, IMU Action Graph, joint-state pub/sub, clock, locomotion + teleop.</span><span class="meta"><span class="badge">advanced</span> · concept</span></a>
+      <a class="card" href="grid-robot-intelligence.html"><span class="idx">10</span><span class="t">GRID: Robot Intelligence &amp; AI Models</span><span class="d">The web-based GRID platform — sessions, AI models (MoonDream, OneFormer, Metric3D, OWLv2), and sim-to-real.</span><span class="meta"><span class="badge">advanced</span> · concept</span></a>
+    </div>
+
+    <nav class="prevnext">
+      <a class="prev" href="../index.html"><span class="dir">← Up</span><span>All sections</span></a>
+      <a class="next" href="isaac-sim-overview.html"><span class="dir">Start →</span><span>Isaac Sim Overview</span></a>
+    </nav>
+
+  </main>
+</div>
+
+<footer class="footer">Built from curated NVIDIA OpenUSD, USD Composer, and robotics learning content. Static files, no build step.</footer>
+<script src="../../assets/js/site.js"></script>
+</body>
+</html>

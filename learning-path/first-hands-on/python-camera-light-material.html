@@ -1,0 +1,152 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Adding a Camera, Light &amp; Material | OpenUSD Learning Portal</title>
+<!-- v13 lesson — sticky right rail (visual summary + on-page + takeaways), wide layout. -->
+<link rel="stylesheet" href="../../assets/css/site.css">
+</head>
+<body>
+
+<header class="topbar">
+  <a class="brand" href="../../index.html"><span class="brand-mark"></span>OpenUSD Portal</a>
+  <nav class="topnav">
+    <a href="../../what-is-usd/index.html">What is USD?</a>
+    <a href="../../installation/index.html">Installation</a>
+    <a class="active" href="../../learning-path/index.html">Learning Path</a>
+    <a href="../../dcc-guides/index.html">DCC Guides</a>
+    <a href="../../reference/index.html">Reference</a>
+    <a href="../../all-topics.html">All Topics</a>
+  </nav>
+  <button class="theme-toggle" type="button" aria-label="Toggle theme">Light</button>
+</header>
+
+<div class="shell">
+
+  <aside class="sidebar" aria-label="Section navigation">
+    <a class="sec" href="index.html">First Hands-On</a>
+    <nav>
+      <a href="installing-usd-core.html">Installing usd-core</a>
+      <a href="usda-by-hand.html">Writing USD by Hand</a>
+      <a href="python-first-stage.html">Your First Stage in Python</a>
+      <a class="active" href="python-camera-light-material.html">Adding a Camera, Light &amp; Material</a>
+      <a href="python-traverse-stage.html">Traversing a Stage</a>
+      <a href="usdview-stage-tree.html">Reading a Scene in usdview</a>
+      <a href="usdview-composition-panels.html">Seeing Composition in usdview</a>
+    </nav>
+    <div class="div"></div>
+    <div class="label">All sections</div>
+    <nav class="jump">
+      <a href="../foundations/index.html">Foundations</a>
+      <a class="active" href="index.html">First Hands-On</a>
+      <a href="../composer/index.html">USD Composer</a>
+      <a href="../patterns/index.html">Intermediate Patterns</a>
+      <a href="../scripting/index.html">Scripting &amp; Automation</a>
+      <a href="../kit/index.html">Kit &amp; Extensions</a>
+      <a href="../omnigraph/index.html">OmniGraph</a>
+      <a href="../robotics/index.html">Robotics &amp; Isaac Sim</a>
+      <a href="../production/index.html">Production &amp; Expert</a>
+    </nav>
+  </aside>
+
+  <main class="content">
+
+    <div class="breadcrumbs">
+      <a href="../../index.html">Home</a><span>/</span><a href="../index.html">Learning Path</a><span>/</span><a href="index.html">First Hands-On</a><span>/</span><span>Adding a Camera, Light &amp; Material</span>
+    </div>
+
+    <header class="lesson-head">
+      <p class="eyebrow">First Hands-On · 4 of 7</p>
+      <h1>Adding a Camera, Light &amp; Material</h1>
+      <div class="badge-row"><span class="badge beginner">beginner</span><span class="badge">practice</span></div>
+    </header>
+
+    <div class="learn-grid">
+      <div class="learn-box">
+        <h2>What you'll learn</h2>
+        <ul>
+          <li>How to add a camera and a light</li>
+          <li>How to bind a simple material</li>
+          <li>Why these three make a scene renderable</li>
+        </ul>
+      </div>
+      <div class="learn-box">
+        <h2>Prerequisites</h2>
+        <ul>
+          <li><a href="python-first-stage.html">Your First Stage in Python</a></li>
+        </ul>
+      </div>
+    </div>
+
+    <p class="lede">A sphere alone renders as a grey blob. A camera, a light, and a material turn it into an actual picture — and each is just another typed prim.</p>
+
+    <div class="lesson-cols">
+      <div class="lesson-main prose">
+
+      <h2 id="camera">A camera and a light</h2>
+
+      <p>A camera defines the viewpoint; a light makes surfaces visible. Both are prims you <code>Define</code> like any other.</p>
+
+      <div class="code">
+        <div class="bar"><span>python</span><button class="copy" type="button">Copy</button></div>
+<pre><span class='tok-kw'>from</span> pxr <span class='tok-kw'>import</span> UsdGeom, UsdLux
+UsdGeom.Camera.Define(stage, <span class='tok-str'>"/World/Cam"</span>)
+UsdLux.DistantLight.Define(stage, <span class='tok-str'>"/World/Sun"</span>)</pre>
+      </div>
+
+      <h2 id="material">A material</h2>
+
+      <p>Materials live in the <code>UsdShade</code> module. You create a material prim, then bind it to the geometry that should use it.</p>
+
+      <p>Binding is a relationship from the mesh to the material, so one material can be shared by many prims.</p>
+
+      <div class="keyidea">
+        <span class="k">Key idea</span>
+        <p>Geometry, shading, cameras, and lights are all just prims with different schemas. The model never changes.</p>
+      </div>
+
+      <h2 id="render">Now it renders</h2>
+
+      <p>With a viewpoint, illumination, and a surface response, the scene has everything a renderer needs.</p>
+
+      <div class="callout good">
+        <p class="h">Good habit</p>
+        <p>Group lights and cameras under clear parent prims (e.g. <code>/World/Lights</code>) so big scenes stay navigable.</p>
+      </div>
+
+      </div>
+
+      <aside class="lesson-rail" aria-label="Lesson summary">
+        <nav class="rail-nav" aria-label="On this page">
+          <span class="label">On this page</span>
+          <ol>
+          <li><a href="#camera">A camera and a light</a></li>
+          <li><a href="#material">A material</a></li>
+          <li><a href="#render">Now it renders</a></li>
+          </ol>
+        </nav>
+        <div class="rail-take">
+          <span class="label">Takeaways</span>
+          <ul>
+          <li>Cameras and lights are prims from UsdGeom and UsdLux.</li>
+          <li>Materials live in UsdShade and bind to geometry by relationship.</li>
+          <li>Everything in a scene is a prim with a schema — the model is uniform.</li>
+          </ul>
+        </div>
+      </aside>
+
+    </div>
+
+    <nav class="prevnext">
+      <a class="prev" href="python-first-stage.html"><span class="dir">← Previous</span><span>Your First Stage in Python</span></a>
+      <a class="next" href="python-traverse-stage.html"><span class="dir">Next →</span><span>Traversing a Stage</span></a>
+    </nav>
+
+  </main>
+</div>
+
+<footer class="footer">Built from curated NVIDIA OpenUSD, USD Composer, and robotics learning content. Static files, no build step.</footer>
+<script src="../../assets/js/site.js"></script>
+</body>
+</html>

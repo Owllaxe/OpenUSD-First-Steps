@@ -1,0 +1,159 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>A Training Scene with IK | OpenUSD Learning Portal</title>
+<!-- v13 lesson — sticky right rail (visual summary + on-page + takeaways), wide layout. -->
+<link rel="stylesheet" href="../../assets/css/site.css">
+</head>
+<body>
+
+<header class="topbar">
+  <a class="brand" href="../../index.html"><span class="brand-mark"></span>OpenUSD Portal</a>
+  <nav class="topnav">
+    <a href="../../what-is-usd/index.html">What is USD?</a>
+    <a href="../../installation/index.html">Installation</a>
+    <a class="active" href="../../learning-path/index.html">Learning Path</a>
+    <a href="../../dcc-guides/index.html">DCC Guides</a>
+    <a href="../../reference/index.html">Reference</a>
+    <a href="../../all-topics.html">All Topics</a>
+  </nav>
+  <button class="theme-toggle" type="button" aria-label="Toggle theme">Light</button>
+</header>
+
+<div class="shell">
+
+  <aside class="sidebar" aria-label="Section navigation">
+    <a class="sec" href="index.html">Robotics &amp; Isaac Sim</a>
+    <nav>
+      <a href="isaac-sim-overview.html">Isaac Sim Overview</a>
+      <a href="robot-asset-structure.html">Structuring a Robot Asset</a>
+      <a href="urdf-mjcf-ur10e.html">Importing from URDF &amp; MJCF</a>
+      <a href="physics-schemas.html">Physics Schemas</a>
+      <a href="robot-variants.html">Robot Variants &amp; Asset Optimization</a>
+      <a class="active" href="training-scene-ik.html">A Training Scene with IK</a>
+      <a href="replicator.html">Synthetic Data with Replicator</a>
+      <a href="multi-robot-nav2.html">Multi-Robot Navigation &amp; Simulation Interfaces</a>
+      <a href="digital-twins-h1.html">Digital Twin: the H1 Humanoid</a>
+      <a href="grid-robot-intelligence.html">GRID: Robot Intelligence &amp; AI Models</a>
+    </nav>
+    <div class="div"></div>
+    <div class="label">All sections</div>
+    <nav class="jump">
+      <a href="../foundations/index.html">Foundations</a>
+      <a href="../first-hands-on/index.html">First Hands-On</a>
+      <a href="../composer/index.html">USD Composer</a>
+      <a href="../patterns/index.html">Intermediate Patterns</a>
+      <a href="../scripting/index.html">Scripting &amp; Automation</a>
+      <a href="../kit/index.html">Kit &amp; Extensions</a>
+      <a href="../omnigraph/index.html">OmniGraph</a>
+      <a class="active" href="index.html">Robotics &amp; Isaac Sim</a>
+      <a href="../production/index.html">Production &amp; Expert</a>
+    </nav>
+  </aside>
+
+  <main class="content">
+
+    <div class="breadcrumbs">
+      <a href="../../index.html">Home</a><span>/</span><a href="../index.html">Learning Path</a><span>/</span><a href="index.html">Robotics &amp; Isaac Sim</a><span>/</span><span>A Training Scene with IK</span>
+    </div>
+
+    <header class="lesson-head">
+      <p class="eyebrow">Robotics &amp; Isaac Sim · 6 of 10</p>
+      <h1>A Training Scene with IK</h1>
+      <div class="badge-row"><span class="badge">advanced</span><span class="badge">practice</span></div>
+    </header>
+
+    <div class="learn-grid">
+      <div class="learn-box">
+        <h2>What you'll learn</h2>
+        <ul>
+          <li>How to assemble a robot training scene step by step</li>
+          <li>What inverse kinematics solves</li>
+          <li>How the Follow Target IK example works</li>
+        </ul>
+      </div>
+      <div class="learn-box">
+        <h2>Prerequisites</h2>
+        <ul>
+          <li><a href="robot-variants.html">Robot Variants &amp; Asset Optimization</a></li>
+        </ul>
+      </div>
+    </div>
+
+    <p class="lede">To reach a target, an arm needs joint angles — and you usually know the target, not the angles. Inverse kinematics fills that gap. The course assembles a manipulation scene, then drives the arm with a Follow Target IK example.</p>
+
+    <div class="lesson-cols">
+      <div class="lesson-main prose">
+
+      <h2 id="ik">What IK solves</h2>
+
+      <p>Forward kinematics gives an end-effector position from joint angles. <strong>Inverse</strong> kinematics goes the other way: given a target pose, find joint angles that reach it — letting you command "put the gripper here."</p>
+
+      <h2 id="assemble">Assemble the training scene</h2>
+
+      <div class="workflow-strip"><div class="workflow-step"><span class="num">1</span><div class="h">New stage</div><p>Create a new stage</p></div><div class="workflow-step"><span class="num">2</span><div class="h">Add Sortbot</div><p>Add the Sortbot to the stage</p></div><div class="workflow-step"><span class="num">3</span><div class="h">Add UR10e</div><p>Add the UR10e and inspect physics / control it</p></div><div class="workflow-step"><span class="num">4</span><div class="h">Add Toolbox</div><p>Add the Toolbox to the stage</p></div></div>
+
+      <details class="adv"><summary>Assembly + IK lab (source)<span class="tag">full example</span></summary><div class="adv-body">      <ol>
+        <li>Create the new stage.</li>
+        <li>Add the <strong>Sortbot</strong> to the stage.</li>
+        <li>Add the <strong>UR10e</strong>; inspect its physics and control the robot to confirm it moves.</li>
+        <li>Add the <strong>Toolbox</strong> to the stage.</li>
+        <li>Launch the <strong>Follow Target</strong> example to drive the arm to a moving target via the IK solver.</li>
+        <li>Try the course's <em>Challenge</em> to extend the behavior.</li>
+      </ol>
+
+      <p>With IK driving the arm to sampled targets you can generate many reach-and-grasp episodes — the raw material for learning or evaluating a policy.</p></div></details>
+
+      <h2 id="good">Make it generalize</h2>
+
+      <div class="callout good">
+        <p class="h">Good habit</p>
+        <p>Randomize target positions and object poses each episode — variation in the scene is what makes a trained policy generalize to the real world.</p>
+      </div>
+
+      <h2 id="further">Further reading</h2>
+
+      <ul>
+        <li><a href="replicator.html">Synthetic Data with Replicator</a></li>
+        <li><a href="digital-twins-h1.html">Digital Twins</a> — the H1 humanoid lab</li>
+      </ul>
+
+      </div>
+
+      <aside class="lesson-rail" aria-label="Lesson summary">
+        <nav class="rail-nav" aria-label="On this page">
+          <span class="label">On this page</span>
+          <ol>
+          <li><a href="#ik">What IK solves</a></li>
+          <li><a href="#assemble">Assemble the training scene</a></li>
+          <li><a href="#good">Make it generalize</a></li>
+          <li><a href="#further">Further reading</a></li>
+          </ol>
+        </nav>
+        <figure class="diagram rail-fig"><img src="../../assets/diagrams/robot.svg" alt="Manipulation scene"><figcaption>An arm reaches targets via inverse kinematics.</figcaption></figure>
+        <div class="rail-take">
+          <span class="label">Takeaways</span>
+          <ul>
+          <li>IK finds joint angles that reach a target end-effector pose.</li>
+          <li>Assembly lab: new stage → Sortbot → UR10e (inspect/control) → Toolbox → Follow Target IK.</li>
+          <li>Randomize targets and poses so trained policies generalize.</li>
+          </ul>
+        </div>
+      </aside>
+
+    </div>
+
+    <nav class="prevnext">
+      <a class="prev" href="robot-variants.html"><span class="dir">← Previous</span><span>Robot Variants &amp; Asset Optimization</span></a>
+      <a class="next" href="replicator.html"><span class="dir">Next →</span><span>Synthetic Data with Replicator</span></a>
+    </nav>
+
+  </main>
+</div>
+
+<footer class="footer">Built from curated NVIDIA OpenUSD, USD Composer, and robotics learning content. Static files, no build step.</footer>
+<script src="../../assets/js/site.js"></script>
+</body>
+</html>

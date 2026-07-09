@@ -1,0 +1,177 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Reading a Scene in usdview | OpenUSD Learning Portal</title>
+<!-- v13 lesson — sticky right rail (visual summary + on-page + takeaways), wide layout. -->
+<link rel="stylesheet" href="../../assets/css/site.css">
+</head>
+<body>
+
+<header class="topbar">
+  <a class="brand" href="../../index.html"><span class="brand-mark"></span>OpenUSD Portal</a>
+  <nav class="topnav">
+    <a href="../../what-is-usd/index.html">What is USD?</a>
+    <a href="../../installation/index.html">Installation</a>
+    <a class="active" href="../../learning-path/index.html">Learning Path</a>
+    <a href="../../dcc-guides/index.html">DCC Guides</a>
+    <a href="../../reference/index.html">Reference</a>
+    <a href="../../all-topics.html">All Topics</a>
+  </nav>
+  <button class="theme-toggle" type="button" aria-label="Toggle theme">Light</button>
+</header>
+
+<div class="shell">
+
+  <aside class="sidebar" aria-label="Section navigation">
+    <a class="sec" href="index.html">First Hands-On</a>
+    <nav>
+      <a href="installing-usd-core.html">Installing usd-core</a>
+      <a href="usda-by-hand.html">Writing USD by Hand</a>
+      <a href="python-first-stage.html">Your First Stage in Python</a>
+      <a href="python-camera-light-material.html">Adding a Camera, Light &amp; Material</a>
+      <a href="python-traverse-stage.html">Traversing a Stage</a>
+      <a class="active" href="usdview-stage-tree.html">Reading a Scene in usdview</a>
+      <a href="usdview-composition-panels.html">Seeing Composition in usdview</a>
+    </nav>
+    <div class="div"></div>
+    <div class="label">All sections</div>
+    <nav class="jump">
+      <a href="../foundations/index.html">Foundations</a>
+      <a class="active" href="index.html">First Hands-On</a>
+      <a href="../composer/index.html">USD Composer</a>
+      <a href="../patterns/index.html">Intermediate Patterns</a>
+      <a href="../scripting/index.html">Scripting &amp; Automation</a>
+      <a href="../kit/index.html">Kit &amp; Extensions</a>
+      <a href="../omnigraph/index.html">OmniGraph</a>
+      <a href="../robotics/index.html">Robotics &amp; Isaac Sim</a>
+      <a href="../production/index.html">Production &amp; Expert</a>
+    </nav>
+  </aside>
+
+  <main class="content">
+
+    <div class="breadcrumbs">
+      <a href="../../index.html">Home</a><span>/</span><a href="../index.html">Learning Path</a><span>/</span><a href="index.html">First Hands-On</a><span>/</span><span>Reading a Scene in usdview</span>
+    </div>
+
+    <header class="lesson-head">
+      <p class="eyebrow">First Hands-On · 6 of 7</p>
+      <h1>Reading a Scene in usdview</h1>
+      <div class="badge-row"><span class="badge beginner">beginner</span><span class="badge">practice</span></div>
+    </header>
+
+    <div class="learn-grid">
+      <div class="learn-box">
+        <h2>What you'll learn</h2>
+        <ul>
+          <li>How to navigate the Tree View and Properties Panel</li>
+          <li>What the Property Legend and right-click menu offer</li>
+          <li>Viewport controls and the timeline</li>
+        </ul>
+      </div>
+      <div class="learn-box">
+        <h2>Prerequisites</h2>
+        <ul>
+          <li><a href="python-traverse-stage.html">Traversing a Stage</a></li>
+        </ul>
+      </div>
+    </div>
+
+    <p class="lede">usdview is your microscope on a stage. The Tree View shows the hierarchy; the Properties Panel shows a selected prim's data; the Hydra viewport renders it; and the timeline scrubs animation.</p>
+
+    <div class="lesson-cols">
+      <div class="lesson-main prose">
+
+      <h2 id="tree">The Tree View</h2>
+
+      <p>The Tree View shows a hierarchical view of the prims on the stage; click a row to select a prim. Columns are <strong>Prim Name</strong>, <strong>Type</strong>, and <strong>Vis</strong> (click to toggle visibility). A Prim Legend decodes the font colors; a search field finds prims by name.</p>
+
+      <h2 id="explore-tree">Explore the tree</h2>
+
+      <div class="widget"><p class="wlabel">Interactive · prim tree</p><div class="ptree"><div class="ptree-nodes"><button class="pnode" type="button" data-path="/World" data-type="Xform" data-props="Type: Attribute / Relationship / Computed">/World</button><button class="pnode" type="button" data-path="/World/Ball" data-type="Sphere" data-props="double radius = 2|visibility = inherited">/World/Ball</button><button class="pnode" type="button" data-path="/World/Cam" data-type="Camera" data-props="focalLength|clippingRange">/World/Cam</button></div><div class="ptree-props"></div></div><p class="whint">Click a prim to see what the Properties Panel would show.</p></div>
+
+      <h2 id="props">The Properties Panel &amp; Property Legend</h2>
+
+      <p>Selecting a prim fills the <strong>Properties Panel</strong>, which lists its properties and values. Each row's <strong>Type</strong> says whether the property is an <strong>Attribute</strong>, a <strong>Relationship</strong>, or a <strong>Computed Value</strong>.</p>
+
+      <details class="adv"><summary>Properties Panel, Legend &amp; Right Click (source)<span class="tag">reference</span></summary><div class="adv-body">      <table>
+        <thead><tr><th>Column / control</th><th>Meaning</th></tr></thead>
+        <tbody>
+          <tr><td>Type</td><td>Attribute, Relationship, or Computed Value</td></tr>
+          <tr><td>Property Name</td><td>The property's name</td></tr>
+          <tr><td>Value</td><td>The current value</td></tr>
+          <tr><td>Property Legend button</td><td>Opens the Property Legend (decodes color/state)</td></tr>
+          <tr><td>Property Search</td><td>Find a property by name (Enter for next)</td></tr>
+        </tbody>
+      </table>
+
+      <p>The <strong>Property Legend</strong> explains the colour coding of property values (e.g. authored vs. default vs. interpolated). The <strong>right-click menu</strong> on a prim or property gives quick actions — copy path/name, jump to definition, and more.</p></div></details>
+
+      <h2 id="viewport">The Hydra viewport</h2>
+
+      <p>The <strong>Hydra Viewport</strong> shows a 3D render of the stage; usdview can load different Hydra renderers. The selected prim is highlighted yellow with a bounding-box wireframe.</p>
+
+      <details class="adv"><summary>Viewport menus (source)<span class="tag">reference</span></summary><div class="adv-body">      <ul>
+        <li><strong>Renderer</strong> menu — switch Hydra render delegates.</li>
+        <li><strong>Display</strong> menu — toggle what's drawn (guides, normals, etc.).</li>
+        <li><strong>Select</strong> menu — selection behavior.</li>
+        <li><strong>Camera</strong> and <strong>Lights</strong> menus — choose camera and default lighting.</li>
+        <li>A heads-up display shows frame/scrub state.</li>
+      </ul></div></details>
+
+      <h2 id="timeline">The timeline</h2>
+
+      <p>The <strong>timeline</strong> scrubs through animation: drag the playhead or use the heads-up marker to move through frames. Remember property values are resolved <em>at the current frame</em> — a value can change as you scrub.</p>
+
+      <details class="adv" id="mistakes"><summary>Common failure modes<span class="tag">advanced</span></summary><div class="adv-body">      <div class="callout warn">
+        <p class="h">Watch out for</p>
+        <p>Assuming a prim is missing when the Show menu hides its type or it's deactivated; reading a truncated value instead of opening the full one; and forgetting values are frame-dependent on the timeline.</p>
+      </div></div></details>
+
+      <h2 id="further">Further reading</h2>
+
+      <ul>
+        <li><a href="usdview-composition-panels.html">Seeing Composition in usdview</a></li>
+        <li><a href="../../reference/tools.html">Command-line tools</a></li>
+      </ul>
+
+      </div>
+
+      <aside class="lesson-rail" aria-label="Lesson summary">
+        <nav class="rail-nav" aria-label="On this page">
+          <span class="label">On this page</span>
+          <ol>
+          <li><a href="#tree">The Tree View</a></li>
+          <li><a href="#explore-tree">Explore the tree</a></li>
+          <li><a href="#props">The Properties Panel &amp; Property Legend</a></li>
+          <li><a href="#viewport">The Hydra viewport</a></li>
+          <li><a href="#timeline">The timeline</a></li>
+          <li><a href="#further">Further reading</a></li>
+          </ol>
+        </nav>
+        <div class="rail-take">
+          <span class="label">Takeaways</span>
+          <ul>
+          <li>Tree View columns are Name/Type/Vis; the Properties Panel shows Attribute/Relationship/Computed values.</li>
+          <li>The Property Legend decodes value colors; the right-click menu gives quick actions.</li>
+          <li>The Hydra viewport has Renderer/Display/Select/Camera/Lights menus; the timeline scrubs frame-dependent values.</li>
+          </ul>
+        </div>
+      </aside>
+
+    </div>
+
+    <nav class="prevnext">
+      <a class="prev" href="python-traverse-stage.html"><span class="dir">← Previous</span><span>Traversing a Stage</span></a>
+      <a class="next" href="usdview-composition-panels.html"><span class="dir">Next →</span><span>Seeing Composition in usdview</span></a>
+    </nav>
+
+  </main>
+</div>
+
+<footer class="footer">Built from curated NVIDIA OpenUSD, USD Composer, and robotics learning content. Static files, no build step.</footer>
+<script src="../../assets/js/site.js"></script>
+</body>
+</html>

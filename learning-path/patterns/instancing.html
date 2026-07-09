@@ -1,0 +1,165 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Instancing | OpenUSD Learning Portal</title>
+<!-- v13 lesson — sticky right rail (visual summary + on-page + takeaways), wide layout. -->
+<link rel="stylesheet" href="../../assets/css/site.css">
+</head>
+<body>
+
+<header class="topbar">
+  <a class="brand" href="../../index.html"><span class="brand-mark"></span>OpenUSD Portal</a>
+  <nav class="topnav">
+    <a href="../../what-is-usd/index.html">What is USD?</a>
+    <a href="../../installation/index.html">Installation</a>
+    <a class="active" href="../../learning-path/index.html">Learning Path</a>
+    <a href="../../dcc-guides/index.html">DCC Guides</a>
+    <a href="../../reference/index.html">Reference</a>
+    <a href="../../all-topics.html">All Topics</a>
+  </nav>
+  <button class="theme-toggle" type="button" aria-label="Toggle theme">Light</button>
+</header>
+
+<div class="shell">
+
+  <aside class="sidebar" aria-label="Section navigation">
+    <a class="sec" href="index.html">Intermediate Patterns</a>
+    <nav>
+      <a href="references.html">References</a>
+      <a href="payloads.html">Payloads</a>
+      <a href="variants.html">Variants &amp; Variant Sets</a>
+      <a href="inherits-specializes.html">Inherits &amp; Specializes</a>
+      <a class="active" href="instancing.html">Instancing</a>
+      <a href="asset-structure.html">Structuring an Asset</a>
+      <a href="edit-target.html">Edit Targets</a>
+    </nav>
+    <div class="div"></div>
+    <div class="label">All sections</div>
+    <nav class="jump">
+      <a href="../foundations/index.html">Foundations</a>
+      <a href="../first-hands-on/index.html">First Hands-On</a>
+      <a href="../composer/index.html">USD Composer</a>
+      <a class="active" href="index.html">Intermediate Patterns</a>
+      <a href="../scripting/index.html">Scripting &amp; Automation</a>
+      <a href="../kit/index.html">Kit &amp; Extensions</a>
+      <a href="../omnigraph/index.html">OmniGraph</a>
+      <a href="../robotics/index.html">Robotics &amp; Isaac Sim</a>
+      <a href="../production/index.html">Production &amp; Expert</a>
+    </nav>
+  </aside>
+
+  <main class="content">
+
+    <div class="breadcrumbs">
+      <a href="../../index.html">Home</a><span>/</span><a href="../index.html">Learning Path</a><span>/</span><a href="index.html">Intermediate Patterns</a><span>/</span><span>Instancing</span>
+    </div>
+
+    <header class="lesson-head">
+      <p class="eyebrow">Intermediate Patterns · 5 of 7</p>
+      <h1>Instancing</h1>
+      <div class="badge-row"><span class="badge">intermediate</span><span class="badge">concept</span></div>
+    </header>
+
+    <div class="learn-grid">
+      <div class="learn-box">
+        <h2>What you'll learn</h2>
+        <ul>
+          <li>How instancing shares a prototype</li>
+          <li>Instanceable arcs, editing instances, and de-instancing</li>
+          <li>When to use native instancing vs. PointInstancer</li>
+        </ul>
+      </div>
+      <div class="learn-box">
+        <h2>Prerequisites</h2>
+        <ul>
+          <li><a href="inherits-specializes.html">Inherits &amp; Specializes</a></li>
+        </ul>
+      </div>
+    </div>
+
+    <p class="lede">Instancing lets a scene have ten thousand chairs while storing the geometry once. USD shares a single <strong>prototype</strong> across instances — the key to crowds, cities, and warehouses.</p>
+
+    <div class="lesson-cols">
+      <div class="lesson-main prose">
+
+      <h2 id="idea">Share the prototype</h2>
+
+      <p>Mark referenced prims <code>instanceable</code> and USD shares one underlying <strong>prototype</strong> across all of them. Each instance keeps only its own transform, so memory and render cost drop dramatically.</p>
+
+      <h2 id="scenario">A real scenario</h2>
+
+      <div class="scenario"><span class="smark">Scenario</span><div class="sbody"><p class="sh">A huge city stays openable</p><p>Ten thousand chairs reference one prototype. USD stores the geometry <strong>once</strong>; each instance keeps only its transform. The city opens because there's one mesh in memory, not ten thousand.</p></div></div>
+
+      <h2 id="arcs">Instanceable arcs — internal vs external</h2>
+
+      <div class="compare-grid"><div class="compare-card is-pri"><span class="tag">external</span><p class="h">Instanceable external arcs</p><ul><li>The instanceable prim references an external asset</li><li>The common case: an asset reused many times</li><li>Prototype is built from the referenced file</li></ul></div><div class="compare-card"><span class="tag">internal</span><p class="h">Instanceable internal arcs</p><ul><li>The arc points elsewhere within the same stage</li><li>Reuse internal structure without an external file</li><li>Same prototype-sharing mechanics</li></ul></div></div>
+
+      <h2 id="edit">Editing, refining, de-instancing</h2>
+
+      <details class="adv"><summary>Working with instances (source)<span class="tag">advanced</span></summary><div class="adv-body">      <ul>
+        <li><strong>Editing instances</strong>: you can't edit a single instance inside a shared prototype — edits to the prototype affect all instances.</li>
+        <li><strong>Creating new prototypes</strong>: vary the composition (e.g. a different variant) and USD forms a new prototype shared by that subset.</li>
+        <li><strong>Refining instances</strong> &amp; <strong>explicit refinement namespaces</strong>: add per-instance detail in designated namespaces that don't break instancing.</li>
+        <li><strong>De-instancing</strong>: turn an instance back into a unique, fully-editable prim when you genuinely need to edit just that one.</li>
+        <li><strong>Instancing statistics</strong>: inspect how many prototypes/instances a stage has to confirm sharing is working.</li>
+      </ul></div></details>
+
+      <h2 id="pointinstancer">PointInstancer &amp; nested instancing</h2>
+
+      <p>Native instancing shares whole prims. A <strong>PointInstancer</strong> instead places many copies of prototypes at arrays of positions/orientations/scales — ideal for scattering (foliage, bolts, crowds) where you want one prim driving thousands of placements.</p>
+
+      <div class="compare-grid"><div class="compare-card"><span class="tag">native</span><p class="h">Native instancing</p><ul><li>Mark prims instanceable</li><li>One prototype per shared composition</li><li>Good for repeated assets in a hierarchy</li></ul></div><div class="compare-card is-pri"><span class="tag">pointinst</span><p class="h">PointInstancer</p><ul><li>Arrays of transforms place prototypes</li><li>Best for scattering huge counts</li><li>Supports nested instancing</li></ul></div></div>
+
+      <details class="adv" id="mistakes"><summary>Common failure modes<span class="tag">advanced</span></summary><div class="adv-body">      <div class="callout warn">
+        <p class="h">Watch out for</p>
+        <p>Trying to edit one instance directly (you can't — de-instance or refine instead); leaving prims non-instanceable that should share a prototype; and using native instancing where a PointInstancer's transform arrays would scale far better.</p>
+      </div></div></details>
+
+      <h2 id="further">Further reading</h2>
+
+      <ul>
+        <li><a href="references.html">References</a> — the arc instances share</li>
+        <li><a href="../production/large-scene-optimization.html">Optimizing Large Scenes</a></li>
+      </ul>
+
+      </div>
+
+      <aside class="lesson-rail" aria-label="Lesson summary">
+        <nav class="rail-nav" aria-label="On this page">
+          <span class="label">On this page</span>
+          <ol>
+          <li><a href="#idea">Share the prototype</a></li>
+          <li><a href="#scenario">A real scenario</a></li>
+          <li><a href="#arcs">Instanceable arcs — internal vs external</a></li>
+          <li><a href="#edit">Editing, refining, de-instancing</a></li>
+          <li><a href="#pointinstancer">PointInstancer &amp; nested instancing</a></li>
+          <li><a href="#further">Further reading</a></li>
+          </ol>
+        </nav>
+        <figure class="diagram rail-fig"><img src="../../assets/diagrams/instancing.svg" alt="Many instances share one prototype"><figcaption>Instances share a single prototype; only their transforms differ.</figcaption></figure>
+        <div class="rail-take">
+          <span class="label">Takeaways</span>
+          <ul>
+          <li>Instancing shares one prototype across many instances; only transforms differ.</li>
+          <li>Instanceable arcs can be external or internal; refine in explicit namespaces, de-instance to edit one.</li>
+          <li>PointInstancer scatters prototypes via transform arrays and supports nested instancing.</li>
+          </ul>
+        </div>
+      </aside>
+
+    </div>
+
+    <nav class="prevnext">
+      <a class="prev" href="inherits-specializes.html"><span class="dir">← Previous</span><span>Inherits &amp; Specializes</span></a>
+      <a class="next" href="asset-structure.html"><span class="dir">Next →</span><span>Structuring an Asset</span></a>
+    </nav>
+
+  </main>
+</div>
+
+<footer class="footer">Built from curated NVIDIA OpenUSD, USD Composer, and robotics learning content. Static files, no build step.</footer>
+<script src="../../assets/js/site.js"></script>
+</body>
+</html>

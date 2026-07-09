@@ -1,0 +1,206 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Anatomy of an Extension | OpenUSD Learning Portal</title>
+<!-- v13 lesson — sticky right rail (visual summary + on-page + takeaways), wide layout. -->
+<link rel="stylesheet" href="../../assets/css/site.css">
+</head>
+<body>
+
+<header class="topbar">
+  <a class="brand" href="../../index.html"><span class="brand-mark"></span>OpenUSD Portal</a>
+  <nav class="topnav">
+    <a href="../../what-is-usd/index.html">What is USD?</a>
+    <a href="../../installation/index.html">Installation</a>
+    <a class="active" href="../../learning-path/index.html">Learning Path</a>
+    <a href="../../dcc-guides/index.html">DCC Guides</a>
+    <a href="../../reference/index.html">Reference</a>
+    <a href="../../all-topics.html">All Topics</a>
+  </nav>
+  <button class="theme-toggle" type="button" aria-label="Toggle theme">Light</button>
+</header>
+
+<div class="shell">
+
+  <aside class="sidebar" aria-label="Section navigation">
+    <a class="sec" href="index.html">Kit &amp; Extensions</a>
+    <nav>
+      <a href="kit-architecture.html">Kit Architecture</a>
+      <a class="active" href="extension-anatomy.html">Anatomy of an Extension</a>
+      <a href="ui-extension.html">Building a UI Extension</a>
+      <a href="menu-hotkeys.html">Menus &amp; Hotkeys</a>
+      <a href="extension-registry.html">The Extension Registry</a>
+      <a href="testing-extensions.html">Testing Extensions</a>
+      <a href="kit-app-template.html">The Kit App Template</a>
+    </nav>
+    <div class="div"></div>
+    <div class="label">All sections</div>
+    <nav class="jump">
+      <a href="../foundations/index.html">Foundations</a>
+      <a href="../first-hands-on/index.html">First Hands-On</a>
+      <a href="../composer/index.html">USD Composer</a>
+      <a href="../patterns/index.html">Intermediate Patterns</a>
+      <a href="../scripting/index.html">Scripting &amp; Automation</a>
+      <a class="active" href="index.html">Kit &amp; Extensions</a>
+      <a href="../omnigraph/index.html">OmniGraph</a>
+      <a href="../robotics/index.html">Robotics &amp; Isaac Sim</a>
+      <a href="../production/index.html">Production &amp; Expert</a>
+    </nav>
+  </aside>
+
+  <main class="content">
+
+    <div class="breadcrumbs">
+      <a href="../../index.html">Home</a><span>/</span><a href="../index.html">Learning Path</a><span>/</span><a href="index.html">Kit &amp; Extensions</a><span>/</span><span>Anatomy of an Extension</span>
+    </div>
+
+    <header class="lesson-head">
+      <p class="eyebrow">Kit &amp; Extensions · 2 of 7</p>
+      <h1>Anatomy of an Extension</h1>
+      <div class="badge-row"><span class="badge">advanced</span><span class="badge">practice</span></div>
+    </header>
+
+    <div class="learn-grid">
+      <div class="learn-box">
+        <h2>What you'll learn</h2>
+        <ul>
+          <li>The standard extension folder layout</li>
+          <li>Every field a minimal extension.toml needs</li>
+          <li>The on_startup / on_shutdown lifecycle and cleanup</li>
+        </ul>
+      </div>
+      <div class="learn-box">
+        <h2>Prerequisites</h2>
+        <ul>
+          <li><a href="kit-architecture.html">Kit Architecture</a></li>
+        </ul>
+      </div>
+    </div>
+
+    <p class="lede">A Kit extension is a small, structured folder. Once you've seen the real file tree and a complete <code>extension.toml</code>, every extension in Omniverse reads the same way.</p>
+
+    <div class="lesson-cols">
+      <div class="lesson-main prose">
+
+      <h2 id="tree">The file tree</h2>
+
+      <p>A typical extension looks like this. The <code>config/extension.toml</code> declares it; the Python package under it holds the code.</p>
+
+      <div class="code">
+        <div class="bar"><span>my.extension/</span><button class="copy" type="button">Copy</button></div>
+<pre>my.company.tool/
+├── config/
+│   └── extension.toml      <span class='tok-com'># metadata + deps</span>
+├── my/company/tool/
+│   ├── __init__.py         <span class='tok-com'># exports the extension class</span>
+│   └── extension.py        <span class='tok-com'># on_startup / on_shutdown</span>
+└── docs/
+    ├── README.md
+    └── CHANGELOG.md</pre>
+      </div>
+
+      <h2 id="toml">A complete extension.toml</h2>
+
+      <p>This is enough to load. <code>[package]</code> is metadata; <code>[dependencies]</code> lists other extensions Kit must load first; <code>[[python.module]]</code> points Kit at your code.</p>
+
+      <div class="code">
+        <div class="bar"><span>config/extension.toml</span><button class="copy" type="button">Copy</button></div>
+<pre><span class='tok-kw'>[package]</span>
+version = <span class='tok-str'>"1.0.0"</span>
+title = <span class='tok-str'>"Company Tool"</span>
+description = <span class='tok-str'>"Does a useful thing."</span>
+category = <span class='tok-str'>"Utility"</span>
+
+<span class='tok-kw'>[dependencies]</span>
+<span class='tok-str'>"omni.ui"</span> = {}
+<span class='tok-str'>"omni.usd"</span> = {}
+
+<span class='tok-kw'>[[python.module]]</span>
+name = <span class='tok-str'>"my.company.tool"</span></pre>
+      </div>
+
+      <h2 id="lifecycle">The lifecycle</h2>
+
+      <p>Your code lives in a class that subclasses <code>omni.ext.IExt</code>. Kit calls <code>on_startup</code> when the extension is enabled and <code>on_shutdown</code> when it's disabled or reloaded.</p>
+
+      <div class="code">
+        <div class="bar"><span>extension.py</span><button class="copy" type="button">Copy</button></div>
+<pre><span class='tok-kw'>import</span> omni.ext
+
+<span class='tok-kw'>class</span> ToolExtension(omni.ext.IExt):
+    <span class='tok-kw'>def</span> on_startup(self, ext_id):
+        <span class='tok-kw'>print</span>(<span class='tok-str'>"[tool] startup"</span>)
+        self._things = []        <span class='tok-com'># track what you create</span>
+
+    <span class='tok-kw'>def</span> on_shutdown(self):
+        <span class='tok-kw'>for</span> t <span class='tok-kw'>in</span> self._things:
+            t.destroy()           <span class='tok-com'># release everything</span>
+        self._things = []</pre>
+      </div>
+
+      <div class="keyidea">
+        <span class="k">Key idea</span>
+        <p>Kit hot-reloads extensions during development. Anything you create in <code>on_startup</code> must be released in <code>on_shutdown</code>, or reloads leak and go flaky.</p>
+      </div>
+
+      <details class="adv" id="mistakes"><summary>Common failure modes<span class="tag">advanced</span></summary><div class="adv-body">      <div class="callout warn">
+        <p class="h">Watch out for</p>
+        <p>Forgetting a dependency in the toml — your import works on your machine (the dep happens to be loaded) and fails for everyone else. And holding references to windows or subscriptions without destroying them on shutdown is the number-one cause of flaky reloads.</p>
+      </div></div></details>
+
+      <h2 id="checklist">Checklist</h2>
+
+      <ul>
+        <li><code>config/extension.toml</code> with package + dependencies + python.module</li>
+        <li>Extension class subclasses <code>omni.ext.IExt</code></li>
+        <li>Everything created in startup is destroyed in shutdown</li>
+        <li>Dependencies declared, not assumed present</li>
+      </ul>
+
+      <h2 id="further">Further reading</h2>
+
+      <ul>
+        <li><a href="ui-extension.html">Building a UI Extension</a> — add a window to this skeleton</li>
+        <li><a href="extension-registry.html">The Extension Registry</a> — version and publish it</li>
+      </ul>
+
+      </div>
+
+      <aside class="lesson-rail" aria-label="Lesson summary">
+        <nav class="rail-nav" aria-label="On this page">
+          <span class="label">On this page</span>
+          <ol>
+          <li><a href="#tree">The file tree</a></li>
+          <li><a href="#toml">A complete extension.toml</a></li>
+          <li><a href="#lifecycle">The lifecycle</a></li>
+          <li><a href="#checklist">Checklist</a></li>
+          <li><a href="#further">Further reading</a></li>
+          </ol>
+        </nav>
+        <figure class="diagram rail-fig"><img src="../../assets/diagrams/ext-anatomy2.svg" alt="Extension folder anatomy"><figcaption>An extension is a folder: extension.toml plus a Python module.</figcaption></figure>
+        <div class="rail-take">
+          <span class="label">Takeaways</span>
+          <ul>
+          <li>An extension is config/extension.toml plus a Python module package.</li>
+          <li>The toml declares metadata and explicit dependencies Kit loads first.</li>
+          <li>Subclass omni.ext.IExt; destroy in on_shutdown everything startup creates.</li>
+          </ul>
+        </div>
+      </aside>
+
+    </div>
+
+    <nav class="prevnext">
+      <a class="prev" href="kit-architecture.html"><span class="dir">← Previous</span><span>Kit Architecture</span></a>
+      <a class="next" href="ui-extension.html"><span class="dir">Next →</span><span>Building a UI Extension</span></a>
+    </nav>
+
+  </main>
+</div>
+
+<footer class="footer">Built from curated NVIDIA OpenUSD, USD Composer, and robotics learning content. Static files, no build step.</footer>
+<script src="../../assets/js/site.js"></script>
+</body>
+</html>

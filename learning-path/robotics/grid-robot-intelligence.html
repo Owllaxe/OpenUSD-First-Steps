@@ -1,0 +1,172 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>GRID: Robot Intelligence &amp; AI Models | OpenUSD Learning Portal</title>
+<!-- v13 lesson — sticky right rail (visual summary + on-page + takeaways), wide layout. -->
+<link rel="stylesheet" href="../../assets/css/site.css">
+</head>
+<body>
+
+<header class="topbar">
+  <a class="brand" href="../../index.html"><span class="brand-mark"></span>OpenUSD Portal</a>
+  <nav class="topnav">
+    <a href="../../what-is-usd/index.html">What is USD?</a>
+    <a href="../../installation/index.html">Installation</a>
+    <a class="active" href="../../learning-path/index.html">Learning Path</a>
+    <a href="../../dcc-guides/index.html">DCC Guides</a>
+    <a href="../../reference/index.html">Reference</a>
+    <a href="../../all-topics.html">All Topics</a>
+  </nav>
+  <button class="theme-toggle" type="button" aria-label="Toggle theme">Light</button>
+</header>
+
+<div class="shell">
+
+  <aside class="sidebar" aria-label="Section navigation">
+    <a class="sec" href="index.html">Robotics &amp; Isaac Sim</a>
+    <nav>
+      <a href="isaac-sim-overview.html">Isaac Sim Overview</a>
+      <a href="robot-asset-structure.html">Structuring a Robot Asset</a>
+      <a href="urdf-mjcf-ur10e.html">Importing from URDF &amp; MJCF</a>
+      <a href="physics-schemas.html">Physics Schemas</a>
+      <a href="robot-variants.html">Robot Variants &amp; Asset Optimization</a>
+      <a href="training-scene-ik.html">A Training Scene with IK</a>
+      <a href="replicator.html">Synthetic Data with Replicator</a>
+      <a href="multi-robot-nav2.html">Multi-Robot Navigation &amp; Simulation Interfaces</a>
+      <a href="digital-twins-h1.html">Digital Twin: the H1 Humanoid</a>
+      <a class="active" href="grid-robot-intelligence.html">GRID: Robot Intelligence &amp; AI Models</a>
+    </nav>
+    <div class="div"></div>
+    <div class="label">All sections</div>
+    <nav class="jump">
+      <a href="../foundations/index.html">Foundations</a>
+      <a href="../first-hands-on/index.html">First Hands-On</a>
+      <a href="../composer/index.html">USD Composer</a>
+      <a href="../patterns/index.html">Intermediate Patterns</a>
+      <a href="../scripting/index.html">Scripting &amp; Automation</a>
+      <a href="../kit/index.html">Kit &amp; Extensions</a>
+      <a href="../omnigraph/index.html">OmniGraph</a>
+      <a class="active" href="index.html">Robotics &amp; Isaac Sim</a>
+      <a href="../production/index.html">Production &amp; Expert</a>
+    </nav>
+  </aside>
+
+  <main class="content">
+
+    <div class="breadcrumbs">
+      <a href="../../index.html">Home</a><span>/</span><a href="../index.html">Learning Path</a><span>/</span><a href="index.html">Robotics &amp; Isaac Sim</a><span>/</span><span>GRID: Robot Intelligence &amp; AI Models</span>
+    </div>
+
+    <header class="lesson-head">
+      <p class="eyebrow">Robotics &amp; Isaac Sim · 10 of 10</p>
+      <h1>GRID: Robot Intelligence &amp; AI Models</h1>
+      <div class="badge-row"><span class="badge">advanced</span><span class="badge">concept</span></div>
+    </header>
+
+    <div class="learn-grid">
+      <div class="learn-box">
+        <h2>What you'll learn</h2>
+        <ul>
+          <li>What the GRID platform is and how a session works</li>
+          <li>The AI models GRID provides and what each does</li>
+          <li>How perception-action skills transfer from sim to real</li>
+        </ul>
+      </div>
+      <div class="learn-box">
+        <h2>Prerequisites</h2>
+        <ul>
+          <li><a href="multi-robot-nav2.html">Multi-Robot Navigation &amp; Simulation Interfaces</a></li>
+        </ul>
+      </div>
+    </div>
+
+    <p class="lede">Beyond building and simulating robots, NVIDIA's course covers adding <strong>intelligence</strong>. Open GRID is a fully web-based platform to develop, train, validate, and deploy intelligent skills for many robots — with a library of AI models you can call in a few lines of code.</p>
+
+    <div class="lesson-cols">
+      <div class="lesson-main prose">
+
+      <h2 id="grid">The GRID platform</h2>
+
+      <p>GRID's <strong>Workspace</strong> is where you configure and launch a session. You select a robot, a simulation environment, and AI models; every robot starts with pre-configured sensors such as RGB and depth cameras.</p>
+
+      <div class="workflow-strip"><div class="workflow-step"><span class="num">1</span><div class="h">Robot Configuration</div><p>Choose your robot</p></div><div class="workflow-step"><span class="num">2</span><div class="h">Simulation Environment</div><p>Select and configure the virtual world</p></div><div class="workflow-step"><span class="num">3</span><div class="h">AI Models</div><p>Integrate models for perception tasks</p></div><div class="workflow-step"><span class="num">4</span><div class="h">Develop</div><p>Send control commands; read camera + ground-truth</p></div></div>
+
+      <h2 id="flow">Perception-to-action</h2>
+
+      <div class="widget"><p class="wlabel">Data flow</p><div class="dataflow"><div class="df-node">RGB / depth</div><div class="df-arrow"><span class="df-dot"></span></div><div class="df-node">AI model</div><div class="df-arrow"><span class="df-dot"></span></div><div class="df-node">Understanding</div><div class="df-arrow"><span class="df-dot"></span></div><div class="df-node">Robot action</div></div><p class="whint">Sensor data is interpreted by AI models, producing robot actions.</p></div>
+
+      <h2 id="models">The AI models</h2>
+
+      <p>Each model gives a different kind of environmental understanding; GRID exposes state-of-the-art vision in just 2–3 lines of code, and you can combine them.</p>
+
+      <div class="concept-grid"><div class="panel"><p class="h">MoonDream (VLM)</p><p>A vision-language model that answers a natural-language question about an RGB image.</p></div><div class="panel"><p class="h">OneFormer</p><p>A segmentation model that labels every pixel/region of the scene.</p></div><div class="panel"><p class="h">Metric3D</p><p>A depth-estimation model that recovers metric depth from images.</p></div><div class="panel"><p class="h">OWLv2</p><p>An open-vocabulary object-detection model that finds named objects.</p></div></div>
+
+      <details class="adv"><summary>Using the models (source)<span class="tag">advanced</span></summary><div class="adv-body">      <ul>
+        <li><strong>MoonDream</strong>: interpret the scene by asking a natural-language question about the RGB image.</li>
+        <li><strong>OneFormer</strong>: segment the scene into labeled regions for spatial understanding.</li>
+        <li><strong>Metric3D</strong>: estimate depth for distances and obstacle reasoning.</li>
+        <li><strong>OWLv2</strong>: detect specific objects by name (e.g. find the forklift), then act on them.</li>
+        <li>Combine models — e.g. detect with OWLv2, navigate with depth from Metric3D — to build richer capabilities.</li>
+      </ul></div></details>
+
+      <h2 id="skills">Perception-action skills &amp; sim-to-real</h2>
+
+      <p>These capabilities compose into skills. The course's sample notebooks (e.g. <em>Detect and Navigate</em>, safe exploration) show finding and approaching objects like a forklift.</p>
+
+      <div class="visual-callout"><span class="mark">Sim-to-real</span><p>The payoff: a policy developed in simulation transfers to a real robot using the <em>same script and logic</em> — sim-to-real made simpler.</p></div>
+
+      <h2 id="scope">Note on access</h2>
+
+      <div class="callout">
+        <p class="h">Requires a GRID account</p>
+        <p>GRID is a login-gated, web-based platform (account creation required), so this page summarizes the concepts and model roles rather than reproducing the live session UI. Follow the GRID documentation for hands-on session steps.</p>
+      </div>
+
+      <h2 id="further">Further reading</h2>
+
+      <ul>
+        <li><a href="multi-robot-nav2.html">Multi-Robot Navigation &amp; Simulation Interfaces</a></li>
+        <li><a href="digital-twins-h1.html">Digital Twin: the H1 Humanoid</a></li>
+      </ul>
+
+      </div>
+
+      <aside class="lesson-rail" aria-label="Lesson summary">
+        <nav class="rail-nav" aria-label="On this page">
+          <span class="label">On this page</span>
+          <ol>
+          <li><a href="#grid">The GRID platform</a></li>
+          <li><a href="#flow">Perception-to-action</a></li>
+          <li><a href="#models">The AI models</a></li>
+          <li><a href="#skills">Perception-action skills &amp; sim-to-real</a></li>
+          <li><a href="#scope">Note on access</a></li>
+          <li><a href="#further">Further reading</a></li>
+          </ol>
+        </nav>
+        <figure class="diagram rail-fig"><img src="../../assets/diagrams/ros-flow.svg" alt="GRID intelligence flow"><figcaption>Sensor data → AI models → robot actions.</figcaption></figure>
+        <div class="rail-take">
+          <span class="label">Takeaways</span>
+          <ul>
+          <li>Open GRID is a web platform to develop/train/validate/deploy robot skills; sessions pick robot + env + AI models.</li>
+          <li>MoonDream (VLM), OneFormer (segmentation), Metric3D (depth), and OWLv2 (detection) give different scene understanding in 2–3 lines.</li>
+          <li>Perception-action skills built in sim transfer to real robots with the same script — sim-to-real.</li>
+          </ul>
+        </div>
+      </aside>
+
+    </div>
+
+    <nav class="prevnext">
+      <a class="prev" href="digital-twins-h1.html"><span class="dir">← Previous</span><span>Digital Twin: the H1 Humanoid</span></a>
+      <a class="next" href="../production/reference-scenes.html"><span class="dir">Next section →</span><span>Production &amp; Expert: Structuring Reference Scenes</span></a>
+    </nav>
+
+  </main>
+</div>
+
+<footer class="footer">Built from curated NVIDIA OpenUSD, USD Composer, and robotics learning content. Static files, no build step.</footer>
+<script src="../../assets/js/site.js"></script>
+</body>
+</html>

@@ -1,0 +1,158 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Core Vocabulary | OpenUSD Learning Portal</title>
+<!-- v13 lesson — sticky right rail (visual summary + on-page + takeaways), wide layout. -->
+<link rel="stylesheet" href="../../assets/css/site.css">
+</head>
+<body>
+
+<header class="topbar">
+  <a class="brand" href="../../index.html"><span class="brand-mark"></span>OpenUSD Portal</a>
+  <nav class="topnav">
+    <a href="../../what-is-usd/index.html">What is USD?</a>
+    <a href="../../installation/index.html">Installation</a>
+    <a class="active" href="../../learning-path/index.html">Learning Path</a>
+    <a href="../../dcc-guides/index.html">DCC Guides</a>
+    <a href="../../reference/index.html">Reference</a>
+    <a href="../../all-topics.html">All Topics</a>
+  </nav>
+  <button class="theme-toggle" type="button" aria-label="Toggle theme">Light</button>
+</header>
+
+<div class="shell">
+
+  <aside class="sidebar" aria-label="Section navigation">
+    <a class="sec" href="index.html">Foundations</a>
+    <nav>
+      <a href="what-usd-is.html">What USD Is &amp; the Problem It Solves</a>
+      <a href="mental-model.html">Stage, Layer, Prim &amp; Property</a>
+      <a href="opinions-strength.html">Opinions, Strength &amp; Composition</a>
+      <a href="livrps.html">The LIVRPS Composition Stack</a>
+      <a href="omniverse-relation.html">What Omniverse Is</a>
+      <a class="active" href="core-vocabulary.html">Core Vocabulary</a>
+      <a href="good-habits.html">Good Habits from the Start</a>
+    </nav>
+    <div class="div"></div>
+    <div class="label">All sections</div>
+    <nav class="jump">
+      <a class="active" href="index.html">Foundations</a>
+      <a href="../first-hands-on/index.html">First Hands-On</a>
+      <a href="../composer/index.html">USD Composer</a>
+      <a href="../patterns/index.html">Intermediate Patterns</a>
+      <a href="../scripting/index.html">Scripting &amp; Automation</a>
+      <a href="../kit/index.html">Kit &amp; Extensions</a>
+      <a href="../omnigraph/index.html">OmniGraph</a>
+      <a href="../robotics/index.html">Robotics &amp; Isaac Sim</a>
+      <a href="../production/index.html">Production &amp; Expert</a>
+    </nav>
+  </aside>
+
+  <main class="content">
+
+    <div class="breadcrumbs">
+      <a href="../../index.html">Home</a><span>/</span><a href="../index.html">Learning Path</a><span>/</span><a href="index.html">Foundations</a><span>/</span><span>Core Vocabulary</span>
+    </div>
+
+    <header class="lesson-head">
+      <p class="eyebrow">Foundations · 6 of 7</p>
+      <h1>Core Vocabulary</h1>
+      <div class="badge-row"><span class="badge beginner">beginner</span><span class="badge">reference</span></div>
+    </header>
+
+    <div class="learn-grid">
+      <div class="learn-box">
+        <h2>What you'll learn</h2>
+        <ul>
+          <li>A one-line definition for each core term</li>
+          <li>How the terms relate to each other</li>
+          <li>Which lesson to revisit for depth</li>
+        </ul>
+      </div>
+      <div class="learn-box">
+        <h2>Prerequisites</h2>
+        <ul>
+          <li><a href="mental-model.html">Stage, Layer, Prim &amp; Property</a></li>
+        </ul>
+      </div>
+    </div>
+
+    <p class="lede">A compact reference for the words used across the path. Skim it now, bookmark it for later — every term gets a fuller treatment in its own lesson.</p>
+
+    <div class="lesson-cols">
+      <div class="lesson-main prose">
+
+      <h2 id="scene">Scene structure</h2>
+
+      <p>The nouns that describe what's in a scene and where.</p>
+
+      <table>
+        <thead><tr><th>Term</th><th>One-line meaning</th></tr></thead>
+        <tbody>
+          <tr><td>Stage</td><td>The composed, in-memory view of a whole scene.</td></tr>
+          <tr><td>Layer</td><td>A file of edits that contributes to a stage.</td></tr>
+          <tr><td>Prim</td><td>One object in the scene tree, addressed by path.</td></tr>
+          <tr><td>Property</td><td>Data on a prim — an attribute or a relationship.</td></tr>
+          <tr><td>Attribute</td><td>A typed value property, like <code>points</code>.</td></tr>
+          <tr><td>Relationship</td><td>A property that points at other prims.</td></tr>
+        </tbody>
+      </table>
+
+      <h2 id="composition">Composition</h2>
+
+      <p>The verbs that describe how layers and assets combine.</p>
+
+      <table>
+        <thead><tr><th>Term</th><th>One-line meaning</th></tr></thead>
+        <tbody>
+          <tr><td>Opinion</td><td>A single layer's statement about a property.</td></tr>
+          <tr><td>Composition</td><td>Resolving many opinions into one value.</td></tr>
+          <tr><td>Override</td><td>A stronger opinion on a prim defined elsewhere.</td></tr>
+          <tr><td>Reference</td><td>Pulling another asset's prims into your scene.</td></tr>
+          <tr><td>Payload</td><td>A reference that loads on demand.</td></tr>
+          <tr><td>Variant</td><td>A named, switchable version of a prim's data.</td></tr>
+        </tbody>
+      </table>
+
+      <div class="callout good">
+        <p class="h">Good habit</p>
+        <p>When a term feels fuzzy, jump back to its lesson rather than guessing. A precise mental model now saves debugging later.</p>
+      </div>
+
+      </div>
+
+      <aside class="lesson-rail" aria-label="Lesson summary">
+        <nav class="rail-nav" aria-label="On this page">
+          <span class="label">On this page</span>
+          <ol>
+          <li><a href="#scene">Scene structure</a></li>
+          <li><a href="#composition">Composition</a></li>
+          </ol>
+        </nav>
+        <figure class="diagram rail-fig"><img src="../../assets/diagrams/prim-tree.svg" alt="Core terms on a prim tree"><figcaption>The vocabulary maps onto stage, layers, prims, and properties.</figcaption></figure>
+        <div class="rail-take">
+          <span class="label">Takeaways</span>
+          <ul>
+          <li>Scene-structure terms name what's in a scene; composition terms name how it combines.</li>
+          <li>Every term here has a dedicated lesson for depth.</li>
+          <li>Keep this page handy — it's a lookup, not a read-through.</li>
+          </ul>
+        </div>
+      </aside>
+
+    </div>
+
+    <nav class="prevnext">
+      <a class="prev" href="omniverse-relation.html"><span class="dir">← Previous</span><span>What Omniverse Is</span></a>
+      <a class="next" href="good-habits.html"><span class="dir">Next →</span><span>Good Habits from the Start</span></a>
+    </nav>
+
+  </main>
+</div>
+
+<footer class="footer">Built from curated NVIDIA OpenUSD, USD Composer, and robotics learning content. Static files, no build step.</footer>
+<script src="../../assets/js/site.js"></script>
+</body>
+</html>

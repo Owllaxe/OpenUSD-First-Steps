@@ -1,0 +1,148 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Importing &amp; Referencing Assets | OpenUSD Learning Portal</title>
+<!-- v13 lesson — sticky right rail (visual summary + on-page + takeaways), wide layout. -->
+<link rel="stylesheet" href="../../assets/css/site.css">
+</head>
+<body>
+
+<header class="topbar">
+  <a class="brand" href="../../index.html"><span class="brand-mark"></span>OpenUSD Portal</a>
+  <nav class="topnav">
+    <a href="../../what-is-usd/index.html">What is USD?</a>
+    <a href="../../installation/index.html">Installation</a>
+    <a class="active" href="../../learning-path/index.html">Learning Path</a>
+    <a href="../../dcc-guides/index.html">DCC Guides</a>
+    <a href="../../reference/index.html">Reference</a>
+    <a href="../../all-topics.html">All Topics</a>
+  </nav>
+  <button class="theme-toggle" type="button" aria-label="Toggle theme">Light</button>
+</header>
+
+<div class="shell">
+
+  <aside class="sidebar" aria-label="Section navigation">
+    <a class="sec" href="index.html">USD Composer</a>
+    <nav>
+      <a href="interface-tour.html">A Tour of USD Composer</a>
+      <a class="active" href="importing-assets.html">Importing &amp; Referencing Assets</a>
+      <a href="visual-layer-stack.html">The Layer Stack, Visually</a>
+      <a href="rtx-rendering.html">RTX Rendering &amp; Lighting</a>
+      <a href="scene-optimizer.html">Optimizing Scenes &amp; Performance</a>
+      <a href="live-sync.html">Live Sync &amp; Collaboration</a>
+      <a href="omnilive.html">Working with Live Layers</a>
+      <a href="advanced-ui-reference.html">Composer UI Reference</a>
+      <a href="common-workflows.html">Composer Common Workflows</a>
+    </nav>
+    <div class="div"></div>
+    <div class="label">All sections</div>
+    <nav class="jump">
+      <a href="../foundations/index.html">Foundations</a>
+      <a href="../first-hands-on/index.html">First Hands-On</a>
+      <a class="active" href="index.html">USD Composer</a>
+      <a href="../patterns/index.html">Intermediate Patterns</a>
+      <a href="../scripting/index.html">Scripting &amp; Automation</a>
+      <a href="../kit/index.html">Kit &amp; Extensions</a>
+      <a href="../omnigraph/index.html">OmniGraph</a>
+      <a href="../robotics/index.html">Robotics &amp; Isaac Sim</a>
+      <a href="../production/index.html">Production &amp; Expert</a>
+    </nav>
+  </aside>
+
+  <main class="content">
+
+    <div class="breadcrumbs">
+      <a href="../../index.html">Home</a><span>/</span><a href="../index.html">Learning Path</a><span>/</span><a href="index.html">USD Composer</a><span>/</span><span>Importing &amp; Referencing Assets</span>
+    </div>
+
+    <header class="lesson-head">
+      <p class="eyebrow">USD Composer · 2 of 9</p>
+      <h1>Importing &amp; Referencing Assets</h1>
+      <div class="badge-row"><span class="badge">intermediate</span><span class="badge">practice</span></div>
+    </header>
+
+    <div class="learn-grid">
+      <div class="learn-box">
+        <h2>What you'll learn</h2>
+        <ul>
+          <li>How to add an asset to a stage</li>
+          <li>Why Composer references instead of importing</li>
+          <li>How to keep an assembly lightweight</li>
+        </ul>
+      </div>
+      <div class="learn-box">
+        <h2>Prerequisites</h2>
+        <ul>
+          <li><a href="interface-tour.html">A Tour of USD Composer</a></li>
+        </ul>
+      </div>
+    </div>
+
+    <p class="lede">Dragging an asset into Composer doesn't copy it — it adds a reference. Understanding that keeps your assemblies small and your sources reusable.</p>
+
+    <div class="lesson-cols">
+      <div class="lesson-main prose">
+
+      <h2 id="add">Adding an asset</h2>
+
+      <p>Drag a <code>.usd</code> file into the viewport or stage and Composer creates a prim that references it. The asset's contents appear in place.</p>
+
+      <p>Move or duplicate that prim and you're moving references, not geometry — cheap and instant even for heavy assets.</p>
+
+      <h2 id="why">Why reference, not import</h2>
+
+      <p>A reference points at the source file. Fix the source once and every scene that references it updates automatically.</p>
+
+      <div class="keyidea">
+        <span class="k">Key idea</span>
+        <p>Importing copies and forks; referencing links and shares. Composer favors referencing for exactly this reason.</p>
+      </div>
+
+      <h2 id="light">Keeping it light</h2>
+
+      <p>An assembly layer should be mostly references and overrides, not baked geometry. That keeps it readable and fast to open.</p>
+
+      <div class="callout good">
+        <p class="h">Good habit</p>
+        <p>Reference assets in; don't paste their contents into your layout layer. Your shot file stays a thin recipe.</p>
+      </div>
+
+      </div>
+
+      <aside class="lesson-rail" aria-label="Lesson summary">
+        <nav class="rail-nav" aria-label="On this page">
+          <span class="label">On this page</span>
+          <ol>
+          <li><a href="#add">Adding an asset</a></li>
+          <li><a href="#why">Why reference, not import</a></li>
+          <li><a href="#light">Keeping it light</a></li>
+          </ol>
+        </nav>
+        <figure class="diagram rail-fig"><img src="../../assets/diagrams/formats.svg" alt="Asset import to USD"><figcaption>Importing converts FBX/OBJ/glTF into USD prims.</figcaption></figure>
+        <div class="rail-take">
+          <span class="label">Takeaways</span>
+          <ul>
+          <li>Dragging an asset in creates a reference, not a copy.</li>
+          <li>References share one source, so fixes propagate everywhere.</li>
+          <li>Keep assembly layers thin — references and overrides, not baked data.</li>
+          </ul>
+        </div>
+      </aside>
+
+    </div>
+
+    <nav class="prevnext">
+      <a class="prev" href="interface-tour.html"><span class="dir">← Previous</span><span>A Tour of USD Composer</span></a>
+      <a class="next" href="visual-layer-stack.html"><span class="dir">Next →</span><span>The Layer Stack, Visually</span></a>
+    </nav>
+
+  </main>
+</div>
+
+<footer class="footer">Built from curated NVIDIA OpenUSD, USD Composer, and robotics learning content. Static files, no build step.</footer>
+<script src="../../assets/js/site.js"></script>
+</body>
+</html>

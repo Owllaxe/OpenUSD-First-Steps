@@ -1,0 +1,154 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>What Omniverse Is | OpenUSD Learning Portal</title>
+<!-- v13 lesson — sticky right rail (visual summary + on-page + takeaways), wide layout. -->
+<link rel="stylesheet" href="../../assets/css/site.css">
+</head>
+<body>
+
+<header class="topbar">
+  <a class="brand" href="../../index.html"><span class="brand-mark"></span>OpenUSD Portal</a>
+  <nav class="topnav">
+    <a href="../../what-is-usd/index.html">What is USD?</a>
+    <a href="../../installation/index.html">Installation</a>
+    <a class="active" href="../../learning-path/index.html">Learning Path</a>
+    <a href="../../dcc-guides/index.html">DCC Guides</a>
+    <a href="../../reference/index.html">Reference</a>
+    <a href="../../all-topics.html">All Topics</a>
+  </nav>
+  <button class="theme-toggle" type="button" aria-label="Toggle theme">Light</button>
+</header>
+
+<div class="shell">
+
+  <aside class="sidebar" aria-label="Section navigation">
+    <a class="sec" href="index.html">Foundations</a>
+    <nav>
+      <a href="what-usd-is.html">What USD Is &amp; the Problem It Solves</a>
+      <a href="mental-model.html">Stage, Layer, Prim &amp; Property</a>
+      <a href="opinions-strength.html">Opinions, Strength &amp; Composition</a>
+      <a href="livrps.html">The LIVRPS Composition Stack</a>
+      <a class="active" href="omniverse-relation.html">What Omniverse Is</a>
+      <a href="core-vocabulary.html">Core Vocabulary</a>
+      <a href="good-habits.html">Good Habits from the Start</a>
+    </nav>
+    <div class="div"></div>
+    <div class="label">All sections</div>
+    <nav class="jump">
+      <a class="active" href="index.html">Foundations</a>
+      <a href="../first-hands-on/index.html">First Hands-On</a>
+      <a href="../composer/index.html">USD Composer</a>
+      <a href="../patterns/index.html">Intermediate Patterns</a>
+      <a href="../scripting/index.html">Scripting &amp; Automation</a>
+      <a href="../kit/index.html">Kit &amp; Extensions</a>
+      <a href="../omnigraph/index.html">OmniGraph</a>
+      <a href="../robotics/index.html">Robotics &amp; Isaac Sim</a>
+      <a href="../production/index.html">Production &amp; Expert</a>
+    </nav>
+  </aside>
+
+  <main class="content">
+
+    <div class="breadcrumbs">
+      <a href="../../index.html">Home</a><span>/</span><a href="../index.html">Learning Path</a><span>/</span><a href="index.html">Foundations</a><span>/</span><span>What Omniverse Is</span>
+    </div>
+
+    <header class="lesson-head">
+      <p class="eyebrow">Foundations · 5 of 7</p>
+      <h1>What Omniverse Is</h1>
+      <div class="badge-row"><span class="badge beginner">beginner</span><span class="badge">concept</span></div>
+    </header>
+
+    <div class="learn-grid">
+      <div class="learn-box">
+        <h2>What you'll learn</h2>
+        <ul>
+          <li>The difference between the USD standard and the Omniverse platform</li>
+          <li>What Kit, Composer, Isaac Sim, and Nucleus are</li>
+          <li>Why USD skills carry straight into Omniverse</li>
+        </ul>
+      </div>
+      <div class="learn-box">
+        <h2>Prerequisites</h2>
+        <ul>
+          <li><a href="livrps.html">The LIVRPS Composition Stack</a></li>
+        </ul>
+      </div>
+    </div>
+
+    <p class="lede">OpenUSD is the open standard. <strong>NVIDIA Omniverse</strong> is a platform of applications and services built on top of it — it adopts USD as its native scene format rather than replacing it.</p>
+
+    <div class="lesson-cols">
+      <div class="lesson-main prose">
+
+      <h2 id="map">Standard vs. platform</h2>
+
+      <div class="diagram-with-explainer"><figure class="diagram"><img src="../../assets/diagrams/ecosystem.svg" alt="Open USD at the base with Omniverse applications layered above"><figcaption>Open USD is the foundation; Omniverse apps and services sit on top.</figcaption></figure><div class="explain">      <p>USD is a specification anyone can implement. Omniverse is one vendor's stack that speaks USD fluently and adds RTX rendering, PhysX, collaboration, and robotics.</p>
+
+      <div class="visual-callout"><span class="mark">Key idea</span><p>Learning USD <em>is</em> learning Omniverse's data model. The apps add tools; the scene underneath is the same USD.</p></div></div></div>
+
+      <h2 id="flow">From standard to platform</h2>
+
+      <div class="widget"><p class="wlabel">Data flow</p><div class="dataflow"><div class="df-node">OpenUSD core</div><div class="df-arrow"><span class="df-dot"></span></div><div class="df-node">Kit SDK</div><div class="df-arrow"><span class="df-dot"></span></div><div class="df-node">Composer / Isaac Sim</div><div class="df-arrow"><span class="df-dot"></span></div><div class="df-node">Nucleus</div></div><p class="whint">Omniverse apps and services are built on the open USD core.</p></div>
+
+      <h2 id="pieces">The pieces you'll meet</h2>
+
+      <div class="concept-grid"><div class="panel"><p class="h">Kit</p><p>The SDK/runtime every Omniverse app is built from.</p></div><div class="panel"><p class="h">USD Composer</p><p>A visual app for assembling USD scenes.</p></div><div class="panel"><p class="h">Isaac Sim</p><p>A robotics simulation app on the same Kit base.</p></div><div class="panel"><p class="h">Nucleus</p><p>The collaboration and storage service for live USD.</p></div><div class="panel"><p class="h">OmniGraph</p><p>Visual, node-based compute over a USD scene.</p></div><div class="panel"><p class="h">Connectors</p><p>Plugins linking DCCs (Blender, Maya) to USD.</p></div></div>
+
+      <h2 id="transfer">Why your skills carry over</h2>
+
+      <p>Because every app reads and writes ordinary USD, the stages, layers, and composition you learn here behave identically in Composer or Isaac Sim. The visual tools are convenience; the data model is the constant.</p>
+
+      <div class="callout good">
+        <p class="h">Good habit</p>
+        <p>You don't need the full stack to start — the next section uses only pip-installed usd-core and usdview.</p>
+      </div>
+
+      <h2 id="further">Further reading</h2>
+
+      <ul>
+        <li><a href="../composer/interface-tour.html">A Tour of USD Composer</a></li>
+        <li><a href="../../installation/usd-composer.html">Build USD Composer</a> — when you want the app</li>
+        <li><a href="../robotics/isaac-sim-overview.html">Isaac Sim Overview</a></li>
+      </ul>
+
+      </div>
+
+      <aside class="lesson-rail" aria-label="Lesson summary">
+        <nav class="rail-nav" aria-label="On this page">
+          <span class="label">On this page</span>
+          <ol>
+          <li><a href="#map">Standard vs. platform</a></li>
+          <li><a href="#flow">From standard to platform</a></li>
+          <li><a href="#pieces">The pieces you'll meet</a></li>
+          <li><a href="#transfer">Why your skills carry over</a></li>
+          <li><a href="#further">Further reading</a></li>
+          </ol>
+        </nav>
+        <div class="rail-take">
+          <span class="label">Takeaways</span>
+          <ul>
+          <li>USD is the open standard; Omniverse is a USD-native platform built on top of it.</li>
+          <li>Kit, Composer, Isaac Sim, Nucleus, OmniGraph, and Connectors all speak plain USD.</li>
+          <li>USD skills transfer directly because the underlying scene is unchanged.</li>
+          </ul>
+        </div>
+      </aside>
+
+    </div>
+
+    <nav class="prevnext">
+      <a class="prev" href="livrps.html"><span class="dir">← Previous</span><span>The LIVRPS Composition Stack</span></a>
+      <a class="next" href="core-vocabulary.html"><span class="dir">Next →</span><span>Core Vocabulary</span></a>
+    </nav>
+
+  </main>
+</div>
+
+<footer class="footer">Built from curated NVIDIA OpenUSD, USD Composer, and robotics learning content. Static files, no build step.</footer>
+<script src="../../assets/js/site.js"></script>
+</body>
+</html>

@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 230" role="img" aria-labelledby="lj-title">
+<title id="lj-title">The OpenUSD learning journey from mental model to production</title>
+<style>
+.bg{fill:#0e1013}
+.lane{fill:#9aa1a8;font:600 11px Inter,Arial;letter-spacing:.04em}
+.box{fill:#15181c;stroke:#2a2f36;stroke-width:1.5}
+.box.on{stroke:#76B900;stroke-width:2}
+.n{fill:#e9ebed;font:600 13px Inter,Arial}
+.s{fill:#9aa1a8;font:400 10.5px Inter,Arial}
+.ar{stroke:#76B900;stroke-width:2;fill:none;opacity:.7;marker-end:url(#a)}
+.tick{fill:#6b7178;font:600 10px Inter,Arial;letter-spacing:.08em}
+</style>
+<defs><marker id="a" markerWidth="9" markerHeight="9" refX="6" refY="3" orient="auto"><path d="M0,0 L6,3 L0,6 Z" fill="#76B900"/></marker></defs>
+<rect class="bg" width="960" height="230" rx="20"/>
+<text x="30" y="34" class="tick">BEGINNER</text>
+<text x="372" y="34" class="tick">INTERMEDIATE</text>
+<text x="700" y="34" class="tick">ADVANCED → EXPERT</text>
+
+<rect class="box on" x="30" y="50" width="150" height="58" rx="11"/><text x="44" y="76" class="n">1 · Foundations</text><text x="44" y="94" class="s">the mental model</text>
+<rect class="box" x="30" y="124" width="150" height="58" rx="11"/><text x="44" y="150" class="n">2 · First Hands-On</text><text x="44" y="168" class="s">write &amp; read USD</text>
+
+<rect class="box" x="372" y="50" width="150" height="58" rx="11"/><text x="386" y="76" class="n">3 · USD Composer</text><text x="386" y="94" class="s">the visual app</text>
+<rect class="box" x="372" y="124" width="150" height="58" rx="11"/><text x="386" y="150" class="n">4 · Patterns</text><text x="386" y="168" class="s">composition at scale</text>
+<rect class="box" x="540" y="124" width="150" height="58" rx="11"/><text x="554" y="150" class="n">5 · Scripting</text><text x="554" y="168" class="s">pipeline automation</text>
+
+<rect class="box" x="708" y="40" width="142" height="44" rx="10"/><text x="720" y="60" class="n">6 · Kit</text><text x="720" y="76" class="s">extensions</text>
+<rect class="box" x="708" y="92" width="142" height="44" rx="10"/><text x="720" y="112" class="n">7 · OmniGraph</text><text x="720" y="128" class="s">visual compute</text>
+<rect class="box" x="708" y="144" width="142" height="44" rx="10"/><text x="720" y="164" class="n">8 · Robotics</text><text x="720" y="180" class="s">Isaac Sim</text>
+<rect class="box on" x="708" y="196" width="142" height="30" rx="10"/><text x="720" y="216" class="n">9 · Production</text>
+
+<path d="M105 108 L105 124" class="ar"/>
+<path d="M180 90 L370 90" class="ar"/>
+<path d="M180 152 L370 152" class="ar"/>
+<path d="M447 108 L447 124" class="ar"/>
+<path d="M522 153 L538 153" class="ar"/>
+<path d="M690 153 L706 120" class="ar"/>
+</svg>

@@ -1,0 +1,165 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Structuring an Asset | OpenUSD Learning Portal</title>
+<!-- v13 lesson — sticky right rail (visual summary + on-page + takeaways), wide layout. -->
+<link rel="stylesheet" href="../../assets/css/site.css">
+</head>
+<body>
+
+<header class="topbar">
+  <a class="brand" href="../../index.html"><span class="brand-mark"></span>OpenUSD Portal</a>
+  <nav class="topnav">
+    <a href="../../what-is-usd/index.html">What is USD?</a>
+    <a href="../../installation/index.html">Installation</a>
+    <a class="active" href="../../learning-path/index.html">Learning Path</a>
+    <a href="../../dcc-guides/index.html">DCC Guides</a>
+    <a href="../../reference/index.html">Reference</a>
+    <a href="../../all-topics.html">All Topics</a>
+  </nav>
+  <button class="theme-toggle" type="button" aria-label="Toggle theme">Light</button>
+</header>
+
+<div class="shell">
+
+  <aside class="sidebar" aria-label="Section navigation">
+    <a class="sec" href="index.html">Intermediate Patterns</a>
+    <nav>
+      <a href="references.html">References</a>
+      <a href="payloads.html">Payloads</a>
+      <a href="variants.html">Variants &amp; Variant Sets</a>
+      <a href="inherits-specializes.html">Inherits &amp; Specializes</a>
+      <a href="instancing.html">Instancing</a>
+      <a class="active" href="asset-structure.html">Structuring an Asset</a>
+      <a href="edit-target.html">Edit Targets</a>
+    </nav>
+    <div class="div"></div>
+    <div class="label">All sections</div>
+    <nav class="jump">
+      <a href="../foundations/index.html">Foundations</a>
+      <a href="../first-hands-on/index.html">First Hands-On</a>
+      <a href="../composer/index.html">USD Composer</a>
+      <a class="active" href="index.html">Intermediate Patterns</a>
+      <a href="../scripting/index.html">Scripting &amp; Automation</a>
+      <a href="../kit/index.html">Kit &amp; Extensions</a>
+      <a href="../omnigraph/index.html">OmniGraph</a>
+      <a href="../robotics/index.html">Robotics &amp; Isaac Sim</a>
+      <a href="../production/index.html">Production &amp; Expert</a>
+    </nav>
+  </aside>
+
+  <main class="content">
+
+    <div class="breadcrumbs">
+      <a href="../../index.html">Home</a><span>/</span><a href="../index.html">Learning Path</a><span>/</span><a href="index.html">Intermediate Patterns</a><span>/</span><span>Structuring an Asset</span>
+    </div>
+
+    <header class="lesson-head">
+      <p class="eyebrow">Intermediate Patterns · 6 of 7</p>
+      <h1>Structuring an Asset</h1>
+      <div class="badge-row"><span class="badge">intermediate</span><span class="badge">practice</span></div>
+    </header>
+
+    <div class="learn-grid">
+      <div class="learn-box">
+        <h2>What you'll learn</h2>
+        <ul>
+          <li>Model kinds and a single entry point</li>
+          <li>The qualities of a scalable asset structure</li>
+          <li>Pushing and pulling updates, version context, anchored assets</li>
+        </ul>
+      </div>
+      <div class="learn-box">
+        <h2>Prerequisites</h2>
+        <ul>
+          <li><a href="instancing.html">Instancing</a></li>
+        </ul>
+      </div>
+    </div>
+
+    <p class="lede">A well-structured asset is a joy to reference and a nightmare when it's not. NVIDIA's "Principles of Scalable Asset Structure" guide targets assets that hold up as teams and datasets grow.</p>
+
+    <div class="lesson-cols">
+      <div class="lesson-main prose">
+
+      <h2 id="kinds">Kinds and a single entry point</h2>
+
+      <p>USD labels prims with a <strong>kind</strong> so tools know how to treat them, and a publishable file declares one <strong>default prim</strong> — the entry point a reference lands on.</p>
+
+      <div class="compare-grid"><div class="compare-card is-pri"><span class="tag">component</span><p class="h">component</p><ul><li>A leaf asset — the unit of reference</li><li>The component model boundary</li><li>What you reference into scenes</li></ul></div><div class="compare-card"><span class="tag">assembly</span><p class="h">assembly / group</p><ul><li>assembly groups components</li><li>group is organizational</li><li>Together: the model hierarchy</li></ul></div></div>
+
+      <h2 id="principles">The scalable-structure principles</h2>
+
+      <div class="concept-grid"><div class="panel"><p class="h">Legibility</p><p>A stranger can read the hierarchy and understand it.</p></div><div class="panel"><p class="h">Modularity</p><p>Pieces are referenced, reusable, independently editable.</p></div><div class="panel"><p class="h">Performance</p><p>Heavy data loads only when needed (payloads, instancing).</p></div><div class="panel"><p class="h">Navigability</p><p>Names and structure make the scene easy to move around.</p></div></div>
+
+      <details class="adv"><summary>Deeper principles (source)<span class="tag">advanced</span></summary><div class="adv-body">      <ul>
+        <li><strong>Asset interface</strong>: the high-level prims and properties other assets compose against — keep it stable (an interface example: a single default prim exposing the controls a shot needs, hiding internals).</li>
+        <li><strong>Component model boundary</strong>: a clear edge between a component and what references it.</li>
+        <li><strong>Operational principles</strong> — shallowness, consistency, extensibility — guide where edits live.</li>
+        <li><strong>Scoped uniqueness</strong>: names need to be unique only within their scope, not globally.</li>
+        <li><strong>Dependency encapsulation</strong>: an asset hides its internal dependencies behind its interface (example: a car references its own wheel asset internally; a scene referencing the car never sees the wheel dependency).</li>
+        <li><strong>Resource identifiers &amp; anchored assets</strong>: asset paths can be anchored to their containing layer, so the asset relocates and deduplicates cleanly.</li>
+      </ul></div></details>
+
+      <h2 id="updates">Pushing and Pulling Updates</h2>
+
+      <p>Because assets are referenced rather than copied, updates <strong>push</strong> from a published asset to every scene that references it. Conversely, a scene can <strong>pull</strong> a newer version by repointing its reference.</p>
+
+      <details class="adv"><summary>Versioning &amp; version context (source)<span class="tag">advanced</span></summary><div class="adv-body">      <ul>
+        <li><strong>Pushing updates</strong>: fix the source asset once and every reference picks up the change automatically — the core benefit of reference-not-copy.</li>
+        <li><strong>Pulling updates</strong>: when you want control, pin a scene to a specific asset version and pull a newer one deliberately.</li>
+        <li><strong>Version semantics &amp; version context</strong>: name and resolve versions so a shot knows exactly which asset version it composed — reproducibility over convenience.</li>
+        <li>Anchored asset paths make pushing/pulling reliable across relocations.</li>
+      </ul></div></details>
+
+      <details class="adv" id="mistakes"><summary>Common failure modes<span class="tag">advanced</span></summary><div class="adv-body">      <div class="callout warn">
+        <p class="h">Watch out for</p>
+        <p>Leaking internal structure through the asset interface; global name assumptions instead of scoped uniqueness; absolute asset paths that break on relocation; and letting auto-push surprise a finished shot (pin versions when reproducibility matters).</p>
+      </div></div></details>
+
+      <h2 id="further">Further reading</h2>
+
+      <ul>
+        <li><a href="../foundations/good-habits.html">Good Habits</a> — units &amp; metadata</li>
+        <li><a href="../production/reference-scenes.html">Structuring Reference Scenes</a></li>
+      </ul>
+
+      </div>
+
+      <aside class="lesson-rail" aria-label="Lesson summary">
+        <nav class="rail-nav" aria-label="On this page">
+          <span class="label">On this page</span>
+          <ol>
+          <li><a href="#kinds">Kinds and a single entry point</a></li>
+          <li><a href="#principles">The scalable-structure principles</a></li>
+          <li><a href="#updates">Pushing and Pulling Updates</a></li>
+          <li><a href="#further">Further reading</a></li>
+          </ol>
+        </nav>
+        <figure class="diagram rail-fig"><img src="../../assets/diagrams/model-kind.svg" alt="Model-kind hierarchy"><figcaption>Groups contain assemblies contain components.</figcaption></figure>
+        <div class="rail-take">
+          <span class="label">Takeaways</span>
+          <ul>
+          <li>Aim for legibility, modularity, performance, navigability; one default prim + a kind.</li>
+          <li>Keep a stable asset interface, encapsulate dependencies, use scoped uniqueness and anchored paths.</li>
+          <li>Updates push from referenced assets; pull deliberately and pin versions for reproducibility.</li>
+          </ul>
+        </div>
+      </aside>
+
+    </div>
+
+    <nav class="prevnext">
+      <a class="prev" href="instancing.html"><span class="dir">← Previous</span><span>Instancing</span></a>
+      <a class="next" href="edit-target.html"><span class="dir">Next →</span><span>Edit Targets</span></a>
+    </nav>
+
+  </main>
+</div>
+
+<footer class="footer">Built from curated NVIDIA OpenUSD, USD Composer, and robotics learning content. Static files, no build step.</footer>
+<script src="../../assets/js/site.js"></script>
+</body>
+</html>

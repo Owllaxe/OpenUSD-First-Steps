@@ -1,0 +1,188 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Nucleus &amp; Collaboration | OpenUSD Learning Portal</title>
+<!-- v13 lesson — sticky right rail (visual summary + on-page + takeaways), wide layout. -->
+<link rel="stylesheet" href="../../assets/css/site.css">
+</head>
+<body>
+
+<header class="topbar">
+  <a class="brand" href="../../index.html"><span class="brand-mark"></span>OpenUSD Portal</a>
+  <nav class="topnav">
+    <a href="../../what-is-usd/index.html">What is USD?</a>
+    <a href="../../installation/index.html">Installation</a>
+    <a class="active" href="../../learning-path/index.html">Learning Path</a>
+    <a href="../../dcc-guides/index.html">DCC Guides</a>
+    <a href="../../reference/index.html">Reference</a>
+    <a href="../../all-topics.html">All Topics</a>
+  </nav>
+  <button class="theme-toggle" type="button" aria-label="Toggle theme">Light</button>
+</header>
+
+<div class="shell">
+
+  <aside class="sidebar" aria-label="Section navigation">
+    <a class="sec" href="index.html">Production &amp; Expert</a>
+    <nav>
+      <a href="reference-scenes.html">Structuring Reference Scenes</a>
+      <a href="large-scene-optimization.html">Optimizing Large Scenes</a>
+      <a href="dcc-production-pipelines.html">USD in a Production Pipeline</a>
+      <a href="custom-schemas.html">Authoring Custom Schemas</a>
+      <a href="simready.html">SimReady Assets</a>
+      <a class="active" href="nucleus.html">Nucleus &amp; Collaboration</a>
+      <a href="multi-user-collaboration.html">Multi-User Collaboration Patterns</a>
+      <a href="profiling-deploying-kit.html">Profiling &amp; Deploying Kit Apps</a>
+    </nav>
+    <div class="div"></div>
+    <div class="label">All sections</div>
+    <nav class="jump">
+      <a href="../foundations/index.html">Foundations</a>
+      <a href="../first-hands-on/index.html">First Hands-On</a>
+      <a href="../composer/index.html">USD Composer</a>
+      <a href="../patterns/index.html">Intermediate Patterns</a>
+      <a href="../scripting/index.html">Scripting &amp; Automation</a>
+      <a href="../kit/index.html">Kit &amp; Extensions</a>
+      <a href="../omnigraph/index.html">OmniGraph</a>
+      <a href="../robotics/index.html">Robotics &amp; Isaac Sim</a>
+      <a class="active" href="index.html">Production &amp; Expert</a>
+    </nav>
+  </aside>
+
+  <main class="content">
+
+    <div class="breadcrumbs">
+      <a href="../../index.html">Home</a><span>/</span><a href="../index.html">Learning Path</a><span>/</span><a href="index.html">Production &amp; Expert</a><span>/</span><span>Nucleus &amp; Collaboration</span>
+    </div>
+
+    <header class="lesson-head">
+      <p class="eyebrow">Production &amp; Expert · 6 of 8</p>
+      <h1>Nucleus &amp; Collaboration</h1>
+      <div class="badge-row"><span class="badge">expert</span><span class="badge">concept</span></div>
+    </header>
+
+    <div class="learn-grid">
+      <div class="learn-box">
+        <h2>What you'll learn</h2>
+        <ul>
+          <li>The Nucleus server/client mental model</li>
+          <li>Permissions, checkpoints, and live collaboration</li>
+          <li>What to consider when deploying it</li>
+        </ul>
+      </div>
+      <div class="learn-box">
+        <h2>Prerequisites</h2>
+        <ul>
+          <li><a href="simready.html">SimReady Assets</a></li>
+        </ul>
+      </div>
+    </div>
+
+    <p class="lede">Nucleus is Omniverse's collaboration and storage backbone. It hosts USD content, serves it to many clients, versions it with checkpoints, and routes the live edits that make real-time co-editing possible.</p>
+
+    <div class="lesson-cols">
+      <div class="lesson-main prose">
+
+      <h2 id="model">Server/client model</h2>
+
+      <p>Nucleus is a server; Composer, Isaac Sim, and your scripts are clients. Clients connect over a URL and reference assets by their Nucleus path, so everyone resolves the same source of truth instead of passing files around.</p>
+
+      <div class="keyidea">
+        <span class="k">Key idea</span>
+        <p>Think of it as a USD-native version-control-plus-live server, not a file share. The path on Nucleus IS the canonical address of an asset.</p>
+      </div>
+
+      <h2 id="flow">Live collaboration flow</h2>
+
+      <div class="widget"><p class="wlabel">Data flow</p><div class="dataflow"><div class="df-node">Client A</div><div class="df-arrow"><span class="df-dot"></span></div><div class="df-node">Nucleus</div><div class="df-arrow"><span class="df-dot"></span></div><div class="df-node">Client B</div></div><p class="whint">Clients read and write shared USD on Nucleus, which routes live edits.</p></div>
+
+      <h2 id="permissions">Permissions and access control</h2>
+
+      <p>Nucleus has users and access controls on folders and files, so a studio can keep published assets read-only while leaving work areas writable. This is set on the server, by an admin.</p>
+
+      <div class="callout warn">
+        <p class="h">Permissions are not for Claude to change</p>
+        <p>Access control and sharing settings are an administrative action — configure them through Nucleus's own admin tools and your IT process, not casually from a client. Treat them as policy, not a convenience toggle.</p>
+      </div>
+
+      <h2 id="checkpoints">Checkpoints and versioning</h2>
+
+      <p>Saving to Nucleus can create <strong>checkpoints</strong> — immutable snapshots you can compare and roll back to. That gives a USD asset a history without a separate VCS.</p>
+
+      <div class="callout good">
+        <p class="h">Good habit</p>
+        <p>Treat published checkpoints as immutable references. Pin a shot to a known-good asset checkpoint so an upstream edit can't silently change your frame.</p>
+      </div>
+
+      <h2 id="live">Live collaboration</h2>
+
+      <p>Beyond storage, Nucleus distributes the live deltas behind Live Sync: when one client edits a shared stage, the server relays that change to the others in real time. The same layering rules keep concurrent edits coherent.</p>
+
+      <h2 id="deploy">Deployment considerations</h2>
+
+      <ul>
+        <li>Run it as shared infrastructure everyone connects to, like a build server</li>
+        <li>Plan storage and backups — it holds your canonical assets and history</li>
+        <li>Put it close (network-wise) to the people using it; latency hurts live sync</li>
+        <li>Decide the permission model up front: what's read-only published vs. writable WIP</li>
+      </ul>
+
+      <h2 id="checklist">Checklist</h2>
+
+      <ul>
+        <li>Assets referenced by Nucleus path, not local copies</li>
+        <li>Permission model defined: published read-only, WIP writable</li>
+        <li>Shots pinned to asset checkpoints for reproducibility</li>
+        <li>Server sized, backed up, and placed near its users</li>
+      </ul>
+
+      <h2 id="further">Further reading</h2>
+
+      <ul>
+        <li><a href="multi-user-collaboration.html">Multi-User Collaboration Patterns</a> — conventions on top of Nucleus</li>
+        <li><a href="../composer/live-sync.html">Live Sync &amp; Collaboration</a> — the client-side experience</li>
+      </ul>
+
+      </div>
+
+      <aside class="lesson-rail" aria-label="Lesson summary">
+        <nav class="rail-nav" aria-label="On this page">
+          <span class="label">On this page</span>
+          <ol>
+          <li><a href="#model">Server/client model</a></li>
+          <li><a href="#flow">Live collaboration flow</a></li>
+          <li><a href="#permissions">Permissions and access control</a></li>
+          <li><a href="#checkpoints">Checkpoints and versioning</a></li>
+          <li><a href="#live">Live collaboration</a></li>
+          <li><a href="#deploy">Deployment considerations</a></li>
+          <li><a href="#checklist">Checklist</a></li>
+          <li><a href="#further">Further reading</a></li>
+          </ol>
+        </nav>
+        <figure class="diagram rail-fig"><img src="../../assets/diagrams/nucleus-flow.svg" alt="Nucleus client/server and live-sync flow"><figcaption>Clients read/write versioned USD on a Nucleus server, which also routes live deltas.</figcaption></figure>
+        <div class="rail-take">
+          <span class="label">Takeaways</span>
+          <ul>
+          <li>Nucleus is a USD-native server; clients reference assets by Nucleus path.</li>
+          <li>It adds permissions, immutable checkpoints, and live-delta routing.</li>
+          <li>Deploy it as shared, backed-up infrastructure with a clear permission model.</li>
+          </ul>
+        </div>
+      </aside>
+
+    </div>
+
+    <nav class="prevnext">
+      <a class="prev" href="simready.html"><span class="dir">← Previous</span><span>SimReady Assets</span></a>
+      <a class="next" href="multi-user-collaboration.html"><span class="dir">Next →</span><span>Multi-User Collaboration Patterns</span></a>
+    </nav>
+
+  </main>
+</div>
+
+<footer class="footer">Built from curated NVIDIA OpenUSD, USD Composer, and robotics learning content. Static files, no build step.</footer>
+<script src="../../assets/js/site.js"></script>
+</body>
+</html>

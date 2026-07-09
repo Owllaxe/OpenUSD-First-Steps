@@ -1,0 +1,150 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The OpenUSD Exchange SDK | OpenUSD Learning Portal</title>
+<!-- v13 lesson — sticky right rail (visual summary + on-page + takeaways), wide layout. -->
+<link rel="stylesheet" href="../../assets/css/site.css">
+</head>
+<body>
+
+<header class="topbar">
+  <a class="brand" href="../../index.html"><span class="brand-mark"></span>OpenUSD Portal</a>
+  <nav class="topnav">
+    <a href="../../what-is-usd/index.html">What is USD?</a>
+    <a href="../../installation/index.html">Installation</a>
+    <a class="active" href="../../learning-path/index.html">Learning Path</a>
+    <a href="../../dcc-guides/index.html">DCC Guides</a>
+    <a href="../../reference/index.html">Reference</a>
+    <a href="../../all-topics.html">All Topics</a>
+  </nav>
+  <button class="theme-toggle" type="button" aria-label="Toggle theme">Light</button>
+</header>
+
+<div class="shell">
+
+  <aside class="sidebar" aria-label="Section navigation">
+    <a class="sec" href="index.html">Scripting &amp; Automation</a>
+    <nav>
+      <a href="api-architecture.html">How the USD API Is Organized</a>
+      <a href="traversal-patterns.html">Traversal Patterns</a>
+      <a href="notices.html">Change Notification (Notices)</a>
+      <a href="batch-processing.html">Batch Processing Stages</a>
+      <a href="asset-validator.html">Writing an Asset Validator</a>
+      <a class="active" href="exchange-sdk.html">The OpenUSD Exchange SDK</a>
+      <a href="code-sample-library.html">Building a Code-Sample Library</a>
+    </nav>
+    <div class="div"></div>
+    <div class="label">All sections</div>
+    <nav class="jump">
+      <a href="../foundations/index.html">Foundations</a>
+      <a href="../first-hands-on/index.html">First Hands-On</a>
+      <a href="../composer/index.html">USD Composer</a>
+      <a href="../patterns/index.html">Intermediate Patterns</a>
+      <a class="active" href="index.html">Scripting &amp; Automation</a>
+      <a href="../kit/index.html">Kit &amp; Extensions</a>
+      <a href="../omnigraph/index.html">OmniGraph</a>
+      <a href="../robotics/index.html">Robotics &amp; Isaac Sim</a>
+      <a href="../production/index.html">Production &amp; Expert</a>
+    </nav>
+  </aside>
+
+  <main class="content">
+
+    <div class="breadcrumbs">
+      <a href="../../index.html">Home</a><span>/</span><a href="../index.html">Learning Path</a><span>/</span><a href="index.html">Scripting &amp; Automation</a><span>/</span><span>The OpenUSD Exchange SDK</span>
+    </div>
+
+    <header class="lesson-head">
+      <p class="eyebrow">Scripting &amp; Automation · 6 of 7</p>
+      <h1>The OpenUSD Exchange SDK</h1>
+      <div class="badge-row"><span class="badge">intermediate</span><span class="badge">concept</span></div>
+    </header>
+
+    <div class="learn-grid">
+      <div class="learn-box">
+        <h2>What you'll learn</h2>
+        <ul>
+          <li>What the Exchange SDK provides</li>
+          <li>Why converters benefit from it</li>
+          <li>When to use it over raw USD calls</li>
+        </ul>
+      </div>
+      <div class="learn-box">
+        <h2>Prerequisites</h2>
+        <ul>
+          <li><a href="asset-validator.html">Writing an Asset Validator</a></li>
+        </ul>
+      </div>
+    </div>
+
+    <p class="lede">Writing a converter from another format into USD is easy to get subtly wrong. The OpenUSD Exchange SDK provides vetted helpers that produce correct, consistent USD.</p>
+
+    <div class="lesson-cols">
+      <div class="lesson-main prose">
+
+      <h2 id="what">What it is</h2>
+
+      <p>The Exchange SDK is a higher-level library over core USD. It wraps common authoring tasks — names, transforms, meshes, materials — with functions that follow best practice.</p>
+
+      <p>It exists so every converter doesn't reinvent the same tricky details and drift apart.</p>
+
+      <h2 id="scene">When to reach for it</h2>
+
+      <div class="scenario"><span class="smark">Scenario</span><div class="sbody"><p class="sh">Building a converter</p><p>Writing an importer from another format? Start from the OpenUSD Exchange SDK — it encodes name sanitization, correct value types, and proper hierarchy, so your output is valid and consistent for free.</p></div></div>
+
+      <h2 id="why">Why converters need it</h2>
+
+      <p>Valid USD has rules that are easy to miss by hand: name sanitization, correct value types, proper hierarchy. The SDK encodes those so output is consistent across tools.</p>
+
+      <div class="keyidea">
+        <span class="k">Key idea</span>
+        <p>Use the Exchange SDK when you're <em>generating</em> USD from another source. It turns correctness from your problem into the library's.</p>
+      </div>
+
+      <h2 id="when">When to reach for it</h2>
+
+      <p>For one-off edits to an existing stage, raw USD calls are fine. For a converter or exporter others will rely on, the SDK's guarantees pay off.</p>
+
+      <div class="callout good">
+        <p class="h">Good habit</p>
+        <p>Building an importer? Start from the Exchange SDK rather than raw Sdf calls — you inherit a lot of hard-won correctness for free.</p>
+      </div>
+
+      </div>
+
+      <aside class="lesson-rail" aria-label="Lesson summary">
+        <nav class="rail-nav" aria-label="On this page">
+          <span class="label">On this page</span>
+          <ol>
+          <li><a href="#what">What it is</a></li>
+          <li><a href="#scene">When to reach for it</a></li>
+          <li><a href="#why">Why converters need it</a></li>
+          <li><a href="#when">When to reach for it</a></li>
+          </ol>
+        </nav>
+        <div class="rail-take">
+          <span class="label">Takeaways</span>
+          <ul>
+          <li>The Exchange SDK is vetted, higher-level USD authoring helpers.</li>
+          <li>It keeps converters correct and consistent across tools.</li>
+          <li>Reach for it when generating USD from another format.</li>
+          </ul>
+        </div>
+      </aside>
+
+    </div>
+
+    <nav class="prevnext">
+      <a class="prev" href="asset-validator.html"><span class="dir">← Previous</span><span>Writing an Asset Validator</span></a>
+      <a class="next" href="code-sample-library.html"><span class="dir">Next →</span><span>Building a Code-Sample Library</span></a>
+    </nav>
+
+  </main>
+</div>
+
+<footer class="footer">Built from curated NVIDIA OpenUSD, USD Composer, and robotics learning content. Static files, no build step.</footer>
+<script src="../../assets/js/site.js"></script>
+</body>
+</html>

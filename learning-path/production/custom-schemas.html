@@ -1,0 +1,217 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Authoring Custom Schemas | OpenUSD Learning Portal</title>
+<!-- v13 lesson — sticky right rail (visual summary + on-page + takeaways), wide layout. -->
+<link rel="stylesheet" href="../../assets/css/site.css">
+</head>
+<body>
+
+<header class="topbar">
+  <a class="brand" href="../../index.html"><span class="brand-mark"></span>OpenUSD Portal</a>
+  <nav class="topnav">
+    <a href="../../what-is-usd/index.html">What is USD?</a>
+    <a href="../../installation/index.html">Installation</a>
+    <a class="active" href="../../learning-path/index.html">Learning Path</a>
+    <a href="../../dcc-guides/index.html">DCC Guides</a>
+    <a href="../../reference/index.html">Reference</a>
+    <a href="../../all-topics.html">All Topics</a>
+  </nav>
+  <button class="theme-toggle" type="button" aria-label="Toggle theme">Light</button>
+</header>
+
+<div class="shell">
+
+  <aside class="sidebar" aria-label="Section navigation">
+    <a class="sec" href="index.html">Production &amp; Expert</a>
+    <nav>
+      <a href="reference-scenes.html">Structuring Reference Scenes</a>
+      <a href="large-scene-optimization.html">Optimizing Large Scenes</a>
+      <a href="dcc-production-pipelines.html">USD in a Production Pipeline</a>
+      <a class="active" href="custom-schemas.html">Authoring Custom Schemas</a>
+      <a href="simready.html">SimReady Assets</a>
+      <a href="nucleus.html">Nucleus &amp; Collaboration</a>
+      <a href="multi-user-collaboration.html">Multi-User Collaboration Patterns</a>
+      <a href="profiling-deploying-kit.html">Profiling &amp; Deploying Kit Apps</a>
+    </nav>
+    <div class="div"></div>
+    <div class="label">All sections</div>
+    <nav class="jump">
+      <a href="../foundations/index.html">Foundations</a>
+      <a href="../first-hands-on/index.html">First Hands-On</a>
+      <a href="../composer/index.html">USD Composer</a>
+      <a href="../patterns/index.html">Intermediate Patterns</a>
+      <a href="../scripting/index.html">Scripting &amp; Automation</a>
+      <a href="../kit/index.html">Kit &amp; Extensions</a>
+      <a href="../omnigraph/index.html">OmniGraph</a>
+      <a href="../robotics/index.html">Robotics &amp; Isaac Sim</a>
+      <a class="active" href="index.html">Production &amp; Expert</a>
+    </nav>
+  </aside>
+
+  <main class="content">
+
+    <div class="breadcrumbs">
+      <a href="../../index.html">Home</a><span>/</span><a href="../index.html">Learning Path</a><span>/</span><a href="index.html">Production &amp; Expert</a><span>/</span><span>Authoring Custom Schemas</span>
+    </div>
+
+    <header class="lesson-head">
+      <p class="eyebrow">Production &amp; Expert · 4 of 8</p>
+      <h1>Authoring Custom Schemas</h1>
+      <div class="badge-row"><span class="badge">expert</span><span class="badge">practice</span></div>
+    </header>
+
+    <div class="learn-grid">
+      <div class="learn-box">
+        <h2>What you'll learn</h2>
+        <ul>
+          <li>What goes in a schema.usda definition</li>
+          <li>IsA (typed) vs API (applied) schemas, with examples</li>
+          <li>The usdGenSchema → generated code → registration workflow</li>
+        </ul>
+      </div>
+      <div class="learn-box">
+        <h2>Prerequisites</h2>
+        <ul>
+          <li><a href="dcc-production-pipelines.html">USD in a Production Pipeline</a></li>
+        </ul>
+      </div>
+    </div>
+
+    <p class="lede">USD's data model is extensible. When your domain needs typed data the built-ins don't cover — a robot spec, a factory station — a custom schema makes it a first-class, validated part of USD. This is one of the deepest things you'll do in USD; here's the whole arc.</p>
+
+    <div class="lesson-cols">
+      <div class="lesson-main prose">
+
+      <h2 id="definition">What goes in schema.usda</h2>
+
+      <p>You define schemas in a <code>schema.usda</code> file. Each class declares its properties with types and defaults, plus metadata telling <code>usdGenSchema</code> what kind of schema to generate.</p>
+
+      <div class="code">
+        <div class="bar"><span>schema.usda</span><button class="copy" type="button">Copy</button></div>
+<pre><span class='tok-com'>#usda 1.0</span>
+(
+    subLayers = [<span class='tok-str'>"@usdGeom/schema.usda@"</span>]
+)
+<span class='tok-kw'>over</span> <span class='tok-str'>"GLOBAL"</span> (
+    customData = { string libraryName = <span class='tok-str'>"myPhysics"</span> }
+) {}
+
+<span class='tok-kw'>class</span> ConveyorAPI (
+    inherits = &lt;/APISchemaBase&gt;
+    customData = { token apiSchemaType = <span class='tok-str'>"singleApply"</span> }
+) {
+    <span class='tok-kw'>double</span> speed = <span class='tok-num'>1.0</span>
+    <span class='tok-kw'>token</span> direction = <span class='tok-str'>"forward"</span>
+}</pre>
+      </div>
+
+      <h2 id="isa-api">IsA vs. API schemas</h2>
+
+      <p>There are two kinds, and choosing wrong is the most common schema mistake. An <strong>IsA</strong> schema defines a new prim <em>type</em>. An <strong>API</strong> schema defines properties you <em>apply</em> to prims of other types.</p>
+
+      <table>
+        <thead><tr><th></th><th>IsA (typed)</th><th>API (applied)</th></tr></thead>
+        <tbody>
+          <tr><td>Defines</td><td>A new prim type</td><td>A set of properties</td></tr>
+          <tr><td>Used as</td><td><code>def MyType "X"</code></td><td><code>MyAPI.Apply(prim)</code></td></tr>
+          <tr><td>Example</td><td>A <code>Conveyor</code> prim type</td><td><code>ConveyorAPI</code> on a Mesh</td></tr>
+          <tr><td>Pick when</td><td>It's a thing</td><td>It's an aspect of a thing</td></tr>
+        </tbody>
+      </table>
+
+      <div class="keyidea">
+        <span class="k">Key idea</span>
+        <p>If it answers "what IS this prim?" use IsA. If it answers "what extra data does this prim carry?" use API. A robot is an IsA; "is-conveyorized" is an API.</p>
+      </div>
+
+      <h2 id="workflow">The usdGenSchema workflow</h2>
+
+      <p>Schemas aren't hand-coded — they're generated. <code>usdGenSchema</code> reads your <code>schema.usda</code> and emits typed C++/Python classes plus a <code>plugInfo.json</code> that registers them.</p>
+
+      <div class="code">
+        <div class="bar"><span>shell</span><button class="copy" type="button">Copy</button></div>
+<pre>usdGenSchema schema.usda .
+<span class='tok-com'># emits: conveyorAPI.h/.cpp, wrapConveyorAPI.cpp,</span>
+<span class='tok-com'>#        plugInfo.json, generatedSchema.usda</span></pre>
+      </div>
+
+      <p>You build the generated code into a plugin and put it on USD's plugin path. Once registered, <code>ConveyorAPI</code> is available in Python like any built-in schema: <code>ConveyorAPI.Apply(prim)</code>.</p>
+
+      <h2 id="registration">Registration</h2>
+
+      <p>The <code>plugInfo.json</code> is what makes USD discover your schema at runtime. Point the <code>PXR_PLUGINPATH_NAME</code> environment variable (or your app's plugin config) at the folder containing it, and the schema loads on demand.</p>
+
+      <div class="callout good">
+        <p class="h">Good habit</p>
+        <p>Version your schema library and keep <code>generatedSchema.usda</code> in source control. It's the fallback definition tools use when your compiled plugin isn't present.</p>
+      </div>
+
+      <h2 id="whennot">When NOT to write a schema</h2>
+
+      <p>Schemas are powerful and heavy. Don't reach for one when a plain custom attribute would do.</p>
+
+      <div class="callout warn">
+        <p class="h">Don't schema-ize when</p>
+        <p>It's a one-off attribute on a single asset — just author a custom property. Only one tool needs the data — a convention is lighter. You're still iterating on the shape — pin it down with custom attributes first, then promote to a schema once several tools must agree on it.</p>
+      </div>
+
+      <h2 id="checklist">Checklist</h2>
+
+      <ul>
+        <li>Chosen IsA vs. API deliberately (a thing vs. an aspect)</li>
+        <li><code>schema.usda</code> declares properties with types + defaults</li>
+        <li><code>usdGenSchema</code> run; generated code built into a plugin</li>
+        <li><code>plugInfo.json</code> on the plugin path; schema loads in Python</li>
+        <li><code>generatedSchema.usda</code> versioned as the fallback</li>
+      </ul>
+
+      <h2 id="further">Further reading</h2>
+
+      <ul>
+        <li><a href="../../reference/conceptual-data-mapping.html">Concept → data mapping</a> — schemas vs. raw properties</li>
+        <li><a href="dcc-production-pipelines.html">USD in a Production Pipeline</a> — where schemas get enforced</li>
+      </ul>
+
+      </div>
+
+      <aside class="lesson-rail" aria-label="Lesson summary">
+        <nav class="rail-nav" aria-label="On this page">
+          <span class="label">On this page</span>
+          <ol>
+          <li><a href="#definition">What goes in schema.usda</a></li>
+          <li><a href="#isa-api">IsA vs. API schemas</a></li>
+          <li><a href="#workflow">The usdGenSchema workflow</a></li>
+          <li><a href="#registration">Registration</a></li>
+          <li><a href="#whennot">When NOT to write a schema</a></li>
+          <li><a href="#checklist">Checklist</a></li>
+          <li><a href="#further">Further reading</a></li>
+          </ol>
+        </nav>
+        <figure class="diagram rail-fig"><img src="../../assets/diagrams/schema-pipeline.svg" alt="Custom schema generation pipeline"><figcaption>schema.usda → usdGenSchema → generated code + plugInfo → a registered schema.</figcaption></figure>
+        <div class="rail-take">
+          <span class="label">Takeaways</span>
+          <ul>
+          <li>Define schemas in schema.usda; generate them with usdGenSchema, don't hand-code.</li>
+          <li>IsA defines a prim type; API applies properties to existing prims — choose by 'is it a thing?'.</li>
+          <li>Register via plugInfo.json on the plugin path; don't schema-ize one-off or single-tool data.</li>
+          </ul>
+        </div>
+      </aside>
+
+    </div>
+
+    <nav class="prevnext">
+      <a class="prev" href="dcc-production-pipelines.html"><span class="dir">← Previous</span><span>USD in a Production Pipeline</span></a>
+      <a class="next" href="simready.html"><span class="dir">Next →</span><span>SimReady Assets</span></a>
+    </nav>
+
+  </main>
+</div>
+
+<footer class="footer">Built from curated NVIDIA OpenUSD, USD Composer, and robotics learning content. Static files, no build step.</footer>
+<script src="../../assets/js/site.js"></script>
+</body>
+</html>

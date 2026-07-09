@@ -1,0 +1,141 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Python API Cheat Sheet | OpenUSD Learning Portal</title>
+<!-- v4 section page — Mode B, readability rhythm. -->
+<link rel="stylesheet" href="../assets/css/site.css">
+</head>
+<body>
+
+<header class="topbar">
+  <a class="brand" href="../index.html"><span class="brand-mark"></span>OpenUSD Portal</a>
+  <nav class="topnav">
+    <a href="../what-is-usd/index.html">What is USD?</a>
+    <a href="../installation/index.html">Installation</a>
+    <a href="../learning-path/index.html">Learning Path</a>
+    <a href="../dcc-guides/index.html">DCC Guides</a>
+    <a class="active" href="../reference/index.html">Reference</a>
+    <a href="../all-topics.html">All Topics</a>
+  </nav>
+  <button class="theme-toggle" type="button" aria-label="Toggle theme">Light</button>
+</header>
+
+<div class="shell">
+
+  <aside class="sidebar" aria-label="Section navigation">
+    <a class="sec" href="index.html">Reference</a>
+    <nav>
+      <a href="glossary.html">Glossary</a>
+      <a href="file-formats.html">File Formats</a>
+      <a href="data-types.html">Attribute Data Types</a>
+      <a href="tools.html">Command-Line Tools</a>
+      <a class="active" href="python-api.html">Python API Cheat Sheet</a>
+      <a href="livrps-table.html">LIVRPS Quick Table</a>
+      <a href="conceptual-data-mapping.html">Concept → Data Mapping</a>
+      <a href="residential-lobby.html">Case Study: Residential Lobby</a>
+      <a href="davinci-workshop.html">Case Study: da Vinci's Workshop</a>
+      <a href="sample-content.html">Sample Content &amp; Downloads</a>
+    </nav>
+    <div class="div"></div>
+    <div class="label">Sections</div>
+    <nav class="jump">
+      <a href="../what-is-usd/index.html">What is USD?</a>
+      <a href="../installation/index.html">Installation</a>
+      <a href="../learning-path/index.html">Learning Path</a>
+      <a href="../dcc-guides/index.html">DCC Guides</a>
+      <a class="active" href="../reference/index.html">Reference</a>
+      <a href="../all-topics.html">All Topics</a>
+    </nav>
+  </aside>
+
+  <main class="content">
+
+    <div class="breadcrumbs">
+      <a href="../index.html">Home</a><span>/</span><a href="index.html">Reference</a><span>/</span><span>Python API Cheat Sheet</span>
+    </div>
+
+    <header class="lesson-head">
+      <p class="eyebrow">Reference</p>
+      <h1>Python API Cheat Sheet</h1>
+      <div class="badge-row"><span class="badge">reference</span></div>
+    </header>
+
+    <p class="lede">The USD API is the same C++ library exposed to Python through Pixar's bindings, so docs and examples translate almost one-to-one. This page maps the modules and the C++↔Python conventions.</p>
+
+    <nav class="on-page" aria-label="On this page">
+      <span class="label">On this page</span>
+      <ol>
+        <li><a href="#modules">The module map</a></li>
+        <li><a href="#cpp-py">C++ ↔ Python translation</a></li>
+        <li><a href="#common">Calls you'll repeat</a></li>
+      </ol>
+    </nav>
+
+    <div class="prose">
+
+      <h2 id="modules">The module map</h2>
+
+      <table>
+        <thead><tr><th>Module</th><th>Owns</th></tr></thead>
+        <tbody>
+          <tr><td><code>Usd</code></td><td>Stage, prim, attribute — the composed view</td></tr>
+          <tr><td><code>Sdf</code></td><td>Layers, paths, raw scene description</td></tr>
+          <tr><td><code>UsdGeom</code></td><td>Geometry: Xform, Mesh, Camera, PointInstancer</td></tr>
+          <tr><td><code>UsdShade</code></td><td>Materials and shader networks</td></tr>
+          <tr><td><code>UsdLux</code></td><td>Lights</td></tr>
+          <tr><td><code>UsdPhysics</code></td><td>Mass, colliders, joints</td></tr>
+          <tr><td><code>Gf</code></td><td>Math: vectors, matrices, quaternions</td></tr>
+          <tr><td><code>Vt</code></td><td>Value types and arrays (<code>VtArray</code>)</td></tr>
+          <tr><td><code>Tf</code></td><td>Core utilities, tokens, notices</td></tr>
+          <tr><td><code>Kind</code></td><td>The model-kind registry</td></tr>
+          <tr><td><code>Ar</code></td><td>Asset resolution (the asset resolver)</td></tr>
+        </tbody>
+      </table>
+
+      <h2 id="cpp-py">C++ ↔ Python translation</h2>
+
+      <div class="compare-grid"><div class="compare-card"><span class="tag">cpp</span><p class="h">C++</p><ul><li><code>UsdStage::Open()</code></li><li><code>pxr::UsdGeomMesh::Define()</code></li><li><code>TfToken</code>, <code>VtArray&lt;GfVec3f&gt;</code></li><li>Namespaces: <code>pxr::</code></li></ul></div><div class="compare-card is-pri"><span class="tag">py</span><p class="h">Python</p><ul><li><code>Usd.Stage.Open()</code></li><li><code>UsdGeom.Mesh.Define()</code></li><li><code>Tf.Token</code>, <code>Vt.Vec3fArray</code></li><li>Modules: <code>from pxr import …</code></li></ul></div></div>
+
+      <details class="adv"><summary>Conventions (source)<span class="tag">advanced</span></summary><div class="adv-body">      <ul>
+        <li>Static <code>::</code> methods become Python <code>Module.Class.Method</code> calls.</li>
+        <li><code>Get*()</code>/<code>Set*()</code> accessors are the same in both; attributes use <code>attr.Get()</code>/<code>attr.Set(v)</code>.</li>
+        <li>C++ <code>VtArray&lt;T&gt;</code> ↔ Python <code>Vt.TArray</code>; conversions to/from Python lists are automatic.</li>
+        <li>Tokens (<code>TfToken</code>) are interned strings — pass the provided token constants, not bare strings.</li>
+      </ul></div></details>
+
+      <h2 id="common">Calls you'll repeat</h2>
+
+      <div class="code">
+        <div class="bar"><span>python</span><button class="copy" type="button">Copy</button></div>
+<pre><span class='tok-kw'>from</span> pxr <span class='tok-kw'>import</span> Usd, UsdGeom, Sdf
+stage = Usd.Stage.Open(<span class='tok-str'>"scene.usda"</span>)
+<span class='tok-kw'>for</span> prim <span class='tok-kw'>in</span> stage.Traverse():
+    <span class='tok-kw'>if</span> UsdGeom.Mesh(prim):
+        <span class='tok-kw'>print</span>(prim.GetPath())</pre>
+      </div>
+
+    </div>
+
+    <div class="takeaways">
+      <span class="label">Takeaways</span>
+      <ul>
+        <li>The pxr modules split by concern: Usd/Sdf/UsdGeom/UsdShade/UsdLux/UsdPhysics/Gf/Vt/Tf/Kind/Ar.</li>
+        <li>C++ and Python are the same API — :: becomes Module.Class.Method; VtArray↔Vt.TArray.</li>
+        <li>Tokens are interned strings; pass provided constants, not raw strings.</li>
+      </ul>
+    </div>
+
+    <nav class="prevnext">
+      <a class="prev" href="tools.html"><span class="dir">← Previous</span><span>Command-Line Tools</span></a>
+      <a class="next" href="livrps-table.html"><span class="dir">Next →</span><span>LIVRPS Quick Table</span></a>
+    </nav>
+
+  </main>
+</div>
+
+<footer class="footer">Built from curated NVIDIA OpenUSD, USD Composer, and robotics learning content. Static files, no build step.</footer>
+<script src="../assets/js/site.js"></script>
+</body>
+</html>

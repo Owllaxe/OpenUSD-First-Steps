@@ -1,0 +1,160 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Payloads | OpenUSD Learning Portal</title>
+<!-- v13 lesson — sticky right rail (visual summary + on-page + takeaways), wide layout. -->
+<link rel="stylesheet" href="../../assets/css/site.css">
+</head>
+<body>
+
+<header class="topbar">
+  <a class="brand" href="../../index.html"><span class="brand-mark"></span>OpenUSD Portal</a>
+  <nav class="topnav">
+    <a href="../../what-is-usd/index.html">What is USD?</a>
+    <a href="../../installation/index.html">Installation</a>
+    <a class="active" href="../../learning-path/index.html">Learning Path</a>
+    <a href="../../dcc-guides/index.html">DCC Guides</a>
+    <a href="../../reference/index.html">Reference</a>
+    <a href="../../all-topics.html">All Topics</a>
+  </nav>
+  <button class="theme-toggle" type="button" aria-label="Toggle theme">Light</button>
+</header>
+
+<div class="shell">
+
+  <aside class="sidebar" aria-label="Section navigation">
+    <a class="sec" href="index.html">Intermediate Patterns</a>
+    <nav>
+      <a href="references.html">References</a>
+      <a class="active" href="payloads.html">Payloads</a>
+      <a href="variants.html">Variants &amp; Variant Sets</a>
+      <a href="inherits-specializes.html">Inherits &amp; Specializes</a>
+      <a href="instancing.html">Instancing</a>
+      <a href="asset-structure.html">Structuring an Asset</a>
+      <a href="edit-target.html">Edit Targets</a>
+    </nav>
+    <div class="div"></div>
+    <div class="label">All sections</div>
+    <nav class="jump">
+      <a href="../foundations/index.html">Foundations</a>
+      <a href="../first-hands-on/index.html">First Hands-On</a>
+      <a href="../composer/index.html">USD Composer</a>
+      <a class="active" href="index.html">Intermediate Patterns</a>
+      <a href="../scripting/index.html">Scripting &amp; Automation</a>
+      <a href="../kit/index.html">Kit &amp; Extensions</a>
+      <a href="../omnigraph/index.html">OmniGraph</a>
+      <a href="../robotics/index.html">Robotics &amp; Isaac Sim</a>
+      <a href="../production/index.html">Production &amp; Expert</a>
+    </nav>
+  </aside>
+
+  <main class="content">
+
+    <div class="breadcrumbs">
+      <a href="../../index.html">Home</a><span>/</span><a href="../index.html">Learning Path</a><span>/</span><a href="index.html">Intermediate Patterns</a><span>/</span><span>Payloads</span>
+    </div>
+
+    <header class="lesson-head">
+      <p class="eyebrow">Intermediate Patterns · 2 of 7</p>
+      <h1>Payloads</h1>
+      <div class="badge-row"><span class="badge">intermediate</span><span class="badge">concept</span></div>
+    </header>
+
+    <div class="learn-grid">
+      <div class="learn-box">
+        <h2>What you'll learn</h2>
+        <ul>
+          <li>How a payload differs from a reference</li>
+          <li>How to load and unload payloads</li>
+          <li>When to choose payload vs. reference</li>
+        </ul>
+      </div>
+      <div class="learn-box">
+        <h2>Prerequisites</h2>
+        <ul>
+          <li><a href="references.html">References</a></li>
+        </ul>
+      </div>
+    </div>
+
+    <p class="lede">A <strong>payload</strong> is a composition arc much like a reference, but its data loads on demand rather than when the stage opens. For large aggregated scenes, that's the difference between opening instantly and waiting on data you don't need yet.</p>
+
+    <div class="lesson-cols">
+      <div class="lesson-main prose">
+
+      <h2 id="vs">Reference vs. payload</h2>
+
+      <div class="compare-grid"><div class="compare-card"><span class="tag">reference</span><p class="h">Reference</p><ul><li>Loads on stage open</li><li>Strength: R in LIVRPS</li><li>Best for always-needed parts</li><li>Simple: it's just there</li></ul></div><div class="compare-card is-pri"><span class="tag">payload</span><p class="h">Payload</p><ul><li>Loads on demand (you call load)</li><li>Strength: P in LIVRPS (just below R)</li><li>Best for heavy or optional detail</li><li>Keeps huge stages openable</li></ul></div></div>
+
+      <div class="visual-callout"><span class="mark">The only real difference</span><p>Same composition, same overridability — payload just defers <em>when</em> the heavy data hits memory.</p></div>
+
+      <h2 id="try-payload">Load on demand</h2>
+
+      <div class="widget refp"><p class="wlabel">Interactive · reference vs payload</p><div class="refp-row"><div class="refp-box loaded">loaded</div><button class="btn-mini" type="button">Unload payload</button></div><p class="whint">A reference loads on open; a payload waits until you load it — click to toggle a heavy asset between loaded and unloaded.</p></div>
+
+      <h2 id="control">Loading and unloading</h2>
+
+      <div class="code-with-notes"><div class="code"><div class="bar"><span>payloads.py</span><button class="copy" type="button">Copy</button></div><pre><span class='tok-com'># open with payloads unloaded, then load one subtree</span>
+stage = Usd.Stage.Open(<span class='tok-str'>"city.usda"</span>, Usd.Stage.LoadNone)
+stage.Load(<span class='tok-str'>"/City/Block_04"</span>)</pre></div><div class="notes"><p class="h">Notes</p><ul><li><code>LoadNone</code> opens the structure with no heavy data.</li><li><code>Stage.Load(path)</code> pulls in one region on demand.</li><li>Unloaded, a payload costs almost nothing.</li><li>A viewer can open a city of millions of prims this way.</li></ul></div></div>
+
+      <details class="adv" id="mistakes"><summary>Common failure modes<span class="tag">advanced</span></summary><div class="adv-body">      <div class="callout warn">
+        <p class="h">Watch out for</p>
+        <p>Payloading data that's always needed — you just add load calls for no benefit. Traversing with payloads unloaded and assuming prims are missing. Forgetting payload vs. reference is about timing, not whether a local opinion can override it (it still can).</p>
+      </div></div></details>
+
+      <h2 id="checklist">Checklist</h2>
+
+      <ul>
+        <li>Heavy/optional assets wrapped in payloads</li>
+        <li>Always-needed parts left as references</li>
+        <li>Open with <code>LoadNone</code>, load regions as needed</li>
+        <li>Traversal accounts for unloaded payloads</li>
+      </ul>
+
+      <h2 id="further">Further reading</h2>
+
+      <ul>
+        <li><a href="references.html">References</a> — the always-loaded sibling</li>
+        <li><a href="../production/large-scene-optimization.html">Optimizing Large Scenes</a> — payloads at scale</li>
+      </ul>
+
+      </div>
+
+      <aside class="lesson-rail" aria-label="Lesson summary">
+        <nav class="rail-nav" aria-label="On this page">
+          <span class="label">On this page</span>
+          <ol>
+          <li><a href="#vs">Reference vs. payload</a></li>
+          <li><a href="#try-payload">Load on demand</a></li>
+          <li><a href="#control">Loading and unloading</a></li>
+          <li><a href="#checklist">Checklist</a></li>
+          <li><a href="#further">Further reading</a></li>
+          </ol>
+        </nav>
+        <div class="rail-take">
+          <span class="label">Takeaways</span>
+          <ul>
+          <li>A payload is a reference that loads on demand; same strength, different timing.</li>
+          <li>Load/unload at runtime keeps huge stages openable.</li>
+          <li>Reference always-needed data; payload heavy or optional data.</li>
+          </ul>
+        </div>
+      </aside>
+
+    </div>
+
+    <nav class="prevnext">
+      <a class="prev" href="references.html"><span class="dir">← Previous</span><span>References</span></a>
+      <a class="next" href="variants.html"><span class="dir">Next →</span><span>Variants &amp; Variant Sets</span></a>
+    </nav>
+
+  </main>
+</div>
+
+<footer class="footer">Built from curated NVIDIA OpenUSD, USD Composer, and robotics learning content. Static files, no build step.</footer>
+<script src="../../assets/js/site.js"></script>
+</body>
+</html>

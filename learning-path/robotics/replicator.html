@@ -1,0 +1,194 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Synthetic Data with Replicator | OpenUSD Learning Portal</title>
+<!-- v13 lesson — sticky right rail (visual summary + on-page + takeaways), wide layout. -->
+<link rel="stylesheet" href="../../assets/css/site.css">
+</head>
+<body>
+
+<header class="topbar">
+  <a class="brand" href="../../index.html"><span class="brand-mark"></span>OpenUSD Portal</a>
+  <nav class="topnav">
+    <a href="../../what-is-usd/index.html">What is USD?</a>
+    <a href="../../installation/index.html">Installation</a>
+    <a class="active" href="../../learning-path/index.html">Learning Path</a>
+    <a href="../../dcc-guides/index.html">DCC Guides</a>
+    <a href="../../reference/index.html">Reference</a>
+    <a href="../../all-topics.html">All Topics</a>
+  </nav>
+  <button class="theme-toggle" type="button" aria-label="Toggle theme">Light</button>
+</header>
+
+<div class="shell">
+
+  <aside class="sidebar" aria-label="Section navigation">
+    <a class="sec" href="index.html">Robotics &amp; Isaac Sim</a>
+    <nav>
+      <a href="isaac-sim-overview.html">Isaac Sim Overview</a>
+      <a href="robot-asset-structure.html">Structuring a Robot Asset</a>
+      <a href="urdf-mjcf-ur10e.html">Importing from URDF &amp; MJCF</a>
+      <a href="physics-schemas.html">Physics Schemas</a>
+      <a href="robot-variants.html">Robot Variants &amp; Asset Optimization</a>
+      <a href="training-scene-ik.html">A Training Scene with IK</a>
+      <a class="active" href="replicator.html">Synthetic Data with Replicator</a>
+      <a href="multi-robot-nav2.html">Multi-Robot Navigation &amp; Simulation Interfaces</a>
+      <a href="digital-twins-h1.html">Digital Twin: the H1 Humanoid</a>
+      <a href="grid-robot-intelligence.html">GRID: Robot Intelligence &amp; AI Models</a>
+    </nav>
+    <div class="div"></div>
+    <div class="label">All sections</div>
+    <nav class="jump">
+      <a href="../foundations/index.html">Foundations</a>
+      <a href="../first-hands-on/index.html">First Hands-On</a>
+      <a href="../composer/index.html">USD Composer</a>
+      <a href="../patterns/index.html">Intermediate Patterns</a>
+      <a href="../scripting/index.html">Scripting &amp; Automation</a>
+      <a href="../kit/index.html">Kit &amp; Extensions</a>
+      <a href="../omnigraph/index.html">OmniGraph</a>
+      <a class="active" href="index.html">Robotics &amp; Isaac Sim</a>
+      <a href="../production/index.html">Production &amp; Expert</a>
+    </nav>
+  </aside>
+
+  <main class="content">
+
+    <div class="breadcrumbs">
+      <a href="../../index.html">Home</a><span>/</span><a href="../index.html">Learning Path</a><span>/</span><a href="index.html">Robotics &amp; Isaac Sim</a><span>/</span><span>Synthetic Data with Replicator</span>
+    </div>
+
+    <header class="lesson-head">
+      <p class="eyebrow">Robotics &amp; Isaac Sim · 7 of 10</p>
+      <h1>Synthetic Data with Replicator</h1>
+      <div class="badge-row"><span class="badge">advanced</span><span class="badge">practice</span></div>
+    </header>
+
+    <div class="learn-grid">
+      <div class="learn-box">
+        <h2>What you'll learn</h2>
+        <ul>
+          <li>The Replicator pipeline end to end</li>
+          <li>How to randomize lighting, materials, and poses</li>
+          <li>How to configure a writer and generate labels</li>
+        </ul>
+      </div>
+      <div class="learn-box">
+        <h2>Prerequisites</h2>
+        <ul>
+          <li><a href="training-scene-ik.html">A Training Scene with IK</a></li>
+        </ul>
+      </div>
+    </div>
+
+    <p class="lede">Perception models need labeled images, and labeling real photos is slow. Replicator generates them from a USD scene — perfectly labeled, endlessly varied. Here's the whole pipeline.</p>
+
+    <div class="lesson-cols">
+      <div class="lesson-main prose">
+
+      <h2 id="pipeline">The pipeline</h2>
+
+      <p>Replicator is five stages run per frame: start from a scene, randomize it, render through a writer, capture ground-truth labels, and write the dataset to disk.</p>
+
+      <ul>
+        <li><strong>Scene</strong> — your USD stage with the objects of interest</li>
+        <li><strong>Randomize</strong> — vary lighting, materials, poses, camera</li>
+        <li><strong>Writer</strong> — render the frame and requested annotations</li>
+        <li><strong>Labels</strong> — bounding boxes, segmentation, depth, free</li>
+        <li><strong>Dataset</strong> — images + labels written out</li>
+      </ul>
+
+      <h2 id="code">A randomization + writer script</h2>
+
+      <p>This registers randomizers, attaches a writer that captures RGB plus 2D bounding boxes, and triggers a number of frames. Run it inside Isaac Sim's Python.</p>
+
+      <div class="code">
+        <div class="bar"><span>generate.py</span><button class="copy" type="button">Copy</button></div>
+<pre><span class='tok-kw'>import</span> omni.replicator.core <span class='tok-kw'>as</span> rep
+
+camera = rep.create.camera(position=(<span class='tok-num'>0</span>, <span class='tok-num'>2</span>, <span class='tok-num'>5</span>))
+props  = rep.get.prims(semantics=[(<span class='tok-str'>"class"</span>, <span class='tok-str'>"part"</span>)])
+
+<span class='tok-kw'>with</span> rep.trigger.on_frame(num_frames=<span class='tok-num'>200</span>):
+    <span class='tok-kw'>with</span> props:
+        rep.modify.pose(
+            position=rep.distribution.uniform((-<span class='tok-num'>1</span>, <span class='tok-num'>0</span>, -<span class='tok-num'>1</span>), (<span class='tok-num'>1</span>, <span class='tok-num'>0</span>, <span class='tok-num'>1</span>)),
+            rotation=rep.distribution.uniform((<span class='tok-num'>0</span>, -<span class='tok-num'>180</span>, <span class='tok-num'>0</span>), (<span class='tok-num'>0</span>, <span class='tok-num'>180</span>, <span class='tok-num'>0</span>)))
+    rep.randomizer.materials(props, materials=my_materials)
+
+writer = rep.WriterRegistry.get(<span class='tok-str'>"BasicWriter"</span>)
+writer.initialize(output_dir=<span class='tok-str'>"_out"</span>, rgb=<span class='tok-kw'>True</span>, bounding_box_2d_tight=<span class='tok-kw'>True</span>)
+writer.attach([rep.create.render_product(camera, (<span class='tok-num'>1024</span>, <span class='tok-num'>1024</span>))])
+
+rep.orchestrator.run()</pre>
+      </div>
+
+      <h2 id="labels">Ground truth comes free</h2>
+
+      <p>Because the simulator knows the scene exactly, the writer can emit perfectly accurate labels — boxes, masks, depth — with no manual annotation and no labeling error.</p>
+
+      <div class="keyidea">
+        <span class="k">Key idea</span>
+        <p>The whole reason synthetic data is worth it: exact labels at scale, including rare or dangerous cases you can't safely capture for real.</p>
+      </div>
+
+      <details class="adv" id="mistakes"><summary>Common failure modes<span class="tag">advanced</span></summary><div class="adv-body">      <div class="callout warn">
+        <p class="h">Watch out for</p>
+        <p>Under-randomizing — a model trained on one lighting setup overfits to the renderer's look and fails on real images. Forgetting to tag objects with semantics — the writer then has nothing to label. Writing uncompressed data for huge runs and filling the disk.</p>
+      </div></div></details>
+
+      <h2 id="checklist">Checklist</h2>
+
+      <ul>
+        <li>Objects of interest carry semantic labels</li>
+        <li>Lighting, materials, poses, and camera all randomized</li>
+        <li>Writer configured for the exact annotations you need</li>
+        <li>Output validated on a few frames before a long run</li>
+      </ul>
+
+      <h2 id="further">Further reading</h2>
+
+      <ul>
+        <li><a href="training-scene-ik.html">A Training Scene with IK</a> — the scene you randomize</li>
+        <li><a href="digital-twins-h1.html">Digital Twins</a> — fidelity for transfer to the real world</li>
+      </ul>
+
+      </div>
+
+      <aside class="lesson-rail" aria-label="Lesson summary">
+        <nav class="rail-nav" aria-label="On this page">
+          <span class="label">On this page</span>
+          <ol>
+          <li><a href="#pipeline">The pipeline</a></li>
+          <li><a href="#code">A randomization + writer script</a></li>
+          <li><a href="#labels">Ground truth comes free</a></li>
+          <li><a href="#checklist">Checklist</a></li>
+          <li><a href="#further">Further reading</a></li>
+          </ol>
+        </nav>
+        <figure class="diagram rail-fig"><img src="../../assets/diagrams/replicator-pipeline.svg" alt="Replicator pipeline from scene to dataset"><figcaption>Scene → randomize → writer → labels → dataset, repeated per frame.</figcaption></figure>
+        <div class="rail-take">
+          <span class="label">Takeaways</span>
+          <ul>
+          <li>Replicator runs scene → randomize → writer → labels → dataset, per frame.</li>
+          <li>Randomize lighting, materials, poses, and camera; tag objects with semantics.</li>
+          <li>Ground-truth labels are exact and free; randomize hard so models transfer.</li>
+          </ul>
+        </div>
+      </aside>
+
+    </div>
+
+    <nav class="prevnext">
+      <a class="prev" href="training-scene-ik.html"><span class="dir">← Previous</span><span>A Training Scene with IK</span></a>
+      <a class="next" href="multi-robot-nav2.html"><span class="dir">Next →</span><span>Multi-Robot Navigation &amp; Simulation Interfaces</span></a>
+    </nav>
+
+  </main>
+</div>
+
+<footer class="footer">Built from curated NVIDIA OpenUSD, USD Composer, and robotics learning content. Static files, no build step.</footer>
+<script src="../../assets/js/site.js"></script>
+</body>
+</html>

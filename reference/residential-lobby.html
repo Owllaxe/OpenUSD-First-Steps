@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Case Study: Residential Lobby | OpenUSD Learning Portal</title>
+<!-- v4 section page — Mode B, readability rhythm. -->
+<link rel="stylesheet" href="../assets/css/site.css">
+</head>
+<body>
+
+<header class="topbar">
+  <a class="brand" href="../index.html"><span class="brand-mark"></span>OpenUSD Portal</a>
+  <nav class="topnav">
+    <a href="../what-is-usd/index.html">What is USD?</a>
+    <a href="../installation/index.html">Installation</a>
+    <a href="../learning-path/index.html">Learning Path</a>
+    <a href="../dcc-guides/index.html">DCC Guides</a>
+    <a class="active" href="../reference/index.html">Reference</a>
+    <a href="../all-topics.html">All Topics</a>
+  </nav>
+  <button class="theme-toggle" type="button" aria-label="Toggle theme">Light</button>
+</header>
+
+<div class="shell">
+
+  <aside class="sidebar" aria-label="Section navigation">
+    <a class="sec" href="index.html">Reference</a>
+    <nav>
+      <a href="glossary.html">Glossary</a>
+      <a href="file-formats.html">File Formats</a>
+      <a href="data-types.html">Attribute Data Types</a>
+      <a href="tools.html">Command-Line Tools</a>
+      <a href="python-api.html">Python API Cheat Sheet</a>
+      <a href="livrps-table.html">LIVRPS Quick Table</a>
+      <a href="conceptual-data-mapping.html">Concept → Data Mapping</a>
+      <a class="active" href="residential-lobby.html">Case Study: Residential Lobby</a>
+      <a href="davinci-workshop.html">Case Study: da Vinci's Workshop</a>
+      <a href="sample-content.html">Sample Content &amp; Downloads</a>
+    </nav>
+    <div class="div"></div>
+    <div class="label">Sections</div>
+    <nav class="jump">
+      <a href="../what-is-usd/index.html">What is USD?</a>
+      <a href="../installation/index.html">Installation</a>
+      <a href="../learning-path/index.html">Learning Path</a>
+      <a href="../dcc-guides/index.html">DCC Guides</a>
+      <a class="active" href="../reference/index.html">Reference</a>
+      <a href="../all-topics.html">All Topics</a>
+    </nav>
+  </aside>
+
+  <main class="content">
+
+    <div class="breadcrumbs">
+      <a href="../index.html">Home</a><span>/</span><a href="index.html">Reference</a><span>/</span><span>Case Study: Residential Lobby</span>
+    </div>
+
+    <header class="lesson-head">
+      <p class="eyebrow">Reference</p>
+      <h1>Case Study: Residential Lobby</h1>
+      <div class="badge-row"><span class="badge">reference</span></div>
+    </header>
+
+    <p class="lede">The Residential Lobby is one of NVIDIA's downloadable OpenUSD sample scenes, built to show the power of OpenUSD for collaborative design in the AECO (architecture/engineering/construction/operations) industry. It's an excellent real-world composition reference.</p>
+
+    <nav class="on-page" aria-label="On this page">
+      <span class="label">On this page</span>
+      <ol>
+        <li><a href="#goals">Goals</a></li>
+        <li><a href="#scenario">What to picture</a></li>
+        <li><a href="#arcs">Composition arcs &amp; external sources</a></li>
+        <li><a href="#inspect">What to inspect</a></li>
+      </ol>
+    </nav>
+
+    <figure class="diagram">
+      <img src="../assets/diagrams/lobby-structure2.svg" alt="The lobby's World stage references individual assets">
+      <figcaption>One World stage references each component USD file.</figcaption>
+    </figure>
+
+    <div class="prose">
+
+      <h2 id="goals">Goals</h2>
+
+      <p>The dataset demonstrates OpenUSD for collaborative AECO design: many individual USD assets incorporated into a single main USD Stage — the <strong>"World"</strong> composition — while each component stays independently editable.</p>
+
+      <h2 id="scenario">What to picture</h2>
+
+      <div class="scenario"><span class="smark">Picture it</span><div class="sbody"><p class="sh">Many files, one World stage</p><p>Each chair and light fixture is its own USD file; the lobby's <strong>World</strong> stage <strong>references</strong> them all. Edit a chair in isolation and every place it's used updates — AECO collaboration in action.</p></div></div>
+
+      <h2 id="arcs">Composition arcs &amp; external sources</h2>
+
+      <div class="compare-grid"><div class="compare-card is-pri"><span class="tag">comp</span><p class="h">How it's composed</p><ul><li>Each part (chairs, light fixtures) is its own USD file</li><li>Components are <strong>referenced</strong> into the World stage</li><li>So any part can be modified outside the final composed lobby</li></ul></div><div class="compare-card"><span class="tag">sources</span><p class="h">Where assets come from</p><ul><li>CAD apps: <strong>Revit</strong>, <strong>Rhino</strong></li><li>DCC: <strong>3ds Max</strong></li><li>Plus NVIDIA's freely available assets</li></ul></div></div>
+
+      <details class="adv"><summary>Why references (source)<span class="tag">advanced</span></summary><div class="adv-body">      <p>The team chose <strong>references</strong> precisely so each component is an independent USD file that can be edited on its own, outside the final composed lobby — the AECO collaboration win. Materials are physically based (MDL); lighting and look can live in their own layers over the geometry.</p></div></details>
+
+      <h2 id="inspect">What to inspect</h2>
+
+      <ul>
+        <li>Open it in usdview/Composer and walk the <strong>Layer Stack</strong> to see the World composition.</li>
+        <li>Follow a chair or light-fixture prim's <strong>references</strong> to its own USD file.</li>
+        <li>Note how CAD-sourced (Revit/Rhino) and DCC-sourced (3ds Max) assets coexist in one stage.</li>
+        <li>Check the model <strong>kinds</strong> and hierarchy that keep it navigable.</li>
+      </ul>
+
+    </div>
+
+    <div class="takeaways">
+      <span class="label">Takeaways</span>
+      <ul>
+        <li>The Residential Lobby is an AECO collaborative-design sample composed into one 'World' stage.</li>
+        <li>Each component is its own USD file referenced in — so parts edit independently.</li>
+        <li>Assets come from Revit, Rhino, 3ds Max, and NVIDIA; inspect its references and layer stack.</li>
+      </ul>
+    </div>
+
+    <nav class="prevnext">
+      <a class="prev" href="conceptual-data-mapping.html"><span class="dir">← Previous</span><span>Concept → Data Mapping</span></a>
+      <a class="next" href="davinci-workshop.html"><span class="dir">Next →</span><span>Case Study: da Vinci's Workshop</span></a>
+    </nav>
+
+  </main>
+</div>
+
+<footer class="footer">Built from curated NVIDIA OpenUSD, USD Composer, and robotics learning content. Static files, no build step.</footer>
+<script src="../assets/js/site.js"></script>
+</body>
+</html>

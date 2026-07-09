@@ -1,0 +1,188 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Writing a Custom Node | OpenUSD Learning Portal</title>
+<!-- v13 lesson — sticky right rail (visual summary + on-page + takeaways), wide layout. -->
+<link rel="stylesheet" href="../../assets/css/site.css">
+</head>
+<body>
+
+<header class="topbar">
+  <a class="brand" href="../../index.html"><span class="brand-mark"></span>OpenUSD Portal</a>
+  <nav class="topnav">
+    <a href="../../what-is-usd/index.html">What is USD?</a>
+    <a href="../../installation/index.html">Installation</a>
+    <a class="active" href="../../learning-path/index.html">Learning Path</a>
+    <a href="../../dcc-guides/index.html">DCC Guides</a>
+    <a href="../../reference/index.html">Reference</a>
+    <a href="../../all-topics.html">All Topics</a>
+  </nav>
+  <button class="theme-toggle" type="button" aria-label="Toggle theme">Light</button>
+</header>
+
+<div class="shell">
+
+  <aside class="sidebar" aria-label="Section navigation">
+    <a class="sec" href="index.html">OmniGraph</a>
+    <nav>
+      <a href="what-is-omnigraph.html">What OmniGraph Is</a>
+      <a href="graph-types.html">Graph Types: Push, Pull &amp; Action</a>
+      <a href="node-library.html">The Node Library</a>
+      <a href="action-graphs.html">Action Graphs in Depth</a>
+      <a href="usd-attributes.html">Reading &amp; Writing USD from a Graph</a>
+      <a class="active" href="custom-node.html">Writing a Custom Node</a>
+      <a href="robotics-ros-bridge.html">The ROS Bridge</a>
+    </nav>
+    <div class="div"></div>
+    <div class="label">All sections</div>
+    <nav class="jump">
+      <a href="../foundations/index.html">Foundations</a>
+      <a href="../first-hands-on/index.html">First Hands-On</a>
+      <a href="../composer/index.html">USD Composer</a>
+      <a href="../patterns/index.html">Intermediate Patterns</a>
+      <a href="../scripting/index.html">Scripting &amp; Automation</a>
+      <a href="../kit/index.html">Kit &amp; Extensions</a>
+      <a class="active" href="index.html">OmniGraph</a>
+      <a href="../robotics/index.html">Robotics &amp; Isaac Sim</a>
+      <a href="../production/index.html">Production &amp; Expert</a>
+    </nav>
+  </aside>
+
+  <main class="content">
+
+    <div class="breadcrumbs">
+      <a href="../../index.html">Home</a><span>/</span><a href="../index.html">Learning Path</a><span>/</span><a href="index.html">OmniGraph</a><span>/</span><span>Writing a Custom Node</span>
+    </div>
+
+    <header class="lesson-head">
+      <p class="eyebrow">OmniGraph · 6 of 7</p>
+      <h1>Writing a Custom Node</h1>
+      <div class="badge-row"><span class="badge">advanced</span><span class="badge">practice</span></div>
+    </header>
+
+    <div class="learn-grid">
+      <div class="learn-box">
+        <h2>What you'll learn</h2>
+        <ul>
+          <li>When a custom node is warranted</li>
+          <li>How an .ogn file declares typed ports</li>
+          <li>How compute() reads inputs and sets outputs</li>
+        </ul>
+      </div>
+      <div class="learn-box">
+        <h2>Prerequisites</h2>
+        <ul>
+          <li><a href="usd-attributes.html">Reading &amp; Writing USD from a Graph</a></li>
+        </ul>
+      </div>
+    </div>
+
+    <p class="lede">When the node library runs out, you write a node. A custom node packages your computation as a reusable, connectable block — declared in an <code>.ogn</code> file and implemented in a <code>compute</code> function.</p>
+
+    <div class="lesson-cols">
+      <div class="lesson-main prose">
+
+      <h2 id="when">When to write one</h2>
+
+      <p>Write a node when you need an operation no built-in provides, or when a subgraph you keep rebuilding deserves to be one clean block. If you'd otherwise copy the same ten nodes everywhere, that's a node.</p>
+
+      <h2 id="ogn">The .ogn declaration</h2>
+
+      <p>An <code>.ogn</code> file is JSON that declares the node's typed inputs and outputs. Kit's build generates a typed database from it so the editor can show ports and validate connections.</p>
+
+      <div class="code">
+        <div class="bar"><span>OgnAdd.ogn</span><button class="copy" type="button">Copy</button></div>
+<pre>{
+  <span class='tok-str'>"Add"</span>: {
+    <span class='tok-str'>"description"</span>: <span class='tok-str'>"Adds two numbers"</span>,
+    <span class='tok-str'>"version"</span>: <span class='tok-num'>1</span>,
+    <span class='tok-str'>"inputs"</span>: {
+      <span class='tok-str'>"a"</span>: { <span class='tok-str'>"type"</span>: <span class='tok-str'>"double"</span>, <span class='tok-str'>"default"</span>: <span class='tok-num'>0.0</span> },
+      <span class='tok-str'>"b"</span>: { <span class='tok-str'>"type"</span>: <span class='tok-str'>"double"</span>, <span class='tok-str'>"default"</span>: <span class='tok-num'>0.0</span> }
+    },
+    <span class='tok-str'>"outputs"</span>: {
+      <span class='tok-str'>"sum"</span>: { <span class='tok-str'>"type"</span>: <span class='tok-str'>"double"</span> }
+    }
+  }
+}</pre>
+      </div>
+
+      <h2 id="compute">The compute implementation</h2>
+
+      <p>The generated database gives typed access to the ports. Your <code>compute</code> reads inputs, does the work, sets outputs, and returns <code>True</code> on success.</p>
+
+      <div class="code">
+        <div class="bar"><span>OgnAdd.py</span><button class="copy" type="button">Copy</button></div>
+<pre><span class='tok-kw'>class</span> OgnAdd:
+    <span class='tok-decorator'>@staticmethod</span>
+    <span class='tok-kw'>def</span> compute(db) -> bool:
+        db.outputs.sum = db.inputs.a + db.inputs.b
+        <span class='tok-kw'>return</span> <span class='tok-kw'>True</span></pre>
+      </div>
+
+      <div class="keyidea">
+        <span class="k">Key idea</span>
+        <p>The <code>.ogn</code> is the contract; <code>compute</code> is the behavior. Get the port types right and the editor wires everything safely for you.</p>
+      </div>
+
+      <details class="adv" id="mistakes"><summary>Common failure modes<span class="tag">advanced</span></summary><div class="adv-body">      <div class="callout warn">
+        <p class="h">Watch out for</p>
+        <p>Editing the generated database by hand — regenerate from the <code>.ogn</code> instead. Doing heavy side effects in <code>compute</code> (file I/O, stage mutation) — nodes should be pure transforms where possible, or you'll fight the evaluator's scheduling.</p>
+      </div></div></details>
+
+      <h2 id="checklist">Checklist</h2>
+
+      <ul>
+        <li><code>.ogn</code> declares typed inputs and outputs with defaults</li>
+        <li><code>compute(db)</code> reads <code>db.inputs</code>, sets <code>db.outputs</code></li>
+        <li><code>compute</code> returns True on success</li>
+        <li>Logic kept pure; no hand-edits to generated code</li>
+      </ul>
+
+      <h2 id="further">Further reading</h2>
+
+      <ul>
+        <li><a href="node-library.html">The Node Library</a> — check a built-in exists first</li>
+        <li><a href="graph-types.html">Graph Types</a> — how/when compute is called</li>
+      </ul>
+
+      </div>
+
+      <aside class="lesson-rail" aria-label="Lesson summary">
+        <nav class="rail-nav" aria-label="On this page">
+          <span class="label">On this page</span>
+          <ol>
+          <li><a href="#when">When to write one</a></li>
+          <li><a href="#ogn">The .ogn declaration</a></li>
+          <li><a href="#compute">The compute implementation</a></li>
+          <li><a href="#checklist">Checklist</a></li>
+          <li><a href="#further">Further reading</a></li>
+          </ol>
+        </nav>
+        <figure class="diagram rail-fig"><img src="../../assets/diagrams/ogn-node-flow.svg" alt="OmniGraph custom node from .ogn declaration to compute"><figcaption>The .ogn declares typed ports; compute() turns inputs into outputs.</figcaption></figure>
+        <div class="rail-take">
+          <span class="label">Takeaways</span>
+          <ul>
+          <li>An .ogn file declares the node's typed input/output ports.</li>
+          <li>compute(db) reads db.inputs, writes db.outputs, returns True.</li>
+          <li>Keep compute pure; regenerate the database, never hand-edit it.</li>
+          </ul>
+        </div>
+      </aside>
+
+    </div>
+
+    <nav class="prevnext">
+      <a class="prev" href="usd-attributes.html"><span class="dir">← Previous</span><span>Reading &amp; Writing USD from a Graph</span></a>
+      <a class="next" href="robotics-ros-bridge.html"><span class="dir">Next →</span><span>The ROS Bridge</span></a>
+    </nav>
+
+  </main>
+</div>
+
+<footer class="footer">Built from curated NVIDIA OpenUSD, USD Composer, and robotics learning content. Static files, no build step.</footer>
+<script src="../../assets/js/site.js"></script>
+</body>
+</html>

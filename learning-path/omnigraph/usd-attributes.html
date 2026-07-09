@@ -1,0 +1,151 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Reading &amp; Writing USD from a Graph | OpenUSD Learning Portal</title>
+<!-- v13 lesson — sticky right rail (visual summary + on-page + takeaways), wide layout. -->
+<link rel="stylesheet" href="../../assets/css/site.css">
+</head>
+<body>
+
+<header class="topbar">
+  <a class="brand" href="../../index.html"><span class="brand-mark"></span>OpenUSD Portal</a>
+  <nav class="topnav">
+    <a href="../../what-is-usd/index.html">What is USD?</a>
+    <a href="../../installation/index.html">Installation</a>
+    <a class="active" href="../../learning-path/index.html">Learning Path</a>
+    <a href="../../dcc-guides/index.html">DCC Guides</a>
+    <a href="../../reference/index.html">Reference</a>
+    <a href="../../all-topics.html">All Topics</a>
+  </nav>
+  <button class="theme-toggle" type="button" aria-label="Toggle theme">Light</button>
+</header>
+
+<div class="shell">
+
+  <aside class="sidebar" aria-label="Section navigation">
+    <a class="sec" href="index.html">OmniGraph</a>
+    <nav>
+      <a href="what-is-omnigraph.html">What OmniGraph Is</a>
+      <a href="graph-types.html">Graph Types: Push, Pull &amp; Action</a>
+      <a href="node-library.html">The Node Library</a>
+      <a href="action-graphs.html">Action Graphs in Depth</a>
+      <a class="active" href="usd-attributes.html">Reading &amp; Writing USD from a Graph</a>
+      <a href="custom-node.html">Writing a Custom Node</a>
+      <a href="robotics-ros-bridge.html">The ROS Bridge</a>
+    </nav>
+    <div class="div"></div>
+    <div class="label">All sections</div>
+    <nav class="jump">
+      <a href="../foundations/index.html">Foundations</a>
+      <a href="../first-hands-on/index.html">First Hands-On</a>
+      <a href="../composer/index.html">USD Composer</a>
+      <a href="../patterns/index.html">Intermediate Patterns</a>
+      <a href="../scripting/index.html">Scripting &amp; Automation</a>
+      <a href="../kit/index.html">Kit &amp; Extensions</a>
+      <a class="active" href="index.html">OmniGraph</a>
+      <a href="../robotics/index.html">Robotics &amp; Isaac Sim</a>
+      <a href="../production/index.html">Production &amp; Expert</a>
+    </nav>
+  </aside>
+
+  <main class="content">
+
+    <div class="breadcrumbs">
+      <a href="../../index.html">Home</a><span>/</span><a href="../index.html">Learning Path</a><span>/</span><a href="index.html">OmniGraph</a><span>/</span><span>Reading &amp; Writing USD from a Graph</span>
+    </div>
+
+    <header class="lesson-head">
+      <p class="eyebrow">OmniGraph · 5 of 7</p>
+      <h1>Reading &amp; Writing USD from a Graph</h1>
+      <div class="badge-row"><span class="badge">advanced</span><span class="badge">practice</span></div>
+    </header>
+
+    <div class="learn-grid">
+      <div class="learn-box">
+        <h2>What you'll learn</h2>
+        <ul>
+          <li>How a graph reads a USD attribute</li>
+          <li>How it writes changes back</li>
+          <li>How this drives scene behavior</li>
+        </ul>
+      </div>
+      <div class="learn-box">
+        <h2>Prerequisites</h2>
+        <ul>
+          <li><a href="action-graphs.html">Action Graphs in Depth</a></li>
+        </ul>
+      </div>
+    </div>
+
+    <p class="lede">A graph that can't touch the scene is just arithmetic. Reading and writing USD attributes is what turns OmniGraph into scene behavior.</p>
+
+    <div class="lesson-cols">
+      <div class="lesson-main prose">
+
+      <h2 id="read">Reading the scene</h2>
+
+      <p>Attribute-read nodes pull a value off a prim into the graph — a position, a time, a custom property. That value then flows into your computation.</p>
+
+      <p>Now the graph can sense the scene's current state.</p>
+
+      <h2 id="flow">Read-compute-write</h2>
+
+      <div class="widget"><p class="wlabel">Data flow</p><div class="dataflow"><div class="df-node">read attr</div><div class="df-arrow"><span class="df-dot"></span></div><div class="df-node">compute</div><div class="df-arrow"><span class="df-dot"></span></div><div class="df-node">write attr</div><div class="df-arrow"><span class="df-dot"></span></div><div class="df-node">scene updates</div></div><p class="whint">A graph reads a USD attribute, transforms it, and writes it back.</p></div>
+
+      <h2 id="write">Writing back</h2>
+
+      <p>Attribute-write nodes push a computed value onto a prim, changing the scene. Read a value, transform it, write the result, and you have live behavior.</p>
+
+      <div class="keyidea">
+        <span class="k">Key idea</span>
+        <p>Read-compute-write closes the loop. The same USD attribute your Python authored is the one the graph manipulates.</p>
+      </div>
+
+      <h2 id="drive">Driving behavior</h2>
+
+      <p>Wire a tick event to a read-compute-write chain and a prim can animate, respond, or follow another — all without a line of imperative code.</p>
+
+      <div class="callout good">
+        <p class="h">Good habit</p>
+        <p>Write to a dedicated layer or override so a graph's runtime changes don't quietly mutate your authored source.</p>
+      </div>
+
+      </div>
+
+      <aside class="lesson-rail" aria-label="Lesson summary">
+        <nav class="rail-nav" aria-label="On this page">
+          <span class="label">On this page</span>
+          <ol>
+          <li><a href="#read">Reading the scene</a></li>
+          <li><a href="#flow">Read-compute-write</a></li>
+          <li><a href="#write">Writing back</a></li>
+          <li><a href="#drive">Driving behavior</a></li>
+          </ol>
+        </nav>
+        <figure class="diagram rail-fig"><img src="../../assets/diagrams/ogn-node-flow.svg" alt="Read/compute/write"><figcaption>Graphs read and write USD attributes to act on the scene.</figcaption></figure>
+        <div class="rail-take">
+          <span class="label">Takeaways</span>
+          <ul>
+          <li>Attribute-read nodes bring scene values into the graph.</li>
+          <li>Attribute-write nodes push results back to change the scene.</li>
+          <li>Read-compute-write on a tick is live, code-free behavior.</li>
+          </ul>
+        </div>
+      </aside>
+
+    </div>
+
+    <nav class="prevnext">
+      <a class="prev" href="action-graphs.html"><span class="dir">← Previous</span><span>Action Graphs in Depth</span></a>
+      <a class="next" href="custom-node.html"><span class="dir">Next →</span><span>Writing a Custom Node</span></a>
+    </nav>
+
+  </main>
+</div>
+
+<footer class="footer">Built from curated NVIDIA OpenUSD, USD Composer, and robotics learning content. Static files, no build step.</footer>
+<script src="../../assets/js/site.js"></script>
+</body>
+</html>

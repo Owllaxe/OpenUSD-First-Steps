@@ -1,0 +1,195 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Your First Stage in Python | OpenUSD Learning Portal</title>
+<!-- v13 lesson — sticky right rail (visual summary + on-page + takeaways), wide layout. -->
+<link rel="stylesheet" href="../../assets/css/site.css">
+</head>
+<body>
+
+<header class="topbar">
+  <a class="brand" href="../../index.html"><span class="brand-mark"></span>OpenUSD Portal</a>
+  <nav class="topnav">
+    <a href="../../what-is-usd/index.html">What is USD?</a>
+    <a href="../../installation/index.html">Installation</a>
+    <a class="active" href="../../learning-path/index.html">Learning Path</a>
+    <a href="../../dcc-guides/index.html">DCC Guides</a>
+    <a href="../../reference/index.html">Reference</a>
+    <a href="../../all-topics.html">All Topics</a>
+  </nav>
+  <button class="theme-toggle" type="button" aria-label="Toggle theme">Light</button>
+</header>
+
+<div class="shell">
+
+  <aside class="sidebar" aria-label="Section navigation">
+    <a class="sec" href="index.html">First Hands-On</a>
+    <nav>
+      <a href="installing-usd-core.html">Installing usd-core</a>
+      <a href="usda-by-hand.html">Writing USD by Hand</a>
+      <a class="active" href="python-first-stage.html">Your First Stage in Python</a>
+      <a href="python-camera-light-material.html">Adding a Camera, Light &amp; Material</a>
+      <a href="python-traverse-stage.html">Traversing a Stage</a>
+      <a href="usdview-stage-tree.html">Reading a Scene in usdview</a>
+      <a href="usdview-composition-panels.html">Seeing Composition in usdview</a>
+    </nav>
+    <div class="div"></div>
+    <div class="label">All sections</div>
+    <nav class="jump">
+      <a href="../foundations/index.html">Foundations</a>
+      <a class="active" href="index.html">First Hands-On</a>
+      <a href="../composer/index.html">USD Composer</a>
+      <a href="../patterns/index.html">Intermediate Patterns</a>
+      <a href="../scripting/index.html">Scripting &amp; Automation</a>
+      <a href="../kit/index.html">Kit &amp; Extensions</a>
+      <a href="../omnigraph/index.html">OmniGraph</a>
+      <a href="../robotics/index.html">Robotics &amp; Isaac Sim</a>
+      <a href="../production/index.html">Production &amp; Expert</a>
+    </nav>
+  </aside>
+
+  <main class="content">
+
+    <div class="breadcrumbs">
+      <a href="../../index.html">Home</a><span>/</span><a href="../index.html">Learning Path</a><span>/</span><a href="index.html">First Hands-On</a><span>/</span><span>Your First Stage in Python</span>
+    </div>
+
+    <header class="lesson-head">
+      <p class="eyebrow">First Hands-On · 3 of 7</p>
+      <h1>Your First Stage in Python</h1>
+      <div class="badge-row"><span class="badge beginner">beginner</span><span class="badge">practice</span></div>
+    </header>
+
+    <div class="learn-grid">
+      <div class="learn-box">
+        <h2>What you'll learn</h2>
+        <ul>
+          <li>The full create → define → author → save loop</li>
+          <li>How typed schemas give you safe attribute accessors</li>
+          <li>How to verify the file you wrote</li>
+        </ul>
+      </div>
+      <div class="learn-box">
+        <h2>Prerequisites</h2>
+        <ul>
+          <li><a href="usda-by-hand.html">Writing USD by Hand</a></li>
+        </ul>
+      </div>
+    </div>
+
+    <p class="lede">You wrote USD by hand last lesson. Now drive the same model from Python. By the end you'll have a single script that builds a renderable scene from nothing and a habit you'll repeat constantly.</p>
+
+    <div class="lesson-cols">
+      <div class="lesson-main prose">
+
+      <h2 id="loop">The authoring loop</h2>
+
+      <p>Authoring USD in Python is four moves: create or open a <strong>stage</strong>, <strong>define</strong> typed prims, <strong>set</strong> their attributes, and <strong>save</strong> the root layer. Everything else is variations on these.</p>
+
+      <table>
+        <thead><tr><th>Step</th><th>Call</th></tr></thead>
+        <tbody>
+          <tr><td>Create a stage</td><td><code>Usd.Stage.CreateNew(path)</code></td></tr>
+          <tr><td>Define a prim</td><td><code>UsdGeom.Xform.Define(stage, path)</code></td></tr>
+          <tr><td>Author a value</td><td><code>attr.Set(value)</code></td></tr>
+          <tr><td>Persist</td><td><code>stage.GetRootLayer().Save()</code></td></tr>
+        </tbody>
+      </table>
+
+      <h2 id="example">A complete, runnable example</h2>
+
+      <p>Save this as <code>make_scene.py</code> and run it with the Python where you installed <code>usd-core</code>. It builds a world containing a sphere and writes a valid <code>.usda</code>.</p>
+
+      <div class="code">
+        <div class="bar"><span>make_scene.py</span><button class="copy" type="button">Copy</button></div>
+<pre><span class='tok-kw'>from</span> pxr <span class='tok-kw'>import</span> Usd, UsdGeom, Gf
+
+stage = Usd.Stage.CreateNew(<span class='tok-str'>"scene.usda"</span>)
+UsdGeom.SetStageUpAxis(stage, UsdGeom.Tokens.y)
+
+world = UsdGeom.Xform.Define(stage, <span class='tok-str'>"/World"</span>)
+ball  = UsdGeom.Sphere.Define(stage, <span class='tok-str'>"/World/Ball"</span>)
+ball.GetRadiusAttr().Set(<span class='tok-num'>2.0</span>)
+
+<span class='tok-com'># move the ball up by 2 units</span>
+xf = UsdGeom.XformCommonAPI(ball)
+xf.SetTranslate(Gf.Vec3d(<span class='tok-num'>0</span>, <span class='tok-num'>2</span>, <span class='tok-num'>0</span>))
+
+stage.SetDefaultPrim(world.GetPrim())
+stage.GetRootLayer().Save()
+<span class='tok-kw'>print</span>(<span class='tok-str'>"wrote scene.usda"</span>)</pre>
+      </div>
+
+      <p>Run it, then open the result with <code>usdview scene.usda</code> or print the file — it's plain text you can read.</p>
+
+      <h2 id="explain">What each part does</h2>
+
+      <p><code>CreateNew</code> makes an empty stage backed by <code>scene.usda</code>. <code>Define</code> creates a typed prim and returns a schema object whose <code>Get…Attr()</code> methods are typed for you — no hand-typed attribute names.</p>
+
+      <p><code>XformCommonAPI</code> is the easy way to set translate, rotate, and scale without touching the raw matrix. <code>SetDefaultPrim</code> marks the entry point a reference will land on — always set one on a publishable file.</p>
+
+      <div class="keyidea">
+        <span class="k">Key idea</span>
+        <p>Edits change the in-memory stage; nothing hits disk until <code>Save()</code>. If your file is empty, you forgot to save.</p>
+      </div>
+
+      <details class="adv" id="mistakes"><summary>Common failure modes<span class="tag">advanced</span></summary><div class="adv-body">      <div class="callout warn">
+        <p class="h">Watch out for</p>
+        <p><code>CreateNew</code> throws if the file already exists — use <code>Usd.Stage.Open</code> to edit an existing one, or <code>CreateNew</code> only for a fresh file. Forgetting <code>SetDefaultPrim</code> leaves references with no entry point. Setting an attribute on a prim you never defined silently does nothing useful.</p>
+      </div></div></details>
+
+      <h2 id="checklist">Checklist</h2>
+
+      <ul>
+        <li>Stage created (or opened) and an up-axis set</li>
+        <li>Prims defined with typed schema classes, not raw strings</li>
+        <li>A default prim set on the stage</li>
+        <li>Root layer saved, then verified in usdview</li>
+      </ul>
+
+      <h2 id="further">Further reading</h2>
+
+      <ul>
+        <li><a href="../../reference/python-api.html">Python API cheat sheet</a> — the calls used here</li>
+        <li><a href="../../reference/data-types.html">Attribute data types</a> — what <code>Set()</code> accepts</li>
+      </ul>
+
+      </div>
+
+      <aside class="lesson-rail" aria-label="Lesson summary">
+        <nav class="rail-nav" aria-label="On this page">
+          <span class="label">On this page</span>
+          <ol>
+          <li><a href="#loop">The authoring loop</a></li>
+          <li><a href="#example">A complete, runnable example</a></li>
+          <li><a href="#explain">What each part does</a></li>
+          <li><a href="#checklist">Checklist</a></li>
+          <li><a href="#further">Further reading</a></li>
+          </ol>
+        </nav>
+        <div class="rail-take">
+          <span class="label">Takeaways</span>
+          <ul>
+          <li>Create → Define → Set → Save is the whole authoring loop.</li>
+          <li>Typed schema classes give safe, named attribute accessors.</li>
+          <li>Nothing is written until you save the root layer; set a default prim.</li>
+          </ul>
+        </div>
+      </aside>
+
+    </div>
+
+    <nav class="prevnext">
+      <a class="prev" href="usda-by-hand.html"><span class="dir">← Previous</span><span>Writing USD by Hand</span></a>
+      <a class="next" href="python-camera-light-material.html"><span class="dir">Next →</span><span>Adding a Camera, Light &amp; Material</span></a>
+    </nav>
+
+  </main>
+</div>
+
+<footer class="footer">Built from curated NVIDIA OpenUSD, USD Composer, and robotics learning content. Static files, no build step.</footer>
+<script src="../../assets/js/site.js"></script>
+</body>
+</html>

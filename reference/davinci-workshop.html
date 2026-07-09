@@ -1,0 +1,134 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Case Study: da Vinci's Workshop | OpenUSD Learning Portal</title>
+<!-- v4 section page — Mode B, readability rhythm. -->
+<link rel="stylesheet" href="../assets/css/site.css">
+</head>
+<body>
+
+<header class="topbar">
+  <a class="brand" href="../index.html"><span class="brand-mark"></span>OpenUSD Portal</a>
+  <nav class="topnav">
+    <a href="../what-is-usd/index.html">What is USD?</a>
+    <a href="../installation/index.html">Installation</a>
+    <a href="../learning-path/index.html">Learning Path</a>
+    <a href="../dcc-guides/index.html">DCC Guides</a>
+    <a class="active" href="../reference/index.html">Reference</a>
+    <a href="../all-topics.html">All Topics</a>
+  </nav>
+  <button class="theme-toggle" type="button" aria-label="Toggle theme">Light</button>
+</header>
+
+<div class="shell">
+
+  <aside class="sidebar" aria-label="Section navigation">
+    <a class="sec" href="index.html">Reference</a>
+    <nav>
+      <a href="glossary.html">Glossary</a>
+      <a href="file-formats.html">File Formats</a>
+      <a href="data-types.html">Attribute Data Types</a>
+      <a href="tools.html">Command-Line Tools</a>
+      <a href="python-api.html">Python API Cheat Sheet</a>
+      <a href="livrps-table.html">LIVRPS Quick Table</a>
+      <a href="conceptual-data-mapping.html">Concept → Data Mapping</a>
+      <a href="residential-lobby.html">Case Study: Residential Lobby</a>
+      <a class="active" href="davinci-workshop.html">Case Study: da Vinci's Workshop</a>
+      <a href="sample-content.html">Sample Content &amp; Downloads</a>
+    </nav>
+    <div class="div"></div>
+    <div class="label">Sections</div>
+    <nav class="jump">
+      <a href="../what-is-usd/index.html">What is USD?</a>
+      <a href="../installation/index.html">Installation</a>
+      <a href="../learning-path/index.html">Learning Path</a>
+      <a href="../dcc-guides/index.html">DCC Guides</a>
+      <a class="active" href="../reference/index.html">Reference</a>
+      <a href="../all-topics.html">All Topics</a>
+    </nav>
+  </aside>
+
+  <main class="content">
+
+    <div class="breadcrumbs">
+      <a href="../index.html">Home</a><span>/</span><a href="index.html">Reference</a><span>/</span><span>Case Study: da Vinci's Workshop</span>
+    </div>
+
+    <header class="lesson-head">
+      <p class="eyebrow">Reference</p>
+      <h1>Case Study: da Vinci's Workshop</h1>
+      <div class="badge-row"><span class="badge">reference</span></div>
+    </header>
+
+    <p class="lede">da Vinci's Workshop is an NVIDIA OpenUSD sample built as an example of using OpenUSD in a filmmaking-like production process — a large (~67 GB) dataset rich in references, materials, and shot structure.</p>
+
+    <nav class="on-page" aria-label="On this page">
+      <span class="label">On this page</span>
+      <ol>
+        <li><a href="#goals">Goals</a></li>
+        <li><a href="#scenario">What to picture</a></li>
+        <li><a href="#arcs">Asset, Sequence &amp; Shot structure</a></li>
+        <li><a href="#inspect">What to inspect</a></li>
+      </ol>
+    </nav>
+
+    <figure class="diagram">
+      <img src="../assets/diagrams/davinci-structure2.svg" alt="Asset, sequence, and shot structure">
+      <figcaption>Assets are referenced into shots, grouped into sequences.</figcaption>
+    </figure>
+
+    <div class="prose">
+
+      <h2 id="goals">Goals</h2>
+
+      <p>The dataset provides practical examples of production-style OpenUSD. Its individual 3D assets adhere to a consistent, well-defined <strong>asset structure</strong>, and it adds <strong>Sequence</strong> and <strong>Shot</strong> structures that enable an efficient, non-destructive, collaborative team workflow.</p>
+
+      <div class="callout">
+        <p class="h">Large download</p>
+        <p>The full da Vinci Workshop dataset is about <strong>67 GB</strong> — plan for it before downloading.</p>
+      </div>
+
+      <h2 id="scenario">What to picture</h2>
+
+      <div class="scenario"><span class="smark">Picture it</span><div class="sbody"><p class="sh">Assets, sequences, and shots</p><p>Reusable assets are referenced into <strong>Shot</strong> layers, grouped into <strong>Sequences</strong>. Each department layers its edits non-destructively over the shared assets — a film pipeline in USD.</p></div></div>
+
+      <h2 id="arcs">Asset, Sequence &amp; Shot structure</h2>
+
+      <div class="concept-grid"><div class="panel"><p class="h">Assets</p><p>Individual 3D assets with a consistent asset structure, referenced where needed.</p></div><div class="panel"><p class="h">Sequences</p><p>Group related shots; a layer of organization above shots.</p></div><div class="panel"><p class="h">Shots</p><p>Per-shot layers that override and add to the referenced assets non-destructively.</p></div></div>
+
+      <details class="adv"><summary>Why these arcs (source)<span class="tag">advanced</span></summary><div class="adv-body">      <p>The team chose a referenced asset library plus Sequence/Shot layering so many people can work the same production non-destructively: assets are authored once and referenced; each shot layers its own edits without touching the source. It mirrors the production layer/asset/shot structure taught in the Production section.</p></div></details>
+
+      <h2 id="inspect">What to inspect</h2>
+
+      <ul>
+        <li>How repeated props are brought in by <strong>reference</strong> (and where instancing helps).</li>
+        <li>How <strong>Sequence</strong> and <strong>Shot</strong> layers compose over the assets.</li>
+        <li>How materials are shared across many objects.</li>
+        <li>How payloads keep the heavy (~67 GB) scene openable.</li>
+      </ul>
+
+    </div>
+
+    <div class="takeaways">
+      <span class="label">Takeaways</span>
+      <ul>
+        <li>da Vinci's Workshop is a ~67 GB filmmaking-style OpenUSD sample.</li>
+        <li>It uses a consistent referenced asset structure plus Sequence and Shot layering for non-destructive collaboration.</li>
+        <li>Study its references, shot/sequence layers, shared materials, and payloads.</li>
+      </ul>
+    </div>
+
+    <nav class="prevnext">
+      <a class="prev" href="residential-lobby.html"><span class="dir">← Previous</span><span>Case Study: Residential Lobby</span></a>
+      <a class="next" href="sample-content.html"><span class="dir">Next →</span><span>Sample Content &amp; Downloads</span></a>
+    </nav>
+
+  </main>
+</div>
+
+<footer class="footer">Built from curated NVIDIA OpenUSD, USD Composer, and robotics learning content. Static files, no build step.</footer>
+<script src="../assets/js/site.js"></script>
+</body>
+</html>

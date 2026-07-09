@@ -1,0 +1,190 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Traversing a Stage | OpenUSD Learning Portal</title>
+<!-- v13 lesson — sticky right rail (visual summary + on-page + takeaways), wide layout. -->
+<link rel="stylesheet" href="../../assets/css/site.css">
+</head>
+<body>
+
+<header class="topbar">
+  <a class="brand" href="../../index.html"><span class="brand-mark"></span>OpenUSD Portal</a>
+  <nav class="topnav">
+    <a href="../../what-is-usd/index.html">What is USD?</a>
+    <a href="../../installation/index.html">Installation</a>
+    <a class="active" href="../../learning-path/index.html">Learning Path</a>
+    <a href="../../dcc-guides/index.html">DCC Guides</a>
+    <a href="../../reference/index.html">Reference</a>
+    <a href="../../all-topics.html">All Topics</a>
+  </nav>
+  <button class="theme-toggle" type="button" aria-label="Toggle theme">Light</button>
+</header>
+
+<div class="shell">
+
+  <aside class="sidebar" aria-label="Section navigation">
+    <a class="sec" href="index.html">First Hands-On</a>
+    <nav>
+      <a href="installing-usd-core.html">Installing usd-core</a>
+      <a href="usda-by-hand.html">Writing USD by Hand</a>
+      <a href="python-first-stage.html">Your First Stage in Python</a>
+      <a href="python-camera-light-material.html">Adding a Camera, Light &amp; Material</a>
+      <a class="active" href="python-traverse-stage.html">Traversing a Stage</a>
+      <a href="usdview-stage-tree.html">Reading a Scene in usdview</a>
+      <a href="usdview-composition-panels.html">Seeing Composition in usdview</a>
+    </nav>
+    <div class="div"></div>
+    <div class="label">All sections</div>
+    <nav class="jump">
+      <a href="../foundations/index.html">Foundations</a>
+      <a class="active" href="index.html">First Hands-On</a>
+      <a href="../composer/index.html">USD Composer</a>
+      <a href="../patterns/index.html">Intermediate Patterns</a>
+      <a href="../scripting/index.html">Scripting &amp; Automation</a>
+      <a href="../kit/index.html">Kit &amp; Extensions</a>
+      <a href="../omnigraph/index.html">OmniGraph</a>
+      <a href="../robotics/index.html">Robotics &amp; Isaac Sim</a>
+      <a href="../production/index.html">Production &amp; Expert</a>
+    </nav>
+  </aside>
+
+  <main class="content">
+
+    <div class="breadcrumbs">
+      <a href="../../index.html">Home</a><span>/</span><a href="../index.html">Learning Path</a><span>/</span><a href="index.html">First Hands-On</a><span>/</span><span>Traversing a Stage</span>
+    </div>
+
+    <header class="lesson-head">
+      <p class="eyebrow">First Hands-On · 5 of 7</p>
+      <h1>Traversing a Stage</h1>
+      <div class="badge-row"><span class="badge beginner">beginner</span><span class="badge">practice</span></div>
+    </header>
+
+    <div class="learn-grid">
+      <div class="learn-box">
+        <h2>What you'll learn</h2>
+        <ul>
+          <li>How to iterate every prim on a stage</li>
+          <li>How to filter to one schema type cleanly</li>
+          <li>How to read attribute values back in code</li>
+        </ul>
+      </div>
+      <div class="learn-box">
+        <h2>Prerequisites</h2>
+        <ul>
+          <li><a href="python-camera-light-material.html">Adding a Camera, Light &amp; Material</a></li>
+        </ul>
+      </div>
+    </div>
+
+    <p class="lede">Reading a scene matters as much as writing one. <code>Stage.Traverse()</code> walks every prim so you can inspect, filter, or transform an entire stage — the backbone of every tool you'll write later.</p>
+
+    <div class="lesson-cols">
+      <div class="lesson-main prose">
+
+      <h2 id="walk">Walk the whole tree</h2>
+
+      <p><code>Traverse</code> yields every prim in document order, parent before child. Printing path and type is the fastest way to see a scene's shape from code.</p>
+
+      <div class="code">
+        <div class="bar"><span>list_prims.py</span><button class="copy" type="button">Copy</button></div>
+<pre><span class='tok-kw'>from</span> pxr <span class='tok-kw'>import</span> Usd
+stage = Usd.Stage.Open(<span class='tok-str'>"scene.usda"</span>)
+<span class='tok-kw'>for</span> prim <span class='tok-kw'>in</span> stage.Traverse():
+    <span class='tok-kw'>print</span>(prim.GetPath(), <span class='tok-str'>"-"</span>, prim.GetTypeName())</pre>
+      </div>
+
+      <h2 id="filter">Filter to one type</h2>
+
+      <p>Usually you want prims of a single type. Construct the schema from the prim and test it — it's falsy when the prim isn't that type, so this both filters and casts in one move.</p>
+
+      <div class="code">
+        <div class="bar"><span>find_spheres.py</span><button class="copy" type="button">Copy</button></div>
+<pre><span class='tok-kw'>from</span> pxr <span class='tok-kw'>import</span> Usd, UsdGeom
+stage = Usd.Stage.Open(<span class='tok-str'>"scene.usda"</span>)
+
+<span class='tok-kw'>for</span> prim <span class='tok-kw'>in</span> stage.Traverse():
+    sphere = UsdGeom.Sphere(prim)
+    <span class='tok-kw'>if</span> sphere:
+        r = sphere.GetRadiusAttr().Get()
+        <span class='tok-kw'>print</span>(prim.GetName(), <span class='tok-str'>"radius"</span>, r)</pre>
+      </div>
+
+      <div class="keyidea">
+        <span class="k">Key idea</span>
+        <p>Casting to a schema returns a falsy object when the prim isn't that type. <code>if sphere:</code> is the idiomatic filter-and-read in one step.</p>
+      </div>
+
+      <h2 id="prune">Skip what you don't need</h2>
+
+      <p>On large stages, descending into irrelevant subtrees wastes time. Use an explicit range iterator and prune branches you want to skip entirely.</p>
+
+      <div class="code">
+        <div class="bar"><span>prune.py</span><button class="copy" type="button">Copy</button></div>
+<pre>it = iter(Usd.PrimRange(stage.GetPseudoRoot()))
+<span class='tok-kw'>for</span> prim <span class='tok-kw'>in</span> it:
+    <span class='tok-kw'>if</span> prim.GetName() == <span class='tok-str'>"Proxy"</span>:
+        it.PruneChildren()   <span class='tok-com'># don't descend into Proxy</span></pre>
+      </div>
+
+      <details class="adv" id="mistakes"><summary>Common failure modes<span class="tag">advanced</span></summary><div class="adv-body">      <div class="callout warn">
+        <p class="h">Watch out for</p>
+        <p><code>Traverse()</code> skips inactive and unloaded prims by default — if a prim seems missing, check whether it's deactivated or behind an unloaded payload. Also, <code>GetTypeName()</code> returns a token, not a Python class; compare with the schema cast, not a string, when you can.</p>
+      </div></div></details>
+
+      <h2 id="checklist">Checklist</h2>
+
+      <ul>
+        <li>Open the stage once, traverse many times</li>
+        <li>Filter with a schema cast (<code>if Schema(prim):</code>)</li>
+        <li>Prune subtrees you don't care about on big stages</li>
+        <li>Remember default traversal skips inactive/unloaded prims</li>
+      </ul>
+
+      <h2 id="further">Further reading</h2>
+
+      <ul>
+        <li><a href="../scripting/traversal-patterns.html">Traversal Patterns</a> — predicates and ranges in depth</li>
+        <li><a href="../scripting/asset-validator.html">Writing an Asset Validator</a> — traversal applied to real checks</li>
+      </ul>
+
+      </div>
+
+      <aside class="lesson-rail" aria-label="Lesson summary">
+        <nav class="rail-nav" aria-label="On this page">
+          <span class="label">On this page</span>
+          <ol>
+          <li><a href="#walk">Walk the whole tree</a></li>
+          <li><a href="#filter">Filter to one type</a></li>
+          <li><a href="#prune">Skip what you don't need</a></li>
+          <li><a href="#checklist">Checklist</a></li>
+          <li><a href="#further">Further reading</a></li>
+          </ol>
+        </nav>
+        <figure class="diagram rail-fig"><img src="../../assets/diagrams/traversal.svg" alt="Depth-first traversal walking a prim tree"><figcaption>Traversal visits every prim depth-first, parent before children.</figcaption></figure>
+        <div class="rail-take">
+          <span class="label">Takeaways</span>
+          <ul>
+          <li>Stage.Traverse() yields every prim, parent before child.</li>
+          <li>Cast to a schema to filter by type and read in one step.</li>
+          <li>Prune subtrees and remember inactive/unloaded prims are skipped.</li>
+          </ul>
+        </div>
+      </aside>
+
+    </div>
+
+    <nav class="prevnext">
+      <a class="prev" href="python-camera-light-material.html"><span class="dir">← Previous</span><span>Adding a Camera, Light &amp; Material</span></a>
+      <a class="next" href="usdview-stage-tree.html"><span class="dir">Next →</span><span>Reading a Scene in usdview</span></a>
+    </nav>
+
+  </main>
+</div>
+
+<footer class="footer">Built from curated NVIDIA OpenUSD, USD Composer, and robotics learning content. Static files, no build step.</footer>
+<script src="../../assets/js/site.js"></script>
+</body>
+</html>

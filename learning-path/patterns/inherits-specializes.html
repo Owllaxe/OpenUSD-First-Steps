@@ -1,0 +1,152 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Inherits &amp; Specializes | OpenUSD Learning Portal</title>
+<!-- v13 lesson — sticky right rail (visual summary + on-page + takeaways), wide layout. -->
+<link rel="stylesheet" href="../../assets/css/site.css">
+</head>
+<body>
+
+<header class="topbar">
+  <a class="brand" href="../../index.html"><span class="brand-mark"></span>OpenUSD Portal</a>
+  <nav class="topnav">
+    <a href="../../what-is-usd/index.html">What is USD?</a>
+    <a href="../../installation/index.html">Installation</a>
+    <a class="active" href="../../learning-path/index.html">Learning Path</a>
+    <a href="../../dcc-guides/index.html">DCC Guides</a>
+    <a href="../../reference/index.html">Reference</a>
+    <a href="../../all-topics.html">All Topics</a>
+  </nav>
+  <button class="theme-toggle" type="button" aria-label="Toggle theme">Light</button>
+</header>
+
+<div class="shell">
+
+  <aside class="sidebar" aria-label="Section navigation">
+    <a class="sec" href="index.html">Intermediate Patterns</a>
+    <nav>
+      <a href="references.html">References</a>
+      <a href="payloads.html">Payloads</a>
+      <a href="variants.html">Variants &amp; Variant Sets</a>
+      <a class="active" href="inherits-specializes.html">Inherits &amp; Specializes</a>
+      <a href="instancing.html">Instancing</a>
+      <a href="asset-structure.html">Structuring an Asset</a>
+      <a href="edit-target.html">Edit Targets</a>
+    </nav>
+    <div class="div"></div>
+    <div class="label">All sections</div>
+    <nav class="jump">
+      <a href="../foundations/index.html">Foundations</a>
+      <a href="../first-hands-on/index.html">First Hands-On</a>
+      <a href="../composer/index.html">USD Composer</a>
+      <a class="active" href="index.html">Intermediate Patterns</a>
+      <a href="../scripting/index.html">Scripting &amp; Automation</a>
+      <a href="../kit/index.html">Kit &amp; Extensions</a>
+      <a href="../omnigraph/index.html">OmniGraph</a>
+      <a href="../robotics/index.html">Robotics &amp; Isaac Sim</a>
+      <a href="../production/index.html">Production &amp; Expert</a>
+    </nav>
+  </aside>
+
+  <main class="content">
+
+    <div class="breadcrumbs">
+      <a href="../../index.html">Home</a><span>/</span><a href="../index.html">Learning Path</a><span>/</span><a href="index.html">Intermediate Patterns</a><span>/</span><span>Inherits &amp; Specializes</span>
+    </div>
+
+    <header class="lesson-head">
+      <p class="eyebrow">Intermediate Patterns · 4 of 7</p>
+      <h1>Inherits &amp; Specializes</h1>
+      <div class="badge-row"><span class="badge">intermediate</span><span class="badge">concept</span></div>
+    </header>
+
+    <div class="learn-grid">
+      <div class="learn-box">
+        <h2>What you'll learn</h2>
+        <ul>
+          <li>What inherits broadcasts</li>
+          <li>How specializes differs</li>
+          <li>When to reach for each</li>
+        </ul>
+      </div>
+      <div class="learn-box">
+        <h2>Prerequisites</h2>
+        <ul>
+          <li><a href="variants.html">Variants &amp; Variant Sets</a></li>
+        </ul>
+      </div>
+    </div>
+
+    <p class="lede">Inherits and specializes are USD's class-like arcs. Both let one prim share another's opinions, but they sit at opposite ends of the strength order — and that's the whole point.</p>
+
+    <div class="lesson-cols">
+      <div class="lesson-main prose">
+
+      <h2 id="inherits">Inherits broadcasts</h2>
+
+      <p>An <strong>inherit</strong> makes a prim follow a class prim. Edit the class and every inheriting prim updates — a strong, top-down broadcast.</p>
+
+      <p>It sits high in LIVRPS (the I), so a class edit overrides variants, references, and payloads.</p>
+
+      <h2 id="specializes">Specializes refines</h2>
+
+      <p>A <strong>specialize</strong> also borrows from a base, but sits at the very bottom of LIVRPS (the S). The base is a weak default that everything else can refine.</p>
+
+      <div class="keyidea">
+        <span class="k">Key idea</span>
+        <p>Inherit when the base should win; specialize when the base is a fallback others override. Same sharing, opposite strength.</p>
+      </div>
+
+      <h2 id="choose">Choosing between them</h2>
+
+      <table>
+        <thead><tr><th>You want</th><th>Use</th></tr></thead>
+        <tbody>
+          <tr><td>A change to propagate to all</td><td>Inherits</td></tr>
+          <tr><td>A base others can override</td><td>Specializes</td></tr>
+        </tbody>
+      </table>
+
+      <div class="callout good">
+        <p class="h">Good habit</p>
+        <p>Reach for inherits to enforce a shared look across many prims; reach for specializes to provide sensible defaults that don't fight local intent.</p>
+      </div>
+
+      </div>
+
+      <aside class="lesson-rail" aria-label="Lesson summary">
+        <nav class="rail-nav" aria-label="On this page">
+          <span class="label">On this page</span>
+          <ol>
+          <li><a href="#inherits">Inherits broadcasts</a></li>
+          <li><a href="#specializes">Specializes refines</a></li>
+          <li><a href="#choose">Choosing between them</a></li>
+          </ol>
+        </nav>
+        <figure class="diagram rail-fig"><img src="../../assets/diagrams/opinion-flow.svg" alt="Override hierarchy"><figcaption>Inherits and specializes sit at opposite ends of strength.</figcaption></figure>
+        <div class="rail-take">
+          <span class="label">Takeaways</span>
+          <ul>
+          <li>Inherits broadcasts a class's opinions strongly (I in LIVRPS).</li>
+          <li>Specializes shares a weak base others can refine (S in LIVRPS).</li>
+          <li>Pick by whether the base should win or be a fallback.</li>
+          </ul>
+        </div>
+      </aside>
+
+    </div>
+
+    <nav class="prevnext">
+      <a class="prev" href="variants.html"><span class="dir">← Previous</span><span>Variants &amp; Variant Sets</span></a>
+      <a class="next" href="instancing.html"><span class="dir">Next →</span><span>Instancing</span></a>
+    </nav>
+
+  </main>
+</div>
+
+<footer class="footer">Built from curated NVIDIA OpenUSD, USD Composer, and robotics learning content. Static files, no build step.</footer>
+<script src="../../assets/js/site.js"></script>
+</body>
+</html>

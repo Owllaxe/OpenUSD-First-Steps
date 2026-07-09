@@ -1,0 +1,172 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Multi-Robot Navigation &amp; Simulation Interfaces | OpenUSD Learning Portal</title>
+<!-- v13 lesson — sticky right rail (visual summary + on-page + takeaways), wide layout. -->
+<link rel="stylesheet" href="../../assets/css/site.css">
+</head>
+<body>
+
+<header class="topbar">
+  <a class="brand" href="../../index.html"><span class="brand-mark"></span>OpenUSD Portal</a>
+  <nav class="topnav">
+    <a href="../../what-is-usd/index.html">What is USD?</a>
+    <a href="../../installation/index.html">Installation</a>
+    <a class="active" href="../../learning-path/index.html">Learning Path</a>
+    <a href="../../dcc-guides/index.html">DCC Guides</a>
+    <a href="../../reference/index.html">Reference</a>
+    <a href="../../all-topics.html">All Topics</a>
+  </nav>
+  <button class="theme-toggle" type="button" aria-label="Toggle theme">Light</button>
+</header>
+
+<div class="shell">
+
+  <aside class="sidebar" aria-label="Section navigation">
+    <a class="sec" href="index.html">Robotics &amp; Isaac Sim</a>
+    <nav>
+      <a href="isaac-sim-overview.html">Isaac Sim Overview</a>
+      <a href="robot-asset-structure.html">Structuring a Robot Asset</a>
+      <a href="urdf-mjcf-ur10e.html">Importing from URDF &amp; MJCF</a>
+      <a href="physics-schemas.html">Physics Schemas</a>
+      <a href="robot-variants.html">Robot Variants &amp; Asset Optimization</a>
+      <a href="training-scene-ik.html">A Training Scene with IK</a>
+      <a href="replicator.html">Synthetic Data with Replicator</a>
+      <a class="active" href="multi-robot-nav2.html">Multi-Robot Navigation &amp; Simulation Interfaces</a>
+      <a href="digital-twins-h1.html">Digital Twin: the H1 Humanoid</a>
+      <a href="grid-robot-intelligence.html">GRID: Robot Intelligence &amp; AI Models</a>
+    </nav>
+    <div class="div"></div>
+    <div class="label">All sections</div>
+    <nav class="jump">
+      <a href="../foundations/index.html">Foundations</a>
+      <a href="../first-hands-on/index.html">First Hands-On</a>
+      <a href="../composer/index.html">USD Composer</a>
+      <a href="../patterns/index.html">Intermediate Patterns</a>
+      <a href="../scripting/index.html">Scripting &amp; Automation</a>
+      <a href="../kit/index.html">Kit &amp; Extensions</a>
+      <a href="../omnigraph/index.html">OmniGraph</a>
+      <a class="active" href="index.html">Robotics &amp; Isaac Sim</a>
+      <a href="../production/index.html">Production &amp; Expert</a>
+    </nav>
+  </aside>
+
+  <main class="content">
+
+    <div class="breadcrumbs">
+      <a href="../../index.html">Home</a><span>/</span><a href="../index.html">Learning Path</a><span>/</span><a href="index.html">Robotics &amp; Isaac Sim</a><span>/</span><span>Multi-Robot Navigation &amp; Simulation Interfaces</span>
+    </div>
+
+    <header class="lesson-head">
+      <p class="eyebrow">Robotics &amp; Isaac Sim · 8 of 10</p>
+      <h1>Multi-Robot Navigation &amp; Simulation Interfaces</h1>
+      <div class="badge-row"><span class="badge">advanced</span><span class="badge">practice</span></div>
+    </header>
+
+    <div class="learn-grid">
+      <div class="learn-box">
+        <h2>What you'll learn</h2>
+        <ul>
+          <li>How to build Nova Carter ROS graphs (Lidar, Twist)</li>
+          <li>How automatic namespacing scales to many robots</li>
+          <li>The ROS 2 Simulation Interfaces: LoadWorld, GetCurrentWorld, spawning entities</li>
+        </ul>
+      </div>
+      <div class="learn-box">
+        <h2>Prerequisites</h2>
+        <ul>
+          <li><a href="digital-twins-h1.html">Digital Twin: the H1 Humanoid</a></li>
+        </ul>
+      </div>
+    </div>
+
+    <p class="lede">Nav2 drives robots; Isaac Sim runs many at once. The course uses the Nova Carter robot and the ROS 2 <strong>Simulation Interfaces</strong> standard to scale and control multi-robot scenes.</p>
+
+    <div class="lesson-cols">
+      <div class="lesson-main prose">
+
+      <h2 id="graphs">Nova Carter ROS graphs</h2>
+
+      <p>Build the per-robot graphs: a <strong>Lidar Graph</strong> that publishes scans and a <strong>Twist Subscriber</strong> that drives the base from <code>cmd_vel</code>; then review the generated Action Graph.</p>
+
+      <h2 id="flow">Multi-robot data flow</h2>
+
+      <div class="widget"><p class="wlabel">Data flow</p><div class="dataflow"><div class="df-node">Sim sensors</div><div class="df-arrow"><span class="df-dot"></span></div><div class="df-node">ROS bridge</div><div class="df-arrow"><span class="df-dot"></span></div><div class="df-node">/robotN namespace</div><div class="df-arrow"><span class="df-dot"></span></div><div class="df-node">Nav2</div></div><p class="whint">Each robot's sensors and commands flow through the ROS bridge to its own Nav2.</p></div>
+
+      <h2 id="namespacing">Automatic Namespacing</h2>
+
+      <p>The make-or-break detail for many robots is topic namespacing. The course adds a lidar namespace to Nova Carter, then sets up <strong>Automatic Namespacing</strong> for a second Carter so their topics don't collide.</p>
+
+      <details class="adv"><summary>Namespacing + workspace + Nav2 (source)<span class="tag">full example</span></summary><div class="adv-body">      <ol>
+        <li>Add a lidar namespace to Nova Carter.</li>
+        <li>Add Nova Carter 1 into the warehouse test scene.</li>
+        <li>Set up Automatic Namespacing for Carter 2.</li>
+        <li>Analyze the environment; set up a Clock Publisher.</li>
+        <li>Install the <code>nova_carter_description</code> package (ROS workspace setup).</li>
+        <li>Source your workspace and run Nav2 autonomous navigation.</li>
+      </ol></div></details>
+
+      <h2 id="simif">ROS 2 Simulation Interfaces</h2>
+
+      <p><strong>Simulation Interfaces</strong> is a standard set of ROS 2 interfaces for talking to simulators, so control code is portable. Isaac Sim's <strong>Simulation Control</strong> extension implements them, scalable to many concurrent services/actions.</p>
+
+      <details class="adv"><summary>Services, state &amp; spawning entities (source)<span class="tag">reference</span></summary><div class="adv-body">      <table>
+        <thead><tr><th>Service / capability</th><th>Does</th></tr></thead>
+        <tbody>
+          <tr><td><code>/get_simulator_features</code></td><td>Lists supported features</td></tr>
+          <tr><td><strong>LoadWorld</strong></td><td>Load a world / scene</td></tr>
+          <tr><td><strong>GetCurrentWorld</strong></td><td>Query the current world</td></tr>
+          <tr><td>Setting Simulation States</td><td>Pause / play / step the sim</td></tr>
+          <tr><td><strong>Spawning Entities</strong></td><td>Add entities to the running sim</td></tr>
+        </tbody>
+      </table>
+
+      <p>The test script walks a <code>carter1_sequence</code> with a <code>TestContext</code> class and methods <code>get_entity_info</code>, <code>get_entity_state</code>, <code>set_simulation_state</code>, <code>spawn_entity</code>, <code>create_spawn_entity_request</code>, and <code>set_entity_state</code> — then implements a navigation waypoint sequence.</p></div></details>
+
+      <h2 id="further">Further reading</h2>
+
+      <ul>
+        <li><a href="grid-robot-intelligence.html">GRID: Robot Intelligence &amp; AI Models</a></li>
+        <li><a href="../omnigraph/robotics-ros-bridge.html">The ROS Bridge</a></li>
+      </ul>
+
+      </div>
+
+      <aside class="lesson-rail" aria-label="Lesson summary">
+        <nav class="rail-nav" aria-label="On this page">
+          <span class="label">On this page</span>
+          <ol>
+          <li><a href="#graphs">Nova Carter ROS graphs</a></li>
+          <li><a href="#flow">Multi-robot data flow</a></li>
+          <li><a href="#namespacing">Automatic Namespacing</a></li>
+          <li><a href="#simif">ROS 2 Simulation Interfaces</a></li>
+          <li><a href="#further">Further reading</a></li>
+          </ol>
+        </nav>
+        <figure class="diagram rail-fig"><img src="../../assets/diagrams/ros-namespaces.svg" alt="Multi-robot namespaces"><figcaption>Each robot owns a namespaced set of topics bridged to its own Nav2 stack.</figcaption></figure>
+        <div class="rail-take">
+          <span class="label">Takeaways</span>
+          <ul>
+          <li>Build Nova Carter graphs (Lidar publisher, Twist subscriber) per robot.</li>
+          <li>Automatic Namespacing keeps many robots' topics/TF from colliding; then run Nav2.</li>
+          <li>ROS 2 Simulation Interfaces — LoadWorld, GetCurrentWorld, setting state, spawning entities — make control portable.</li>
+          </ul>
+        </div>
+      </aside>
+
+    </div>
+
+    <nav class="prevnext">
+      <a class="prev" href="replicator.html"><span class="dir">← Previous</span><span>Synthetic Data with Replicator</span></a>
+      <a class="next" href="digital-twins-h1.html"><span class="dir">Next →</span><span>Digital Twin: the H1 Humanoid</span></a>
+    </nav>
+
+  </main>
+</div>
+
+<footer class="footer">Built from curated NVIDIA OpenUSD, USD Composer, and robotics learning content. Static files, no build step.</footer>
+<script src="../../assets/js/site.js"></script>
+</body>
+</html>

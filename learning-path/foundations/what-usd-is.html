@@ -1,0 +1,163 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>What USD Is &amp; the Problem It Solves | OpenUSD Learning Portal</title>
+<!-- v13 lesson — sticky right rail (visual summary + on-page + takeaways), wide layout. -->
+<link rel="stylesheet" href="../../assets/css/site.css">
+</head>
+<body>
+
+<header class="topbar">
+  <a class="brand" href="../../index.html"><span class="brand-mark"></span>OpenUSD Portal</a>
+  <nav class="topnav">
+    <a href="../../what-is-usd/index.html">What is USD?</a>
+    <a href="../../installation/index.html">Installation</a>
+    <a class="active" href="../../learning-path/index.html">Learning Path</a>
+    <a href="../../dcc-guides/index.html">DCC Guides</a>
+    <a href="../../reference/index.html">Reference</a>
+    <a href="../../all-topics.html">All Topics</a>
+  </nav>
+  <button class="theme-toggle" type="button" aria-label="Toggle theme">Light</button>
+</header>
+
+<div class="shell">
+
+  <aside class="sidebar" aria-label="Section navigation">
+    <a class="sec" href="index.html">Foundations</a>
+    <nav>
+      <a class="active" href="what-usd-is.html">What USD Is &amp; the Problem It Solves</a>
+      <a href="mental-model.html">Stage, Layer, Prim &amp; Property</a>
+      <a href="opinions-strength.html">Opinions, Strength &amp; Composition</a>
+      <a href="livrps.html">The LIVRPS Composition Stack</a>
+      <a href="omniverse-relation.html">What Omniverse Is</a>
+      <a href="core-vocabulary.html">Core Vocabulary</a>
+      <a href="good-habits.html">Good Habits from the Start</a>
+    </nav>
+    <div class="div"></div>
+    <div class="label">All sections</div>
+    <nav class="jump">
+      <a class="active" href="index.html">Foundations</a>
+      <a href="../first-hands-on/index.html">First Hands-On</a>
+      <a href="../composer/index.html">USD Composer</a>
+      <a href="../patterns/index.html">Intermediate Patterns</a>
+      <a href="../scripting/index.html">Scripting &amp; Automation</a>
+      <a href="../kit/index.html">Kit &amp; Extensions</a>
+      <a href="../omnigraph/index.html">OmniGraph</a>
+      <a href="../robotics/index.html">Robotics &amp; Isaac Sim</a>
+      <a href="../production/index.html">Production &amp; Expert</a>
+    </nav>
+  </aside>
+
+  <main class="content">
+
+    <div class="breadcrumbs">
+      <a href="../../index.html">Home</a><span>/</span><a href="../index.html">Learning Path</a><span>/</span><a href="index.html">Foundations</a><span>/</span><span>What USD Is &amp; the Problem It Solves</span>
+    </div>
+
+    <header class="lesson-head">
+      <p class="eyebrow">Foundations · 1 of 7</p>
+      <h1>What USD Is &amp; the Problem It Solves</h1>
+      <div class="badge-row"><span class="badge beginner">beginner</span><span class="badge">concept</span></div>
+    </header>
+
+    <div class="learn-grid">
+      <div class="learn-box">
+        <h2>What you'll learn</h2>
+        <ul>
+          <li>The pipeline problem USD was built to solve</li>
+          <li>What "scene description" actually means</li>
+          <li>The two halves: a data model/format and a composition engine</li>
+        </ul>
+      </div>
+      <div class="learn-box">
+        <h2>Prerequisites</h2>
+        <ul>
+          <li>None — start here</li>
+        </ul>
+      </div>
+    </div>
+
+    <p class="lede">USD — Universal Scene Description — is an open standard, created at Pixar, for describing, composing, and exchanging 3D scenes. It exists because large productions involve many tools and many people touching one scene, and nothing tied that together cleanly.</p>
+
+    <div class="lesson-cols">
+      <div class="lesson-main prose">
+
+      <h2 id="problem">The problem it was built for</h2>
+
+      <div class="big-idea-layout"><div class="idea">Before USD, moving a scene between tools meant lossy exports, and two people couldn't safely edit the same scene at once.</div><div class="points">      <p>A scene passes through modeling, layout, animation, lighting, and rendering — often in different apps. Every handoff lost structure.</p>
+
+      <p>USD's core job: let many tools and people contribute to one evolving scene, non-destructively.</p></div></div>
+
+      <h2 id="what">What USD actually is</h2>
+
+      <p>USD is two things at once. Keep them separate in your head — most confusion comes from blurring them.</p>
+
+      <div class="two-up"><div class="panel">      <h3>A data model &amp; format</h3>
+
+      <p>Stores prims, properties, and geometry on disk. The entry point is the <strong>stage</strong> — "an instance of the USD data model that holds the entire scene graph."</p>
+
+      <p>Encodings: <code>.usda</code> (text), <code>.usdc</code> (binary), <code>.usdz</code> (package).</p></div><div class="panel">      <h3>A composition engine</h3>
+
+      <p>Merges many layers and referenced assets into one composed scene by clear rules.</p>
+
+      <p>This half — not the file format — is what makes USD special and what lets it scale to film and factory size.</p></div></div>
+
+      <h2 id="scene-graph">"Scene description," concretely</h2>
+
+      <p>A USD scene is a tree of <strong>prims</strong> (objects) addressed by path, each carrying typed <strong>properties</strong>. Describing a scene means declaring that tree — not baking a rendered result. Because it's open, the same scene opens in Maya, Houdini, Blender, and Omniverse without a lossy export.</p>
+
+      <h2 id="mistakes">Common misunderstandings</h2>
+
+      <div class="callout warn">
+        <p class="h">Watch out for</p>
+        <p>USD is not a renderer or a modeling tool — it's the scene description those tools read and write. And it's not "just another FBX": the composition engine is the difference.</p>
+      </div>
+
+      <h2 id="further">Further reading</h2>
+
+      <ul>
+        <li><a href="mental-model.html">Stage, Layer, Prim &amp; Property</a> — the four words next</li>
+        <li><a href="../../what-is-usd/the-problem.html">The Problem USD Solves</a> — the pipeline story</li>
+        <li><a href="../../installation/usd-core.html">Install usd-core</a> — when you're ready to try it</li>
+      </ul>
+
+      </div>
+
+      <aside class="lesson-rail" aria-label="Lesson summary">
+        <nav class="rail-nav" aria-label="On this page">
+          <span class="label">On this page</span>
+          <ol>
+          <li><a href="#problem">The problem it was built for</a></li>
+          <li><a href="#what">What USD actually is</a></li>
+          <li><a href="#scene-graph">"Scene description," concretely</a></li>
+          <li><a href="#mistakes">Common misunderstandings</a></li>
+          <li><a href="#further">Further reading</a></li>
+          </ol>
+        </nav>
+        <figure class="diagram rail-fig"><img src="../../assets/diagrams/one-scene-many-files.svg" alt="Many USD files composed into one scene"><figcaption>USD assembles one scene from many independent files.</figcaption></figure>
+        <div class="rail-take">
+          <span class="label">Takeaways</span>
+          <ul>
+          <li>USD is an open standard from Pixar for describing and composing 3D scenes.</li>
+          <li>It fixes lossy tool handoffs and lets many people edit one scene non-destructively.</li>
+          <li>It's a data model/format AND a composition engine — and Omniverse is built on it.</li>
+          </ul>
+        </div>
+      </aside>
+
+    </div>
+
+    <nav class="prevnext">
+      <a class="prev" href="index.html"><span class="dir">← Up</span><span>Foundations</span></a>
+      <a class="next" href="mental-model.html"><span class="dir">Next →</span><span>Stage, Layer, Prim &amp; Property</span></a>
+    </nav>
+
+  </main>
+</div>
+
+<footer class="footer">Built from curated NVIDIA OpenUSD, USD Composer, and robotics learning content. Static files, no build step.</footer>
+<script src="../../assets/js/site.js"></script>
+</body>
+</html>

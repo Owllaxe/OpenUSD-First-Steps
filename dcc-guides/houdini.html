@@ -1,0 +1,190 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Houdini → USD (Solaris) | OpenUSD Learning Portal</title>
+<!-- v4 section page — Mode B, readability rhythm. -->
+<link rel="stylesheet" href="../assets/css/site.css">
+</head>
+<body>
+
+<header class="topbar">
+  <a class="brand" href="../index.html"><span class="brand-mark"></span>OpenUSD Portal</a>
+  <nav class="topnav">
+    <a href="../what-is-usd/index.html">What is USD?</a>
+    <a href="../installation/index.html">Installation</a>
+    <a href="../learning-path/index.html">Learning Path</a>
+    <a class="active" href="../dcc-guides/index.html">DCC Guides</a>
+    <a href="../reference/index.html">Reference</a>
+    <a href="../all-topics.html">All Topics</a>
+  </nav>
+  <button class="theme-toggle" type="button" aria-label="Toggle theme">Light</button>
+</header>
+
+<div class="shell">
+
+  <aside class="sidebar" aria-label="Section navigation">
+    <a class="sec" href="index.html">DCC Guides</a>
+    <nav>
+      <a href="blender.html">Blender → USD</a>
+      <a href="maya.html">Maya → USD</a>
+      <a class="active" href="houdini.html">Houdini → USD (Solaris)</a>
+      <a href="cinema-4d.html">Cinema 4D → USD</a>
+    </nav>
+    <div class="div"></div>
+    <div class="label">Sections</div>
+    <nav class="jump">
+      <a href="../what-is-usd/index.html">What is USD?</a>
+      <a href="../installation/index.html">Installation</a>
+      <a href="../learning-path/index.html">Learning Path</a>
+      <a class="active" href="../dcc-guides/index.html">DCC Guides</a>
+      <a href="../reference/index.html">Reference</a>
+      <a href="../all-topics.html">All Topics</a>
+    </nav>
+  </aside>
+
+  <main class="content">
+
+    <div class="breadcrumbs">
+      <a href="../index.html">Home</a><span>/</span><a href="index.html">DCC Guides</a><span>/</span><span>Houdini → USD (Solaris)</span>
+    </div>
+
+    <header class="lesson-head">
+      <p class="eyebrow">DCC Guides</p>
+      <h1>Houdini → USD (Solaris)</h1>
+      <div class="badge-row"><span class="badge">guide</span></div>
+    </header>
+
+    <p class="lede">You already think in Houdini. This guide translates that fluency into USD's model — what maps cleanly, what to unlearn, and how to make your first clean export.</p>
+
+    <nav class="on-page" aria-label="On this page">
+      <span class="label">On this page</span>
+      <ol>
+        <li><a href="#map">Concept mapping</a></li>
+        <li><a href="#flow">Houdini (Solaris) → USD flow</a></li>
+        <li><a href="#unlearn">Three things to unlearn</a></li>
+        <li><a href="#compare">Workflow, side by side</a></li>
+        <li><a href="#exercise">Your first USD scene</a></li>
+        <li><a href="#gotchas">Export / import gotchas</a></li>
+        <li><a href="#goodfor">What Houdini is good for in a USD pipeline</a></li>
+        <li><a href="#checklist">Checklist</a></li>
+        <li><a href="#further">Further reading</a></li>
+      </ol>
+    </nav>
+
+    <figure class="diagram">
+      <img src="../assets/diagrams/dcc-houdini2.svg" alt="Houdini (Solaris) concepts mapped to USD">
+      <figcaption>LOP nodes are USD edits, with the common pitfall.</figcaption>
+    </figure>
+
+    <div class="prose">
+
+      <h2 id="map">Concept mapping</h2>
+
+      <p>Most of what you build in Houdini has a direct USD equivalent. Start from this map.</p>
+
+      <table>
+        <thead><tr><th>Houdini</th><th>USD</th></tr></thead>
+        <tbody>
+          <tr><td>LOP node</td><td>A stage edit</td></tr>
+          <tr><td>Reference / Sublayer LOP</td><td>USD reference / sublayer</td></tr>
+          <tr><td>Variant Block LOP</td><td>Variant set</td></tr>
+          <tr><td>USD ROP</td><td>Layer written to disk</td></tr>
+          <tr><td>SOP geometry</td><td>UsdGeomMesh on import</td></tr>
+        </tbody>
+      </table>
+
+      <h2 id="flow">Houdini (Solaris) → USD flow</h2>
+
+      <div class="widget"><p class="wlabel">Data flow</p><div class="dataflow"><div class="df-node">SOP geo</div><div class="df-arrow"><span class="df-dot"></span></div><div class="df-node">LOP edits</div><div class="df-arrow"><span class="df-dot"></span></div><div class="df-node">USD ROP</div><div class="df-arrow"><span class="df-dot"></span></div><div class="df-node">.usd layer</div></div><p class="whint">LOPs edits a real USD stage; the USD ROP writes the layer.</p></div>
+
+      <h2 id="unlearn">Three things to unlearn</h2>
+
+      <p>A few Houdini habits actively fight USD. Drop these first.</p>
+
+      <ul>
+        <li>Stop thinking of an 'export' step — in Solaris you're editing a real USD stage already.</li>
+        <li>Stop hand-managing file paths everywhere — let the LOP graph carry composition.</li>
+        <li>Stop collapsing the network to 'simplify' — the graph IS the editable recipe.</li>
+      </ul>
+
+      <h2 id="compare">Workflow, side by side</h2>
+
+      <p>The same task, the Houdini way versus the USD way.</p>
+
+      <table>
+        <thead><tr><th>Task</th><th>Houdini way</th><th>USD way</th></tr></thead>
+        <tbody>
+          <tr><td>Reference an asset</td><td>File SOP / import</td><td>Reference LOP onto the stage</td></tr>
+          <tr><td>Make variants</td><td>Switch + logic</td><td>Variant Block LOP</td></tr>
+          <tr><td>Write output</td><td>ROP per format</td><td>USD ROP writes a layer</td></tr>
+        </tbody>
+      </table>
+
+      <h2 id="exercise">Your first USD scene</h2>
+
+      <p>Do this once end to end — it makes the rest concrete.</p>
+
+      <ol>
+        <li>Create a stage in a LOP network</li>
+        <li>Reference an asset with a Reference LOP and place it</li>
+        <li>Add a Variant Block to author two options</li>
+        <li>Write the layer with a USD ROP and open it in usdview</li>
+      </ol>
+
+      <div class="callout good">
+        <p class="h">Good habit</p>
+        <p>Name objects deliberately before export. Those names become USD prim paths that scripts and other tools depend on.</p>
+      </div>
+
+      <h2 id="gotchas">Export / import gotchas</h2>
+
+      <div class="callout warn">
+        <p class="h">Watch out for</p>
+        <p>Solaris edits real USD, so there's no lossy export — but a re-runnable graph means stale caches and path assumptions bite. Keep the network intact and parameterized rather than collapsing it.</p>
+      </div>
+
+      <h2 id="goodfor">What Houdini is good for in a USD pipeline</h2>
+
+      <p>Houdini/Solaris is outstanding for procedural assembly, FX, and learning composition hands-on — references, variants, and edit targets are explicit nodes.</p>
+
+      <h2 id="checklist">Checklist</h2>
+
+      <ul>
+        <li>Hierarchy named and organized before export</li>
+        <li>Units and up-axis match the target pipeline</li>
+        <li>Exported as a referenceable asset with one default prim</li>
+        <li>Opened the result in usdview to verify</li>
+      </ul>
+
+      <h2 id="further">Further reading</h2>
+
+      <ul>
+        <li><a href="../learning-path/patterns/references.html">References</a> — how your exported asset gets used</li>
+        <li><a href="../reference/file-formats.html">File formats</a> — .usd vs .usdc vs .usdz for delivery</li>
+      </ul>
+
+    </div>
+
+    <div class="takeaways">
+      <span class="label">Takeaways</span>
+      <ul>
+        <li>Solaris/LOPs edits a real USD stage — no lossy export.</li>
+        <li>The node graph is a visible, re-runnable composition recipe.</li>
+        <li>It's an excellent place to learn references, variants, and edit targets.</li>
+      </ul>
+    </div>
+
+    <nav class="prevnext">
+      <a class="prev" href="maya.html"><span class="dir">← Previous</span><span>Maya → USD</span></a>
+      <a class="next" href="cinema-4d.html"><span class="dir">Next →</span><span>Cinema 4D → USD</span></a>
+    </nav>
+
+  </main>
+</div>
+
+<footer class="footer">Built from curated NVIDIA OpenUSD, USD Composer, and robotics learning content. Static files, no build step.</footer>
+<script src="../assets/js/site.js"></script>
+</body>
+</html>

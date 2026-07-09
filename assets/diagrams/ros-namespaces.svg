@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 920 280" role="img" aria-labelledby="rn-title">
+<title id="rn-title">Multi-robot ROS namespace layout</title>
+<style>.bg{fill:#111}.box{fill:#1a1a1a;stroke:#76B900;stroke-width:2.5}.brg{fill:#15240a;stroke:#76B900;stroke-width:3}.lbl{fill:#f0f0f0;font:600 15px Inter,Arial}.sub{fill:#9aa1a8;font:400 12px Inter,Arial}.ar{stroke:#76B900;stroke-width:2.5;fill:none;marker-end:url(#a)}</style>
+<defs><marker id="a" markerWidth="10" markerHeight="10" refX="7" refY="3" orient="auto"><path d="M0,0 L7,3 L0,6 Z" fill="#76B900"/></marker></defs>
+<rect class="bg" width="920" height="280" rx="24"/>
+<rect x="40" y="36" width="220" height="56" rx="12" class="box"/><text x="150" y="60" text-anchor="middle" class="lbl">/robot1</text><text x="150" y="80" text-anchor="middle" class="sub">/robot1/cmd_vel · /scan</text>
+<rect x="40" y="112" width="220" height="56" rx="12" class="box"/><text x="150" y="136" text-anchor="middle" class="lbl">/robot2</text><text x="150" y="156" text-anchor="middle" class="sub">/robot2/cmd_vel · /scan</text>
+<rect x="40" y="188" width="220" height="56" rx="12" class="box"/><text x="150" y="212" text-anchor="middle" class="lbl">/robot3</text><text x="150" y="232" text-anchor="middle" class="sub">/robot3/cmd_vel · /scan</text>
+<rect x="380" y="112" width="180" height="56" rx="12" class="brg"/><text x="470" y="146" text-anchor="middle" class="lbl">ROS bridge</text>
+<rect x="660" y="60" width="200" height="50" rx="12" class="box"/><text x="760" y="91" text-anchor="middle" class="lbl">Nav2 (robot1)</text>
+<rect x="660" y="124" width="200" height="50" rx="12" class="box"/><text x="760" y="155" text-anchor="middle" class="lbl">Nav2 (robot2)</text>
+<rect x="660" y="188" width="200" height="50" rx="12" class="box"/><text x="760" y="219" text-anchor="middle" class="lbl">Nav2 (robot3)</text>
+<path d="M262 64 L378 130" class="ar"/><path d="M262 140 L378 140" class="ar"/><path d="M262 216 L378 150" class="ar"/>
+<path d="M562 130 L658 85" class="ar"/><path d="M562 140 L658 149" class="ar"/><path d="M562 150 L658 213" class="ar"/>
+</svg>

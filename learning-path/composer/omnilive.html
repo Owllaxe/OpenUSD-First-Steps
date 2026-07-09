@@ -1,0 +1,152 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Working with Live Layers | OpenUSD Learning Portal</title>
+<!-- v13 lesson — sticky right rail (visual summary + on-page + takeaways), wide layout. -->
+<link rel="stylesheet" href="../../assets/css/site.css">
+</head>
+<body>
+
+<header class="topbar">
+  <a class="brand" href="../../index.html"><span class="brand-mark"></span>OpenUSD Portal</a>
+  <nav class="topnav">
+    <a href="../../what-is-usd/index.html">What is USD?</a>
+    <a href="../../installation/index.html">Installation</a>
+    <a class="active" href="../../learning-path/index.html">Learning Path</a>
+    <a href="../../dcc-guides/index.html">DCC Guides</a>
+    <a href="../../reference/index.html">Reference</a>
+    <a href="../../all-topics.html">All Topics</a>
+  </nav>
+  <button class="theme-toggle" type="button" aria-label="Toggle theme">Light</button>
+</header>
+
+<div class="shell">
+
+  <aside class="sidebar" aria-label="Section navigation">
+    <a class="sec" href="index.html">USD Composer</a>
+    <nav>
+      <a href="interface-tour.html">A Tour of USD Composer</a>
+      <a href="importing-assets.html">Importing &amp; Referencing Assets</a>
+      <a href="visual-layer-stack.html">The Layer Stack, Visually</a>
+      <a href="rtx-rendering.html">RTX Rendering &amp; Lighting</a>
+      <a href="scene-optimizer.html">Optimizing Scenes &amp; Performance</a>
+      <a href="live-sync.html">Live Sync &amp; Collaboration</a>
+      <a class="active" href="omnilive.html">Working with Live Layers</a>
+      <a href="advanced-ui-reference.html">Composer UI Reference</a>
+      <a href="common-workflows.html">Composer Common Workflows</a>
+    </nav>
+    <div class="div"></div>
+    <div class="label">All sections</div>
+    <nav class="jump">
+      <a href="../foundations/index.html">Foundations</a>
+      <a href="../first-hands-on/index.html">First Hands-On</a>
+      <a class="active" href="index.html">USD Composer</a>
+      <a href="../patterns/index.html">Intermediate Patterns</a>
+      <a href="../scripting/index.html">Scripting &amp; Automation</a>
+      <a href="../kit/index.html">Kit &amp; Extensions</a>
+      <a href="../omnigraph/index.html">OmniGraph</a>
+      <a href="../robotics/index.html">Robotics &amp; Isaac Sim</a>
+      <a href="../production/index.html">Production &amp; Expert</a>
+    </nav>
+  </aside>
+
+  <main class="content">
+
+    <div class="breadcrumbs">
+      <a href="../../index.html">Home</a><span>/</span><a href="../index.html">Learning Path</a><span>/</span><a href="index.html">USD Composer</a><span>/</span><span>Working with Live Layers</span>
+    </div>
+
+    <header class="lesson-head">
+      <p class="eyebrow">USD Composer · 7 of 9</p>
+      <h1>Working with Live Layers</h1>
+      <div class="badge-row"><span class="badge">intermediate</span><span class="badge">practice</span></div>
+    </header>
+
+    <div class="learn-grid">
+      <div class="learn-box">
+        <h2>What you'll learn</h2>
+        <ul>
+          <li>What a live layer holds</li>
+          <li>How to merge live edits down</li>
+          <li>How to review before committing</li>
+        </ul>
+      </div>
+      <div class="learn-box">
+        <h2>Prerequisites</h2>
+        <ul>
+          <li><a href="live-sync.html">Live Sync &amp; Collaboration</a></li>
+        </ul>
+      </div>
+    </div>
+
+    <p class="lede">A live session collects everyone's changes in a special live layer. Knowing how to review and merge it keeps collaboration tidy instead of chaotic.</p>
+
+    <div class="lesson-cols">
+      <div class="lesson-main prose">
+
+      <h2 id="layer">The live layer</h2>
+
+      <p>During a session, transient edits accumulate in a live layer that sits on top of the stack. It's the shared scratch space everyone writes to.</p>
+
+      <p>Nothing there is permanent until someone merges it down into a real layer.</p>
+
+      <h2 id="scene">What happens</h2>
+
+      <div class="scenario"><span class="smark">Scenario</span><div class="sbody"><p class="sh">A live layer collects everyone's edits</p><p>During a live session, transient edits accumulate in a shared live layer. The team reviews the deltas, then merges them down into a real, saved layer by concern — composition discipline, live.</p></div></div>
+
+      <h2 id="merge">Merging down</h2>
+
+      <p>When the group is happy, merge the live layer's opinions into the appropriate persistent layer. The transient edits become part of the authored scene.</p>
+
+      <div class="keyidea">
+        <span class="k">Key idea</span>
+        <p>Treat the live layer as a staging area. Review first, then merge deliberately — don't let it become a junk drawer.</p>
+      </div>
+
+      <h2 id="review">Review before committing</h2>
+
+      <p>Inspect what the live layer changed before merging, the same way you'd read a diff. Composition panels make the deltas visible.</p>
+
+      <div class="callout good">
+        <p class="h">Good habit</p>
+        <p>Merge live edits into small, named layers by concern, not one giant catch-all — future-you will thank present-you.</p>
+      </div>
+
+      </div>
+
+      <aside class="lesson-rail" aria-label="Lesson summary">
+        <nav class="rail-nav" aria-label="On this page">
+          <span class="label">On this page</span>
+          <ol>
+          <li><a href="#layer">The live layer</a></li>
+          <li><a href="#scene">What happens</a></li>
+          <li><a href="#merge">Merging down</a></li>
+          <li><a href="#review">Review before committing</a></li>
+          </ol>
+        </nav>
+        <div class="rail-take">
+          <span class="label">Takeaways</span>
+          <ul>
+          <li>A live layer is the shared, transient staging space in a session.</li>
+          <li>Edits aren't permanent until merged down into a real layer.</li>
+          <li>Review the live layer's deltas, then merge by concern.</li>
+          </ul>
+        </div>
+      </aside>
+
+    </div>
+
+    <nav class="prevnext">
+      <a class="prev" href="live-sync.html"><span class="dir">← Previous</span><span>Live Sync &amp; Collaboration</span></a>
+      <a class="next" href="advanced-ui-reference.html"><span class="dir">Next →</span><span>Composer UI Reference</span></a>
+    </nav>
+
+  </main>
+</div>
+
+<footer class="footer">Built from curated NVIDIA OpenUSD, USD Composer, and robotics learning content. Static files, no build step.</footer>
+<script src="../../assets/js/site.js"></script>
+</body>
+</html>

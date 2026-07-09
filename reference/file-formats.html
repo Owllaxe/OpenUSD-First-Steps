@@ -1,0 +1,148 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>File Formats | OpenUSD Learning Portal</title>
+<!-- v4 section page — Mode B, readability rhythm. -->
+<link rel="stylesheet" href="../assets/css/site.css">
+</head>
+<body>
+
+<header class="topbar">
+  <a class="brand" href="../index.html"><span class="brand-mark"></span>OpenUSD Portal</a>
+  <nav class="topnav">
+    <a href="../what-is-usd/index.html">What is USD?</a>
+    <a href="../installation/index.html">Installation</a>
+    <a href="../learning-path/index.html">Learning Path</a>
+    <a href="../dcc-guides/index.html">DCC Guides</a>
+    <a class="active" href="../reference/index.html">Reference</a>
+    <a href="../all-topics.html">All Topics</a>
+  </nav>
+  <button class="theme-toggle" type="button" aria-label="Toggle theme">Light</button>
+</header>
+
+<div class="shell">
+
+  <aside class="sidebar" aria-label="Section navigation">
+    <a class="sec" href="index.html">Reference</a>
+    <nav>
+      <a href="glossary.html">Glossary</a>
+      <a class="active" href="file-formats.html">File Formats</a>
+      <a href="data-types.html">Attribute Data Types</a>
+      <a href="tools.html">Command-Line Tools</a>
+      <a href="python-api.html">Python API Cheat Sheet</a>
+      <a href="livrps-table.html">LIVRPS Quick Table</a>
+      <a href="conceptual-data-mapping.html">Concept → Data Mapping</a>
+      <a href="residential-lobby.html">Case Study: Residential Lobby</a>
+      <a href="davinci-workshop.html">Case Study: da Vinci's Workshop</a>
+      <a href="sample-content.html">Sample Content &amp; Downloads</a>
+    </nav>
+    <div class="div"></div>
+    <div class="label">Sections</div>
+    <nav class="jump">
+      <a href="../what-is-usd/index.html">What is USD?</a>
+      <a href="../installation/index.html">Installation</a>
+      <a href="../learning-path/index.html">Learning Path</a>
+      <a href="../dcc-guides/index.html">DCC Guides</a>
+      <a class="active" href="../reference/index.html">Reference</a>
+      <a href="../all-topics.html">All Topics</a>
+    </nav>
+  </aside>
+
+  <main class="content">
+
+    <div class="breadcrumbs">
+      <a href="../index.html">Home</a><span>/</span><a href="index.html">Reference</a><span>/</span><span>File Formats</span>
+    </div>
+
+    <header class="lesson-head">
+      <p class="eyebrow">Reference</p>
+      <h1>File Formats</h1>
+      <div class="badge-row"><span class="badge">reference</span></div>
+    </header>
+
+    <p class="lede">USD has one data model and several on-disk encodings, plus a path into it from other formats. Pick the USD encoding by who reads the file and how big it is; convert other formats in with the Asset Importer.</p>
+
+    <nav class="on-page" aria-label="On this page">
+      <span class="label">On this page</span>
+      <ol>
+        <li><a href="#usd">The USD encodings</a></li>
+        <li><a href="#convert">Getting other formats into USD</a></li>
+        <li><a href="#choose">Quick decisions</a></li>
+      </ol>
+    </nav>
+
+    <figure class="diagram">
+      <img src="../assets/diagrams/formats.svg" alt="The USD file format family">
+      <figcaption>One USD data model, several encodings.</figcaption>
+    </figure>
+
+    <div class="prose">
+
+      <h2 id="usd">The USD encodings</h2>
+
+      <p>These four extensions are all the same data model — choose by readability vs. size.</p>
+
+      <table>
+        <thead><tr><th>Extension</th><th>Encoding</th><th>Best for</th></tr></thead>
+        <tbody>
+          <tr><td>.usda</td><td>ASCII text</td><td>Hand edits, diffs, small/working layers</td></tr>
+          <tr><td>.usdc</td><td>Binary crate</td><td>Large geometry, fast loading</td></tr>
+          <tr><td>.usd</td><td>Either</td><td>A default that may be text or binary</td></tr>
+          <tr><td>.usdz</td><td>Zip package</td><td>Shipping a self-contained asset + textures</td></tr>
+        </tbody>
+      </table>
+
+      <div class="callout good">
+        <p class="h">Good habit</p>
+        <p>Keep working layers as <code>.usda</code> so history is reviewable; publish heavy, read-only assets as <code>.usdc</code>; deliver a finished asset as <code>.usdz</code>.</p>
+      </div>
+
+      <h2 id="convert">Getting other formats into USD</h2>
+
+      <p>In Omniverse, the standard scene format is USD and the standard material format is MDL. Content from other tools is converted in with the <strong>Asset Importer</strong> extension, which most Omniverse apps load by default.</p>
+
+      <table>
+        <thead><tr><th>Source</th><th>Format</th><th>Note</th></tr></thead>
+        <tbody>
+          <tr><td>.fbx</td><td>Autodesk Filmbox</td><td>Common 3D model interchange</td></tr>
+          <tr><td>.obj</td><td>Object File Format</td><td>Common 3D model format</td></tr>
+          <tr><td>.gltf / .glb</td><td>GL Transmission Format</td><td>Common 3D scene format</td></tr>
+        </tbody>
+      </table>
+
+      <p>CAD formats can also be brought in via the CAD Converter. The import is a translation into the USD data model — inspect and clean the result like any other stage.</p>
+
+      <h2 id="choose">Quick decisions</h2>
+
+      <ul>
+        <li>Reading or diffing by hand → <code>.usda</code></li>
+        <li>Heavy geometry, load time matters → <code>.usdc</code></li>
+        <li>Shipping one self-contained asset → <code>.usdz</code></li>
+        <li>Bringing in FBX/OBJ/glTF → Asset Importer → USD</li>
+      </ul>
+
+    </div>
+
+    <div class="takeaways">
+      <span class="label">Takeaways</span>
+      <ul>
+        <li>.usda is text, .usdc is binary, .usd is either, .usdz is a delivery package.</li>
+        <li>Author/review in .usda; publish heavy data as .usdc; deliver as .usdz.</li>
+        <li>Convert FBX/OBJ/glTF/CAD into USD with the Asset Importer; then clean it like any stage.</li>
+      </ul>
+    </div>
+
+    <nav class="prevnext">
+      <a class="prev" href="glossary.html"><span class="dir">← Previous</span><span>Glossary</span></a>
+      <a class="next" href="data-types.html"><span class="dir">Next →</span><span>Attribute Data Types</span></a>
+    </nav>
+
+  </main>
+</div>
+
+<footer class="footer">Built from curated NVIDIA OpenUSD, USD Composer, and robotics learning content. Static files, no build step.</footer>
+<script src="../assets/js/site.js"></script>
+</body>
+</html>

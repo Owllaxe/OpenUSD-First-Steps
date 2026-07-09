@@ -1,0 +1,158 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Edit Targets | OpenUSD Learning Portal</title>
+<!-- v13 lesson — sticky right rail (visual summary + on-page + takeaways), wide layout. -->
+<link rel="stylesheet" href="../../assets/css/site.css">
+</head>
+<body>
+
+<header class="topbar">
+  <a class="brand" href="../../index.html"><span class="brand-mark"></span>OpenUSD Portal</a>
+  <nav class="topnav">
+    <a href="../../what-is-usd/index.html">What is USD?</a>
+    <a href="../../installation/index.html">Installation</a>
+    <a class="active" href="../../learning-path/index.html">Learning Path</a>
+    <a href="../../dcc-guides/index.html">DCC Guides</a>
+    <a href="../../reference/index.html">Reference</a>
+    <a href="../../all-topics.html">All Topics</a>
+  </nav>
+  <button class="theme-toggle" type="button" aria-label="Toggle theme">Light</button>
+</header>
+
+<div class="shell">
+
+  <aside class="sidebar" aria-label="Section navigation">
+    <a class="sec" href="index.html">Intermediate Patterns</a>
+    <nav>
+      <a href="references.html">References</a>
+      <a href="payloads.html">Payloads</a>
+      <a href="variants.html">Variants &amp; Variant Sets</a>
+      <a href="inherits-specializes.html">Inherits &amp; Specializes</a>
+      <a href="instancing.html">Instancing</a>
+      <a href="asset-structure.html">Structuring an Asset</a>
+      <a class="active" href="edit-target.html">Edit Targets</a>
+    </nav>
+    <div class="div"></div>
+    <div class="label">All sections</div>
+    <nav class="jump">
+      <a href="../foundations/index.html">Foundations</a>
+      <a href="../first-hands-on/index.html">First Hands-On</a>
+      <a href="../composer/index.html">USD Composer</a>
+      <a class="active" href="index.html">Intermediate Patterns</a>
+      <a href="../scripting/index.html">Scripting &amp; Automation</a>
+      <a href="../kit/index.html">Kit &amp; Extensions</a>
+      <a href="../omnigraph/index.html">OmniGraph</a>
+      <a href="../robotics/index.html">Robotics &amp; Isaac Sim</a>
+      <a href="../production/index.html">Production &amp; Expert</a>
+    </nav>
+  </aside>
+
+  <main class="content">
+
+    <div class="breadcrumbs">
+      <a href="../../index.html">Home</a><span>/</span><a href="../index.html">Learning Path</a><span>/</span><a href="index.html">Intermediate Patterns</a><span>/</span><span>Edit Targets</span>
+    </div>
+
+    <header class="lesson-head">
+      <p class="eyebrow">Intermediate Patterns · 7 of 7</p>
+      <h1>Edit Targets</h1>
+      <div class="badge-row"><span class="badge">intermediate</span><span class="badge">practice</span></div>
+    </header>
+
+    <div class="learn-grid">
+      <div class="learn-box">
+        <h2>What you'll learn</h2>
+        <ul>
+          <li>What the edit target is and how to set it</li>
+          <li>The role of the session layer</li>
+          <li>Why a wrong target silently misplaces edits</li>
+        </ul>
+      </div>
+      <div class="learn-box">
+        <h2>Prerequisites</h2>
+        <ul>
+          <li><a href="asset-structure.html">Structuring an Asset</a></li>
+        </ul>
+      </div>
+    </div>
+
+    <p class="lede">Every edit has to go somewhere. The <strong>edit target</strong> is the layer that receives it — set it deliberately and your changes land where you intend.</p>
+
+    <div class="lesson-cols">
+      <div class="lesson-main prose">
+
+      <h2 id="what">What it is</h2>
+
+      <p>The edit target names the layer the stage writes new opinions into. Change the target and the same authoring call lands in a different file. It's a property of how you're editing, not of the data.</p>
+
+      <div class="code">
+        <div class="bar"><span>python</span><button class="copy" type="button">Copy</button></div>
+<pre>stage.SetEditTarget(strong_layer)
+<span class='tok-com'># subsequent edits land in strong_layer</span></pre>
+      </div>
+
+      <h2 id="try-target">Which layer receives the edit?</h2>
+
+      <div class="widget lz"><p class="wlabel">Interactive · layer stack</p><div class="lz-layers"><div class="lz-layer" data-value="receives edits"><span class="ln">session / overrides (target)</span><span><span class="lv">receives edits</span> <span class="tagwin">wins</span></span></div><div class="lz-layer" data-value="—"><span class="ln">shot layer</span><span><span class="lv">—</span> <span class="tagwin">wins</span></span></div><div class="lz-layer" data-value="source"><span class="ln">asset layer (base)</span><span><span class="lv">source</span> <span class="tagwin">wins</span></span></div></div><div class="lz-result">Composed value: <b></b></div><p class="whint">The highlighted (strongest active) layer is your edit target — mute it to see edits land elsewhere.</p></div>
+
+      <h2 id="session">The session layer</h2>
+
+      <p>The <strong>session layer</strong> sits above the root layer and holds transient, typically un-saved overrides — selection-driven tweaks, viewport state, temporary edits. It's the strongest place to author, which makes it perfect for "just for this session" changes and wrong for durable data.</p>
+
+      <div class="callout good">
+        <p class="h">Good habit</p>
+        <p>Author experiments and transient overrides into the session layer; author anything you want to keep into a real, saved layer.</p>
+      </div>
+
+      <details class="adv" id="mistakes"><summary>Common failure modes<span class="tag">advanced</span></summary><div class="adv-body">      <div class="callout warn">
+        <p class="h">Watch out for</p>
+        <p>Authoring durable data into the session layer (it's not saved); and editing without checking the target, so changes either get overridden by a stronger layer or pollute a source you meant to keep clean.</p>
+      </div></div></details>
+
+      <h2 id="further">Further reading</h2>
+
+      <ul>
+        <li><a href="../foundations/opinions-strength.html">Opinions &amp; Strength</a></li>
+        <li><a href="../foundations/livrps.html">LIVRPS</a></li>
+      </ul>
+
+      </div>
+
+      <aside class="lesson-rail" aria-label="Lesson summary">
+        <nav class="rail-nav" aria-label="On this page">
+          <span class="label">On this page</span>
+          <ol>
+          <li><a href="#what">What it is</a></li>
+          <li><a href="#try-target">Which layer receives the edit?</a></li>
+          <li><a href="#session">The session layer</a></li>
+          <li><a href="#further">Further reading</a></li>
+          </ol>
+        </nav>
+        <figure class="diagram rail-fig"><img src="../../assets/diagrams/edit-target-2.svg" alt="The edit-target layer receives new edits"><figcaption>The edit target is the layer that receives your edits.</figcaption></figure>
+        <div class="rail-take">
+          <span class="label">Takeaways</span>
+          <ul>
+          <li>The edit target is the layer that receives new opinions — set it before authoring.</li>
+          <li>The session layer holds transient, un-saved, strongest-strength overrides.</li>
+          <li>A wrong target silently misplaces edits; keep durable data out of the session layer.</li>
+          </ul>
+        </div>
+      </aside>
+
+    </div>
+
+    <nav class="prevnext">
+      <a class="prev" href="asset-structure.html"><span class="dir">← Previous</span><span>Structuring an Asset</span></a>
+      <a class="next" href="../scripting/api-architecture.html"><span class="dir">Next section →</span><span>Scripting &amp; Automation: How the USD API Is Organized</span></a>
+    </nav>
+
+  </main>
+</div>
+
+<footer class="footer">Built from curated NVIDIA OpenUSD, USD Composer, and robotics learning content. Static files, no build step.</footer>
+<script src="../../assets/js/site.js"></script>
+</body>
+</html>

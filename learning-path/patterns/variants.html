@@ -1,0 +1,158 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Variants &amp; Variant Sets | OpenUSD Learning Portal</title>
+<!-- v13 lesson — sticky right rail (visual summary + on-page + takeaways), wide layout. -->
+<link rel="stylesheet" href="../../assets/css/site.css">
+</head>
+<body>
+
+<header class="topbar">
+  <a class="brand" href="../../index.html"><span class="brand-mark"></span>OpenUSD Portal</a>
+  <nav class="topnav">
+    <a href="../../what-is-usd/index.html">What is USD?</a>
+    <a href="../../installation/index.html">Installation</a>
+    <a class="active" href="../../learning-path/index.html">Learning Path</a>
+    <a href="../../dcc-guides/index.html">DCC Guides</a>
+    <a href="../../reference/index.html">Reference</a>
+    <a href="../../all-topics.html">All Topics</a>
+  </nav>
+  <button class="theme-toggle" type="button" aria-label="Toggle theme">Light</button>
+</header>
+
+<div class="shell">
+
+  <aside class="sidebar" aria-label="Section navigation">
+    <a class="sec" href="index.html">Intermediate Patterns</a>
+    <nav>
+      <a href="references.html">References</a>
+      <a href="payloads.html">Payloads</a>
+      <a class="active" href="variants.html">Variants &amp; Variant Sets</a>
+      <a href="inherits-specializes.html">Inherits &amp; Specializes</a>
+      <a href="instancing.html">Instancing</a>
+      <a href="asset-structure.html">Structuring an Asset</a>
+      <a href="edit-target.html">Edit Targets</a>
+    </nav>
+    <div class="div"></div>
+    <div class="label">All sections</div>
+    <nav class="jump">
+      <a href="../foundations/index.html">Foundations</a>
+      <a href="../first-hands-on/index.html">First Hands-On</a>
+      <a href="../composer/index.html">USD Composer</a>
+      <a class="active" href="index.html">Intermediate Patterns</a>
+      <a href="../scripting/index.html">Scripting &amp; Automation</a>
+      <a href="../kit/index.html">Kit &amp; Extensions</a>
+      <a href="../omnigraph/index.html">OmniGraph</a>
+      <a href="../robotics/index.html">Robotics &amp; Isaac Sim</a>
+      <a href="../production/index.html">Production &amp; Expert</a>
+    </nav>
+  </aside>
+
+  <main class="content">
+
+    <div class="breadcrumbs">
+      <a href="../../index.html">Home</a><span>/</span><a href="../index.html">Learning Path</a><span>/</span><a href="index.html">Intermediate Patterns</a><span>/</span><span>Variants &amp; Variant Sets</span>
+    </div>
+
+    <header class="lesson-head">
+      <p class="eyebrow">Intermediate Patterns · 3 of 7</p>
+      <h1>Variants &amp; Variant Sets</h1>
+      <div class="badge-row"><span class="badge">intermediate</span><span class="badge">concept</span></div>
+    </header>
+
+    <div class="learn-grid">
+      <div class="learn-box">
+        <h2>What you'll learn</h2>
+        <ul>
+          <li>What a variant set is</li>
+          <li>How to author and select variants</li>
+          <li>Common uses like LODs and model options</li>
+        </ul>
+      </div>
+      <div class="learn-box">
+        <h2>Prerequisites</h2>
+        <ul>
+          <li><a href="payloads.html">Payloads</a></li>
+        </ul>
+      </div>
+    </div>
+
+    <p class="lede">A variant set packs several versions of a prim — colors, levels of detail, configurations — into one asset, switchable with a single selection.</p>
+
+    <div class="lesson-cols">
+      <div class="lesson-main prose">
+
+      <h2 id="what">What a variant set is</h2>
+
+      <p>A variant set is a named choice on a prim, like <code>color</code>, with options like <code>red</code> and <code>blue</code>. Each option carries its own opinions.</p>
+
+      <p>Selecting an option composes that option's data into the stage. Switch the selection and the prim changes wholesale.</p>
+
+      <h2 id="try-variant">Switch the variant</h2>
+
+      <div class="widget vswitch"><p class="wlabel">Interactive · variant set</p><div class="vswitch-btns"><button class="vbtn" type="button" data-color="#b5483f" data-desc="color variant: red">red</button><button class="vbtn" type="button" data-color="#3f6db5" data-desc="color variant: blue">blue</button><button class="vbtn" type="button" data-color="#4f9a44" data-desc="color variant: green">green</button></div><div class="vswitch-preview"><div class="vswatch"></div><div class="vdesc"></div></div><p class="whint">Pick a variant — the prim swaps to that option's data.</p></div>
+
+      <h2 id="author">Authoring and selecting</h2>
+
+      <p>You define the set, add named variants, and author each variant's edits inside it. A single selection attribute picks the active one.</p>
+
+      <div class="keyidea">
+        <span class="k">Key idea</span>
+        <p>Variants sit at V in LIVRPS — stronger than references, weaker than local overrides — so you can still override a chosen variant.</p>
+      </div>
+
+      <h2 id="uses">Where they shine</h2>
+
+      <table>
+        <thead><tr><th>Use</th><th>Variants might be</th></tr></thead>
+        <tbody>
+          <tr><td>Levels of detail</td><td>high / medium / low</td></tr>
+          <tr><td>Product options</td><td>red / blue / green</td></tr>
+          <tr><td>Rig state</td><td>bound / unbound</td></tr>
+        </tbody>
+      </table>
+
+      <div class="callout good">
+        <p class="h">Good habit</p>
+        <p>Name variant sets and options for what they mean, not their order — <code>quality=low</code> beats <code>option2</code>.</p>
+      </div>
+
+      </div>
+
+      <aside class="lesson-rail" aria-label="Lesson summary">
+        <nav class="rail-nav" aria-label="On this page">
+          <span class="label">On this page</span>
+          <ol>
+          <li><a href="#what">What a variant set is</a></li>
+          <li><a href="#try-variant">Switch the variant</a></li>
+          <li><a href="#author">Authoring and selecting</a></li>
+          <li><a href="#uses">Where they shine</a></li>
+          </ol>
+        </nav>
+        <figure class="diagram rail-fig"><img src="../../assets/diagrams/variants.svg" alt="A variant set switching between versions of a prim"><figcaption>One variant set holds several named options; selecting one composes its opinions.</figcaption></figure>
+        <div class="rail-take">
+          <span class="label">Takeaways</span>
+          <ul>
+          <li>A variant set is a named, switchable choice on a prim.</li>
+          <li>Each variant carries its own opinions; selection composes one.</li>
+          <li>Great for LODs, product options, and configuration state.</li>
+          </ul>
+        </div>
+      </aside>
+
+    </div>
+
+    <nav class="prevnext">
+      <a class="prev" href="payloads.html"><span class="dir">← Previous</span><span>Payloads</span></a>
+      <a class="next" href="inherits-specializes.html"><span class="dir">Next →</span><span>Inherits &amp; Specializes</span></a>
+    </nav>
+
+  </main>
+</div>
+
+<footer class="footer">Built from curated NVIDIA OpenUSD, USD Composer, and robotics learning content. Static files, no build step.</footer>
+<script src="../../assets/js/site.js"></script>
+</body>
+</html>

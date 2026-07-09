@@ -1,0 +1,185 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>How the USD API Is Organized | OpenUSD Learning Portal</title>
+<!-- v13 lesson — sticky right rail (visual summary + on-page + takeaways), wide layout. -->
+<link rel="stylesheet" href="../../assets/css/site.css">
+</head>
+<body>
+
+<header class="topbar">
+  <a class="brand" href="../../index.html"><span class="brand-mark"></span>OpenUSD Portal</a>
+  <nav class="topnav">
+    <a href="../../what-is-usd/index.html">What is USD?</a>
+    <a href="../../installation/index.html">Installation</a>
+    <a class="active" href="../../learning-path/index.html">Learning Path</a>
+    <a href="../../dcc-guides/index.html">DCC Guides</a>
+    <a href="../../reference/index.html">Reference</a>
+    <a href="../../all-topics.html">All Topics</a>
+  </nav>
+  <button class="theme-toggle" type="button" aria-label="Toggle theme">Light</button>
+</header>
+
+<div class="shell">
+
+  <aside class="sidebar" aria-label="Section navigation">
+    <a class="sec" href="index.html">Scripting &amp; Automation</a>
+    <nav>
+      <a class="active" href="api-architecture.html">How the USD API Is Organized</a>
+      <a href="traversal-patterns.html">Traversal Patterns</a>
+      <a href="notices.html">Change Notification (Notices)</a>
+      <a href="batch-processing.html">Batch Processing Stages</a>
+      <a href="asset-validator.html">Writing an Asset Validator</a>
+      <a href="exchange-sdk.html">The OpenUSD Exchange SDK</a>
+      <a href="code-sample-library.html">Building a Code-Sample Library</a>
+    </nav>
+    <div class="div"></div>
+    <div class="label">All sections</div>
+    <nav class="jump">
+      <a href="../foundations/index.html">Foundations</a>
+      <a href="../first-hands-on/index.html">First Hands-On</a>
+      <a href="../composer/index.html">USD Composer</a>
+      <a href="../patterns/index.html">Intermediate Patterns</a>
+      <a class="active" href="index.html">Scripting &amp; Automation</a>
+      <a href="../kit/index.html">Kit &amp; Extensions</a>
+      <a href="../omnigraph/index.html">OmniGraph</a>
+      <a href="../robotics/index.html">Robotics &amp; Isaac Sim</a>
+      <a href="../production/index.html">Production &amp; Expert</a>
+    </nav>
+  </aside>
+
+  <main class="content">
+
+    <div class="breadcrumbs">
+      <a href="../../index.html">Home</a><span>/</span><a href="../index.html">Learning Path</a><span>/</span><a href="index.html">Scripting &amp; Automation</a><span>/</span><span>How the USD API Is Organized</span>
+    </div>
+
+    <header class="lesson-head">
+      <p class="eyebrow">Scripting &amp; Automation · 1 of 7</p>
+      <h1>How the USD API Is Organized</h1>
+      <div class="badge-row"><span class="badge">intermediate</span><span class="badge">concept</span></div>
+    </header>
+
+    <div class="learn-grid">
+      <div class="learn-box">
+        <h2>What you'll learn</h2>
+        <ul>
+          <li>What each pxr module owns and when to reach for it</li>
+          <li>The crucial split between Usd (composed) and Sdf (raw)</li>
+          <li>The confusions that trip people up</li>
+        </ul>
+      </div>
+      <div class="learn-box">
+        <h2>Prerequisites</h2>
+        <ul>
+          <li><strong>Recommended first</strong></li>
+          <li><a href="../first-hands-on/python-traverse-stage.html">Traversing a Stage</a></li>
+          <li><a href="../patterns/references.html">References</a></li>
+        </ul>
+      </div>
+    </div>
+
+    <p class="lede">USD's Python API looks sprawling until you see its seams. The modules divide cleanly by concern; once you know which owns what, the docs become lookup instead of mystery.</p>
+
+    <div class="lesson-cols">
+      <div class="lesson-main prose">
+
+      <h2 id="map">The module map</h2>
+
+      <p>You'll spend almost all your time in a handful of <code>pxr</code> modules. Here's the working set and what each is for.</p>
+
+      <table>
+        <thead><tr><th>Module</th><th>Owns</th><th>Reach for it when</th></tr></thead>
+        <tbody>
+          <tr><td><code>Usd</code></td><td>Stages, prims, the composed view</td><td>Opening/reading/authoring a scene</td></tr>
+          <tr><td><code>Sdf</code></td><td>Layers, paths, raw scene description</td><td>Layer surgery, building paths</td></tr>
+          <tr><td><code>UsdGeom</code></td><td>Geometry: Xform, Mesh, Sphere, Camera</td><td>Anything with shape or transform</td></tr>
+          <tr><td><code>UsdShade</code></td><td>Materials and shader networks</td><td>Binding or building materials</td></tr>
+          <tr><td><code>UsdLux</code></td><td>Lights</td><td>Adding or editing lighting</td></tr>
+          <tr><td><code>UsdPhysics</code></td><td>Mass, colliders, joints</td><td>Simulation / robotics setup</td></tr>
+          <tr><td><code>Gf</code></td><td>Math: vectors, matrices, quaternions</td><td>Transforms and geometry math</td></tr>
+          <tr><td><code>Tf</code></td><td>Core utilities, notices, tokens</td><td>Listening for changes, tokens</td></tr>
+        </tbody>
+      </table>
+
+      <h2 id="usd-sdf">Usd vs. Sdf — the key split</h2>
+
+      <p><code>Sdf</code> is the low level: the literal opinions stored in layers. <code>Usd</code> is the high level: the <em>composed</em> result after references, variants, and the rest of LIVRPS resolve.</p>
+
+      <p>You read values through <code>Usd</code> because it gives you the composed answer. You drop to <code>Sdf</code> when you need to edit a specific layer's raw contents directly.</p>
+
+      <div class="keyidea">
+        <span class="k">Key idea</span>
+        <p>Composed reads → <code>Usd</code>. Direct layer edits and path manipulation → <code>Sdf</code>. Mixing the two levels up is the single most common source of confusion.</p>
+      </div>
+
+      <h2 id="confusions">Confusions to expect</h2>
+
+      <ul>
+        <li><strong>Attribute vs. relationship</strong>: attributes hold typed values; relationships point at other prims. Both are properties.</li>
+        <li><strong><code>Get()</code> returns the composed value</strong>, not what a specific layer says — to see a layer's own opinion, query through <code>Sdf</code>.</li>
+        <li><strong>Tokens aren't strings</strong>: many APIs take <code>Tf.Token</code> (e.g. type names, axis); pass the provided tokens, not bare strings.</li>
+        <li><strong>Defining vs. overriding</strong>: <code>Define</code> creates a prim; <code>OverridePrim</code> edits one that already exists elsewhere.</li>
+      </ul>
+
+      <details class="adv" id="mistakes"><summary>Common failure modes<span class="tag">advanced</span></summary><div class="adv-body">      <div class="callout warn">
+        <p class="h">Watch out for</p>
+        <p>Reaching into <code>Sdf</code> to read values you could get composed from <code>Usd</code> — you'll see one layer's opinion and wonder why it disagrees with the viewport. And don't import everything; <code>from pxr import Usd, UsdGeom, Sdf, Gf</code> keeps your namespace honest about which level you're working at.</p>
+      </div></div></details>
+
+      <h2 id="checklist">Checklist</h2>
+
+      <ul>
+        <li>Know which module owns the thing you're touching</li>
+        <li>Use <code>Usd</code> for composed reads, <code>Sdf</code> for layer edits</li>
+        <li>Pass tokens where the API wants tokens</li>
+        <li>Prefer typed schemas (<code>UsdGeom</code>, <code>UsdShade</code>) over raw attributes</li>
+      </ul>
+
+      <h2 id="further">Further reading</h2>
+
+      <ul>
+        <li><a href="../../reference/python-api.html">Python API cheat sheet</a></li>
+        <li><a href="../../reference/conceptual-data-mapping.html">Concept → data mapping</a> — each idea’s API object</li>
+      </ul>
+
+      </div>
+
+      <aside class="lesson-rail" aria-label="Lesson summary">
+        <nav class="rail-nav" aria-label="On this page">
+          <span class="label">On this page</span>
+          <ol>
+          <li><a href="#map">The module map</a></li>
+          <li><a href="#usd-sdf">Usd vs. Sdf — the key split</a></li>
+          <li><a href="#confusions">Confusions to expect</a></li>
+          <li><a href="#checklist">Checklist</a></li>
+          <li><a href="#further">Further reading</a></li>
+          </ol>
+        </nav>
+        <figure class="diagram rail-fig"><img src="../../assets/diagrams/ecosystem.svg" alt="API modules"><figcaption>The pxr modules divide the work by concern.</figcaption></figure>
+        <div class="rail-take">
+          <span class="label">Takeaways</span>
+          <ul>
+          <li>Modules split by concern: Usd, Sdf, UsdGeom, UsdShade, UsdLux, UsdPhysics, Gf, Tf.</li>
+          <li>Usd is the composed view; Sdf is the raw layer level — don't mix them up.</li>
+          <li>Tokens aren't strings; Define creates, OverridePrim edits existing prims.</li>
+          </ul>
+        </div>
+      </aside>
+
+    </div>
+
+    <nav class="prevnext">
+      <a class="prev" href="../patterns/edit-target.html"><span class="dir">← Prev section</span><span>Intermediate Patterns: Edit Targets</span></a>
+      <a class="next" href="traversal-patterns.html"><span class="dir">Next →</span><span>Traversal Patterns</span></a>
+    </nav>
+
+  </main>
+</div>
+
+<footer class="footer">Built from curated NVIDIA OpenUSD, USD Composer, and robotics learning content. Static files, no build step.</footer>
+<script src="../../assets/js/site.js"></script>
+</body>
+</html>

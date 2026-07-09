@@ -1,0 +1,153 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Layer Stack, Visually | OpenUSD Learning Portal</title>
+<!-- v13 lesson — sticky right rail (visual summary + on-page + takeaways), wide layout. -->
+<link rel="stylesheet" href="../../assets/css/site.css">
+</head>
+<body>
+
+<header class="topbar">
+  <a class="brand" href="../../index.html"><span class="brand-mark"></span>OpenUSD Portal</a>
+  <nav class="topnav">
+    <a href="../../what-is-usd/index.html">What is USD?</a>
+    <a href="../../installation/index.html">Installation</a>
+    <a class="active" href="../../learning-path/index.html">Learning Path</a>
+    <a href="../../dcc-guides/index.html">DCC Guides</a>
+    <a href="../../reference/index.html">Reference</a>
+    <a href="../../all-topics.html">All Topics</a>
+  </nav>
+  <button class="theme-toggle" type="button" aria-label="Toggle theme">Light</button>
+</header>
+
+<div class="shell">
+
+  <aside class="sidebar" aria-label="Section navigation">
+    <a class="sec" href="index.html">USD Composer</a>
+    <nav>
+      <a href="interface-tour.html">A Tour of USD Composer</a>
+      <a href="importing-assets.html">Importing &amp; Referencing Assets</a>
+      <a class="active" href="visual-layer-stack.html">The Layer Stack, Visually</a>
+      <a href="rtx-rendering.html">RTX Rendering &amp; Lighting</a>
+      <a href="scene-optimizer.html">Optimizing Scenes &amp; Performance</a>
+      <a href="live-sync.html">Live Sync &amp; Collaboration</a>
+      <a href="omnilive.html">Working with Live Layers</a>
+      <a href="advanced-ui-reference.html">Composer UI Reference</a>
+      <a href="common-workflows.html">Composer Common Workflows</a>
+    </nav>
+    <div class="div"></div>
+    <div class="label">All sections</div>
+    <nav class="jump">
+      <a href="../foundations/index.html">Foundations</a>
+      <a href="../first-hands-on/index.html">First Hands-On</a>
+      <a class="active" href="index.html">USD Composer</a>
+      <a href="../patterns/index.html">Intermediate Patterns</a>
+      <a href="../scripting/index.html">Scripting &amp; Automation</a>
+      <a href="../kit/index.html">Kit &amp; Extensions</a>
+      <a href="../omnigraph/index.html">OmniGraph</a>
+      <a href="../robotics/index.html">Robotics &amp; Isaac Sim</a>
+      <a href="../production/index.html">Production &amp; Expert</a>
+    </nav>
+  </aside>
+
+  <main class="content">
+
+    <div class="breadcrumbs">
+      <a href="../../index.html">Home</a><span>/</span><a href="../index.html">Learning Path</a><span>/</span><a href="index.html">USD Composer</a><span>/</span><span>The Layer Stack, Visually</span>
+    </div>
+
+    <header class="lesson-head">
+      <p class="eyebrow">USD Composer · 3 of 9</p>
+      <h1>The Layer Stack, Visually</h1>
+      <div class="badge-row"><span class="badge">intermediate</span><span class="badge">concept</span></div>
+    </header>
+
+    <div class="learn-grid">
+      <div class="learn-box">
+        <h2>What you'll learn</h2>
+        <ul>
+          <li>How the Layer panel shows strength order</li>
+          <li>How to set the edit target</li>
+          <li>How reordering layers changes the result</li>
+        </ul>
+      </div>
+      <div class="learn-box">
+        <h2>Prerequisites</h2>
+        <ul>
+          <li><a href="importing-assets.html">Importing &amp; Referencing Assets</a></li>
+        </ul>
+      </div>
+    </div>
+
+    <p class="lede">Everything you learned about opinions and strength shows up in one panel. The layer stack makes composition something you can see and rearrange.</p>
+
+    <div class="lesson-cols">
+      <div class="lesson-main prose">
+
+      <h2 id="stack">Strength is vertical</h2>
+
+      <p>Layers list top to bottom by strength. The layer at the top wins any disagreement, exactly as in LIVRPS' Local arc.</p>
+
+      <p>Reorder two layers and the winning opinion can flip — composition you can watch happen.</p>
+
+      <h2 id="try-stack">See strength in the stack</h2>
+
+      <div class="widget lz"><p class="wlabel">Interactive · layer stack</p><div class="lz-layers"><div class="lz-layer" data-value="override"><span class="ln">shot layer (top)</span><span><span class="lv">override</span> <span class="tagwin">wins</span></span></div><div class="lz-layer" data-value="(no opinion)"><span class="ln">lighting layer</span><span><span class="lv">(no opinion)</span> <span class="tagwin">wins</span></span></div><div class="lz-layer" data-value="source value"><span class="ln">asset layer (base)</span><span><span class="lv">source value</span> <span class="tagwin">wins</span></span></div></div><div class="lz-result">Composed value: <b></b></div><p class="whint">Mute a layer to see the composed value fall through to the next.</p></div>
+
+      <h2 id="target">The edit target</h2>
+
+      <p>One layer is the <strong>edit target</strong>: where new edits are written. Composer highlights it so you always know where your changes land.</p>
+
+      <div class="keyidea">
+        <span class="k">Key idea</span>
+        <p>Authoring without checking the edit target is the most common way to put an edit in the wrong layer. Glance at it first.</p>
+      </div>
+
+      <h2 id="practice">Working the stack</h2>
+
+      <p>Add a thin layer on top for your overrides, set it as the edit target, and make changes there. The sources below stay untouched.</p>
+
+      <div class="callout good">
+        <p class="h">Good habit</p>
+        <p>Keep a dedicated overrides layer at the top of the stack and target it for experiments — easy to inspect and easy to throw away.</p>
+      </div>
+
+      </div>
+
+      <aside class="lesson-rail" aria-label="Lesson summary">
+        <nav class="rail-nav" aria-label="On this page">
+          <span class="label">On this page</span>
+          <ol>
+          <li><a href="#stack">Strength is vertical</a></li>
+          <li><a href="#try-stack">See strength in the stack</a></li>
+          <li><a href="#target">The edit target</a></li>
+          <li><a href="#practice">Working the stack</a></li>
+          </ol>
+        </nav>
+        <figure class="diagram rail-fig"><img src="../../assets/diagrams/layer-stack.svg" alt="A stack of USD layers composing into a stage"><figcaption>Higher layers override lower ones; the stack composes top-down.</figcaption></figure>
+        <div class="rail-take">
+          <span class="label">Takeaways</span>
+          <ul>
+          <li>The Layer panel shows strength order top-to-bottom.</li>
+          <li>The edit target is the layer that receives new edits.</li>
+          <li>Override from a thin top layer to keep sources clean.</li>
+          </ul>
+        </div>
+      </aside>
+
+    </div>
+
+    <nav class="prevnext">
+      <a class="prev" href="importing-assets.html"><span class="dir">← Previous</span><span>Importing &amp; Referencing Assets</span></a>
+      <a class="next" href="rtx-rendering.html"><span class="dir">Next →</span><span>RTX Rendering &amp; Lighting</span></a>
+    </nav>
+
+  </main>
+</div>
+
+<footer class="footer">Built from curated NVIDIA OpenUSD, USD Composer, and robotics learning content. Static files, no build step.</footer>
+<script src="../../assets/js/site.js"></script>
+</body>
+</html>

@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Command-Line Tools | OpenUSD Learning Portal</title>
+<!-- v4 section page — Mode B, readability rhythm. -->
+<link rel="stylesheet" href="../assets/css/site.css">
+</head>
+<body>
+
+<header class="topbar">
+  <a class="brand" href="../index.html"><span class="brand-mark"></span>OpenUSD Portal</a>
+  <nav class="topnav">
+    <a href="../what-is-usd/index.html">What is USD?</a>
+    <a href="../installation/index.html">Installation</a>
+    <a href="../learning-path/index.html">Learning Path</a>
+    <a href="../dcc-guides/index.html">DCC Guides</a>
+    <a class="active" href="../reference/index.html">Reference</a>
+    <a href="../all-topics.html">All Topics</a>
+  </nav>
+  <button class="theme-toggle" type="button" aria-label="Toggle theme">Light</button>
+</header>
+
+<div class="shell">
+
+  <aside class="sidebar" aria-label="Section navigation">
+    <a class="sec" href="index.html">Reference</a>
+    <nav>
+      <a href="glossary.html">Glossary</a>
+      <a href="file-formats.html">File Formats</a>
+      <a href="data-types.html">Attribute Data Types</a>
+      <a class="active" href="tools.html">Command-Line Tools</a>
+      <a href="python-api.html">Python API Cheat Sheet</a>
+      <a href="livrps-table.html">LIVRPS Quick Table</a>
+      <a href="conceptual-data-mapping.html">Concept → Data Mapping</a>
+      <a href="residential-lobby.html">Case Study: Residential Lobby</a>
+      <a href="davinci-workshop.html">Case Study: da Vinci's Workshop</a>
+      <a href="sample-content.html">Sample Content &amp; Downloads</a>
+    </nav>
+    <div class="div"></div>
+    <div class="label">Sections</div>
+    <nav class="jump">
+      <a href="../what-is-usd/index.html">What is USD?</a>
+      <a href="../installation/index.html">Installation</a>
+      <a href="../learning-path/index.html">Learning Path</a>
+      <a href="../dcc-guides/index.html">DCC Guides</a>
+      <a class="active" href="../reference/index.html">Reference</a>
+      <a href="../all-topics.html">All Topics</a>
+    </nav>
+  </aside>
+
+  <main class="content">
+
+    <div class="breadcrumbs">
+      <a href="../index.html">Home</a><span>/</span><a href="index.html">Reference</a><span>/</span><span>Command-Line Tools</span>
+    </div>
+
+    <header class="lesson-head">
+      <p class="eyebrow">Reference</p>
+      <h1>Command-Line Tools</h1>
+      <div class="badge-row"><span class="badge">reference</span></div>
+    </header>
+
+    <p class="lede">The USD command-line tools do most day-to-day inspection and conversion. Keep these within reach.</p>
+
+    <nav class="on-page" aria-label="On this page">
+      <span class="label">On this page</span>
+      <ol>
+        <li><a href="#list">The toolbox</a></li>
+        <li><a href="#usage">Everyday use</a></li>
+      </ol>
+    </nav>
+
+    <div class="prose">
+
+      <h2 id="list">The toolbox</h2>
+
+      <table>
+        <thead><tr><th>Tool</th><th>What it does</th></tr></thead>
+        <tbody>
+          <tr><td><code>usdview</code></td><td>Interactive viewer for a stage</td></tr>
+          <tr><td><code>usdcat</code></td><td>Print or convert a layer (ascii ⇄ binary)</td></tr>
+          <tr><td><code>usdchecker</code></td><td>Validate a file against USD rules</td></tr>
+          <tr><td><code>usdzip</code></td><td>Package a stage into a .usdz</td></tr>
+          <tr><td><code>usdedit</code></td><td>Open a layer in your text editor</td></tr>
+          <tr><td><code>usdrecord</code></td><td>Render a stage to an image from the CLI</td></tr>
+          <tr><td><code>usdresolve</code></td><td>Resolve an asset path via the resolver</td></tr>
+        </tbody>
+      </table>
+
+      <h2 id="usage">Everyday use</h2>
+
+      <div class="code">
+        <div class="bar"><span>shell</span><button class="copy" type="button">Copy</button></div>
+<pre>usdview scene.usd            <span class='tok-com'># inspect</span>
+usdcat in.usdc -o out.usda   <span class='tok-com'># binary → text</span>
+usdchecker asset.usd         <span class='tok-com'># validate before publish</span></pre>
+      </div>
+
+      <div class="callout good">
+        <p class="h">Good habit</p>
+        <p>Run <code>usdchecker</code> before publishing an asset — it catches broken references and invalid data early.</p>
+      </div>
+
+    </div>
+
+    <div class="takeaways">
+      <span class="label">Takeaways</span>
+      <ul>
+        <li>usdview inspects; usdcat converts; usdchecker validates; usdzip packages.</li>
+        <li>usdrecord renders from the CLI; usdresolve resolves asset paths.</li>
+        <li>Validate with usdchecker before you publish.</li>
+      </ul>
+    </div>
+
+    <nav class="prevnext">
+      <a class="prev" href="data-types.html"><span class="dir">← Previous</span><span>Attribute Data Types</span></a>
+      <a class="next" href="python-api.html"><span class="dir">Next →</span><span>Python API Cheat Sheet</span></a>
+    </nav>
+
+  </main>
+</div>
+
+<footer class="footer">Built from curated NVIDIA OpenUSD, USD Composer, and robotics learning content. Static files, no build step.</footer>
+<script src="../assets/js/site.js"></script>
+</body>
+</html>

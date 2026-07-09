@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Troubleshooting | OpenUSD Learning Portal</title>
+<!-- v4 section page — Mode B, readability rhythm. -->
+<link rel="stylesheet" href="../assets/css/site.css">
+</head>
+<body>
+
+<header class="topbar">
+  <a class="brand" href="../index.html"><span class="brand-mark"></span>OpenUSD Portal</a>
+  <nav class="topnav">
+    <a href="../what-is-usd/index.html">What is USD?</a>
+    <a class="active" href="../installation/index.html">Installation</a>
+    <a href="../learning-path/index.html">Learning Path</a>
+    <a href="../dcc-guides/index.html">DCC Guides</a>
+    <a href="../reference/index.html">Reference</a>
+    <a href="../all-topics.html">All Topics</a>
+  </nav>
+  <button class="theme-toggle" type="button" aria-label="Toggle theme">Light</button>
+</header>
+
+<div class="shell">
+
+  <aside class="sidebar" aria-label="Section navigation">
+    <a class="sec" href="index.html">Installation</a>
+    <nav>
+      <a href="overview.html">Choose What You Need</a>
+      <a href="usd-core.html">Install usd-core (Python)</a>
+      <a href="usdview.html">Get usdview</a>
+      <a href="usd-composer.html">Build USD Composer</a>
+      <a href="kit-app-template.html">The Kit App Template</a>
+      <a href="isaac-sim.html">Install Isaac Sim</a>
+      <a class="active" href="troubleshooting.html">Troubleshooting</a>
+    </nav>
+    <div class="div"></div>
+    <div class="label">Sections</div>
+    <nav class="jump">
+      <a href="../what-is-usd/index.html">What is USD?</a>
+      <a class="active" href="../installation/index.html">Installation</a>
+      <a href="../learning-path/index.html">Learning Path</a>
+      <a href="../dcc-guides/index.html">DCC Guides</a>
+      <a href="../reference/index.html">Reference</a>
+      <a href="../all-topics.html">All Topics</a>
+    </nav>
+  </aside>
+
+  <main class="content">
+
+    <div class="breadcrumbs">
+      <a href="../index.html">Home</a><span>/</span><a href="index.html">Installation</a><span>/</span><span>Troubleshooting</span>
+    </div>
+
+    <header class="lesson-head">
+      <p class="eyebrow">Installation</p>
+      <h1>Troubleshooting</h1>
+      <div class="badge-row"><span class="badge">guide</span></div>
+    </header>
+
+    <p class="lede">The failures people actually hit, and what to do about them. Most build problems trace back to drivers, missing build tools, PATH, or blocked downloads.</p>
+
+    <nav class="on-page" aria-label="On this page">
+      <span class="label">On this page</span>
+      <ol>
+        <li><a href="#common">Common problems</a></li>
+        <li><a href="#checklist">Pre-build checklist</a></li>
+        <li><a href="#more">Where to look next</a></li>
+      </ol>
+    </nav>
+
+    <div class="prose">
+
+      <h2 id="common">Common problems</h2>
+
+      <table>
+        <thead><tr><th>Symptom</th><th>Likely cause & fix</th></tr></thead>
+        <tbody>
+          <tr><td>pip can't find a usd-core wheel</td><td>Python too new/old — use a supported version in your venv</td></tr>
+          <tr><td>Driver / RTX errors on launch</td><td>Driver below the minimum (Linux ≥ 550.54.15, Windows ≥ 551.78) — update it</td></tr>
+          <tr><td>Build fails immediately (Windows)</td><td>Missing Visual Studio + "Desktop development with C++" / Windows SDK</td></tr>
+          <tr><td>Build fails immediately (Linux)</td><td>Missing <code>build-essential</code> — <code>sudo apt-get install build-essential</code></td></tr>
+          <tr><td><code>repo</code> / git command not found</td><td>Git not installed or not on PATH</td></tr>
+          <tr><td>Downloads stall or fail</td><td>No internet access to the Kit SDK/extension registries, or a corporate proxy/firewall</td></tr>
+          <tr><td>App "hangs" on first launch</td><td>Shaders compiling — wait 5–8 minutes the first time</td></tr>
+          <tr><td>usdview won't start</td><td>USD bin not on PATH, or missing Qt/PySide GUI bindings</td></tr>
+        </tbody>
+      </table>
+
+      <h2 id="checklist">Pre-build checklist</h2>
+
+      <ul>
+        <li>RTX GPU with a driver at or above the minimum</li>
+        <li>Git installed and on PATH</li>
+        <li>Windows: Visual Studio + C++ workload + Windows SDK (for C++ templates)</li>
+        <li>Linux: <code>build-essential</code> installed</li>
+        <li>Internet access to NVIDIA's registries (mind corporate proxies)</li>
+      </ul>
+
+      <h2 id="more">Where to look next</h2>
+
+      <p>The Kit App Template repository's "Usage and Troubleshooting" doc covers build-specific failures in depth; the Kit SDK manual covers runtime issues. For driver and GPU support, check the current Omniverse release notes.</p>
+
+    </div>
+
+    <div class="takeaways">
+      <span class="label">Takeaways</span>
+      <ul>
+        <li>Most build failures are drivers, missing build tools, PATH, or blocked downloads.</li>
+        <li>Run the pre-build checklist before cloning to avoid the common stalls.</li>
+        <li>First-launch "hangs" are usually shader compilation — give it 5–8 minutes.</li>
+      </ul>
+    </div>
+
+    <nav class="prevnext">
+      <a class="prev" href="isaac-sim.html"><span class="dir">← Previous</span><span>Install Isaac Sim</span></a>
+      
+    </nav>
+
+  </main>
+</div>
+
+<footer class="footer">Built from curated NVIDIA OpenUSD, USD Composer, and robotics learning content. Static files, no build step.</footer>
+<script src="../assets/js/site.js"></script>
+</body>
+</html>

@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LIVRPS Quick Table | OpenUSD Learning Portal</title>
+<!-- v4 section page — Mode B, readability rhythm. -->
+<link rel="stylesheet" href="../assets/css/site.css">
+</head>
+<body>
+
+<header class="topbar">
+  <a class="brand" href="../index.html"><span class="brand-mark"></span>OpenUSD Portal</a>
+  <nav class="topnav">
+    <a href="../what-is-usd/index.html">What is USD?</a>
+    <a href="../installation/index.html">Installation</a>
+    <a href="../learning-path/index.html">Learning Path</a>
+    <a href="../dcc-guides/index.html">DCC Guides</a>
+    <a class="active" href="../reference/index.html">Reference</a>
+    <a href="../all-topics.html">All Topics</a>
+  </nav>
+  <button class="theme-toggle" type="button" aria-label="Toggle theme">Light</button>
+</header>
+
+<div class="shell">
+
+  <aside class="sidebar" aria-label="Section navigation">
+    <a class="sec" href="index.html">Reference</a>
+    <nav>
+      <a href="glossary.html">Glossary</a>
+      <a href="file-formats.html">File Formats</a>
+      <a href="data-types.html">Attribute Data Types</a>
+      <a href="tools.html">Command-Line Tools</a>
+      <a href="python-api.html">Python API Cheat Sheet</a>
+      <a class="active" href="livrps-table.html">LIVRPS Quick Table</a>
+      <a href="conceptual-data-mapping.html">Concept → Data Mapping</a>
+      <a href="residential-lobby.html">Case Study: Residential Lobby</a>
+      <a href="davinci-workshop.html">Case Study: da Vinci's Workshop</a>
+      <a href="sample-content.html">Sample Content &amp; Downloads</a>
+    </nav>
+    <div class="div"></div>
+    <div class="label">Sections</div>
+    <nav class="jump">
+      <a href="../what-is-usd/index.html">What is USD?</a>
+      <a href="../installation/index.html">Installation</a>
+      <a href="../learning-path/index.html">Learning Path</a>
+      <a href="../dcc-guides/index.html">DCC Guides</a>
+      <a class="active" href="../reference/index.html">Reference</a>
+      <a href="../all-topics.html">All Topics</a>
+    </nav>
+  </aside>
+
+  <main class="content">
+
+    <div class="breadcrumbs">
+      <a href="../index.html">Home</a><span>/</span><a href="index.html">Reference</a><span>/</span><span>LIVRPS Quick Table</span>
+    </div>
+
+    <header class="lesson-head">
+      <p class="eyebrow">Reference</p>
+      <h1>LIVRPS Quick Table</h1>
+      <div class="badge-row"><span class="badge">reference</span></div>
+    </header>
+
+    <p class="lede">The composition strength order on one page. When two layers disagree, USD resolves them in this fixed sequence, strongest first.</p>
+
+    <nav class="on-page" aria-label="On this page">
+      <span class="label">On this page</span>
+      <ol>
+        <li><a href="#order">Strongest to weakest</a></li>
+        <li><a href="#read">How to read it</a></li>
+      </ol>
+    </nav>
+
+    <figure class="diagram">
+      <img src="../assets/diagrams/livrps.svg" alt="The LIVRPS composition order">
+      <figcaption>LIVRPS, strongest arc at the top.</figcaption>
+    </figure>
+
+    <div class="prose">
+
+      <h2 id="order">Strongest to weakest</h2>
+
+      <table>
+        <thead><tr><th>Letter</th><th>Arc</th><th>In one line</th></tr></thead>
+        <tbody>
+          <tr><td>L</td><td>Local</td><td>Opinions in the current layer stack</td></tr>
+          <tr><td>I</td><td>Inherits</td><td>Class-style broadcast edits</td></tr>
+          <tr><td>V</td><td>Variant</td><td>The selected variant's opinions</td></tr>
+          <tr><td>R</td><td>References</td><td>Data pulled from another asset</td></tr>
+          <tr><td>P</td><td>Payloads</td><td>Like references, but load on demand</td></tr>
+          <tr><td>S</td><td>Specializes</td><td>Weak base refined by everything above</td></tr>
+        </tbody>
+      </table>
+
+      <h2 id="read">How to read it</h2>
+
+      <p>Higher in the list wins. A Local opinion overrides an Inherited one, which overrides a Variant opinion, and so on down to Specializes at the bottom.</p>
+
+      <div class="callout good">
+        <p class="h">Good habit</p>
+        <p>When a value isn't what you expect, walk LIVRPS top-down and find the first arc that has an opinion — that's your winner.</p>
+      </div>
+
+    </div>
+
+    <div class="takeaways">
+      <span class="label">Takeaways</span>
+      <ul>
+        <li>LIVRPS = Local, Inherits, Variant, References, Payloads, Specializes.</li>
+        <li>Strength runs top to bottom; the first arc with an opinion wins.</li>
+        <li>Specializes is deliberately the weakest, for refinable bases.</li>
+      </ul>
+    </div>
+
+    <nav class="prevnext">
+      <a class="prev" href="python-api.html"><span class="dir">← Previous</span><span>Python API Cheat Sheet</span></a>
+      <a class="next" href="conceptual-data-mapping.html"><span class="dir">Next →</span><span>Concept → Data Mapping</span></a>
+    </nav>
+
+  </main>
+</div>
+
+<footer class="footer">Built from curated NVIDIA OpenUSD, USD Composer, and robotics learning content. Static files, no build step.</footer>
+<script src="../assets/js/site.js"></script>
+</body>
+</html>

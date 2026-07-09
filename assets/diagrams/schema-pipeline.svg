@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 920 220" role="img" aria-labelledby="sp-title">
+<title id="sp-title">Custom schema generation pipeline</title>
+<style>.bg{fill:#111}.box{fill:#1a1a1a;stroke:#76B900;stroke-width:2.5;rx:12}.lbl{fill:#f0f0f0;font:600 19px Inter,Arial}.sub{fill:#9aa1a8;font:400 14px Inter,Arial}.ar{stroke:#76B900;stroke-width:3;fill:none;marker-end:url(#a)}</style>
+<defs><marker id="a" markerWidth="10" markerHeight="10" refX="7" refY="3" orient="auto"><path d="M0,0 L7,3 L0,6 Z" fill="#76B900"/></marker></defs>
+<rect class="bg" width="920" height="220" rx="24"/>
+<rect x="30" y="70" width="180" height="80" rx="12" class="box"/><text x="120" y="105" text-anchor="middle" class="lbl">schema.usda</text><text x="120" y="128" text-anchor="middle" class="sub">your definition</text>
+<rect x="270" y="70" width="190" height="80" rx="12" class="box"/><text x="365" y="105" text-anchor="middle" class="lbl">usdGenSchema</text><text x="365" y="128" text-anchor="middle" class="sub">code generator</text>
+<rect x="520" y="70" width="190" height="80" rx="12" class="box"/><text x="615" y="100" text-anchor="middle" class="lbl">generated</text><text x="615" y="122" text-anchor="middle" class="sub">C++/Python + plugInfo</text>
+<rect x="770" y="70" width="120" height="80" rx="12" class="box"/><text x="830" y="105" text-anchor="middle" class="lbl">loaded</text><text x="830" y="128" text-anchor="middle" class="sub">schema</text>
+<path d="M212 110 L268 110" class="ar"/><path d="M462 110 L518 110" class="ar"/><path d="M712 110 L768 110" class="ar"/>
+</svg>

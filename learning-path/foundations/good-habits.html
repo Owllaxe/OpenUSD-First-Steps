@@ -1,0 +1,164 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Good Habits from the Start | OpenUSD Learning Portal</title>
+<!-- v13 lesson — sticky right rail (visual summary + on-page + takeaways), wide layout. -->
+<link rel="stylesheet" href="../../assets/css/site.css">
+</head>
+<body>
+
+<header class="topbar">
+  <a class="brand" href="../../index.html"><span class="brand-mark"></span>OpenUSD Portal</a>
+  <nav class="topnav">
+    <a href="../../what-is-usd/index.html">What is USD?</a>
+    <a href="../../installation/index.html">Installation</a>
+    <a class="active" href="../../learning-path/index.html">Learning Path</a>
+    <a href="../../dcc-guides/index.html">DCC Guides</a>
+    <a href="../../reference/index.html">Reference</a>
+    <a href="../../all-topics.html">All Topics</a>
+  </nav>
+  <button class="theme-toggle" type="button" aria-label="Toggle theme">Light</button>
+</header>
+
+<div class="shell">
+
+  <aside class="sidebar" aria-label="Section navigation">
+    <a class="sec" href="index.html">Foundations</a>
+    <nav>
+      <a href="what-usd-is.html">What USD Is &amp; the Problem It Solves</a>
+      <a href="mental-model.html">Stage, Layer, Prim &amp; Property</a>
+      <a href="opinions-strength.html">Opinions, Strength &amp; Composition</a>
+      <a href="livrps.html">The LIVRPS Composition Stack</a>
+      <a href="omniverse-relation.html">What Omniverse Is</a>
+      <a href="core-vocabulary.html">Core Vocabulary</a>
+      <a class="active" href="good-habits.html">Good Habits from the Start</a>
+    </nav>
+    <div class="div"></div>
+    <div class="label">All sections</div>
+    <nav class="jump">
+      <a class="active" href="index.html">Foundations</a>
+      <a href="../first-hands-on/index.html">First Hands-On</a>
+      <a href="../composer/index.html">USD Composer</a>
+      <a href="../patterns/index.html">Intermediate Patterns</a>
+      <a href="../scripting/index.html">Scripting &amp; Automation</a>
+      <a href="../kit/index.html">Kit &amp; Extensions</a>
+      <a href="../omnigraph/index.html">OmniGraph</a>
+      <a href="../robotics/index.html">Robotics &amp; Isaac Sim</a>
+      <a href="../production/index.html">Production &amp; Expert</a>
+    </nav>
+  </aside>
+
+  <main class="content">
+
+    <div class="breadcrumbs">
+      <a href="../../index.html">Home</a><span>/</span><a href="../index.html">Learning Path</a><span>/</span><a href="index.html">Foundations</a><span>/</span><span>Good Habits from the Start</span>
+    </div>
+
+    <header class="lesson-head">
+      <p class="eyebrow">Foundations · 7 of 7</p>
+      <h1>Good Habits from the Start</h1>
+      <div class="badge-row"><span class="badge beginner">beginner</span><span class="badge">practice</span></div>
+    </header>
+
+    <div class="learn-grid">
+      <div class="learn-box">
+        <h2>What you'll learn</h2>
+        <ul>
+          <li>Naming and layering conventions</li>
+          <li>The stage metadata every file should set</li>
+          <li>Why metersPerUnit and upAxis matter when composing</li>
+        </ul>
+      </div>
+      <div class="learn-box">
+        <h2>Prerequisites</h2>
+        <ul>
+          <li><a href="core-vocabulary.html">Core Vocabulary</a></li>
+        </ul>
+      </div>
+    </div>
+
+    <p class="lede">These habits aren't enforced by USD, but they're the difference between a scene a teammate can pick up and one nobody wants to touch. NVIDIA's best-practices guide aims for scenes that are legible, modular, performant, and navigable.</p>
+
+    <div class="lesson-cols">
+      <div class="lesson-main prose">
+
+      <h2 id="names">Name and layer well</h2>
+
+      <p>Prim paths are an API: <code>/World/Car</code> is reliable; <code>/World/RedThing2</code> is a future bug. And prefer <strong>layering</strong> an edit over flattening — the source stays clean and your change stays reversible.</p>
+
+      <div class="callout good">
+        <p class="h">Good habit</p>
+        <p>If you'd need a comment to explain a prim's name, rename the prim. Reach for flatten only when you truly need a single self-contained file.</p>
+      </div>
+
+      <h2 id="units">Set your stage metadata</h2>
+
+      <p>Assets are authored at different scales (meters, millimeters, inches) in different tools. USD reconciles them with stage metadata, so set it deliberately on every file.</p>
+
+      <table>
+        <thead><tr><th>Metadata</th><th>What it sets</th></tr></thead>
+        <tbody>
+          <tr><td><code>metersPerUnit</code> (MPU)</td><td>How many meters one unit is — the scale</td></tr>
+          <tr><td><code>upAxis</code></td><td>Which axis is up (Y or Z)</td></tr>
+          <tr><td><code>defaultPrim</code></td><td>The entry point a reference resolves to</td></tr>
+        </tbody>
+      </table>
+
+      <details class="adv"><summary>Why metersPerUnit matters (source)<span class="tag">under the hood</span></summary><div class="adv-body">      <p>When USD composes files authored at different unit scales, <strong>metersPerUnit</strong> (MPU) is the metadata that lets them combine into one coherent stage. A millimetre asset and a metre asset only line up if their MPU is correct — otherwise one shows up a thousand times too big.</p>
+
+      <p>Set MPU and <code>upAxis</code> to match the target pipeline before you export from a DCC; a mismatch is the most common reason an imported scene looks wrong.</p></div></details>
+
+      <h2 id="more">A few more habits</h2>
+
+      <ul>
+        <li>Set a <code>purpose</code> (proxy/render/guide) so viewport and final-render geometry can differ.</li>
+        <li>Use <code>xformOp</code> order consistently for transforms.</li>
+        <li>Remember the <strong>session layer</strong> is for transient, non-saved overrides; don't author durable data there.</li>
+        <li>Author one concern per layer; keep heavy data behind payloads.</li>
+      </ul>
+
+      <h2 id="further">Further reading</h2>
+
+      <ul>
+        <li><a href="../patterns/asset-structure.html">Structuring an Asset</a></li>
+        <li><a href="../../reference/data-types.html">Data types</a></li>
+      </ul>
+
+      </div>
+
+      <aside class="lesson-rail" aria-label="Lesson summary">
+        <nav class="rail-nav" aria-label="On this page">
+          <span class="label">On this page</span>
+          <ol>
+          <li><a href="#names">Name and layer well</a></li>
+          <li><a href="#units">Set your stage metadata</a></li>
+          <li><a href="#more">A few more habits</a></li>
+          <li><a href="#further">Further reading</a></li>
+          </ol>
+        </nav>
+        <div class="rail-take">
+          <span class="label">Takeaways</span>
+          <ul>
+          <li>Name prims for what they are; layer edits over flattening.</li>
+          <li>Set metersPerUnit, upAxis, and defaultPrim on every file — MPU is what makes mixed-scale composition work.</li>
+          <li>Use purpose for proxy/render geometry; keep the session layer for transient overrides.</li>
+          </ul>
+        </div>
+      </aside>
+
+    </div>
+
+    <nav class="prevnext">
+      <a class="prev" href="core-vocabulary.html"><span class="dir">← Previous</span><span>Core Vocabulary</span></a>
+      <a class="next" href="../first-hands-on/installing-usd-core.html"><span class="dir">Next section →</span><span>First Hands-On: Installing usd-core</span></a>
+    </nav>
+
+  </main>
+</div>
+
+<footer class="footer">Built from curated NVIDIA OpenUSD, USD Composer, and robotics learning content. Static files, no build step.</footer>
+<script src="../../assets/js/site.js"></script>
+</body>
+</html>

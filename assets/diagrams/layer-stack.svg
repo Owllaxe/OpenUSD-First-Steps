@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 540" role="img" aria-labelledby="layer-stack-title">
+<title id="layer-stack-title">Layer stack: strongest opinion wins</title>
+<defs><filter id="shadow" x="-20%" y="-20%" width="140%" height="140%"><feDropShadow dx="0" dy="12" stdDeviation="8" flood-color="#000" flood-opacity=".45"/></filter></defs>
+<rect width="960" height="540" rx="28" fill="#111"/>
+<text x="56" y="70" fill="#f0f0f0" font-family="Inter,Arial" font-size="34" font-weight="800">Layer stack</text>
+<text x="56" y="104" fill="#a0a0a0" font-family="Inter,Arial" font-size="18">Each layer authors opinions. The strongest visible opinion resolves the final value.</text>
+<g font-family="Inter,Arial" font-size="18" filter="url(#shadow)">
+  <polygon points="230,332 622,260 770,334 378,408" fill="#232323" stroke="#4a4a4a" stroke-width="2"/>
+  <text x="400" y="352" fill="#7c7c7c">base.usda  size = 1.0</text>
+  <line x1="505" y1="345" x2="594" y2="326" stroke="#777" stroke-width="3"/>
+  <polygon points="200,280 592,208 740,282 348,356" fill="#252a22" fill-opacity=".88" stroke="#59634b" stroke-width="2"/>
+  <text x="370" y="300" fill="#9a9a9a">asset.usda  size = 1.5</text>
+  <line x1="475" y1="293" x2="564" y2="274" stroke="#777" stroke-width="3"/>
+  <polygon points="170,228 562,156 710,230 318,304" fill="#1d2e17" fill-opacity=".9" stroke="#76B900" stroke-width="2"/>
+  <text x="340" y="248" fill="#bfcfaf">shot.usda  size = 1.75</text>
+  <line x1="445" y1="241" x2="544" y2="221" stroke="#8aa079" stroke-width="3"/>
+  <polygon points="140,176 532,104 680,178 288,252" fill="#243915" fill-opacity=".96" stroke="#8FD11A" stroke-width="4"/>
+  <text x="306" y="196" fill="#f0f0f0" font-weight="800">override.usda  size = 2.0</text>
+</g>
+<g font-family="Inter,Arial">
+  <line x1="824" y1="405" x2="824" y2="142" stroke="#76B900" stroke-width="5"/>
+  <polygon points="824,118 810,148 838,148" fill="#76B900"/>
+  <text x="850" y="276" fill="#f0f0f0" font-size="20" font-weight="800" transform="rotate(-90 850 276)">strongest opinion wins</text>
+  <rect x="568" y="62" width="302" height="58" rx="12" fill="#0d0d0d" stroke="#76B900"/>
+  <text x="588" y="98" fill="#8FD11A" font-size="21" font-weight="800">Resolved: size = 2.0</text>
+</g>
+</svg>

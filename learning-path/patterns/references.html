@@ -1,0 +1,171 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>References | OpenUSD Learning Portal</title>
+<!-- v13 lesson — sticky right rail (visual summary + on-page + takeaways), wide layout. -->
+<link rel="stylesheet" href="../../assets/css/site.css">
+</head>
+<body>
+
+<header class="topbar">
+  <a class="brand" href="../../index.html"><span class="brand-mark"></span>OpenUSD Portal</a>
+  <nav class="topnav">
+    <a href="../../what-is-usd/index.html">What is USD?</a>
+    <a href="../../installation/index.html">Installation</a>
+    <a class="active" href="../../learning-path/index.html">Learning Path</a>
+    <a href="../../dcc-guides/index.html">DCC Guides</a>
+    <a href="../../reference/index.html">Reference</a>
+    <a href="../../all-topics.html">All Topics</a>
+  </nav>
+  <button class="theme-toggle" type="button" aria-label="Toggle theme">Light</button>
+</header>
+
+<div class="shell">
+
+  <aside class="sidebar" aria-label="Section navigation">
+    <a class="sec" href="index.html">Intermediate Patterns</a>
+    <nav>
+      <a class="active" href="references.html">References</a>
+      <a href="payloads.html">Payloads</a>
+      <a href="variants.html">Variants &amp; Variant Sets</a>
+      <a href="inherits-specializes.html">Inherits &amp; Specializes</a>
+      <a href="instancing.html">Instancing</a>
+      <a href="asset-structure.html">Structuring an Asset</a>
+      <a href="edit-target.html">Edit Targets</a>
+    </nav>
+    <div class="div"></div>
+    <div class="label">All sections</div>
+    <nav class="jump">
+      <a href="../foundations/index.html">Foundations</a>
+      <a href="../first-hands-on/index.html">First Hands-On</a>
+      <a href="../composer/index.html">USD Composer</a>
+      <a class="active" href="index.html">Intermediate Patterns</a>
+      <a href="../scripting/index.html">Scripting &amp; Automation</a>
+      <a href="../kit/index.html">Kit &amp; Extensions</a>
+      <a href="../omnigraph/index.html">OmniGraph</a>
+      <a href="../robotics/index.html">Robotics &amp; Isaac Sim</a>
+      <a href="../production/index.html">Production &amp; Expert</a>
+    </nav>
+  </aside>
+
+  <main class="content">
+
+    <div class="breadcrumbs">
+      <a href="../../index.html">Home</a><span>/</span><a href="../index.html">Learning Path</a><span>/</span><a href="index.html">Intermediate Patterns</a><span>/</span><span>References</span>
+    </div>
+
+    <header class="lesson-head">
+      <p class="eyebrow">Intermediate Patterns · 1 of 7</p>
+      <h1>References</h1>
+      <div class="badge-row"><span class="badge">intermediate</span><span class="badge">concept</span></div>
+    </header>
+
+    <div class="learn-grid">
+      <div class="learn-box">
+        <h2>What you'll learn</h2>
+        <ul>
+          <li>What a reference composes onto a prim</li>
+          <li>How to author one in Python and override it locally</li>
+          <li>prepend vs. append and where references sit in LIVRPS</li>
+        </ul>
+      </div>
+      <div class="learn-box">
+        <h2>Prerequisites</h2>
+        <ul>
+          <li><a href="../foundations/livrps.html">The LIVRPS Composition Stack</a></li>
+          <li><strong>Recommended first</strong></li>
+          <li><a href="../foundations/livrps.html">The LIVRPS Composition Stack</a></li>
+          <li><a href="../first-hands-on/python-first-stage.html">Your First Stage in Python</a></li>
+        </ul>
+      </div>
+    </div>
+
+    <p class="lede">OpenUSD supports content reuse through composition arcs — reference, payload, inherit, and specialize. A <strong>reference</strong> is the workhorse: it composes another file's prims onto a prim in your scene, so one asset can appear many times while living in one place.</p>
+
+    <div class="lesson-cols">
+      <div class="lesson-main prose">
+
+      <h2 id="idea">Link, don't copy</h2>
+
+      <div class="big-idea-layout"><div class="idea">Add a reference and a prim gains the referenced file's whole subtree — linked, not copied. Reference an asset ten times and you have ten instances backed by one file.</div><div class="points">      <p>The data still lives in the source file. Fix the source once and every reference updates.</p>
+
+      <p>Reference-plus-override is the whole game: share the canonical asset, customize per-scene non-destructively.</p></div></div>
+
+      <h2 id="scenario">A real scenario</h2>
+
+      <div class="scenario"><span class="smark">Scenario</span><div class="sbody"><p class="sh">A layout artist references an asset without copying it</p><p>The artist drags <code>car.usda</code> into the shot. USD adds a <strong>reference</strong> — the car's prims appear in place but the data still lives in one file. Fix the car once and every shot updates.</p></div></div>
+
+      <h2 id="author">Authoring and overriding</h2>
+
+      <div class="code-with-notes"><div class="code"><div class="bar"><span>add_reference.py</span><button class="copy" type="button">Copy</button></div><pre><span class='tok-kw'>from</span> pxr <span class='tok-kw'>import</span> Usd, UsdGeom
+stage = Usd.Stage.CreateNew(<span class='tok-str'>"shot.usda"</span>)
+car = UsdGeom.Xform.Define(stage, <span class='tok-str'>"/World/Car"</span>).GetPrim()
+car.GetReferences().AddReference(<span class='tok-str'>"./assets/car.usda"</span>)
+stage.GetRootLayer().Save()</pre></div><div class="notes"><p class="h">Notes</p><ul><li>The referenced file's <strong>default prim</strong> composes under <code>/World/Car</code>.</li><li>Local opinions beat referenced ones (L &gt; R in LIVRPS).</li><li>So you can override a material or transform without editing the asset.</li><li>Reference to share; override to specialize.</li></ul></div></div>
+
+      <h2 id="prepend">prepend vs. append</h2>
+
+      <div class="compare-grid"><div class="compare-card is-pri"><span class="tag">prepend</span><p class="h">Prepend (stronger)</p><ul><li>Composes first / over</li><li>Use for the main asset you're bringing in</li><li>Most asset assembly uses prepend</li></ul></div><div class="compare-card"><span class="tag">append</span><p class="h">Append (weaker)</p><ul><li>Composes after / under</li><li>Use for a fallback or base layer</li><li>Later prepends still win over it</li></ul></div></div>
+
+      <details class="adv" id="mistakes"><summary>Common failure modes<span class="tag">advanced</span></summary><div class="adv-body">      <div class="callout warn">
+        <p class="h">Watch out for</p>
+        <p>Referencing a file with no default prim — there's no entry point, so it resolves to nothing. Editing the source asset for a shot-specific change instead of overriding locally. Copying asset contents between scenes instead of referencing the one canonical file.</p>
+      </div></div></details>
+
+      <h2 id="checklist">Checklist</h2>
+
+      <ul>
+        <li>Referenced asset has a single default prim</li>
+        <li>Asset referenced (not copied) into a thin assembly layer</li>
+        <li>Shot-specific tweaks done as local overrides</li>
+        <li>prepend/append chosen deliberately</li>
+      </ul>
+
+      <h2 id="further">Further reading</h2>
+
+      <ul>
+        <li><a href="payloads.html">Payloads</a> — references that load on demand</li>
+        <li><a href="instancing.html">Instancing</a> — sharing one prototype across references</li>
+      </ul>
+
+      </div>
+
+      <aside class="lesson-rail" aria-label="Lesson summary">
+        <nav class="rail-nav" aria-label="On this page">
+          <span class="label">On this page</span>
+          <ol>
+          <li><a href="#idea">Link, don't copy</a></li>
+          <li><a href="#scenario">A real scenario</a></li>
+          <li><a href="#author">Authoring and overriding</a></li>
+          <li><a href="#prepend">prepend vs. append</a></li>
+          <li><a href="#checklist">Checklist</a></li>
+          <li><a href="#further">Further reading</a></li>
+          </ol>
+        </nav>
+        <figure class="diagram rail-fig"><img src="../../assets/diagrams/ref-payload.svg" alt="A reference pulling an asset's prims into a scene"><figcaption>A reference links an asset's prims into your stage; a payload defers the load.</figcaption></figure>
+        <div class="rail-take">
+          <span class="label">Takeaways</span>
+          <ul>
+          <li>A reference composes another file's prims onto your prim for reuse.</li>
+          <li>Local opinions override referenced ones; reference to share, override to specialize.</li>
+          <li>Reference needs a default prim; prepend is stronger than append.</li>
+          </ul>
+        </div>
+      </aside>
+
+    </div>
+
+    <nav class="prevnext">
+      <a class="prev" href="../composer/common-workflows.html"><span class="dir">← Prev section</span><span>USD Composer: Composer Common Workflows</span></a>
+      <a class="next" href="payloads.html"><span class="dir">Next →</span><span>Payloads</span></a>
+    </nav>
+
+  </main>
+</div>
+
+<footer class="footer">Built from curated NVIDIA OpenUSD, USD Composer, and robotics learning content. Static files, no build step.</footer>
+<script src="../../assets/js/site.js"></script>
+</body>
+</html>

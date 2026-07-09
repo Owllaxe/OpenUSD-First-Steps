@@ -1,0 +1,177 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Composer Common Workflows | OpenUSD Learning Portal</title>
+<!-- v13 lesson — sticky right rail (visual summary + on-page + takeaways), wide layout. -->
+<link rel="stylesheet" href="../../assets/css/site.css">
+</head>
+<body>
+
+<header class="topbar">
+  <a class="brand" href="../../index.html"><span class="brand-mark"></span>OpenUSD Portal</a>
+  <nav class="topnav">
+    <a href="../../what-is-usd/index.html">What is USD?</a>
+    <a href="../../installation/index.html">Installation</a>
+    <a class="active" href="../../learning-path/index.html">Learning Path</a>
+    <a href="../../dcc-guides/index.html">DCC Guides</a>
+    <a href="../../reference/index.html">Reference</a>
+    <a href="../../all-topics.html">All Topics</a>
+  </nav>
+  <button class="theme-toggle" type="button" aria-label="Toggle theme">Light</button>
+</header>
+
+<div class="shell">
+
+  <aside class="sidebar" aria-label="Section navigation">
+    <a class="sec" href="index.html">USD Composer</a>
+    <nav>
+      <a href="interface-tour.html">A Tour of USD Composer</a>
+      <a href="importing-assets.html">Importing &amp; Referencing Assets</a>
+      <a href="visual-layer-stack.html">The Layer Stack, Visually</a>
+      <a href="rtx-rendering.html">RTX Rendering &amp; Lighting</a>
+      <a href="scene-optimizer.html">Optimizing Scenes &amp; Performance</a>
+      <a href="live-sync.html">Live Sync &amp; Collaboration</a>
+      <a href="omnilive.html">Working with Live Layers</a>
+      <a href="advanced-ui-reference.html">Composer UI Reference</a>
+      <a class="active" href="common-workflows.html">Composer Common Workflows</a>
+    </nav>
+    <div class="div"></div>
+    <div class="label">All sections</div>
+    <nav class="jump">
+      <a href="../foundations/index.html">Foundations</a>
+      <a href="../first-hands-on/index.html">First Hands-On</a>
+      <a class="active" href="index.html">USD Composer</a>
+      <a href="../patterns/index.html">Intermediate Patterns</a>
+      <a href="../scripting/index.html">Scripting &amp; Automation</a>
+      <a href="../kit/index.html">Kit &amp; Extensions</a>
+      <a href="../omnigraph/index.html">OmniGraph</a>
+      <a href="../robotics/index.html">Robotics &amp; Isaac Sim</a>
+      <a href="../production/index.html">Production &amp; Expert</a>
+    </nav>
+  </aside>
+
+  <main class="content">
+
+    <div class="breadcrumbs">
+      <a href="../../index.html">Home</a><span>/</span><a href="../index.html">Learning Path</a><span>/</span><a href="index.html">USD Composer</a><span>/</span><span>Composer Common Workflows</span>
+    </div>
+
+    <header class="lesson-head">
+      <p class="eyebrow">USD Composer · 9 of 9</p>
+      <h1>Composer Common Workflows</h1>
+      <div class="badge-row"><span class="badge">intermediate</span><span class="badge">practice</span></div>
+    </header>
+
+    <div class="learn-grid">
+      <div class="learn-box">
+        <h2>What you'll learn</h2>
+        <ul>
+          <li>What the Create, Layout, and Window menus offer</li>
+          <li>Composer Skills: practical layer-setup workflows</li>
+          <li>How Mount Content connects shared/Nucleus locations</li>
+        </ul>
+      </div>
+      <div class="learn-box">
+        <h2>Prerequisites</h2>
+        <ul>
+          <li><a href="advanced-ui-reference.html">Composer UI Reference</a></li>
+        </ul>
+      </div>
+    </div>
+
+    <p class="lede">Composer's menus and built-in "Skills" cover the everyday tasks: adding things to a scene, switching layouts, and managing content. Here's the practical map.</p>
+
+    <div class="lesson-cols">
+      <div class="lesson-main prose">
+
+      <h2 id="create">The Create menu</h2>
+
+      <p>The <strong>Create menu</strong> provides the common things needed in scene creation and layout — your fastest path to adding primitives, lights, and cameras.</p>
+
+      <table>
+        <thead><tr><th>Create item</th><th>Adds</th></tr></thead>
+        <tbody>
+          <tr><td>Mesh / Shapes</td><td>Mesh and shape primitives</td></tr>
+          <tr><td>Light</td><td>Lights to the stage</td></tr>
+          <tr><td>Camera</td><td>Cameras</td></tr>
+          <tr><td>Material</td><td>Materials</td></tr>
+          <tr><td>Xform / Scope</td><td>A transform / an organizational scope</td></tr>
+          <tr><td>Audio · Physics · Flow · Animation</td><td>Audio, physics, fluids, animation</td></tr>
+        </tbody>
+      </table>
+
+      <h2 id="menus">Layout, Window, File &amp; Edit menus</h2>
+
+      <div class="compare-grid"><div class="compare-card is-pri"><span class="tag">layout</span><p class="h">Layout menu</p><ul><li>Default / Animation / Paint / Rendering / Visual Scripting layouts</li><li>UI Toggle Visibility; Fullscreen Mode</li><li>Save Layout to store your own</li></ul></div><div class="compare-card"><span class="tag">window</span><p class="h">Window menu</p><ul><li>Show/hide individual panels</li><li>Open extensions and tools</li><li>File/Edit: open/save, undo/redo, selection</li></ul></div></div>
+
+      <details class="adv"><summary>Menu detail (source)<span class="tag">reference</span></summary><div class="adv-body">      <ul>
+        <li><strong>Layout menu</strong> loads preset arrangements (Default, Animation, Animation Graph, Paint, Rendering, Visual Scripting) and can <strong>Save Layout</strong>; it also toggles UI visibility and Fullscreen.</li>
+        <li><strong>Window menu</strong> shows/hides panels and opens tools/extensions.</li>
+        <li><strong>File</strong> handles open/save/import; <strong>Edit</strong> handles undo/redo and selection; <strong>Help</strong> opens documentation.</li>
+      </ul></div></details>
+
+      <h2 id="skills">Composer Skills: layer setup</h2>
+
+      <p>Composer's built-in <strong>Skills</strong> teach essential tasks. The Layer Setup skill shows layering in practice with outdoor and indoor scenarios.</p>
+
+      <details class="adv"><summary>Layer-setup skill (source)<span class="tag">full example</span></summary><div class="adv-body">      <p><strong>Outdoor scenario</strong> — create, hide, and show a new material sublayer. Key takeaways from the course:</p>
+
+      <ul>
+        <li>Creating a sublayer adds a new layer <em>above</em> the existing layers.</li>
+        <li>Layers in Omniverse stack on top of one another.</li>
+        <li>Hiding a layer reveals the underlying layer.</li>
+        <li>Showing a layer overrides the underlying layer.</li>
+      </ul>
+
+      <p>The Indoor scenario extends the same idea — using sublayers to swap looks non-destructively, exactly the composition model from Foundations applied in the app.</p></div></details>
+
+      <h2 id="mount">Mount Content</h2>
+
+      <p><strong>Mount Content</strong> connects external content locations — local folders or Nucleus mounts — into the Content Browser, so assets resolve consistently for everyone. Mount the shared library once and reference assets by their mounted path instead of copying files.</p>
+
+      <h2 id="further">Further reading</h2>
+
+      <ul>
+        <li><a href="advanced-ui-reference.html">Composer UI Reference</a></li>
+        <li><a href="rtx-rendering.html">RTX Rendering &amp; Lighting</a></li>
+      </ul>
+
+      </div>
+
+      <aside class="lesson-rail" aria-label="Lesson summary">
+        <nav class="rail-nav" aria-label="On this page">
+          <span class="label">On this page</span>
+          <ol>
+          <li><a href="#create">The Create menu</a></li>
+          <li><a href="#menus">Layout, Window, File &amp; Edit menus</a></li>
+          <li><a href="#skills">Composer Skills: layer setup</a></li>
+          <li><a href="#mount">Mount Content</a></li>
+          <li><a href="#further">Further reading</a></li>
+          </ol>
+        </nav>
+        <div class="rail-take">
+          <span class="label">Takeaways</span>
+          <ul>
+          <li>The Create menu adds meshes, lights, cameras, materials, and more.</li>
+          <li>The Layout menu loads/saves panel layouts; Window/File/Edit handle panels, IO, and undo.</li>
+          <li>Composer Skills teach layer setup; Mount Content connects shared/Nucleus locations.</li>
+          </ul>
+        </div>
+      </aside>
+
+    </div>
+
+    <nav class="prevnext">
+      <a class="prev" href="advanced-ui-reference.html"><span class="dir">← Previous</span><span>Composer UI Reference</span></a>
+      <a class="next" href="../patterns/references.html"><span class="dir">Next section →</span><span>Intermediate Patterns: References</span></a>
+    </nav>
+
+  </main>
+</div>
+
+<footer class="footer">Built from curated NVIDIA OpenUSD, USD Composer, and robotics learning content. Static files, no build step.</footer>
+<script src="../../assets/js/site.js"></script>
+</body>
+</html>

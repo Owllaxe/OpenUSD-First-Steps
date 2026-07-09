@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 920 200" role="img" aria-labelledby="rp-title">
+<title id="rp-title">Replicator synthetic-data pipeline</title>
+<style>.bg{fill:#111}.box{fill:#1a1a1a;stroke:#76B900;stroke-width:2.5}.lbl{fill:#f0f0f0;font:600 17px Inter,Arial}.sub{fill:#9aa1a8;font:400 12.5px Inter,Arial}.ar{stroke:#76B900;stroke-width:3;fill:none;marker-end:url(#a)}</style>
+<defs><marker id="a" markerWidth="10" markerHeight="10" refX="7" refY="3" orient="auto"><path d="M0,0 L7,3 L0,6 Z" fill="#76B900"/></marker></defs>
+<rect class="bg" width="920" height="200" rx="24"/>
+<rect x="24" y="70" width="150" height="74" rx="12" class="box"/><text x="99" y="102" text-anchor="middle" class="lbl">Scene</text><text x="99" y="124" text-anchor="middle" class="sub">USD stage</text>
+<rect x="206" y="70" width="160" height="74" rx="12" class="box"/><text x="286" y="102" text-anchor="middle" class="lbl">Randomize</text><text x="286" y="124" text-anchor="middle" class="sub">light · pose · mat</text>
+<rect x="398" y="70" width="150" height="74" rx="12" class="box"/><text x="473" y="102" text-anchor="middle" class="lbl">Writer</text><text x="473" y="124" text-anchor="middle" class="sub">render + label</text>
+<rect x="580" y="70" width="150" height="74" rx="12" class="box"/><text x="655" y="102" text-anchor="middle" class="lbl">Labels</text><text x="655" y="124" text-anchor="middle" class="sub">bbox · seg · depth</text>
+<rect x="762" y="70" width="134" height="74" rx="12" class="box"/><text x="829" y="102" text-anchor="middle" class="lbl">Dataset</text><text x="829" y="124" text-anchor="middle" class="sub">on disk</text>
+<path d="M176 107 L204 107" class="ar"/><path d="M368 107 L396 107" class="ar"/><path d="M550 107 L578 107" class="ar"/><path d="M732 107 L760 107" class="ar"/>
+</svg>

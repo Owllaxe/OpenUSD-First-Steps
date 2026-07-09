@@ -1,0 +1,153 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>What OmniGraph Is | OpenUSD Learning Portal</title>
+<!-- v13 lesson — sticky right rail (visual summary + on-page + takeaways), wide layout. -->
+<link rel="stylesheet" href="../../assets/css/site.css">
+</head>
+<body>
+
+<header class="topbar">
+  <a class="brand" href="../../index.html"><span class="brand-mark"></span>OpenUSD Portal</a>
+  <nav class="topnav">
+    <a href="../../what-is-usd/index.html">What is USD?</a>
+    <a href="../../installation/index.html">Installation</a>
+    <a class="active" href="../../learning-path/index.html">Learning Path</a>
+    <a href="../../dcc-guides/index.html">DCC Guides</a>
+    <a href="../../reference/index.html">Reference</a>
+    <a href="../../all-topics.html">All Topics</a>
+  </nav>
+  <button class="theme-toggle" type="button" aria-label="Toggle theme">Light</button>
+</header>
+
+<div class="shell">
+
+  <aside class="sidebar" aria-label="Section navigation">
+    <a class="sec" href="index.html">OmniGraph</a>
+    <nav>
+      <a class="active" href="what-is-omnigraph.html">What OmniGraph Is</a>
+      <a href="graph-types.html">Graph Types: Push, Pull &amp; Action</a>
+      <a href="node-library.html">The Node Library</a>
+      <a href="action-graphs.html">Action Graphs in Depth</a>
+      <a href="usd-attributes.html">Reading &amp; Writing USD from a Graph</a>
+      <a href="custom-node.html">Writing a Custom Node</a>
+      <a href="robotics-ros-bridge.html">The ROS Bridge</a>
+    </nav>
+    <div class="div"></div>
+    <div class="label">All sections</div>
+    <nav class="jump">
+      <a href="../foundations/index.html">Foundations</a>
+      <a href="../first-hands-on/index.html">First Hands-On</a>
+      <a href="../composer/index.html">USD Composer</a>
+      <a href="../patterns/index.html">Intermediate Patterns</a>
+      <a href="../scripting/index.html">Scripting &amp; Automation</a>
+      <a href="../kit/index.html">Kit &amp; Extensions</a>
+      <a class="active" href="index.html">OmniGraph</a>
+      <a href="../robotics/index.html">Robotics &amp; Isaac Sim</a>
+      <a href="../production/index.html">Production &amp; Expert</a>
+    </nav>
+  </aside>
+
+  <main class="content">
+
+    <div class="breadcrumbs">
+      <a href="../../index.html">Home</a><span>/</span><a href="../index.html">Learning Path</a><span>/</span><a href="index.html">OmniGraph</a><span>/</span><span>What OmniGraph Is</span>
+    </div>
+
+    <header class="lesson-head">
+      <p class="eyebrow">OmniGraph · 1 of 7</p>
+      <h1>What OmniGraph Is</h1>
+      <div class="badge-row"><span class="badge">advanced</span><span class="badge">concept</span></div>
+    </header>
+
+    <div class="learn-grid">
+      <div class="learn-box">
+        <h2>What you'll learn</h2>
+        <ul>
+          <li>What OmniGraph computes</li>
+          <li>How nodes and connections work</li>
+          <li>Where it fits relative to USD</li>
+        </ul>
+      </div>
+      <div class="learn-box">
+        <h2>Prerequisites</h2>
+        <ul>
+          <li><strong>Recommended first</strong></li>
+          <li><a href="../composer/interface-tour.html">A Tour of USD Composer</a></li>
+          <li><a href="../kit/kit-architecture.html">Kit Architecture</a></li>
+        </ul>
+      </div>
+    </div>
+
+    <p class="lede">OmniGraph is Omniverse's node-based compute engine. It runs visual graphs of nodes to drive behavior, interaction, and simulation — the logic layer over a USD scene.</p>
+
+    <div class="lesson-cols">
+      <div class="lesson-main prose">
+
+      <h2 id="what">What it computes</h2>
+
+      <p>A graph is a network of nodes, each doing one computation and passing results along connections. Data flows from inputs through nodes to outputs.</p>
+
+      <p>It's a visual program: the wiring is the logic, evaluated every frame or on demand.</p>
+
+      <h2 id="flow">Dataflow through a graph</h2>
+
+      <div class="widget"><p class="wlabel">Data flow</p><div class="dataflow"><div class="df-node">inputs</div><div class="df-arrow"><span class="df-dot"></span></div><div class="df-node">node</div><div class="df-arrow"><span class="df-dot"></span></div><div class="df-node">node</div><div class="df-arrow"><span class="df-dot"></span></div><div class="df-node">outputs</div></div><p class="whint">OmniGraph is dataflow: values move through nodes to outputs.</p></div>
+
+      <h2 id="nodes">Nodes and connections</h2>
+
+      <p>Each node has typed input and output attributes. Connecting an output to a compatible input is how data moves and how you build behavior.</p>
+
+      <div class="keyidea">
+        <span class="k">Key idea</span>
+        <p>OmniGraph is dataflow, not a script. You describe what connects to what, and the engine schedules the computation.</p>
+      </div>
+
+      <h2 id="usd">Relationship to USD</h2>
+
+      <p>Graphs read and write USD attributes, so they can sense and change the scene. The scene stays USD; OmniGraph is the behavior that acts on it.</p>
+
+      <div class="callout good">
+        <p class="h">Good habit</p>
+        <p>Reach for OmniGraph when behavior should be visual, reusable, and high-performance. For one-off edits, plain Python is still simpler.</p>
+      </div>
+
+      </div>
+
+      <aside class="lesson-rail" aria-label="Lesson summary">
+        <nav class="rail-nav" aria-label="On this page">
+          <span class="label">On this page</span>
+          <ol>
+          <li><a href="#what">What it computes</a></li>
+          <li><a href="#flow">Dataflow through a graph</a></li>
+          <li><a href="#nodes">Nodes and connections</a></li>
+          <li><a href="#usd">Relationship to USD</a></li>
+          </ol>
+        </nav>
+        <figure class="diagram rail-fig"><img src="../../assets/diagrams/omnigraph.svg" alt="An OmniGraph of connected compute nodes"><figcaption>Nodes compute and pass data along connections; the graph is the program.</figcaption></figure>
+        <div class="rail-take">
+          <span class="label">Takeaways</span>
+          <ul>
+          <li>OmniGraph runs visual node graphs as dataflow programs.</li>
+          <li>Typed node inputs/outputs connect to build behavior.</li>
+          <li>Graphs read and write USD attributes to act on the scene.</li>
+          </ul>
+        </div>
+      </aside>
+
+    </div>
+
+    <nav class="prevnext">
+      <a class="prev" href="../kit/kit-app-template.html"><span class="dir">← Prev section</span><span>Kit &amp; Extensions: The Kit App Template</span></a>
+      <a class="next" href="graph-types.html"><span class="dir">Next →</span><span>Graph Types: Push, Pull &amp; Action</span></a>
+    </nav>
+
+  </main>
+</div>
+
+<footer class="footer">Built from curated NVIDIA OpenUSD, USD Composer, and robotics learning content. Static files, no build step.</footer>
+<script src="../../assets/js/site.js"></script>
+</body>
+</html>

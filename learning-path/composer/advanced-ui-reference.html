@@ -1,0 +1,164 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Composer UI Reference | OpenUSD Learning Portal</title>
+<!-- v13 lesson — sticky right rail (visual summary + on-page + takeaways), wide layout. -->
+<link rel="stylesheet" href="../../assets/css/site.css">
+</head>
+<body>
+
+<header class="topbar">
+  <a class="brand" href="../../index.html"><span class="brand-mark"></span>OpenUSD Portal</a>
+  <nav class="topnav">
+    <a href="../../what-is-usd/index.html">What is USD?</a>
+    <a href="../../installation/index.html">Installation</a>
+    <a class="active" href="../../learning-path/index.html">Learning Path</a>
+    <a href="../../dcc-guides/index.html">DCC Guides</a>
+    <a href="../../reference/index.html">Reference</a>
+    <a href="../../all-topics.html">All Topics</a>
+  </nav>
+  <button class="theme-toggle" type="button" aria-label="Toggle theme">Light</button>
+</header>
+
+<div class="shell">
+
+  <aside class="sidebar" aria-label="Section navigation">
+    <a class="sec" href="index.html">USD Composer</a>
+    <nav>
+      <a href="interface-tour.html">A Tour of USD Composer</a>
+      <a href="importing-assets.html">Importing &amp; Referencing Assets</a>
+      <a href="visual-layer-stack.html">The Layer Stack, Visually</a>
+      <a href="rtx-rendering.html">RTX Rendering &amp; Lighting</a>
+      <a href="scene-optimizer.html">Optimizing Scenes &amp; Performance</a>
+      <a href="live-sync.html">Live Sync &amp; Collaboration</a>
+      <a href="omnilive.html">Working with Live Layers</a>
+      <a class="active" href="advanced-ui-reference.html">Composer UI Reference</a>
+      <a href="common-workflows.html">Composer Common Workflows</a>
+    </nav>
+    <div class="div"></div>
+    <div class="label">All sections</div>
+    <nav class="jump">
+      <a href="../foundations/index.html">Foundations</a>
+      <a href="../first-hands-on/index.html">First Hands-On</a>
+      <a class="active" href="index.html">USD Composer</a>
+      <a href="../patterns/index.html">Intermediate Patterns</a>
+      <a href="../scripting/index.html">Scripting &amp; Automation</a>
+      <a href="../kit/index.html">Kit &amp; Extensions</a>
+      <a href="../omnigraph/index.html">OmniGraph</a>
+      <a href="../robotics/index.html">Robotics &amp; Isaac Sim</a>
+      <a href="../production/index.html">Production &amp; Expert</a>
+    </nav>
+  </aside>
+
+  <main class="content">
+
+    <div class="breadcrumbs">
+      <a href="../../index.html">Home</a><span>/</span><a href="../index.html">Learning Path</a><span>/</span><a href="index.html">USD Composer</a><span>/</span><span>Composer UI Reference</span>
+    </div>
+
+    <header class="lesson-head">
+      <p class="eyebrow">USD Composer · 8 of 9</p>
+      <h1>Composer UI Reference</h1>
+      <div class="badge-row"><span class="badge">intermediate</span><span class="badge">reference</span></div>
+    </header>
+
+    <div class="learn-grid">
+      <div class="learn-box">
+        <h2>What you'll learn</h2>
+        <ul>
+          <li>How to customize the UI with grab handles, tabs, and saved layouts</li>
+          <li>What the Preference Panel controls</li>
+          <li>Snapping and viewport navigation</li>
+        </ul>
+      </div>
+      <div class="learn-box">
+        <h2>Prerequisites</h2>
+        <ul>
+          <li><a href="interface-tour.html">A Tour of USD Composer</a></li>
+        </ul>
+      </div>
+    </div>
+
+    <p class="lede">Beyond the main panels, Composer has a set of UI mechanics worth knowing — how to resize and arrange panels, save a layout, set app-wide preferences, and navigate the viewport precisely.</p>
+
+    <div class="lesson-cols">
+      <div class="lesson-main prose">
+
+      <h2 id="layout">Customizing the layout</h2>
+
+      <div class="concept-grid"><div class="panel"><p class="h">Grab Handles</p><p>Invisible dividers between panels that illuminate on rollover and click-drag to resize (horizontal or vertical only).</p></div><div class="panel"><p class="h">Tabs</p><p>Panels can be docked as tabs in a region; click a tab to bring its panel forward.</p></div><div class="panel"><p class="h">Saved layouts</p><p>Arrange panels, then Save Layout to reuse the arrangement; the Layout menu also ships presets.</p></div></div>
+
+      <details class="adv"><summary>Grab Handles &amp; tabs (source)<span class="tag">reference</span></summary><div class="adv-body">      <p><strong>Grab Handles</strong> are found in all Omniverse apps. They're "invisible" UI dividers that illuminate when you roll over them and can be click-dragged to resize panels — sliding is restricted to horizontal or vertical only. <strong>Tabs</strong> let several panels share one region; this plus grab handles is how you tailor the workspace to a task.</p></div></details>
+
+      <h2 id="prefs">The Preference Panel</h2>
+
+      <p>The <strong>Preference Panel</strong> is common to all Omniverse Kit apps. Its settings apply to the whole app and are <em>not</em> stored with individual USD stages — so a preference change follows you, not the file.</p>
+
+      <details class="adv"><summary>Preference categories (source)<span class="tag">advanced</span></summary><div class="adv-body">      <p>Because it's app-wide, not every app shows every category. Common groups include Omniverse (connection/messaging), Timeline, rendering, viewport, and material settings.</p>
+
+      <div class="callout good">
+        <p class="h">Good habit</p>
+        <p>Remember preferences are per-app, not per-stage — if a setting should travel with a scene, author it into the USD, not the Preference Panel.</p>
+      </div></div></details>
+
+      <h2 id="nav">Snapping &amp; viewport navigation</h2>
+
+      <p>The toolbar's transform tools (Select, Move, Rotate, Scale) include a <strong>Snapping Tool</strong> that snaps to set increments or to a surface, and a Select Mode toggle between local and global widgets.</p>
+
+      <details class="adv"><summary>Transform tools &amp; Viewport Navigation (source)<span class="tag">reference</span></summary><div class="adv-body">      <table>
+        <thead><tr><th>Tool</th><th>Action</th></tr></thead>
+        <tbody>
+          <tr><td>Select (Model / Primitive)</td><td>Pick objects in the viewport</td></tr>
+          <tr><td>Move / Rotate / Scale</td><td>Transform the selection (Global or Local)</td></tr>
+          <tr><td>Snapping Tool</td><td>Snap to increments or to a surface</td></tr>
+          <tr><td>Select Mode</td><td>Toggle widgets between local and global</td></tr>
+        </tbody>
+      </table>
+
+      <p><strong>Viewport Navigation</strong>: orbit, pan, and zoom to move the camera; combine with snapping for precise placement. Selection by type grabs the deepest prim; selection by model kind grabs the whole asset.</p></div></details>
+
+      <h2 id="further">Further reading</h2>
+
+      <ul>
+        <li><a href="common-workflows.html">Common Workflows</a> — menus, layouts, and Skills</li>
+        <li><a href="interface-tour.html">A Tour of USD Composer</a></li>
+      </ul>
+
+      </div>
+
+      <aside class="lesson-rail" aria-label="Lesson summary">
+        <nav class="rail-nav" aria-label="On this page">
+          <span class="label">On this page</span>
+          <ol>
+          <li><a href="#layout">Customizing the layout</a></li>
+          <li><a href="#prefs">The Preference Panel</a></li>
+          <li><a href="#nav">Snapping &amp; viewport navigation</a></li>
+          <li><a href="#further">Further reading</a></li>
+          </ol>
+        </nav>
+        <div class="rail-take">
+          <span class="label">Takeaways</span>
+          <ul>
+          <li>Grab handles resize panels; tabs group them; Save Layout reuses an arrangement.</li>
+          <li>The Preference Panel is app-wide and not stored per-stage.</li>
+          <li>The toolbar adds a Snapping Tool; viewport navigation is orbit/pan/zoom.</li>
+          </ul>
+        </div>
+      </aside>
+
+    </div>
+
+    <nav class="prevnext">
+      <a class="prev" href="omnilive.html"><span class="dir">← Previous</span><span>Working with Live Layers</span></a>
+      <a class="next" href="common-workflows.html"><span class="dir">Next →</span><span>Composer Common Workflows</span></a>
+    </nav>
+
+  </main>
+</div>
+
+<footer class="footer">Built from curated NVIDIA OpenUSD, USD Composer, and robotics learning content. Static files, no build step.</footer>
+<script src="../../assets/js/site.js"></script>
+</body>
+</html>

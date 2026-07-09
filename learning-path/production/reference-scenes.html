@@ -1,0 +1,180 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Structuring Reference Scenes | OpenUSD Learning Portal</title>
+<!-- v13 lesson — sticky right rail (visual summary + on-page + takeaways), wide layout. -->
+<link rel="stylesheet" href="../../assets/css/site.css">
+</head>
+<body>
+
+<header class="topbar">
+  <a class="brand" href="../../index.html"><span class="brand-mark"></span>OpenUSD Portal</a>
+  <nav class="topnav">
+    <a href="../../what-is-usd/index.html">What is USD?</a>
+    <a href="../../installation/index.html">Installation</a>
+    <a class="active" href="../../learning-path/index.html">Learning Path</a>
+    <a href="../../dcc-guides/index.html">DCC Guides</a>
+    <a href="../../reference/index.html">Reference</a>
+    <a href="../../all-topics.html">All Topics</a>
+  </nav>
+  <button class="theme-toggle" type="button" aria-label="Toggle theme">Light</button>
+</header>
+
+<div class="shell">
+
+  <aside class="sidebar" aria-label="Section navigation">
+    <a class="sec" href="index.html">Production &amp; Expert</a>
+    <nav>
+      <a class="active" href="reference-scenes.html">Structuring Reference Scenes</a>
+      <a href="large-scene-optimization.html">Optimizing Large Scenes</a>
+      <a href="dcc-production-pipelines.html">USD in a Production Pipeline</a>
+      <a href="custom-schemas.html">Authoring Custom Schemas</a>
+      <a href="simready.html">SimReady Assets</a>
+      <a href="nucleus.html">Nucleus &amp; Collaboration</a>
+      <a href="multi-user-collaboration.html">Multi-User Collaboration Patterns</a>
+      <a href="profiling-deploying-kit.html">Profiling &amp; Deploying Kit Apps</a>
+    </nav>
+    <div class="div"></div>
+    <div class="label">All sections</div>
+    <nav class="jump">
+      <a href="../foundations/index.html">Foundations</a>
+      <a href="../first-hands-on/index.html">First Hands-On</a>
+      <a href="../composer/index.html">USD Composer</a>
+      <a href="../patterns/index.html">Intermediate Patterns</a>
+      <a href="../scripting/index.html">Scripting &amp; Automation</a>
+      <a href="../kit/index.html">Kit &amp; Extensions</a>
+      <a href="../omnigraph/index.html">OmniGraph</a>
+      <a href="../robotics/index.html">Robotics &amp; Isaac Sim</a>
+      <a class="active" href="index.html">Production &amp; Expert</a>
+    </nav>
+  </aside>
+
+  <main class="content">
+
+    <div class="breadcrumbs">
+      <a href="../../index.html">Home</a><span>/</span><a href="../index.html">Learning Path</a><span>/</span><a href="index.html">Production &amp; Expert</a><span>/</span><span>Structuring Reference Scenes</span>
+    </div>
+
+    <header class="lesson-head">
+      <p class="eyebrow">Production &amp; Expert · 1 of 8</p>
+      <h1>Structuring Reference Scenes</h1>
+      <div class="badge-row"><span class="badge">expert</span><span class="badge">concept</span></div>
+    </header>
+
+    <div class="learn-grid">
+      <div class="learn-box">
+        <h2>What you'll learn</h2>
+        <ul>
+          <li>How a production shot is layered</li>
+          <li>The split between published assets and shot assembly</li>
+          <li>Why thin layers keep a pipeline maintainable</li>
+        </ul>
+      </div>
+      <div class="learn-box">
+        <h2>Prerequisites</h2>
+        <ul>
+          <li><strong>Recommended first</strong></li>
+          <li><a href="../patterns/references.html">References</a></li>
+          <li><a href="../scripting/api-architecture.html">How the USD API Is Organized</a></li>
+        </ul>
+      </div>
+    </div>
+
+    <p class="lede">At production scale, a shot isn't one file — it's a stack of thin layers, each owned by a department, all referencing shared assets. That structure is what keeps a multi-person pipeline maintainable.</p>
+
+    <div class="lesson-cols">
+      <div class="lesson-main prose">
+
+      <h2 id="split">Assets vs. assembly</h2>
+
+      <p>Assets — a character, a set, props — live in their own published, versioned files. A shot <em>references</em> them and adds only what's specific to that shot, so the shot file stays small: references plus overrides, not copied geometry.</p>
+
+      <h2 id="layers">Layers by department</h2>
+
+      <p>Layout, animation, lighting, and FX each own a layer of the same shot. They compose by LIVRPS — strongest on top — so departments work in parallel without overwriting each other.</p>
+
+      <table>
+        <thead><tr><th>Layer</th><th>Owns</th><th>Typically overrides</th></tr></thead>
+        <tbody>
+          <tr><td>layout</td><td>Placement of assets</td><td>Transforms</td></tr>
+          <tr><td>animation</td><td>Motion</td><td>Time-sampled attrs</td></tr>
+          <tr><td>lighting</td><td>Lights + looks</td><td>Materials, light prims</td></tr>
+          <tr><td>fx</td><td>Sim/effects</td><td>Added prims, caches</td></tr>
+        </tbody>
+      </table>
+
+      <div class="keyidea">
+        <span class="k">Key idea</span>
+        <p>One layer per department, one published file per asset. That separation is what lets a whole crew work the same shot at once.</p>
+      </div>
+
+      <h2 id="thin">Why thin layers win</h2>
+
+      <p>Thin, focused layers are reviewable, swappable, and easy to reason about when something's wrong. Fat, flattened files are where pipelines go to die.</p>
+
+      <div class="callout good">
+        <p class="h">Good habit</p>
+        <p>Pin each shot to specific asset versions/checkpoints so an upstream change can't silently alter a finished frame.</p>
+      </div>
+
+      <details class="adv" id="mistakes"><summary>Common failure modes<span class="tag">advanced</span></summary><div class="adv-body">      <div class="callout warn">
+        <p class="h">Watch out for</p>
+        <p>Flattening a shot for convenience — it discards the very structure that makes it collaborative. Baking asset geometry into the shot layer instead of referencing — now a fix to the asset doesn't propagate. Unclear layer ownership — two people fighting over one layer.</p>
+      </div></div></details>
+
+      <h2 id="checklist">Checklist</h2>
+
+      <ul>
+        <li>Assets published and referenced, never copied into the shot</li>
+        <li>One thin layer per department, composing by strength</li>
+        <li>Shot pinned to asset versions/checkpoints</li>
+        <li>Clear ownership of each layer</li>
+      </ul>
+
+      <h2 id="further">Further reading</h2>
+
+      <ul>
+        <li><a href="large-scene-optimization.html">Optimizing Large Scenes</a> — keeping the composed shot fast</li>
+        <li><a href="../patterns/references.html">References</a> — the arc this all rests on</li>
+      </ul>
+
+      </div>
+
+      <aside class="lesson-rail" aria-label="Lesson summary">
+        <nav class="rail-nav" aria-label="On this page">
+          <span class="label">On this page</span>
+          <ol>
+          <li><a href="#split">Assets vs. assembly</a></li>
+          <li><a href="#layers">Layers by department</a></li>
+          <li><a href="#thin">Why thin layers win</a></li>
+          <li><a href="#checklist">Checklist</a></li>
+          <li><a href="#further">Further reading</a></li>
+          </ol>
+        </nav>
+        <figure class="diagram rail-fig"><img src="../../assets/diagrams/shot-structure.svg" alt="Production layer / asset / shot structure"><figcaption>Published assets are referenced into per-department shot layers that compose into one stage.</figcaption></figure>
+        <div class="rail-take">
+          <span class="label">Takeaways</span>
+          <ul>
+          <li>Shots reference published, versioned assets and add only shot-specific overrides.</li>
+          <li>Each department owns a thin layer; they compose by LIVRPS strength.</li>
+          <li>Pin asset versions and never flatten — flattening destroys collaboration.</li>
+          </ul>
+        </div>
+      </aside>
+
+    </div>
+
+    <nav class="prevnext">
+      <a class="prev" href="../robotics/grid-robot-intelligence.html"><span class="dir">← Prev section</span><span>Robotics &amp; Isaac Sim: GRID: Robot Intelligence &amp; AI Models</span></a>
+      <a class="next" href="large-scene-optimization.html"><span class="dir">Next →</span><span>Optimizing Large Scenes</span></a>
+    </nav>
+
+  </main>
+</div>
+
+<footer class="footer">Built from curated NVIDIA OpenUSD, USD Composer, and robotics learning content. Static files, no build step.</footer>
+<script src="../../assets/js/site.js"></script>
+</body>
+</html>

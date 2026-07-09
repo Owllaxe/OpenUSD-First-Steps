@@ -1,0 +1,151 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Profiling &amp; Deploying Kit Apps | OpenUSD Learning Portal</title>
+<!-- v13 lesson — sticky right rail (visual summary + on-page + takeaways), wide layout. -->
+<link rel="stylesheet" href="../../assets/css/site.css">
+</head>
+<body>
+
+<header class="topbar">
+  <a class="brand" href="../../index.html"><span class="brand-mark"></span>OpenUSD Portal</a>
+  <nav class="topnav">
+    <a href="../../what-is-usd/index.html">What is USD?</a>
+    <a href="../../installation/index.html">Installation</a>
+    <a class="active" href="../../learning-path/index.html">Learning Path</a>
+    <a href="../../dcc-guides/index.html">DCC Guides</a>
+    <a href="../../reference/index.html">Reference</a>
+    <a href="../../all-topics.html">All Topics</a>
+  </nav>
+  <button class="theme-toggle" type="button" aria-label="Toggle theme">Light</button>
+</header>
+
+<div class="shell">
+
+  <aside class="sidebar" aria-label="Section navigation">
+    <a class="sec" href="index.html">Production &amp; Expert</a>
+    <nav>
+      <a href="reference-scenes.html">Structuring Reference Scenes</a>
+      <a href="large-scene-optimization.html">Optimizing Large Scenes</a>
+      <a href="dcc-production-pipelines.html">USD in a Production Pipeline</a>
+      <a href="custom-schemas.html">Authoring Custom Schemas</a>
+      <a href="simready.html">SimReady Assets</a>
+      <a href="nucleus.html">Nucleus &amp; Collaboration</a>
+      <a href="multi-user-collaboration.html">Multi-User Collaboration Patterns</a>
+      <a class="active" href="profiling-deploying-kit.html">Profiling &amp; Deploying Kit Apps</a>
+    </nav>
+    <div class="div"></div>
+    <div class="label">All sections</div>
+    <nav class="jump">
+      <a href="../foundations/index.html">Foundations</a>
+      <a href="../first-hands-on/index.html">First Hands-On</a>
+      <a href="../composer/index.html">USD Composer</a>
+      <a href="../patterns/index.html">Intermediate Patterns</a>
+      <a href="../scripting/index.html">Scripting &amp; Automation</a>
+      <a href="../kit/index.html">Kit &amp; Extensions</a>
+      <a href="../omnigraph/index.html">OmniGraph</a>
+      <a href="../robotics/index.html">Robotics &amp; Isaac Sim</a>
+      <a class="active" href="index.html">Production &amp; Expert</a>
+    </nav>
+  </aside>
+
+  <main class="content">
+
+    <div class="breadcrumbs">
+      <a href="../../index.html">Home</a><span>/</span><a href="../index.html">Learning Path</a><span>/</span><a href="index.html">Production &amp; Expert</a><span>/</span><span>Profiling &amp; Deploying Kit Apps</span>
+    </div>
+
+    <header class="lesson-head">
+      <p class="eyebrow">Production &amp; Expert · 8 of 8</p>
+      <h1>Profiling &amp; Deploying Kit Apps</h1>
+      <div class="badge-row"><span class="badge">expert</span><span class="badge">practice</span></div>
+    </header>
+
+    <div class="learn-grid">
+      <div class="learn-box">
+        <h2>What you'll learn</h2>
+        <ul>
+          <li>How to profile a Kit app</li>
+          <li>What to look for in a trace</li>
+          <li>How to package for deployment</li>
+        </ul>
+      </div>
+      <div class="learn-box">
+        <h2>Prerequisites</h2>
+        <ul>
+          <li><a href="multi-user-collaboration.html">Multi-User Collaboration Patterns</a></li>
+        </ul>
+      </div>
+    </div>
+
+    <p class="lede">The last mile is making your app fast and shippable. Kit includes profiling to find what's slow and packaging to deliver a custom app to other machines.</p>
+
+    <div class="lesson-cols">
+      <div class="lesson-main prose">
+
+      <h2 id="profile">Profiling</h2>
+
+      <p>Kit can capture a timeline trace of a frame, showing where time goes across loading, evaluation, and rendering. You optimize against the trace, not a guess.</p>
+
+      <p>The biggest costs are often loading and unbatched stage edits — exactly the things earlier sections taught you to control.</p>
+
+      <h2 id="flow">Measure then ship</h2>
+
+      <div class="widget"><p class="wlabel">Data flow</p><div class="dataflow"><div class="df-node">Profile</div><div class="df-arrow"><span class="df-dot"></span></div><div class="df-node">Optimize</div><div class="df-arrow"><span class="df-dot"></span></div><div class="df-node">Package</div><div class="df-arrow"><span class="df-dot"></span></div><div class="df-node">Deploy</div></div><p class="whint">Profile to find the cost, optimize one thing, then package the app.</p></div>
+
+      <h2 id="read">Reading a trace</h2>
+
+      <p>Look for long bars and repeated work. A frame dominated by one operation is a clear target; many small repeats point at missing batching or caching.</p>
+
+      <div class="keyidea">
+        <span class="k">Key idea</span>
+        <p>Profile, change one thing, profile again. Optimization without measurement is how you make code slower while feeling productive.</p>
+      </div>
+
+      <h2 id="deploy">Packaging to ship</h2>
+
+      <p>The Kit App Template's build produces a distributable application. Pin extension versions and test the packaged build on a clean machine before shipping.</p>
+
+      <div class="callout good">
+        <p class="h">Good habit</p>
+        <p>Always test the packaged app on a machine without your dev environment. "Works on my box" hides missing dependencies every time.</p>
+      </div>
+
+      </div>
+
+      <aside class="lesson-rail" aria-label="Lesson summary">
+        <nav class="rail-nav" aria-label="On this page">
+          <span class="label">On this page</span>
+          <ol>
+          <li><a href="#profile">Profiling</a></li>
+          <li><a href="#flow">Measure then ship</a></li>
+          <li><a href="#read">Reading a trace</a></li>
+          <li><a href="#deploy">Packaging to ship</a></li>
+          </ol>
+        </nav>
+        <div class="rail-take">
+          <span class="label">Takeaways</span>
+          <ul>
+          <li>Kit's profiler traces a frame so you optimize against data.</li>
+          <li>Long bars and repeated work point at batching and caching gaps.</li>
+          <li>Package with the app template and test on a clean machine.</li>
+          </ul>
+        </div>
+      </aside>
+
+    </div>
+
+    <nav class="prevnext">
+      <a class="prev" href="multi-user-collaboration.html"><span class="dir">← Previous</span><span>Multi-User Collaboration Patterns</span></a>
+      
+    </nav>
+
+  </main>
+</div>
+
+<footer class="footer">Built from curated NVIDIA OpenUSD, USD Composer, and robotics learning content. Static files, no build step.</footer>
+<script src="../../assets/js/site.js"></script>
+</body>
+</html>

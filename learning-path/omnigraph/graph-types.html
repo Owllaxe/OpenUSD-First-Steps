@@ -1,0 +1,151 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Graph Types: Push, Pull &amp; Action | OpenUSD Learning Portal</title>
+<!-- v13 lesson — sticky right rail (visual summary + on-page + takeaways), wide layout. -->
+<link rel="stylesheet" href="../../assets/css/site.css">
+</head>
+<body>
+
+<header class="topbar">
+  <a class="brand" href="../../index.html"><span class="brand-mark"></span>OpenUSD Portal</a>
+  <nav class="topnav">
+    <a href="../../what-is-usd/index.html">What is USD?</a>
+    <a href="../../installation/index.html">Installation</a>
+    <a class="active" href="../../learning-path/index.html">Learning Path</a>
+    <a href="../../dcc-guides/index.html">DCC Guides</a>
+    <a href="../../reference/index.html">Reference</a>
+    <a href="../../all-topics.html">All Topics</a>
+  </nav>
+  <button class="theme-toggle" type="button" aria-label="Toggle theme">Light</button>
+</header>
+
+<div class="shell">
+
+  <aside class="sidebar" aria-label="Section navigation">
+    <a class="sec" href="index.html">OmniGraph</a>
+    <nav>
+      <a href="what-is-omnigraph.html">What OmniGraph Is</a>
+      <a class="active" href="graph-types.html">Graph Types: Push, Pull &amp; Action</a>
+      <a href="node-library.html">The Node Library</a>
+      <a href="action-graphs.html">Action Graphs in Depth</a>
+      <a href="usd-attributes.html">Reading &amp; Writing USD from a Graph</a>
+      <a href="custom-node.html">Writing a Custom Node</a>
+      <a href="robotics-ros-bridge.html">The ROS Bridge</a>
+    </nav>
+    <div class="div"></div>
+    <div class="label">All sections</div>
+    <nav class="jump">
+      <a href="../foundations/index.html">Foundations</a>
+      <a href="../first-hands-on/index.html">First Hands-On</a>
+      <a href="../composer/index.html">USD Composer</a>
+      <a href="../patterns/index.html">Intermediate Patterns</a>
+      <a href="../scripting/index.html">Scripting &amp; Automation</a>
+      <a href="../kit/index.html">Kit &amp; Extensions</a>
+      <a class="active" href="index.html">OmniGraph</a>
+      <a href="../robotics/index.html">Robotics &amp; Isaac Sim</a>
+      <a href="../production/index.html">Production &amp; Expert</a>
+    </nav>
+  </aside>
+
+  <main class="content">
+
+    <div class="breadcrumbs">
+      <a href="../../index.html">Home</a><span>/</span><a href="../index.html">Learning Path</a><span>/</span><a href="index.html">OmniGraph</a><span>/</span><span>Graph Types: Push, Pull &amp; Action</span>
+    </div>
+
+    <header class="lesson-head">
+      <p class="eyebrow">OmniGraph · 2 of 7</p>
+      <h1>Graph Types: Push, Pull &amp; Action</h1>
+      <div class="badge-row"><span class="badge">advanced</span><span class="badge">concept</span></div>
+    </header>
+
+    <div class="learn-grid">
+      <div class="learn-box">
+        <h2>What you'll learn</h2>
+        <ul>
+          <li>What push, pull, and action graphs are</li>
+          <li>How evaluation differs between them</li>
+          <li>Which to choose for a task</li>
+        </ul>
+      </div>
+      <div class="learn-box">
+        <h2>Prerequisites</h2>
+        <ul>
+          <li><a href="what-is-omnigraph.html">What OmniGraph Is</a></li>
+        </ul>
+      </div>
+    </div>
+
+    <p class="lede">Not all graphs run the same way. OmniGraph has a few evaluation models, and picking the right one is the difference between a graph that's efficient and one that fights you.</p>
+
+    <div class="lesson-cols">
+      <div class="lesson-main prose">
+
+      <h2 id="models">Three models</h2>
+
+      <table>
+        <thead><tr><th>Type</th><th>Runs when</th></tr></thead>
+        <tbody>
+          <tr><td>Push</td><td>Inputs change — data is pushed downstream</td></tr>
+          <tr><td>Pull</td><td>An output is requested — values pulled on demand</td></tr>
+          <tr><td>Action</td><td>An event fires — triggered by execution flow</td></tr>
+        </tbody>
+      </table>
+
+      <h2 id="eval">How they differ</h2>
+
+      <p>Push graphs evaluate continuously as data flows, good for live relationships. Action graphs wait for an event, good for discrete logic like "on key press, do X."</p>
+
+      <div class="keyidea">
+        <span class="k">Key idea</span>
+        <p>Match the model to the cadence of the work: continuous dataflow vs. event-driven steps. The wrong model wastes computation or misses triggers.</p>
+      </div>
+
+      <h2 id="choose">Choosing</h2>
+
+      <p>Reach for an action graph for interaction and sequencing, and a push graph for values that should track their inputs every frame.</p>
+
+      <div class="callout good">
+        <p class="h">Good habit</p>
+        <p>Sketch the timing first — "every frame" vs. "on this event" — then pick the graph type that matches it.</p>
+      </div>
+
+      </div>
+
+      <aside class="lesson-rail" aria-label="Lesson summary">
+        <nav class="rail-nav" aria-label="On this page">
+          <span class="label">On this page</span>
+          <ol>
+          <li><a href="#models">Three models</a></li>
+          <li><a href="#eval">How they differ</a></li>
+          <li><a href="#choose">Choosing</a></li>
+          </ol>
+        </nav>
+        <figure class="diagram rail-fig"><img src="../../assets/diagrams/omnigraph.svg" alt="Graph evaluation"><figcaption>Push, pull, and action graphs run on different cadences.</figcaption></figure>
+        <div class="rail-take">
+          <span class="label">Takeaways</span>
+          <ul>
+          <li>Push runs on input change; pull on output request; action on events.</li>
+          <li>Match the model to continuous vs. event-driven work.</li>
+          <li>Action graphs suit interaction; push graphs suit live values.</li>
+          </ul>
+        </div>
+      </aside>
+
+    </div>
+
+    <nav class="prevnext">
+      <a class="prev" href="what-is-omnigraph.html"><span class="dir">← Previous</span><span>What OmniGraph Is</span></a>
+      <a class="next" href="node-library.html"><span class="dir">Next →</span><span>The Node Library</span></a>
+    </nav>
+
+  </main>
+</div>
+
+<footer class="footer">Built from curated NVIDIA OpenUSD, USD Composer, and robotics learning content. Static files, no build step.</footer>
+<script src="../../assets/js/site.js"></script>
+</body>
+</html>

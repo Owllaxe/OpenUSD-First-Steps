@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Concept → Data Mapping | OpenUSD Learning Portal</title>
+<!-- v4 section page — Mode B, readability rhythm. -->
+<link rel="stylesheet" href="../assets/css/site.css">
+</head>
+<body>
+
+<header class="topbar">
+  <a class="brand" href="../index.html"><span class="brand-mark"></span>OpenUSD Portal</a>
+  <nav class="topnav">
+    <a href="../what-is-usd/index.html">What is USD?</a>
+    <a href="../installation/index.html">Installation</a>
+    <a href="../learning-path/index.html">Learning Path</a>
+    <a href="../dcc-guides/index.html">DCC Guides</a>
+    <a class="active" href="../reference/index.html">Reference</a>
+    <a href="../all-topics.html">All Topics</a>
+  </nav>
+  <button class="theme-toggle" type="button" aria-label="Toggle theme">Light</button>
+</header>
+
+<div class="shell">
+
+  <aside class="sidebar" aria-label="Section navigation">
+    <a class="sec" href="index.html">Reference</a>
+    <nav>
+      <a href="glossary.html">Glossary</a>
+      <a href="file-formats.html">File Formats</a>
+      <a href="data-types.html">Attribute Data Types</a>
+      <a href="tools.html">Command-Line Tools</a>
+      <a href="python-api.html">Python API Cheat Sheet</a>
+      <a href="livrps-table.html">LIVRPS Quick Table</a>
+      <a class="active" href="conceptual-data-mapping.html">Concept → Data Mapping</a>
+      <a href="residential-lobby.html">Case Study: Residential Lobby</a>
+      <a href="davinci-workshop.html">Case Study: da Vinci's Workshop</a>
+      <a href="sample-content.html">Sample Content &amp; Downloads</a>
+    </nav>
+    <div class="div"></div>
+    <div class="label">Sections</div>
+    <nav class="jump">
+      <a href="../what-is-usd/index.html">What is USD?</a>
+      <a href="../installation/index.html">Installation</a>
+      <a href="../learning-path/index.html">Learning Path</a>
+      <a href="../dcc-guides/index.html">DCC Guides</a>
+      <a class="active" href="../reference/index.html">Reference</a>
+      <a href="../all-topics.html">All Topics</a>
+    </nav>
+  </aside>
+
+  <main class="content">
+
+    <div class="breadcrumbs">
+      <a href="../index.html">Home</a><span>/</span><a href="index.html">Reference</a><span>/</span><span>Concept → Data Mapping</span>
+    </div>
+
+    <header class="lesson-head">
+      <p class="eyebrow">Reference</p>
+      <h1>Concept → Data Mapping</h1>
+      <div class="badge-row"><span class="badge">reference</span></div>
+    </header>
+
+    <p class="lede">Each big USD idea is backed by a concrete API object, and each interchange format maps onto USD concepts in a defined way. Use this page to translate between worlds.</p>
+
+    <nav class="on-page" aria-label="On this page">
+      <span class="label">On this page</span>
+      <ol>
+        <li><a href="#map">Concept → API object</a></li>
+        <li><a href="#formats">Interchange formats → USD</a></li>
+      </ol>
+    </nav>
+
+    <div class="prose">
+
+      <h2 id="map">Concept → API object</h2>
+
+      <table>
+        <thead><tr><th>Concept</th><th>API object</th></tr></thead>
+        <tbody>
+          <tr><td>Stage</td><td><code>Usd.Stage</code></td></tr>
+          <tr><td>Layer</td><td><code>Sdf.Layer</code></td></tr>
+          <tr><td>Prim</td><td><code>Usd.Prim</code></td></tr>
+          <tr><td>Attribute / Relationship</td><td><code>Usd.Attribute</code> / <code>Usd.Relationship</code></td></tr>
+          <tr><td>Path</td><td><code>Sdf.Path</code></td></tr>
+          <tr><td>Reference</td><td><code>Sdf.Reference</code> via <code>prim.GetReferences()</code></td></tr>
+          <tr><td>Variant set</td><td><code>prim.GetVariantSets()</code></td></tr>
+        </tbody>
+      </table>
+
+      <h2 id="formats">Interchange formats → USD</h2>
+
+      <div class="compare-grid"><div class="compare-card"><span class="tag">obj</span><p class="h">OBJ → USD</p><ul><li>Geometry → UsdGeomMesh</li><li>Groups → prim hierarchy</li><li>.mtl materials → UsdShade</li><li>No animation / scene graph richness</li></ul></div><div class="compare-card is-pri"><span class="tag">gltf</span><p class="h">glTF → USD</p><ul><li>Nodes → Xform prims</li><li>Meshes/primitives → UsdGeomMesh</li><li>PBR materials → UsdShade (MaterialX/UsdPreviewSurface)</li><li>Scene graph + animation carried over</li></ul></div></div>
+
+      <details class="adv"><summary>Conceptual data mapping &amp; MDL (source)<span class="tag">advanced</span></summary><div class="adv-body">      <p>NVIDIA's conceptual-data-mapping guidance gives a general method and worked examples (OBJ and glTF) for deciding how a foreign format's concepts become USD prims, attributes, and composition arcs — rather than a blind 1:1 dump.</p>
+
+      <p><strong>MDL referencing</strong>: Omniverse's material format is MDL; materials are referenced into USD via UsdShade, so a USD stage points at MDL definitions for its look. Keep material definitions referenced, not duplicated.</p></div></details>
+
+    </div>
+
+    <div class="takeaways">
+      <span class="label">Takeaways</span>
+      <ul>
+        <li>Every USD concept maps to a concrete pxr object (Stage→Usd.Stage, etc.).</li>
+        <li>OBJ carries geometry/materials; glTF also carries scene graph and animation.</li>
+        <li>MDL is Omniverse's material format, referenced into USD via UsdShade.</li>
+      </ul>
+    </div>
+
+    <nav class="prevnext">
+      <a class="prev" href="livrps-table.html"><span class="dir">← Previous</span><span>LIVRPS Quick Table</span></a>
+      <a class="next" href="residential-lobby.html"><span class="dir">Next →</span><span>Case Study: Residential Lobby</span></a>
+    </nav>
+
+  </main>
+</div>
+
+<footer class="footer">Built from curated NVIDIA OpenUSD, USD Composer, and robotics learning content. Static files, no build step.</footer>
+<script src="../assets/js/site.js"></script>
+</body>
+</html>

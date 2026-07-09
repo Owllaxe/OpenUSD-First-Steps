@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 540" role="img" aria-labelledby="prim-tree-title">
+<title id="prim-tree-title">Stage, layer, prim, and property hierarchy</title>
+<rect width="960" height="540" rx="28" fill="#111"/>
+<text x="56" y="70" fill="#f0f0f0" font-family="Inter,Arial" font-size="34" font-weight="800">Stage / Prim / Property tree</text>
+<text x="56" y="104" fill="#a0a0a0" font-family="Inter,Arial" font-size="18">A stage composes layers into a namespace of prims. Properties live on prims.</text>
+<g font-family="Inter,Arial" font-size="20">
+  <rect x="70" y="150" width="210" height="56" rx="12" fill="#1a1a1a" stroke="#76B900" stroke-width="3"/>
+  <text x="94" y="186" fill="#f0f0f0" font-weight="800">Stage</text><text x="164" y="186" fill="#a0a0a0"> composed view</text>
+  <path d="M175 206 V246 H235" stroke="#76B900" stroke-width="3" fill="none"/>
+  <rect x="235" y="222" width="260" height="56" rx="12" fill="#181818" stroke="#3a3a3a"/>
+  <text x="258" y="258" fill="#f0f0f0" font-weight="800">/World</text><text x="342" y="258" fill="#a0a0a0"> Xform prim</text>
+  <path d="M365 278 V318 H425" stroke="#76B900" stroke-width="3" fill="none"/>
+  <rect x="425" y="294" width="278" height="56" rx="12" fill="#181818" stroke="#3a3a3a"/>
+  <text x="448" y="330" fill="#f0f0f0" font-weight="800">/World/Car</text><text x="570" y="330" fill="#a0a0a0"> Xform prim</text>
+  <path d="M564 350 V390 H624" stroke="#76B900" stroke-width="3" fill="none"/>
+  <rect x="624" y="366" width="250" height="56" rx="12" fill="#181818" stroke="#3a3a3a"/>
+  <text x="646" y="402" fill="#f0f0f0" font-weight="800">Body</text><text x="704" y="402" fill="#a0a0a0"> Mesh prim</text>
+  <path d="M748 422 V456 H786" stroke="#76B900" stroke-width="3" fill="none"/>
+  <rect x="786" y="438" width="128" height="38" rx="8" fill="#243915" stroke="#76B900"/>
+  <text x="804" y="463" fill="#f0f0f0" font-size="16">points</text>
+  <path d="M748 422 V500 H786" stroke="#76B900" stroke-width="3" fill="none"/>
+  <rect x="786" y="482" width="128" height="38" rx="8" fill="#243915" stroke="#76B900"/>
+  <text x="800" y="507" fill="#f0f0f0" font-size="16">xformOp</text>
+</g>
+<g font-family="Inter,Arial" font-size="16">
+  <rect x="70" y="368" width="300" height="110" rx="14" fill="#0d0d0d" stroke="#2a2a2a"/>
+  <text x="94" y="402" fill="#76B900" font-weight="800">Layer contribution</text>
+  <text x="94" y="432" fill="#a0a0a0">root.usda + asset.usda + shot.usda</text>
+  <text x="94" y="462" fill="#f0f0f0">compose into the stage above</text>
+</g>
+</svg>

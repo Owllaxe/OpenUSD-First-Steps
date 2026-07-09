@@ -1,0 +1,154 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Digital Twin: the H1 Humanoid | OpenUSD Learning Portal</title>
+<!-- v13 lesson — sticky right rail (visual summary + on-page + takeaways), wide layout. -->
+<link rel="stylesheet" href="../../assets/css/site.css">
+</head>
+<body>
+
+<header class="topbar">
+  <a class="brand" href="../../index.html"><span class="brand-mark"></span>OpenUSD Portal</a>
+  <nav class="topnav">
+    <a href="../../what-is-usd/index.html">What is USD?</a>
+    <a href="../../installation/index.html">Installation</a>
+    <a class="active" href="../../learning-path/index.html">Learning Path</a>
+    <a href="../../dcc-guides/index.html">DCC Guides</a>
+    <a href="../../reference/index.html">Reference</a>
+    <a href="../../all-topics.html">All Topics</a>
+  </nav>
+  <button class="theme-toggle" type="button" aria-label="Toggle theme">Light</button>
+</header>
+
+<div class="shell">
+
+  <aside class="sidebar" aria-label="Section navigation">
+    <a class="sec" href="index.html">Robotics &amp; Isaac Sim</a>
+    <nav>
+      <a href="isaac-sim-overview.html">Isaac Sim Overview</a>
+      <a href="robot-asset-structure.html">Structuring a Robot Asset</a>
+      <a href="urdf-mjcf-ur10e.html">Importing from URDF &amp; MJCF</a>
+      <a href="physics-schemas.html">Physics Schemas</a>
+      <a href="robot-variants.html">Robot Variants &amp; Asset Optimization</a>
+      <a href="training-scene-ik.html">A Training Scene with IK</a>
+      <a href="replicator.html">Synthetic Data with Replicator</a>
+      <a href="multi-robot-nav2.html">Multi-Robot Navigation &amp; Simulation Interfaces</a>
+      <a class="active" href="digital-twins-h1.html">Digital Twin: the H1 Humanoid</a>
+      <a href="grid-robot-intelligence.html">GRID: Robot Intelligence &amp; AI Models</a>
+    </nav>
+    <div class="div"></div>
+    <div class="label">All sections</div>
+    <nav class="jump">
+      <a href="../foundations/index.html">Foundations</a>
+      <a href="../first-hands-on/index.html">First Hands-On</a>
+      <a href="../composer/index.html">USD Composer</a>
+      <a href="../patterns/index.html">Intermediate Patterns</a>
+      <a href="../scripting/index.html">Scripting &amp; Automation</a>
+      <a href="../kit/index.html">Kit &amp; Extensions</a>
+      <a href="../omnigraph/index.html">OmniGraph</a>
+      <a class="active" href="index.html">Robotics &amp; Isaac Sim</a>
+      <a href="../production/index.html">Production &amp; Expert</a>
+    </nav>
+  </aside>
+
+  <main class="content">
+
+    <div class="breadcrumbs">
+      <a href="../../index.html">Home</a><span>/</span><a href="../index.html">Learning Path</a><span>/</span><a href="index.html">Robotics &amp; Isaac Sim</a><span>/</span><span>Digital Twin: the H1 Humanoid</span>
+    </div>
+
+    <header class="lesson-head">
+      <p class="eyebrow">Robotics &amp; Isaac Sim · 9 of 10</p>
+      <h1>Digital Twin: the H1 Humanoid</h1>
+      <div class="badge-row"><span class="badge">advanced</span><span class="badge">concept</span></div>
+    </header>
+
+    <div class="learn-grid">
+      <div class="learn-box">
+        <h2>What you'll learn</h2>
+        <ul>
+          <li>What a digital twin is and why fidelity matters</li>
+          <li>The H1 humanoid software-in-the-loop workflow</li>
+          <li>How IMU, joint-state, and clock graphs connect sim to a policy</li>
+        </ul>
+      </div>
+      <div class="learn-box">
+        <h2>Prerequisites</h2>
+        <ul>
+          <li><a href="training-scene-ik.html">A Training Scene with IK</a></li>
+        </ul>
+      </div>
+    </div>
+
+    <p class="lede">A digital twin is a simulation faithful enough to test against. NVIDIA's course builds one around the Unitree <strong>H1 humanoid</strong>, wiring Isaac Sim to a locomotion policy over ROS and driving it by teleoperation.</p>
+
+    <div class="lesson-cols">
+      <div class="lesson-main prose">
+
+      <h2 id="what">What a twin is</h2>
+
+      <p>A digital twin reproduces a real robot or facility in simulation — geometry, physics, behavior — so you can experiment safely and at speed. Its value is fidelity: matching mass, sensors, and timing is what makes results transfer.</p>
+
+      <h2 id="sil">The H1 software-in-the-loop workflow</h2>
+
+      <p>The robot's physical properties are matched to the Isaac Lab requirements, then simulation data is connected to the policy through <strong>Action Graphs</strong> (event-driven OmniGraph).</p>
+
+      <div class="workflow-strip"><div class="workflow-step"><span class="num">1</span><div class="h">Configure H1</div><p>Match Isaac Lab config; set initial positions; verify</p></div><div class="workflow-step"><span class="num">2</span><div class="h">IMU graph</div><p>Add an IMU; finish its Action Graph to publish data</p></div><div class="workflow-step"><span class="num">3</span><div class="h">Joint states</div><p>Joint State Publisher + Subscriber graph</p></div><div class="workflow-step"><span class="num">4</span><div class="h">Clock + env</div><p>Warehouse + humanoid refs; Physics Scene; ROS 2 Clock</p></div><div class="workflow-step"><span class="num">5</span><div class="h">Run policy</div><p>Locomotion policy + teleoperation</p></div></div>
+
+      <h2 id="imu">Sensors and graphs</h2>
+
+      <details class="adv"><summary>IMU, joint states, and clock (source)<span class="tag">full example</span></summary><div class="adv-body">      <p><strong>IMU</strong>: a simulated IMU publishes linear acceleration, angular velocity, and orientation. The course uses angular velocity directly, integrates linear acceleration for linear velocity, and uses orientation to compute the projected gravity vector for the observation. You open the existing Action Graph, inspect it, and finish it.</p>
+
+      <p><strong>Joint State Publisher/Subscriber</strong>: set up the joint-states graph so the policy can read joint positions and write commands; inspect and review the configuration.</p>
+
+      <ul>
+        <li>Build the simulation environment: add <strong>Warehouse</strong> as a reference, add the <strong>humanoid</strong> as a reference, add and configure a <strong>Physics Scene</strong>.</li>
+        <li>Set up the <strong>ROS 2 Clock Publisher</strong> so sim time is shared.</li>
+        <li>Run the <strong>locomotion policy</strong> and drive it via <strong>teleoperation</strong>; see the course's troubleshooting tips if teleop misbehaves.</li>
+      </ul></div></details>
+
+      <h2 id="further">Further reading</h2>
+
+      <ul>
+        <li><a href="multi-robot-nav2.html">Multi-Robot Navigation</a> — Nova Carter + Nav2</li>
+        <li><a href="../omnigraph/robotics-ros-bridge.html">The ROS Bridge</a></li>
+      </ul>
+
+      </div>
+
+      <aside class="lesson-rail" aria-label="Lesson summary">
+        <nav class="rail-nav" aria-label="On this page">
+          <span class="label">On this page</span>
+          <ol>
+          <li><a href="#what">What a twin is</a></li>
+          <li><a href="#sil">The H1 software-in-the-loop workflow</a></li>
+          <li><a href="#imu">Sensors and graphs</a></li>
+          <li><a href="#further">Further reading</a></li>
+          </ol>
+        </nav>
+        <div class="rail-take">
+          <span class="label">Takeaways</span>
+          <ul>
+          <li>A digital twin's value is fidelity — matching geometry, mass, sensors, and timing.</li>
+          <li>The H1 SIL loop wires sim→policy through IMU, joint-state, and clock Action Graphs.</li>
+          <li>Add Warehouse + humanoid refs and a Physics Scene, share ROS time, then run locomotion + teleop.</li>
+          </ul>
+        </div>
+      </aside>
+
+    </div>
+
+    <nav class="prevnext">
+      <a class="prev" href="multi-robot-nav2.html"><span class="dir">← Previous</span><span>Multi-Robot Navigation &amp; Simulation Interfaces</span></a>
+      <a class="next" href="grid-robot-intelligence.html"><span class="dir">Next →</span><span>GRID: Robot Intelligence &amp; AI Models</span></a>
+    </nav>
+
+  </main>
+</div>
+
+<footer class="footer">Built from curated NVIDIA OpenUSD, USD Composer, and robotics learning content. Static files, no build step.</footer>
+<script src="../../assets/js/site.js"></script>
+</body>
+</html>

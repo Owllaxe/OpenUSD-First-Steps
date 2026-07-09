@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Problem USD Solves | OpenUSD Learning Portal</title>
+<!-- v4 section page — Mode B, readability rhythm. -->
+<link rel="stylesheet" href="../assets/css/site.css">
+</head>
+<body>
+
+<header class="topbar">
+  <a class="brand" href="../index.html"><span class="brand-mark"></span>OpenUSD Portal</a>
+  <nav class="topnav">
+    <a class="active" href="../what-is-usd/index.html">What is USD?</a>
+    <a href="../installation/index.html">Installation</a>
+    <a href="../learning-path/index.html">Learning Path</a>
+    <a href="../dcc-guides/index.html">DCC Guides</a>
+    <a href="../reference/index.html">Reference</a>
+    <a href="../all-topics.html">All Topics</a>
+  </nav>
+  <button class="theme-toggle" type="button" aria-label="Toggle theme">Light</button>
+</header>
+
+<div class="shell">
+
+  <aside class="sidebar" aria-label="Section navigation">
+    <a class="sec" href="index.html">What is USD?</a>
+    <nav>
+      <a class="active" href="the-problem.html">The Problem USD Solves</a>
+      <a href="why-usd-wins.html">Why USD Won</a>
+      <a href="usd-vs-dcc.html">USD vs. a DCC Scene File</a>
+      <a href="file-structure.html">How a USD File Is Structured</a>
+    </nav>
+    <div class="div"></div>
+    <div class="label">Sections</div>
+    <nav class="jump">
+      <a class="active" href="../what-is-usd/index.html">What is USD?</a>
+      <a href="../installation/index.html">Installation</a>
+      <a href="../learning-path/index.html">Learning Path</a>
+      <a href="../dcc-guides/index.html">DCC Guides</a>
+      <a href="../reference/index.html">Reference</a>
+      <a href="../all-topics.html">All Topics</a>
+    </nav>
+  </aside>
+
+  <main class="content">
+
+    <div class="breadcrumbs">
+      <a href="../index.html">Home</a><span>/</span><a href="index.html">What is USD?</a><span>/</span><span>The Problem USD Solves</span>
+    </div>
+
+    <header class="lesson-head">
+      <p class="eyebrow">What is USD?</p>
+      <h1>The Problem USD Solves</h1>
+      <div class="badge-row"><span class="badge">concept</span></div>
+    </header>
+
+    <p class="lede">Every studio and robotics team hits the same wall: a dozen tools, a dozen file formats, and no clean way to share one scene between them. USD exists to dissolve that wall.</p>
+
+    <nav class="on-page" aria-label="On this page">
+      <span class="label">On this page</span>
+      <ol>
+        <li><a href="#silos">The format silo problem</a></li>
+        <li><a href="#interchange">Interchange isn't enough</a></li>
+        <li><a href="#answer">What USD changes</a></li>
+      </ol>
+    </nav>
+
+    <figure class="diagram">
+      <img src="../assets/diagrams/pipeline-compare.svg" alt="Pipeline without USD vs. with USD">
+      <figcaption>Without USD, every tool hop is lossy; USD shares one scene.</figcaption>
+    </figure>
+
+    <div class="prose">
+
+      <h2 id="silos">The format silo problem</h2>
+
+      <p>A modeler works in one application, a lighter in another, a simulation engineer in a third. Each tool has its own native save file, and none of them read each other's cleanly.</p>
+
+      <p>Sharing a scene means exporting, converting, and losing something every hop. Edits made downstream can't flow back.</p>
+
+      <ul>
+        <li>Geometry survives the trip; rich scene structure rarely does.</li>
+        <li>Every conversion is a chance to drop or corrupt data.</li>
+        <li>Two people can't safely edit the same scene at once.</li>
+      </ul>
+
+      <h2 id="interchange">Interchange isn't enough</h2>
+
+      <p>Plenty of formats move geometry between tools. What they don't do is let many contributors layer non-destructive edits onto a shared scene and have those edits compose.</p>
+
+      <p>That gap — collaborative, non-destructive assembly at scale — is the specific thing USD was built to solve.</p>
+
+      <div class="keyidea">
+        <span class="k">Key idea</span>
+        <p>The problem isn't moving a model once. It's keeping one evolving scene coherent across many tools and many people.</p>
+      </div>
+
+      <h2 id="answer">What USD changes</h2>
+
+      <p>USD is a shared scene-description standard plus a composition engine. A scene becomes a stack of layers that merge by clear rules, so contributions combine instead of overwrite.</p>
+
+      <p>Because it's open and tool-agnostic, the same stage opens in Maya, Houdini, Blender, and Omniverse without a lossy export.</p>
+
+    </div>
+
+    <div class="takeaways">
+      <span class="label">Takeaways</span>
+      <ul>
+        <li>Per-tool formats create silos that lose data at every conversion.</li>
+        <li>Plain interchange moves geometry but not collaborative scene structure.</li>
+        <li>USD's answer is an open standard plus a composition engine for layered, non-destructive scenes.</li>
+      </ul>
+    </div>
+
+    <nav class="prevnext">
+      <a class="prev" href="index.html"><span class="dir">← Up</span><span>What is USD?</span></a>
+      <a class="next" href="why-usd-wins.html"><span class="dir">Next →</span><span>Why USD Won</span></a>
+    </nav>
+
+  </main>
+</div>
+
+<footer class="footer">Built from curated NVIDIA OpenUSD, USD Composer, and robotics learning content. Static files, no build step.</footer>
+<script src="../assets/js/site.js"></script>
+</body>
+</html>

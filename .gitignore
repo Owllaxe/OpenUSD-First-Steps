@@ -1,0 +1,10 @@
+# Python build caches
+__pycache__/
+*.pyc
+
+# Render-check artifacts (not part of the site; unreferenced)
+assets/img/_*.png
+
+# OS / editor cruft
+.DS_Store
+Thumbs.db

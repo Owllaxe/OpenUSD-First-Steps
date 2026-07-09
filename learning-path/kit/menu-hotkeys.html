@@ -1,0 +1,150 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Menus &amp; Hotkeys | OpenUSD Learning Portal</title>
+<!-- v13 lesson — sticky right rail (visual summary + on-page + takeaways), wide layout. -->
+<link rel="stylesheet" href="../../assets/css/site.css">
+</head>
+<body>
+
+<header class="topbar">
+  <a class="brand" href="../../index.html"><span class="brand-mark"></span>OpenUSD Portal</a>
+  <nav class="topnav">
+    <a href="../../what-is-usd/index.html">What is USD?</a>
+    <a href="../../installation/index.html">Installation</a>
+    <a class="active" href="../../learning-path/index.html">Learning Path</a>
+    <a href="../../dcc-guides/index.html">DCC Guides</a>
+    <a href="../../reference/index.html">Reference</a>
+    <a href="../../all-topics.html">All Topics</a>
+  </nav>
+  <button class="theme-toggle" type="button" aria-label="Toggle theme">Light</button>
+</header>
+
+<div class="shell">
+
+  <aside class="sidebar" aria-label="Section navigation">
+    <a class="sec" href="index.html">Kit &amp; Extensions</a>
+    <nav>
+      <a href="kit-architecture.html">Kit Architecture</a>
+      <a href="extension-anatomy.html">Anatomy of an Extension</a>
+      <a href="ui-extension.html">Building a UI Extension</a>
+      <a class="active" href="menu-hotkeys.html">Menus &amp; Hotkeys</a>
+      <a href="extension-registry.html">The Extension Registry</a>
+      <a href="testing-extensions.html">Testing Extensions</a>
+      <a href="kit-app-template.html">The Kit App Template</a>
+    </nav>
+    <div class="div"></div>
+    <div class="label">All sections</div>
+    <nav class="jump">
+      <a href="../foundations/index.html">Foundations</a>
+      <a href="../first-hands-on/index.html">First Hands-On</a>
+      <a href="../composer/index.html">USD Composer</a>
+      <a href="../patterns/index.html">Intermediate Patterns</a>
+      <a href="../scripting/index.html">Scripting &amp; Automation</a>
+      <a class="active" href="index.html">Kit &amp; Extensions</a>
+      <a href="../omnigraph/index.html">OmniGraph</a>
+      <a href="../robotics/index.html">Robotics &amp; Isaac Sim</a>
+      <a href="../production/index.html">Production &amp; Expert</a>
+    </nav>
+  </aside>
+
+  <main class="content">
+
+    <div class="breadcrumbs">
+      <a href="../../index.html">Home</a><span>/</span><a href="../index.html">Learning Path</a><span>/</span><a href="index.html">Kit &amp; Extensions</a><span>/</span><span>Menus &amp; Hotkeys</span>
+    </div>
+
+    <header class="lesson-head">
+      <p class="eyebrow">Kit &amp; Extensions · 4 of 7</p>
+      <h1>Menus &amp; Hotkeys</h1>
+      <div class="badge-row"><span class="badge">advanced</span><span class="badge">practice</span></div>
+    </header>
+
+    <div class="learn-grid">
+      <div class="learn-box">
+        <h2>What you'll learn</h2>
+        <ul>
+          <li>How to add a menu item</li>
+          <li>How to bind a hotkey</li>
+          <li>How to keep an action discoverable</li>
+        </ul>
+      </div>
+      <div class="learn-box">
+        <h2>Prerequisites</h2>
+        <ul>
+          <li><a href="ui-extension.html">Building a UI Extension</a></li>
+        </ul>
+      </div>
+    </div>
+
+    <p class="lede">A tool nobody can find goes unused. Menu items and hotkeys are how you make an extension's actions reachable from the rest of the app.</p>
+
+    <div class="lesson-cols">
+      <div class="lesson-main prose">
+
+      <h2 id="menu">Adding a menu item</h2>
+
+      <p>Register an entry in the application menu pointing at your action. It gives users a stable, discoverable place to invoke the tool.</p>
+
+      <p>Remove the entry on shutdown so a disabled extension leaves no dead menu items behind.</p>
+
+      <h2 id="scene">What it does</h2>
+
+      <div class="scenario"><span class="smark">Scenario</span><div class="sbody"><p class="sh">Surfacing an action</p><p>Your extension registers a menu item and a hotkey for the same action — the menu teaches it, the hotkey speeds it up. Remove both on shutdown so a disabled extension leaves no dead entries.</p></div></div>
+
+      <h2 id="hotkey">Binding a hotkey</h2>
+
+      <p>Bind frequent actions to a shortcut so power users skip the menu entirely. Choose keys that don't collide with the host app's built-ins.</p>
+
+      <div class="keyidea">
+        <span class="k">Key idea</span>
+        <p>Offer both a menu item and a hotkey: the menu teaches the action, the hotkey speeds it up once it's learned.</p>
+      </div>
+
+      <h2 id="discover">Staying discoverable</h2>
+
+      <p>Name menu items in plain language and group related ones. A user should guess what your tool does from the label alone.</p>
+
+      <div class="callout good">
+        <p class="h">Good habit</p>
+        <p>Show the hotkey next to the menu label. It advertises the shortcut and trains users to graduate from clicking to pressing.</p>
+      </div>
+
+      </div>
+
+      <aside class="lesson-rail" aria-label="Lesson summary">
+        <nav class="rail-nav" aria-label="On this page">
+          <span class="label">On this page</span>
+          <ol>
+          <li><a href="#menu">Adding a menu item</a></li>
+          <li><a href="#scene">What it does</a></li>
+          <li><a href="#hotkey">Binding a hotkey</a></li>
+          <li><a href="#discover">Staying discoverable</a></li>
+          </ol>
+        </nav>
+        <div class="rail-take">
+          <span class="label">Takeaways</span>
+          <ul>
+          <li>Register menu items for discoverable, stable access.</li>
+          <li>Bind hotkeys for frequent actions, avoiding collisions.</li>
+          <li>Clean up menu entries on shutdown and surface the hotkey.</li>
+          </ul>
+        </div>
+      </aside>
+
+    </div>
+
+    <nav class="prevnext">
+      <a class="prev" href="ui-extension.html"><span class="dir">← Previous</span><span>Building a UI Extension</span></a>
+      <a class="next" href="extension-registry.html"><span class="dir">Next →</span><span>The Extension Registry</span></a>
+    </nav>
+
+  </main>
+</div>
+
+<footer class="footer">Built from curated NVIDIA OpenUSD, USD Composer, and robotics learning content. Static files, no build step.</footer>
+<script src="../../assets/js/site.js"></script>
+</body>
+</html>

@@ -1,0 +1,175 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Structuring a Robot Asset | OpenUSD Learning Portal</title>
+<!-- v13 lesson — sticky right rail (visual summary + on-page + takeaways), wide layout. -->
+<link rel="stylesheet" href="../../assets/css/site.css">
+</head>
+<body>
+
+<header class="topbar">
+  <a class="brand" href="../../index.html"><span class="brand-mark"></span>OpenUSD Portal</a>
+  <nav class="topnav">
+    <a href="../../what-is-usd/index.html">What is USD?</a>
+    <a href="../../installation/index.html">Installation</a>
+    <a class="active" href="../../learning-path/index.html">Learning Path</a>
+    <a href="../../dcc-guides/index.html">DCC Guides</a>
+    <a href="../../reference/index.html">Reference</a>
+    <a href="../../all-topics.html">All Topics</a>
+  </nav>
+  <button class="theme-toggle" type="button" aria-label="Toggle theme">Light</button>
+</header>
+
+<div class="shell">
+
+  <aside class="sidebar" aria-label="Section navigation">
+    <a class="sec" href="index.html">Robotics &amp; Isaac Sim</a>
+    <nav>
+      <a href="isaac-sim-overview.html">Isaac Sim Overview</a>
+      <a class="active" href="robot-asset-structure.html">Structuring a Robot Asset</a>
+      <a href="urdf-mjcf-ur10e.html">Importing from URDF &amp; MJCF</a>
+      <a href="physics-schemas.html">Physics Schemas</a>
+      <a href="robot-variants.html">Robot Variants &amp; Asset Optimization</a>
+      <a href="training-scene-ik.html">A Training Scene with IK</a>
+      <a href="replicator.html">Synthetic Data with Replicator</a>
+      <a href="multi-robot-nav2.html">Multi-Robot Navigation &amp; Simulation Interfaces</a>
+      <a href="digital-twins-h1.html">Digital Twin: the H1 Humanoid</a>
+      <a href="grid-robot-intelligence.html">GRID: Robot Intelligence &amp; AI Models</a>
+    </nav>
+    <div class="div"></div>
+    <div class="label">All sections</div>
+    <nav class="jump">
+      <a href="../foundations/index.html">Foundations</a>
+      <a href="../first-hands-on/index.html">First Hands-On</a>
+      <a href="../composer/index.html">USD Composer</a>
+      <a href="../patterns/index.html">Intermediate Patterns</a>
+      <a href="../scripting/index.html">Scripting &amp; Automation</a>
+      <a href="../kit/index.html">Kit &amp; Extensions</a>
+      <a href="../omnigraph/index.html">OmniGraph</a>
+      <a class="active" href="index.html">Robotics &amp; Isaac Sim</a>
+      <a href="../production/index.html">Production &amp; Expert</a>
+    </nav>
+  </aside>
+
+  <main class="content">
+
+    <div class="breadcrumbs">
+      <a href="../../index.html">Home</a><span>/</span><a href="../index.html">Learning Path</a><span>/</span><a href="index.html">Robotics &amp; Isaac Sim</a><span>/</span><span>Structuring a Robot Asset</span>
+    </div>
+
+    <header class="lesson-head">
+      <p class="eyebrow">Robotics &amp; Isaac Sim · 2 of 10</p>
+      <h1>Structuring a Robot Asset</h1>
+      <div class="badge-row"><span class="badge">advanced</span><span class="badge">practice</span></div>
+    </header>
+
+    <div class="learn-grid">
+      <div class="learn-box">
+        <h2>What you'll learn</h2>
+        <ul>
+          <li>How URDF concepts map to USD</li>
+          <li>How to make modular robot assets for multiple workflows</li>
+          <li>How to analyze variants and visualize colliders</li>
+        </ul>
+      </div>
+      <div class="learn-box">
+        <h2>Prerequisites</h2>
+        <ul>
+          <li><a href="isaac-sim-overview.html">Isaac Sim Overview</a></li>
+        </ul>
+      </div>
+    </div>
+
+    <p class="lede">A robot is a hierarchy of links connected by joints. NVIDIA's robotics course frames good robot assets as <strong>modular assets that suit multiple workflows</strong> — structured so the same robot drops into training, simulation, and deployment.</p>
+
+    <div class="lesson-cols">
+      <div class="lesson-main prose">
+
+      <h2 id="links">Links and joints</h2>
+
+      <p>Each rigid part is a <strong>link</strong> (a prim with geometry and mass); <strong>joints</strong> connect links and define how they move. Together they form the articulated tree the physics solver drives.</p>
+
+      <p>Keep visual meshes, collision geometry, and physics data distinguishable, and name links/joints meaningfully — your control code and ROS use those names directly.</p>
+
+      <h2 id="urdf-usd">URDF ↔ USD, side by side</h2>
+
+      <div class="compare-grid"><div class="compare-card"><span class="tag">urdf</span><p class="h">URDF (robotics standard)</p><ul><li>XML format describing a robot's physical aspects</li><li>Links = rigid bodies; Joints = relationships between links</li><li>Carries mass, inertia, collision shapes, sensors</li></ul></div><div class="compare-card is-pri"><span class="tag">usd</span><p class="h">USD (Isaac Sim)</p><ul><li>Links → prims; Joints → UsdPhysics joints</li><li>Prismatic, Revolute, Continuous, Fixed, D6, Spherical…</li><li>Convertible from URDF via the URDF Importer</li></ul></div></div>
+
+      <details class="adv"><summary>Full URDF→USD joint mapping (source)<span class="tag">reference</span></summary><div class="adv-body">      <table>
+        <thead><tr><th>USD joint</th><th>URDF joint</th><th>Description</th></tr></thead>
+        <tbody>
+          <tr><td>Prismatic</td><td>Prismatic</td><td>Linear joints (e.g. elevator)</td></tr>
+          <tr><td>Revolute</td><td>Revolute</td><td>Revolute with joint limits (arm joint)</td></tr>
+          <tr><td>Continuous</td><td>Revolute (no limit)</td><td>Revolute without limits (wheels)</td></tr>
+          <tr><td>Fixed</td><td>Fixed</td><td>Fixes the robot in place</td></tr>
+          <tr><td>D6</td><td>—</td><td>Movement in selected DOF; all selected = floating</td></tr>
+          <tr><td>Spherical</td><td>—</td><td>x/y/z rotation = 3 revolute joints</td></tr>
+          <tr><td>Distance</td><td>—</td><td>Freedom up to a max distance (rope-like)</td></tr>
+          <tr><td>Gear</td><td>—</td><td>Gears</td></tr>
+          <tr><td>Rack and Pinion</td><td>—</td><td>Rotation converted to translation</td></tr>
+          <tr><td>Mimic (attribute)</td><td>Mimic tag</td><td>One joint follows another's attribute</td></tr>
+          <tr><td>—</td><td>Floating</td><td>No restrictions</td></tr>
+          <tr><td>Planar</td><td>—</td><td>Linear motion along a plane (2 DOF)</td></tr>
+        </tbody>
+      </table></div></details>
+
+      <h2 id="modular">Modular for multiple workflows</h2>
+
+      <p>Structure the robot so pieces are referenced and reusable. The course steps: analyze the available variants, then visualize the colliders for the gripper to confirm they're sane before you simulate.</p>
+
+      <div class="callout good">
+        <p class="h">Good habit</p>
+        <p>Name links/joints for what they are (<code>shoulder_pan</code>, not <code>joint3</code>) and give the asset one default prim and a sensible kind so it references cleanly.</p>
+      </div>
+
+      <details class="adv" id="mistakes"><summary>Common failure modes<span class="tag">advanced</span></summary><div class="adv-body">      <div class="callout warn">
+        <p class="h">Watch out for</p>
+        <p>Full-resolution mesh colliders (slow) instead of simple convex ones; default inertias left from import; and missing a default prim, which breaks referencing the robot into scenes.</p>
+      </div></div></details>
+
+      <h2 id="further">Further reading</h2>
+
+      <ul>
+        <li><a href="urdf-mjcf-ur10e.html">Importing from URDF &amp; MJCF</a> — the UR10e import lab</li>
+        <li><a href="physics-schemas.html">Physics Schemas</a> — what the importer wrote</li>
+      </ul>
+
+      </div>
+
+      <aside class="lesson-rail" aria-label="Lesson summary">
+        <nav class="rail-nav" aria-label="On this page">
+          <span class="label">On this page</span>
+          <ol>
+          <li><a href="#links">Links and joints</a></li>
+          <li><a href="#urdf-usd">URDF ↔ USD, side by side</a></li>
+          <li><a href="#modular">Modular for multiple workflows</a></li>
+          <li><a href="#further">Further reading</a></li>
+          </ol>
+        </nav>
+        <figure class="diagram rail-fig"><img src="../../assets/diagrams/robot-structure2.svg" alt="A robot as a tree of links and joints"><figcaption>A robot is links (rigid bodies) connected by joints, as a USD tree.</figcaption></figure>
+        <div class="rail-take">
+          <span class="label">Takeaways</span>
+          <ul>
+          <li>Links→prims, joints→UsdPhysics joints; the full URDF↔USD joint table is in the source details.</li>
+          <li>Build modular robot assets that suit training, simulation, and deployment.</li>
+          <li>Analyze variants and visualize colliders before simulating.</li>
+          </ul>
+        </div>
+      </aside>
+
+    </div>
+
+    <nav class="prevnext">
+      <a class="prev" href="isaac-sim-overview.html"><span class="dir">← Previous</span><span>Isaac Sim Overview</span></a>
+      <a class="next" href="urdf-mjcf-ur10e.html"><span class="dir">Next →</span><span>Importing from URDF &amp; MJCF</span></a>
+    </nav>
+
+  </main>
+</div>
+
+<footer class="footer">Built from curated NVIDIA OpenUSD, USD Composer, and robotics learning content. Static files, no build step.</footer>
+<script src="../../assets/js/site.js"></script>
+</body>
+</html>

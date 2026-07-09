@@ -1,0 +1,147 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Change Notification (Notices) | OpenUSD Learning Portal</title>
+<!-- v13 lesson — sticky right rail (visual summary + on-page + takeaways), wide layout. -->
+<link rel="stylesheet" href="../../assets/css/site.css">
+</head>
+<body>
+
+<header class="topbar">
+  <a class="brand" href="../../index.html"><span class="brand-mark"></span>OpenUSD Portal</a>
+  <nav class="topnav">
+    <a href="../../what-is-usd/index.html">What is USD?</a>
+    <a href="../../installation/index.html">Installation</a>
+    <a class="active" href="../../learning-path/index.html">Learning Path</a>
+    <a href="../../dcc-guides/index.html">DCC Guides</a>
+    <a href="../../reference/index.html">Reference</a>
+    <a href="../../all-topics.html">All Topics</a>
+  </nav>
+  <button class="theme-toggle" type="button" aria-label="Toggle theme">Light</button>
+</header>
+
+<div class="shell">
+
+  <aside class="sidebar" aria-label="Section navigation">
+    <a class="sec" href="index.html">Scripting &amp; Automation</a>
+    <nav>
+      <a href="api-architecture.html">How the USD API Is Organized</a>
+      <a href="traversal-patterns.html">Traversal Patterns</a>
+      <a class="active" href="notices.html">Change Notification (Notices)</a>
+      <a href="batch-processing.html">Batch Processing Stages</a>
+      <a href="asset-validator.html">Writing an Asset Validator</a>
+      <a href="exchange-sdk.html">The OpenUSD Exchange SDK</a>
+      <a href="code-sample-library.html">Building a Code-Sample Library</a>
+    </nav>
+    <div class="div"></div>
+    <div class="label">All sections</div>
+    <nav class="jump">
+      <a href="../foundations/index.html">Foundations</a>
+      <a href="../first-hands-on/index.html">First Hands-On</a>
+      <a href="../composer/index.html">USD Composer</a>
+      <a href="../patterns/index.html">Intermediate Patterns</a>
+      <a class="active" href="index.html">Scripting &amp; Automation</a>
+      <a href="../kit/index.html">Kit &amp; Extensions</a>
+      <a href="../omnigraph/index.html">OmniGraph</a>
+      <a href="../robotics/index.html">Robotics &amp; Isaac Sim</a>
+      <a href="../production/index.html">Production &amp; Expert</a>
+    </nav>
+  </aside>
+
+  <main class="content">
+
+    <div class="breadcrumbs">
+      <a href="../../index.html">Home</a><span>/</span><a href="../index.html">Learning Path</a><span>/</span><a href="index.html">Scripting &amp; Automation</a><span>/</span><span>Change Notification (Notices)</span>
+    </div>
+
+    <header class="lesson-head">
+      <p class="eyebrow">Scripting &amp; Automation · 3 of 7</p>
+      <h1>Change Notification (Notices)</h1>
+      <div class="badge-row"><span class="badge">intermediate</span><span class="badge">concept</span></div>
+    </header>
+
+    <div class="learn-grid">
+      <div class="learn-box">
+        <h2>What you'll learn</h2>
+        <ul>
+          <li>What a USD notice is</li>
+          <li>How to register a listener</li>
+          <li>Why batching changes matters</li>
+        </ul>
+      </div>
+      <div class="learn-box">
+        <h2>Prerequisites</h2>
+        <ul>
+          <li><a href="traversal-patterns.html">Traversal Patterns</a></li>
+        </ul>
+      </div>
+    </div>
+
+    <p class="lede">When a stage changes, USD broadcasts a <strong>notice</strong>. Listening to notices is how tools stay in sync with the data instead of polling it.</p>
+
+    <div class="lesson-cols">
+      <div class="lesson-main prose">
+
+      <h2 id="what">What a notice is</h2>
+
+      <p>A notice is an event USD sends when something on a stage changes — a prim added, an attribute set. Code can subscribe and respond.</p>
+
+      <p>It's the mechanism behind live viewports, UI panels that refresh, and any tool that must mirror the stage.</p>
+
+      <h2 id="listen">Registering a listener</h2>
+
+      <p>Register a callback for the notice type you care about, most often <code>Usd.Notice.ObjectsChanged</code>. USD invokes it with the details of what changed.</p>
+
+      <div class="code">
+        <div class="bar"><span>python</span><button class="copy" type="button">Copy</button></div>
+<pre><span class='tok-kw'>def</span> on_change(notice, stage):
+    <span class='tok-kw'>print</span>(notice.GetChangedInfoOnlyPaths())
+key = Tf.Notice.Register(Usd.Notice.ObjectsChanged, on_change, stage)</pre>
+      </div>
+
+      <h2 id="batch">Batch your edits</h2>
+
+      <p>Every edit can fire a notice, so unbatched bulk authoring floods listeners and crawls. Wrap bulk edits in a change block to emit one notice at the end.</p>
+
+      <div class="keyidea">
+        <span class="k">Key idea</span>
+        <p>A <code>Sdf.ChangeBlock</code> coalesces a storm of edits into a single notification — essential for batch scripts.</p>
+      </div>
+
+      </div>
+
+      <aside class="lesson-rail" aria-label="Lesson summary">
+        <nav class="rail-nav" aria-label="On this page">
+          <span class="label">On this page</span>
+          <ol>
+          <li><a href="#what">What a notice is</a></li>
+          <li><a href="#listen">Registering a listener</a></li>
+          <li><a href="#batch">Batch your edits</a></li>
+          </ol>
+        </nav>
+        <div class="rail-take">
+          <span class="label">Takeaways</span>
+          <ul>
+          <li>Notices are events USD sends when a stage changes.</li>
+          <li>Register a callback on ObjectsChanged to react to edits.</li>
+          <li>Batch bulk edits in a ChangeBlock to avoid notice floods.</li>
+          </ul>
+        </div>
+      </aside>
+
+    </div>
+
+    <nav class="prevnext">
+      <a class="prev" href="traversal-patterns.html"><span class="dir">← Previous</span><span>Traversal Patterns</span></a>
+      <a class="next" href="batch-processing.html"><span class="dir">Next →</span><span>Batch Processing Stages</span></a>
+    </nav>
+
+  </main>
+</div>
+
+<footer class="footer">Built from curated NVIDIA OpenUSD, USD Composer, and robotics learning content. Static files, no build step.</footer>
+<script src="../../assets/js/site.js"></script>
+</body>
+</html>

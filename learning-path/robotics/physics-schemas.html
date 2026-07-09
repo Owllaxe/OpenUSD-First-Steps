@@ -1,0 +1,201 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Physics Schemas | OpenUSD Learning Portal</title>
+<!-- v13 lesson — sticky right rail (visual summary + on-page + takeaways), wide layout. -->
+<link rel="stylesheet" href="../../assets/css/site.css">
+</head>
+<body>
+
+<header class="topbar">
+  <a class="brand" href="../../index.html"><span class="brand-mark"></span>OpenUSD Portal</a>
+  <nav class="topnav">
+    <a href="../../what-is-usd/index.html">What is USD?</a>
+    <a href="../../installation/index.html">Installation</a>
+    <a class="active" href="../../learning-path/index.html">Learning Path</a>
+    <a href="../../dcc-guides/index.html">DCC Guides</a>
+    <a href="../../reference/index.html">Reference</a>
+    <a href="../../all-topics.html">All Topics</a>
+  </nav>
+  <button class="theme-toggle" type="button" aria-label="Toggle theme">Light</button>
+</header>
+
+<div class="shell">
+
+  <aside class="sidebar" aria-label="Section navigation">
+    <a class="sec" href="index.html">Robotics &amp; Isaac Sim</a>
+    <nav>
+      <a href="isaac-sim-overview.html">Isaac Sim Overview</a>
+      <a href="robot-asset-structure.html">Structuring a Robot Asset</a>
+      <a href="urdf-mjcf-ur10e.html">Importing from URDF &amp; MJCF</a>
+      <a class="active" href="physics-schemas.html">Physics Schemas</a>
+      <a href="robot-variants.html">Robot Variants &amp; Asset Optimization</a>
+      <a href="training-scene-ik.html">A Training Scene with IK</a>
+      <a href="replicator.html">Synthetic Data with Replicator</a>
+      <a href="multi-robot-nav2.html">Multi-Robot Navigation &amp; Simulation Interfaces</a>
+      <a href="digital-twins-h1.html">Digital Twin: the H1 Humanoid</a>
+      <a href="grid-robot-intelligence.html">GRID: Robot Intelligence &amp; AI Models</a>
+    </nav>
+    <div class="div"></div>
+    <div class="label">All sections</div>
+    <nav class="jump">
+      <a href="../foundations/index.html">Foundations</a>
+      <a href="../first-hands-on/index.html">First Hands-On</a>
+      <a href="../composer/index.html">USD Composer</a>
+      <a href="../patterns/index.html">Intermediate Patterns</a>
+      <a href="../scripting/index.html">Scripting &amp; Automation</a>
+      <a href="../kit/index.html">Kit &amp; Extensions</a>
+      <a href="../omnigraph/index.html">OmniGraph</a>
+      <a class="active" href="index.html">Robotics &amp; Isaac Sim</a>
+      <a href="../production/index.html">Production &amp; Expert</a>
+    </nav>
+  </aside>
+
+  <main class="content">
+
+    <div class="breadcrumbs">
+      <a href="../../index.html">Home</a><span>/</span><a href="../index.html">Learning Path</a><span>/</span><a href="index.html">Robotics &amp; Isaac Sim</a><span>/</span><span>Physics Schemas</span>
+    </div>
+
+    <header class="lesson-head">
+      <p class="eyebrow">Robotics &amp; Isaac Sim · 4 of 10</p>
+      <h1>Physics Schemas</h1>
+      <div class="badge-row"><span class="badge">advanced</span><span class="badge">concept</span></div>
+    </header>
+
+    <div class="learn-grid">
+      <div class="learn-box">
+        <h2>What you'll learn</h2>
+        <ul>
+          <li>What applying a physics schema actually does</li>
+          <li>RigidBody, Collision, Mass, and Joint in practice</li>
+          <li>How to apply them in Python</li>
+        </ul>
+      </div>
+      <div class="learn-box">
+        <h2>Prerequisites</h2>
+        <ul>
+          <li><a href="urdf-mjcf-ur10e.html">Importing from URDF &amp; MJCF</a></li>
+        </ul>
+      </div>
+    </div>
+
+    <p class="lede">Geometry alone doesn't fall, collide, or articulate. The <code>UsdPhysics</code> schemas are applied schemas that give prims mass, colliders, and joints so the engine can simulate them.</p>
+
+    <div class="lesson-cols">
+      <div class="lesson-main prose">
+
+      <h2 id="apply">Applied, not baked</h2>
+
+      <p>Physics is added by <strong>applying</strong> a schema to an existing prim. The prim keeps being a mesh or an Xform; it <em>gains</em> rigid-body dynamics, a collider, or joint behavior on top.</p>
+
+      <p>This is composition again — physics layers onto geometry rather than replacing it, so you can add or remove it without disturbing the model.</p>
+
+      <div class="keyidea">
+        <span class="k">Key idea</span>
+        <p>Apply-schemas (the <code>...API</code> ones) attach data to a prim; they don't change its type. A Mesh with <code>RigidBodyAPI</code> is still a Mesh.</p>
+      </div>
+
+      <h2 id="schemas">The core schemas</h2>
+
+      <table>
+        <thead><tr><th>Schema</th><th>Gives a prim</th></tr></thead>
+        <tbody>
+          <tr><td><code>UsdPhysics.RigidBodyAPI</code></td><td>Dynamics — it can move and fall</td></tr>
+          <tr><td><code>UsdPhysics.CollisionAPI</code></td><td>A collision shape — it can be hit</td></tr>
+          <tr><td><code>UsdPhysics.MassAPI</code></td><td>Explicit mass / density / inertia</td></tr>
+          <tr><td><code>UsdPhysics.*Joint</code></td><td>A constraint linking two bodies</td></tr>
+        </tbody>
+      </table>
+
+      <h2 id="code">Applying physics in Python</h2>
+
+      <p>This makes a cube a dynamic rigid body with a collider and a set mass — the minimum for it to fall and bounce.</p>
+
+      <div class="code">
+        <div class="bar"><span>add_physics.py</span><button class="copy" type="button">Copy</button></div>
+<pre><span class='tok-kw'>from</span> pxr <span class='tok-kw'>import</span> Usd, UsdGeom, UsdPhysics
+
+stage = Usd.Stage.Open(<span class='tok-str'>"scene.usda"</span>)
+cube = UsdGeom.Cube.Define(stage, <span class='tok-str'>"/World/Box"</span>)
+prim = cube.GetPrim()
+
+UsdPhysics.RigidBodyAPI.Apply(prim)
+UsdPhysics.CollisionAPI.Apply(prim)
+mass = UsdPhysics.MassAPI.Apply(prim)
+mass.GetMassAttr().Set(<span class='tok-num'>2.0</span>)
+
+stage.GetRootLayer().Save()</pre>
+      </div>
+
+      <h2 id="joints">Joints make robots</h2>
+
+      <p>A robot is links connected by joints. A revolute joint lets two bodies rotate about one axis; a prismatic joint lets them slide. The articulation of these joints is what the solver drives.</p>
+
+      <div class="callout good">
+        <p class="h">Good habit</p>
+        <p>Set real masses and joint limits, not defaults. A robot with placeholder mass moves convincingly wrong, and the errors are subtle enough to waste hours.</p>
+      </div>
+
+      <details class="adv" id="mistakes"><summary>Common failure modes<span class="tag">advanced</span></summary><div class="adv-body">      <div class="callout warn">
+        <p class="h">Watch out for</p>
+        <p>Applying <code>RigidBodyAPI</code> without a <code>CollisionAPI</code> — the body falls but passes through everything. Using a render mesh as the collider on a complex part — prefer a simpler convex or primitive collider for speed. Missing mass — the engine guesses, usually wrongly.</p>
+      </div></div></details>
+
+      <h2 id="checklist">Checklist</h2>
+
+      <ul>
+        <li>Dynamic parts have <code>RigidBodyAPI</code> + <code>CollisionAPI</code></li>
+        <li>Real mass/inertia set via <code>MassAPI</code></li>
+        <li>Joints have correct axes and limits</li>
+        <li>Colliders are simple shapes where possible, not full render meshes</li>
+      </ul>
+
+      <h2 id="further">Further reading</h2>
+
+      <ul>
+        <li><a href="urdf-mjcf-ur10e.html">Importing from URDF &amp; MJCF</a> — where physics often comes from</li>
+        <li><a href="training-scene-ik.html">A Training Scene with IK</a> — physics in a manipulation scene</li>
+      </ul>
+
+      </div>
+
+      <aside class="lesson-rail" aria-label="Lesson summary">
+        <nav class="rail-nav" aria-label="On this page">
+          <span class="label">On this page</span>
+          <ol>
+          <li><a href="#apply">Applied, not baked</a></li>
+          <li><a href="#schemas">The core schemas</a></li>
+          <li><a href="#code">Applying physics in Python</a></li>
+          <li><a href="#joints">Joints make robots</a></li>
+          <li><a href="#checklist">Checklist</a></li>
+          <li><a href="#further">Further reading</a></li>
+          </ol>
+        </nav>
+        <figure class="diagram rail-fig"><img src="../../assets/diagrams/physics-schemas2.svg" alt="Physics schemas applied to a prim"><figcaption>RigidBody, Collision, Mass, and Joint schemas attach to prims.</figcaption></figure>
+        <div class="rail-take">
+          <span class="label">Takeaways</span>
+          <ul>
+          <li>UsdPhysics schemas are applied to prims, layering dynamics onto geometry.</li>
+          <li>RigidBody + Collision + Mass is the minimum for a body that falls and collides.</li>
+          <li>Set real mass and joint limits; use simple colliders, not render meshes.</li>
+          </ul>
+        </div>
+      </aside>
+
+    </div>
+
+    <nav class="prevnext">
+      <a class="prev" href="urdf-mjcf-ur10e.html"><span class="dir">← Previous</span><span>Importing from URDF &amp; MJCF</span></a>
+      <a class="next" href="robot-variants.html"><span class="dir">Next →</span><span>Robot Variants &amp; Asset Optimization</span></a>
+    </nav>
+
+  </main>
+</div>
+
+<footer class="footer">Built from curated NVIDIA OpenUSD, USD Composer, and robotics learning content. Static files, no build step.</footer>
+<script src="../../assets/js/site.js"></script>
+</body>
+</html>

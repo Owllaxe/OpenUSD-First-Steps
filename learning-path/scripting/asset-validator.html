@@ -1,0 +1,204 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Writing an Asset Validator | OpenUSD Learning Portal</title>
+<!-- v13 lesson — sticky right rail (visual summary + on-page + takeaways), wide layout. -->
+<link rel="stylesheet" href="../../assets/css/site.css">
+</head>
+<body>
+
+<header class="topbar">
+  <a class="brand" href="../../index.html"><span class="brand-mark"></span>OpenUSD Portal</a>
+  <nav class="topnav">
+    <a href="../../what-is-usd/index.html">What is USD?</a>
+    <a href="../../installation/index.html">Installation</a>
+    <a class="active" href="../../learning-path/index.html">Learning Path</a>
+    <a href="../../dcc-guides/index.html">DCC Guides</a>
+    <a href="../../reference/index.html">Reference</a>
+    <a href="../../all-topics.html">All Topics</a>
+  </nav>
+  <button class="theme-toggle" type="button" aria-label="Toggle theme">Light</button>
+</header>
+
+<div class="shell">
+
+  <aside class="sidebar" aria-label="Section navigation">
+    <a class="sec" href="index.html">Scripting &amp; Automation</a>
+    <nav>
+      <a href="api-architecture.html">How the USD API Is Organized</a>
+      <a href="traversal-patterns.html">Traversal Patterns</a>
+      <a href="notices.html">Change Notification (Notices)</a>
+      <a href="batch-processing.html">Batch Processing Stages</a>
+      <a class="active" href="asset-validator.html">Writing an Asset Validator</a>
+      <a href="exchange-sdk.html">The OpenUSD Exchange SDK</a>
+      <a href="code-sample-library.html">Building a Code-Sample Library</a>
+    </nav>
+    <div class="div"></div>
+    <div class="label">All sections</div>
+    <nav class="jump">
+      <a href="../foundations/index.html">Foundations</a>
+      <a href="../first-hands-on/index.html">First Hands-On</a>
+      <a href="../composer/index.html">USD Composer</a>
+      <a href="../patterns/index.html">Intermediate Patterns</a>
+      <a class="active" href="index.html">Scripting &amp; Automation</a>
+      <a href="../kit/index.html">Kit &amp; Extensions</a>
+      <a href="../omnigraph/index.html">OmniGraph</a>
+      <a href="../robotics/index.html">Robotics &amp; Isaac Sim</a>
+      <a href="../production/index.html">Production &amp; Expert</a>
+    </nav>
+  </aside>
+
+  <main class="content">
+
+    <div class="breadcrumbs">
+      <a href="../../index.html">Home</a><span>/</span><a href="../index.html">Learning Path</a><span>/</span><a href="index.html">Scripting &amp; Automation</a><span>/</span><span>Writing an Asset Validator</span>
+    </div>
+
+    <header class="lesson-head">
+      <p class="eyebrow">Scripting &amp; Automation · 5 of 7</p>
+      <h1>Writing an Asset Validator</h1>
+      <div class="badge-row"><span class="badge">intermediate</span><span class="badge">practice</span></div>
+    </header>
+
+    <div class="learn-grid">
+      <div class="learn-box">
+        <h2>What you'll learn</h2>
+        <ul>
+          <li>How to structure a rule-based validator</li>
+          <li>How to write rules for default prim, naming, and references</li>
+          <li>How to make it CI-friendly with a real exit code</li>
+        </ul>
+      </div>
+      <div class="learn-box">
+        <h2>Prerequisites</h2>
+        <ul>
+          <li><a href="batch-processing.html">Batch Processing Stages</a></li>
+        </ul>
+      </div>
+    </div>
+
+    <p class="lede">A validator turns "good asset" from opinion into an automated check. Here you'll build a complete one you can run from the command line and wire into CI.</p>
+
+    <div class="lesson-cols">
+      <div class="lesson-main prose">
+
+      <h2 id="shape">The shape of a validator</h2>
+
+      <p>A validator is a set of small, independent rules run over a stage, each appending human-readable failures to a shared list. At the end you print the report and exit nonzero if anything failed.</p>
+
+      <ul>
+        <li>Open the stage passed on the command line</li>
+        <li>Run each rule, collecting <code>(path, message)</code> failures</li>
+        <li>Print a report; exit 0 if clean, 1 if not</li>
+      </ul>
+
+      <h2 id="example">A complete validator</h2>
+
+      <p>Save as <code>validate.py</code> and run <code>python validate.py scene.usda</code>. It checks for a default prim, spaces in names, and unresolved references.</p>
+
+      <div class="code">
+        <div class="bar"><span>validate.py</span><button class="copy" type="button">Copy</button></div>
+<pre><span class='tok-kw'>import</span> sys
+<span class='tok-kw'>from</span> pxr <span class='tok-kw'>import</span> Usd, Sdf
+
+<span class='tok-kw'>def</span> check_default_prim(stage, fails):
+    <span class='tok-kw'>if</span> <span class='tok-kw'>not</span> stage.GetDefaultPrim():
+        fails.append((<span class='tok-str'>"/"</span>, <span class='tok-str'>"no default prim set"</span>))
+
+<span class='tok-kw'>def</span> check_names(stage, fails):
+    <span class='tok-kw'>for</span> prim <span class='tok-kw'>in</span> stage.Traverse():
+        <span class='tok-kw'>if</span> <span class='tok-str'>" "</span> <span class='tok-kw'>in</span> prim.GetName():
+            fails.append((prim.GetPath(), <span class='tok-str'>"space in prim name"</span>))
+
+<span class='tok-kw'>def</span> check_refs(stage, fails):
+    layer = stage.GetRootLayer()
+    <span class='tok-kw'>for</span> prim <span class='tok-kw'>in</span> stage.Traverse():
+        spec = layer.GetPrimAtPath(prim.GetPath())
+        <span class='tok-kw'>if</span> <span class='tok-kw'>not</span> spec: <span class='tok-kw'>continue</span>
+        <span class='tok-kw'>for</span> ref <span class='tok-kw'>in</span> spec.referenceList.prependedItems:
+            <span class='tok-kw'>if</span> ref.assetPath <span class='tok-kw'>and</span> <span class='tok-kw'>not</span> Sdf.Layer.FindOrOpen(ref.assetPath):
+                fails.append((prim.GetPath(), <span class='tok-str'>"unresolved reference: "</span> + ref.assetPath))
+
+<span class='tok-kw'>def</span> main(path):
+    stage = Usd.Stage.Open(path)
+    fails = []
+    <span class='tok-kw'>for</span> rule <span class='tok-kw'>in</span> (check_default_prim, check_names, check_refs):
+        rule(stage, fails)
+    <span class='tok-kw'>for</span> p, msg <span class='tok-kw'>in</span> fails:
+        <span class='tok-kw'>print</span>(<span class='tok-str'>f"FAIL {p}: {msg}"</span>)
+    <span class='tok-kw'>print</span>(<span class='tok-str'>f"{len(fails)} problem(s)"</span>)
+    <span class='tok-kw'>return</span> <span class='tok-num'>1</span> <span class='tok-kw'>if</span> fails <span class='tok-kw'>else</span> <span class='tok-num'>0</span>
+
+<span class='tok-kw'>if</span> __name__ == <span class='tok-str'>"__main__"</span>:
+    sys.exit(main(sys.argv[<span class='tok-num'>1</span>]))</pre>
+      </div>
+
+      <h2 id="extend">Extending it</h2>
+
+      <p>Each rule is one small function with the same signature, so adding a check is adding a function to the tuple in <code>main</code>. Studio-specific rules — required kinds, naming prefixes, allowed types — slot in the same way.</p>
+
+      <div class="callout good">
+        <p class="h">Good habit</p>
+        <p>Make every failure name the prim and the fix. <code>FAIL /World/My Prop: space in prim name</code> is actionable; <code>invalid asset</code> is not.</p>
+      </div>
+
+      <details class="adv" id="mistakes"><summary>Common failure modes<span class="tag">advanced</span></summary><div class="adv-body">      <div class="callout warn">
+        <p class="h">Watch out for</p>
+        <p>Don't validate the composed stage when you mean to check one layer's authored data — reference checks need the layer's specs (via <code>GetPrimAtPath</code>), not just composed prims. And always exit nonzero on failure, or CI will treat a broken asset as a pass.</p>
+      </div></div></details>
+
+      <h2 id="checklist">Checklist</h2>
+
+      <ul>
+        <li>Stage path taken from <code>sys.argv</code></li>
+        <li>Rules are small, independent functions</li>
+        <li>Failures carry prim path + clear message</li>
+        <li>Process exits 1 on any failure for CI</li>
+      </ul>
+
+      <h2 id="further">Further reading</h2>
+
+      <ul>
+        <li><a href="../../reference/tools.html">Command-line tools</a> — <code>usdchecker</code> for baseline validation</li>
+        <li><a href="traversal-patterns.html">Traversal Patterns</a> — efficient walking on big stages</li>
+      </ul>
+
+      </div>
+
+      <aside class="lesson-rail" aria-label="Lesson summary">
+        <nav class="rail-nav" aria-label="On this page">
+          <span class="label">On this page</span>
+          <ol>
+          <li><a href="#shape">The shape of a validator</a></li>
+          <li><a href="#example">A complete validator</a></li>
+          <li><a href="#extend">Extending it</a></li>
+          <li><a href="#checklist">Checklist</a></li>
+          <li><a href="#further">Further reading</a></li>
+          </ol>
+        </nav>
+        <div class="rail-take">
+          <span class="label">Takeaways</span>
+          <ul>
+          <li>A validator is small independent rules over a stage, collecting failures.</li>
+          <li>Check authored layer data (Sdf specs) for reference rules, not just composed prims.</li>
+          <li>Take the path from argv, make messages actionable, and exit nonzero on failure.</li>
+          </ul>
+        </div>
+      </aside>
+
+    </div>
+
+    <nav class="prevnext">
+      <a class="prev" href="batch-processing.html"><span class="dir">← Previous</span><span>Batch Processing Stages</span></a>
+      <a class="next" href="exchange-sdk.html"><span class="dir">Next →</span><span>The OpenUSD Exchange SDK</span></a>
+    </nav>
+
+  </main>
+</div>
+
+<footer class="footer">Built from curated NVIDIA OpenUSD, USD Composer, and robotics learning content. Static files, no build step.</footer>
+<script src="../../assets/js/site.js"></script>
+</body>
+</html>

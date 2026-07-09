@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Why USD Won | OpenUSD Learning Portal</title>
+<!-- v4 section page — Mode B, readability rhythm. -->
+<link rel="stylesheet" href="../assets/css/site.css">
+</head>
+<body>
+
+<header class="topbar">
+  <a class="brand" href="../index.html"><span class="brand-mark"></span>OpenUSD Portal</a>
+  <nav class="topnav">
+    <a class="active" href="../what-is-usd/index.html">What is USD?</a>
+    <a href="../installation/index.html">Installation</a>
+    <a href="../learning-path/index.html">Learning Path</a>
+    <a href="../dcc-guides/index.html">DCC Guides</a>
+    <a href="../reference/index.html">Reference</a>
+    <a href="../all-topics.html">All Topics</a>
+  </nav>
+  <button class="theme-toggle" type="button" aria-label="Toggle theme">Light</button>
+</header>
+
+<div class="shell">
+
+  <aside class="sidebar" aria-label="Section navigation">
+    <a class="sec" href="index.html">What is USD?</a>
+    <nav>
+      <a href="the-problem.html">The Problem USD Solves</a>
+      <a class="active" href="why-usd-wins.html">Why USD Won</a>
+      <a href="usd-vs-dcc.html">USD vs. a DCC Scene File</a>
+      <a href="file-structure.html">How a USD File Is Structured</a>
+    </nav>
+    <div class="div"></div>
+    <div class="label">Sections</div>
+    <nav class="jump">
+      <a class="active" href="../what-is-usd/index.html">What is USD?</a>
+      <a href="../installation/index.html">Installation</a>
+      <a href="../learning-path/index.html">Learning Path</a>
+      <a href="../dcc-guides/index.html">DCC Guides</a>
+      <a href="../reference/index.html">Reference</a>
+      <a href="../all-topics.html">All Topics</a>
+    </nav>
+  </aside>
+
+  <main class="content">
+
+    <div class="breadcrumbs">
+      <a href="../index.html">Home</a><span>/</span><a href="index.html">What is USD?</a><span>/</span><span>Why USD Won</span>
+    </div>
+
+    <header class="lesson-head">
+      <p class="eyebrow">What is USD?</p>
+      <h1>Why USD Won</h1>
+      <div class="badge-row"><span class="badge">concept</span></div>
+    </header>
+
+    <p class="lede">USD didn't win because it was first. It won because a handful of design choices made it genuinely better at the one job that mattered: assembling big scenes from many hands.</p>
+
+    <nav class="on-page" aria-label="On this page">
+      <span class="label">On this page</span>
+      <ol>
+        <li><a href="#composition">Composition over copying</a></li>
+        <li><a href="#layering">Non-destructive layering</a></li>
+        <li><a href="#openness">Open, extensible, and fast</a></li>
+      </ol>
+    </nav>
+
+    <figure class="diagram">
+      <img src="../assets/diagrams/why-usd-wins.svg" alt="Why USD wins: layers, references, variants, scale">
+      <figcaption>Non-destructive layers, reuse, variants, and scale.</figcaption>
+    </figure>
+
+    <div class="prose">
+
+      <h2 id="composition">Composition over copying</h2>
+
+      <p>USD assembles a scene by referencing other files rather than duplicating them. One asset can appear a thousand times while living in exactly one place on disk.</p>
+
+      <p>Fix the source once and every use updates. That single idea is what lets USD scenes scale to film and factory size.</p>
+
+      <div class="keyidea">
+        <span class="k">Key idea</span>
+        <p>Reference, don't copy. The whole format is organized around pulling data in by pointer and overriding it non-destructively.</p>
+      </div>
+
+      <h2 id="layering">Non-destructive layering</h2>
+
+      <p>Edits live in layers stacked over the original. A lighting layer, a layout layer, and a shot layer can all touch the same prim without any of them altering the source.</p>
+
+      <p>Disagreements resolve by a fixed strength order, so the result is predictable no matter who contributed what.</p>
+
+      <h2 id="openness">Open, extensible, and fast</h2>
+
+      <p>USD is open source with a published spec, so vendors adopt it without lock-in. Schemas let teams add typed, validated data the core never anticipated.</p>
+
+      <p>A binary crate format and lazy loading keep huge scenes responsive — you pay for only the data you actually open.</p>
+
+      <ul>
+        <li>Open standard — no single vendor controls it.</li>
+        <li>Schemas extend the data model safely.</li>
+        <li>Binary + lazy loading keep massive stages fast.</li>
+      </ul>
+
+    </div>
+
+    <div class="takeaways">
+      <span class="label">Takeaways</span>
+      <ul>
+        <li>Composition assembles scenes by reference, so assets live in one place and scale.</li>
+        <li>Layering makes every edit non-destructive and order-resolved.</li>
+        <li>Openness, schemas, and a fast binary format sealed its adoption.</li>
+      </ul>
+    </div>
+
+    <nav class="prevnext">
+      <a class="prev" href="the-problem.html"><span class="dir">← Previous</span><span>The Problem USD Solves</span></a>
+      <a class="next" href="usd-vs-dcc.html"><span class="dir">Next →</span><span>USD vs. a DCC Scene File</span></a>
+    </nav>
+
+  </main>
+</div>
+
+<footer class="footer">Built from curated NVIDIA OpenUSD, USD Composer, and robotics learning content. Static files, no build step.</footer>
+<script src="../assets/js/site.js"></script>
+</body>
+</html>

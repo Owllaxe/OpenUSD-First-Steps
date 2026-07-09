@@ -1,0 +1,161 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Isaac Sim Overview | OpenUSD Learning Portal</title>
+<!-- v13 lesson — sticky right rail (visual summary + on-page + takeaways), wide layout. -->
+<link rel="stylesheet" href="../../assets/css/site.css">
+</head>
+<body>
+
+<header class="topbar">
+  <a class="brand" href="../../index.html"><span class="brand-mark"></span>OpenUSD Portal</a>
+  <nav class="topnav">
+    <a href="../../what-is-usd/index.html">What is USD?</a>
+    <a href="../../installation/index.html">Installation</a>
+    <a class="active" href="../../learning-path/index.html">Learning Path</a>
+    <a href="../../dcc-guides/index.html">DCC Guides</a>
+    <a href="../../reference/index.html">Reference</a>
+    <a href="../../all-topics.html">All Topics</a>
+  </nav>
+  <button class="theme-toggle" type="button" aria-label="Toggle theme">Light</button>
+</header>
+
+<div class="shell">
+
+  <aside class="sidebar" aria-label="Section navigation">
+    <a class="sec" href="index.html">Robotics &amp; Isaac Sim</a>
+    <nav>
+      <a class="active" href="isaac-sim-overview.html">Isaac Sim Overview</a>
+      <a href="robot-asset-structure.html">Structuring a Robot Asset</a>
+      <a href="urdf-mjcf-ur10e.html">Importing from URDF &amp; MJCF</a>
+      <a href="physics-schemas.html">Physics Schemas</a>
+      <a href="robot-variants.html">Robot Variants &amp; Asset Optimization</a>
+      <a href="training-scene-ik.html">A Training Scene with IK</a>
+      <a href="replicator.html">Synthetic Data with Replicator</a>
+      <a href="multi-robot-nav2.html">Multi-Robot Navigation &amp; Simulation Interfaces</a>
+      <a href="digital-twins-h1.html">Digital Twin: the H1 Humanoid</a>
+      <a href="grid-robot-intelligence.html">GRID: Robot Intelligence &amp; AI Models</a>
+    </nav>
+    <div class="div"></div>
+    <div class="label">All sections</div>
+    <nav class="jump">
+      <a href="../foundations/index.html">Foundations</a>
+      <a href="../first-hands-on/index.html">First Hands-On</a>
+      <a href="../composer/index.html">USD Composer</a>
+      <a href="../patterns/index.html">Intermediate Patterns</a>
+      <a href="../scripting/index.html">Scripting &amp; Automation</a>
+      <a href="../kit/index.html">Kit &amp; Extensions</a>
+      <a href="../omnigraph/index.html">OmniGraph</a>
+      <a class="active" href="index.html">Robotics &amp; Isaac Sim</a>
+      <a href="../production/index.html">Production &amp; Expert</a>
+    </nav>
+  </aside>
+
+  <main class="content">
+
+    <div class="breadcrumbs">
+      <a href="../../index.html">Home</a><span>/</span><a href="../index.html">Learning Path</a><span>/</span><a href="index.html">Robotics &amp; Isaac Sim</a><span>/</span><span>Isaac Sim Overview</span>
+    </div>
+
+    <header class="lesson-head">
+      <p class="eyebrow">Robotics &amp; Isaac Sim · 1 of 10</p>
+      <h1>Isaac Sim Overview</h1>
+      <div class="badge-row"><span class="badge">advanced</span><span class="badge">concept</span></div>
+    </header>
+
+    <div class="learn-grid">
+      <div class="learn-box">
+        <h2>What you'll learn</h2>
+        <ul>
+          <li>What Isaac Sim provides</li>
+          <li>How it relates to Kit and USD</li>
+          <li>What a robotics workflow looks like</li>
+        </ul>
+      </div>
+      <div class="learn-box">
+        <h2>Prerequisites</h2>
+        <ul>
+          <li><strong>Recommended first</strong></li>
+          <li><a href="../foundations/mental-model.html">Stage, Layer, Prim &amp; Property</a></li>
+          <li><a href="../composer/interface-tour.html">A Tour of USD Composer</a></li>
+          <li><a href="../omnigraph/what-is-omnigraph.html">What OmniGraph Is</a></li>
+        </ul>
+      </div>
+    </div>
+
+    <p class="lede">Isaac Sim is NVIDIA's robotics simulation application, built on Kit and USD. It's where the whole path converges — scenes, physics, OmniGraph, and ROS in one tool.</p>
+
+    <div class="lesson-cols">
+      <div class="lesson-main prose">
+
+      <h2 id="what">What it provides</h2>
+
+      <p>Isaac Sim adds physically accurate simulation, robot import, sensors, and synthetic-data tools on top of the Omniverse base you already know.</p>
+
+      <p>A robot in it is a USD scene with physics — not a separate format.</p>
+
+      <h2 id="flow">The robotics data flow</h2>
+
+      <div class="widget"><p class="wlabel">Data flow</p><div class="dataflow"><div class="df-node">USD robot</div><div class="df-arrow"><span class="df-dot"></span></div><div class="df-node">Physics schemas</div><div class="df-arrow"><span class="df-dot"></span></div><div class="df-node">OmniGraph / ROS</div><div class="df-arrow"><span class="df-dot"></span></div><div class="df-node">Isaac Sim</div></div><p class="whint">A robot scene moves from asset to simulation to behavior.</p></div>
+
+      <h2 id="builds">Built on what you've learned</h2>
+
+      <p>It's a Kit app, so it's extensions over a core. Its scenes are USD, so composition, references, and variants all apply. Behavior runs on OmniGraph.</p>
+
+      <div class="keyidea">
+        <span class="k">Key idea</span>
+        <p>Nothing here is brand new — it's USD, Kit, and OmniGraph aimed at robots. The earlier sections were the groundwork.</p>
+      </div>
+
+      <h2 id="workflow">The workflow</h2>
+
+      <ol>
+        <li>Import a robot from URDF or build it in USD</li>
+        <li>Apply physics schemas — mass, joints, collisions</li>
+        <li>Add sensors and connect ROS</li>
+        <li>Simulate, generate data, or train</li>
+      </ol>
+
+      <div class="callout good">
+        <p class="h">Good habit</p>
+        <p>Get one simple robot moving end-to-end before adding complexity. A working baseline makes every later problem easier to isolate.</p>
+      </div>
+
+      </div>
+
+      <aside class="lesson-rail" aria-label="Lesson summary">
+        <nav class="rail-nav" aria-label="On this page">
+          <span class="label">On this page</span>
+          <ol>
+          <li><a href="#what">What it provides</a></li>
+          <li><a href="#flow">The robotics data flow</a></li>
+          <li><a href="#builds">Built on what you've learned</a></li>
+          <li><a href="#workflow">The workflow</a></li>
+          </ol>
+        </nav>
+        <div class="rail-take">
+          <span class="label">Takeaways</span>
+          <ul>
+          <li>Isaac Sim is a robotics sim app built on Kit and USD.</li>
+          <li>Robots are USD scenes with physics; behavior runs on OmniGraph.</li>
+          <li>Workflow: import, add physics, wire sensors/ROS, then simulate.</li>
+          </ul>
+        </div>
+      </aside>
+
+    </div>
+
+    <nav class="prevnext">
+      <a class="prev" href="../omnigraph/robotics-ros-bridge.html"><span class="dir">← Prev section</span><span>OmniGraph: The ROS Bridge</span></a>
+      <a class="next" href="robot-asset-structure.html"><span class="dir">Next →</span><span>Structuring a Robot Asset</span></a>
+    </nav>
+
+  </main>
+</div>
+
+<footer class="footer">Built from curated NVIDIA OpenUSD, USD Composer, and robotics learning content. Static files, no build step.</footer>
+<script src="../../assets/js/site.js"></script>
+</body>
+</html>

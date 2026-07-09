@@ -1,0 +1,166 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Robot Variants &amp; Asset Optimization | OpenUSD Learning Portal</title>
+<!-- v13 lesson — sticky right rail (visual summary + on-page + takeaways), wide layout. -->
+<link rel="stylesheet" href="../../assets/css/site.css">
+</head>
+<body>
+
+<header class="topbar">
+  <a class="brand" href="../../index.html"><span class="brand-mark"></span>OpenUSD Portal</a>
+  <nav class="topnav">
+    <a href="../../what-is-usd/index.html">What is USD?</a>
+    <a href="../../installation/index.html">Installation</a>
+    <a class="active" href="../../learning-path/index.html">Learning Path</a>
+    <a href="../../dcc-guides/index.html">DCC Guides</a>
+    <a href="../../reference/index.html">Reference</a>
+    <a href="../../all-topics.html">All Topics</a>
+  </nav>
+  <button class="theme-toggle" type="button" aria-label="Toggle theme">Light</button>
+</header>
+
+<div class="shell">
+
+  <aside class="sidebar" aria-label="Section navigation">
+    <a class="sec" href="index.html">Robotics &amp; Isaac Sim</a>
+    <nav>
+      <a href="isaac-sim-overview.html">Isaac Sim Overview</a>
+      <a href="robot-asset-structure.html">Structuring a Robot Asset</a>
+      <a href="urdf-mjcf-ur10e.html">Importing from URDF &amp; MJCF</a>
+      <a href="physics-schemas.html">Physics Schemas</a>
+      <a class="active" href="robot-variants.html">Robot Variants &amp; Asset Optimization</a>
+      <a href="training-scene-ik.html">A Training Scene with IK</a>
+      <a href="replicator.html">Synthetic Data with Replicator</a>
+      <a href="multi-robot-nav2.html">Multi-Robot Navigation &amp; Simulation Interfaces</a>
+      <a href="digital-twins-h1.html">Digital Twin: the H1 Humanoid</a>
+      <a href="grid-robot-intelligence.html">GRID: Robot Intelligence &amp; AI Models</a>
+    </nav>
+    <div class="div"></div>
+    <div class="label">All sections</div>
+    <nav class="jump">
+      <a href="../foundations/index.html">Foundations</a>
+      <a href="../first-hands-on/index.html">First Hands-On</a>
+      <a href="../composer/index.html">USD Composer</a>
+      <a href="../patterns/index.html">Intermediate Patterns</a>
+      <a href="../scripting/index.html">Scripting &amp; Automation</a>
+      <a href="../kit/index.html">Kit &amp; Extensions</a>
+      <a href="../omnigraph/index.html">OmniGraph</a>
+      <a class="active" href="index.html">Robotics &amp; Isaac Sim</a>
+      <a href="../production/index.html">Production &amp; Expert</a>
+    </nav>
+  </aside>
+
+  <main class="content">
+
+    <div class="breadcrumbs">
+      <a href="../../index.html">Home</a><span>/</span><a href="../index.html">Learning Path</a><span>/</span><a href="index.html">Robotics &amp; Isaac Sim</a><span>/</span><span>Robot Variants &amp; Asset Optimization</span>
+    </div>
+
+    <header class="lesson-head">
+      <p class="eyebrow">Robotics &amp; Isaac Sim · 5 of 10</p>
+      <h1>Robot Variants &amp; Asset Optimization</h1>
+      <div class="badge-row"><span class="badge">advanced</span><span class="badge">practice</span></div>
+    </header>
+
+    <div class="learn-grid">
+      <div class="learn-box">
+        <h2>What you'll learn</h2>
+        <ul>
+          <li>How variants give one robot switchable hardware</li>
+          <li>The asset-optimization workflow (authoring layer, mesh merging, instanceable)</li>
+          <li>How to verify colliders and measure the gain</li>
+        </ul>
+      </div>
+      <div class="learn-box">
+        <h2>Prerequisites</h2>
+        <ul>
+          <li><a href="urdf-mjcf-ur10e.html">Importing from URDF &amp; MJCF</a></li>
+        </ul>
+      </div>
+    </div>
+
+    <p class="lede">A robot rarely comes in one configuration. Variant sets give one asset switchable grippers and sensors. And when an asset is imported from CAD with many meshes per body, optimization matters — NVIDIA's course shows it taking a Jetbot from 40 to 64 FPS.</p>
+
+    <div class="lesson-cols">
+      <div class="lesson-main prose">
+
+      <h2 id="variant">The 2F-140 gripper variant</h2>
+
+      <p>The course creates a <strong>variant of the UR10e with the Robotiq 2F-140 gripper</strong>: define a variant set, author the gripper option inside it, then set the variant to switch the configuration — no forking the base asset.</p>
+
+      <div class="callout good">
+        <p class="h">Good habit</p>
+        <p>Put each hardware option (gripper, sensor, mount) in its own variant rather than separate files, so a fleet stays consistent.</p>
+      </div>
+
+      <h2 id="try-variant">Switch the hardware</h2>
+
+      <div class="widget vswitch"><p class="wlabel">Interactive · variant set</p><div class="vswitch-btns"><button class="vbtn" type="button" data-color="#3f6db5" data-desc="gripper: parallel-jaw">parallel-jaw</button><button class="vbtn" type="button" data-color="#4f9a44" data-desc="gripper: suction">suction</button><button class="vbtn" type="button" data-color="#b5483f" data-desc="gripper: Robotiq 2F-140">2F-140</button></div><div class="vswitch-preview"><div class="vswatch"></div><div class="vdesc"></div></div><p class="whint">Pick a configuration — the robot swaps its gripper/sensors.</p></div>
+
+      <h2 id="opt">Asset optimization (why it matters)</h2>
+
+      <p>Importing from a different source (e.g. custom CAD) can give you numerous meshes per rigid body, which hurts performance. The course's example: an unoptimized Jetbot hits 40 FPS; the optimized version hits 64 FPS.</p>
+
+      <details class="adv"><summary>The gripper optimization lab (source)<span class="tag">full example</span></summary><div class="adv-body">      <ol>
+        <li><strong>Set Authoring Layer</strong>: open <code>starting_point/robotiq_2f_140_unoptimized/configuration/robotiq_2f_140_physics.usd</code>; switch to the Layer tab; double-click <code>robotiq_2f_140_base.usd</code> to make it the authoring layer.</li>
+        <li><strong>Mesh Merging</strong>: merge the meshes for the gripper finger into one mesh.</li>
+        <li><strong>Cleanup</strong> the leftover prims after merging.</li>
+        <li><strong>Update references</strong> to use the new instanceable mesh.</li>
+        <li><strong>Verify collider configuration</strong> on the merged result.</li>
+        <li><strong>Test the optimized gripper</strong> and compare FPS.</li>
+      </ol>
+
+      <div class="visual-callout"><span class="mark">What it achieves</span><p>Fewer meshes per body and an instanceable mesh mean less for the renderer and physics to handle — the measured win in the course was 40 → 64 FPS.</p></div></div></details>
+
+      <details class="adv" id="mistakes"><summary>Common failure modes<span class="tag">advanced</span></summary><div class="adv-body">      <div class="callout warn">
+        <p class="h">Watch out for</p>
+        <p>Merging meshes that you still need to edit individually; forgetting to repoint references to the instanceable mesh; and skipping the collider re-check after merging.</p>
+      </div></div></details>
+
+      <h2 id="further">Further reading</h2>
+
+      <ul>
+        <li><a href="../patterns/variants.html">Variants &amp; Variant Sets</a> — the general pattern</li>
+        <li><a href="../patterns/instancing.html">Instancing</a> — instanceable meshes</li>
+      </ul>
+
+      </div>
+
+      <aside class="lesson-rail" aria-label="Lesson summary">
+        <nav class="rail-nav" aria-label="On this page">
+          <span class="label">On this page</span>
+          <ol>
+          <li><a href="#variant">The 2F-140 gripper variant</a></li>
+          <li><a href="#try-variant">Switch the hardware</a></li>
+          <li><a href="#opt">Asset optimization (why it matters)</a></li>
+          <li><a href="#further">Further reading</a></li>
+          </ol>
+        </nav>
+        <figure class="diagram rail-fig"><img src="../../assets/diagrams/variants.svg" alt="Robot variants"><figcaption>One asset, switchable grippers and sensors.</figcaption></figure>
+        <div class="rail-take">
+          <span class="label">Takeaways</span>
+          <ul>
+          <li>Variant sets give one robot switchable grippers/sensors (e.g. UR10e + 2F-140).</li>
+          <li>Optimization lab: set authoring layer → merge meshes → instanceable → verify colliders → test.</li>
+          <li>The source measured a 40→64 FPS gain from optimizing a CAD-imported asset.</li>
+          </ul>
+        </div>
+      </aside>
+
+    </div>
+
+    <nav class="prevnext">
+      <a class="prev" href="physics-schemas.html"><span class="dir">← Previous</span><span>Physics Schemas</span></a>
+      <a class="next" href="training-scene-ik.html"><span class="dir">Next →</span><span>A Training Scene with IK</span></a>
+    </nav>
+
+  </main>
+</div>
+
+<footer class="footer">Built from curated NVIDIA OpenUSD, USD Composer, and robotics learning content. Static files, no build step.</footer>
+<script src="../../assets/js/site.js"></script>
+</body>
+</html>

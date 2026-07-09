@@ -1,0 +1,132 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Attribute Data Types | OpenUSD Learning Portal</title>
+<!-- v4 section page — Mode B, readability rhythm. -->
+<link rel="stylesheet" href="../assets/css/site.css">
+</head>
+<body>
+
+<header class="topbar">
+  <a class="brand" href="../index.html"><span class="brand-mark"></span>OpenUSD Portal</a>
+  <nav class="topnav">
+    <a href="../what-is-usd/index.html">What is USD?</a>
+    <a href="../installation/index.html">Installation</a>
+    <a href="../learning-path/index.html">Learning Path</a>
+    <a href="../dcc-guides/index.html">DCC Guides</a>
+    <a class="active" href="../reference/index.html">Reference</a>
+    <a href="../all-topics.html">All Topics</a>
+  </nav>
+  <button class="theme-toggle" type="button" aria-label="Toggle theme">Light</button>
+</header>
+
+<div class="shell">
+
+  <aside class="sidebar" aria-label="Section navigation">
+    <a class="sec" href="index.html">Reference</a>
+    <nav>
+      <a href="glossary.html">Glossary</a>
+      <a href="file-formats.html">File Formats</a>
+      <a class="active" href="data-types.html">Attribute Data Types</a>
+      <a href="tools.html">Command-Line Tools</a>
+      <a href="python-api.html">Python API Cheat Sheet</a>
+      <a href="livrps-table.html">LIVRPS Quick Table</a>
+      <a href="conceptual-data-mapping.html">Concept → Data Mapping</a>
+      <a href="residential-lobby.html">Case Study: Residential Lobby</a>
+      <a href="davinci-workshop.html">Case Study: da Vinci's Workshop</a>
+      <a href="sample-content.html">Sample Content &amp; Downloads</a>
+    </nav>
+    <div class="div"></div>
+    <div class="label">Sections</div>
+    <nav class="jump">
+      <a href="../what-is-usd/index.html">What is USD?</a>
+      <a href="../installation/index.html">Installation</a>
+      <a href="../learning-path/index.html">Learning Path</a>
+      <a href="../dcc-guides/index.html">DCC Guides</a>
+      <a class="active" href="../reference/index.html">Reference</a>
+      <a href="../all-topics.html">All Topics</a>
+    </nav>
+  </aside>
+
+  <main class="content">
+
+    <div class="breadcrumbs">
+      <a href="../index.html">Home</a><span>/</span><a href="index.html">Reference</a><span>/</span><span>Attribute Data Types</span>
+    </div>
+
+    <header class="lesson-head">
+      <p class="eyebrow">Reference</p>
+      <h1>Attribute Data Types</h1>
+      <div class="badge-row"><span class="badge">reference</span></div>
+    </header>
+
+    <p class="lede">USD attributes are strongly typed via Sdf value types. These are the ones you'll meet most, with what each is for and how arrays and roles work.</p>
+
+    <nav class="on-page" aria-label="On this page">
+      <span class="label">On this page</span>
+      <ol>
+        <li><a href="#scalars">Common scalar and vector types</a></li>
+        <li><a href="#arrays">Arrays and roles</a></li>
+        <li><a href="#tokens">Tokens are not strings</a></li>
+      </ol>
+    </nav>
+
+    <div class="prose">
+
+      <h2 id="scalars">Common scalar and vector types</h2>
+
+      <table>
+        <thead><tr><th>Type</th><th>Holds</th><th>Example use</th></tr></thead>
+        <tbody>
+          <tr><td><code>bool</code></td><td>True/false</td><td>Visibility flags</td></tr>
+          <tr><td><code>int</code></td><td>Integer</td><td>Counts, indices</td></tr>
+          <tr><td><code>float</code> / <code>double</code></td><td>Real number</td><td>Sizes, weights, time</td></tr>
+          <tr><td><code>float3</code></td><td>Three floats</td><td>A color or direction</td></tr>
+          <tr><td><code>point3f</code></td><td>A position</td><td>Mesh vertices</td></tr>
+          <tr><td><code>normal3f</code></td><td>A normal</td><td>Surface normals</td></tr>
+          <tr><td><code>token</code></td><td>Interned string</td><td>Enums, type names, axes</td></tr>
+          <tr><td><code>string</code></td><td>Text</td><td>Labels, notes</td></tr>
+          <tr><td><code>asset</code></td><td>An asset path</td><td>References, texture paths</td></tr>
+        </tbody>
+      </table>
+
+      <h2 id="arrays">Arrays and roles</h2>
+
+      <p>Append <code>[]</code> for an array type — <code>point3f[]</code> is a list of points, exactly what a mesh's vertices need. Most geometry attributes are arrays.</p>
+
+      <p><strong>Roles</strong> like <code>point3f</code> vs <code>vector3f</code> vs <code>normal3f</code> carry the same three floats but tell USD how to transform them, so positions, directions, and normals each behave correctly under a transform.</p>
+
+      <div class="callout">
+        <p class="h">Tip</p>
+        <p>When an attribute looks wrong after a transform, check its role — a point and a vector transform differently.</p>
+      </div>
+
+      <h2 id="tokens">Tokens are not strings</h2>
+
+      <p>Many APIs take a <code>token</code> (an interned string) rather than a bare string — type names, up-axis, interpolation modes. Pass the provided token constants where the API expects them.</p>
+
+    </div>
+
+    <div class="takeaways">
+      <span class="label">Takeaways</span>
+      <ul>
+        <li>Attributes are strongly typed via Sdf value types.</li>
+        <li>Add [] for arrays (point3f[] for vertices); roles (point/vector/normal) change transform behavior.</li>
+        <li>Tokens are interned strings used for enums and type names — pass the provided constants.</li>
+      </ul>
+    </div>
+
+    <nav class="prevnext">
+      <a class="prev" href="file-formats.html"><span class="dir">← Previous</span><span>File Formats</span></a>
+      <a class="next" href="tools.html"><span class="dir">Next →</span><span>Command-Line Tools</span></a>
+    </nav>
+
+  </main>
+</div>
+
+<footer class="footer">Built from curated NVIDIA OpenUSD, USD Composer, and robotics learning content. Static files, no build step.</footer>
+<script src="../assets/js/site.js"></script>
+</body>
+</html>

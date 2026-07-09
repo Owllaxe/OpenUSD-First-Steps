@@ -1,0 +1,152 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Traversal Patterns | OpenUSD Learning Portal</title>
+<!-- v13 lesson — sticky right rail (visual summary + on-page + takeaways), wide layout. -->
+<link rel="stylesheet" href="../../assets/css/site.css">
+</head>
+<body>
+
+<header class="topbar">
+  <a class="brand" href="../../index.html"><span class="brand-mark"></span>OpenUSD Portal</a>
+  <nav class="topnav">
+    <a href="../../what-is-usd/index.html">What is USD?</a>
+    <a href="../../installation/index.html">Installation</a>
+    <a class="active" href="../../learning-path/index.html">Learning Path</a>
+    <a href="../../dcc-guides/index.html">DCC Guides</a>
+    <a href="../../reference/index.html">Reference</a>
+    <a href="../../all-topics.html">All Topics</a>
+  </nav>
+  <button class="theme-toggle" type="button" aria-label="Toggle theme">Light</button>
+</header>
+
+<div class="shell">
+
+  <aside class="sidebar" aria-label="Section navigation">
+    <a class="sec" href="index.html">Scripting &amp; Automation</a>
+    <nav>
+      <a href="api-architecture.html">How the USD API Is Organized</a>
+      <a class="active" href="traversal-patterns.html">Traversal Patterns</a>
+      <a href="notices.html">Change Notification (Notices)</a>
+      <a href="batch-processing.html">Batch Processing Stages</a>
+      <a href="asset-validator.html">Writing an Asset Validator</a>
+      <a href="exchange-sdk.html">The OpenUSD Exchange SDK</a>
+      <a href="code-sample-library.html">Building a Code-Sample Library</a>
+    </nav>
+    <div class="div"></div>
+    <div class="label">All sections</div>
+    <nav class="jump">
+      <a href="../foundations/index.html">Foundations</a>
+      <a href="../first-hands-on/index.html">First Hands-On</a>
+      <a href="../composer/index.html">USD Composer</a>
+      <a href="../patterns/index.html">Intermediate Patterns</a>
+      <a class="active" href="index.html">Scripting &amp; Automation</a>
+      <a href="../kit/index.html">Kit &amp; Extensions</a>
+      <a href="../omnigraph/index.html">OmniGraph</a>
+      <a href="../robotics/index.html">Robotics &amp; Isaac Sim</a>
+      <a href="../production/index.html">Production &amp; Expert</a>
+    </nav>
+  </aside>
+
+  <main class="content">
+
+    <div class="breadcrumbs">
+      <a href="../../index.html">Home</a><span>/</span><a href="../index.html">Learning Path</a><span>/</span><a href="index.html">Scripting &amp; Automation</a><span>/</span><span>Traversal Patterns</span>
+    </div>
+
+    <header class="lesson-head">
+      <p class="eyebrow">Scripting &amp; Automation · 2 of 7</p>
+      <h1>Traversal Patterns</h1>
+      <div class="badge-row"><span class="badge">intermediate</span><span class="badge">practice</span></div>
+    </header>
+
+    <div class="learn-grid">
+      <div class="learn-box">
+        <h2>What you'll learn</h2>
+        <ul>
+          <li>How to prune subtrees you don't need</li>
+          <li>How to traverse with predicates</li>
+          <li>How to collect prims efficiently</li>
+        </ul>
+      </div>
+      <div class="learn-box">
+        <h2>Prerequisites</h2>
+        <ul>
+          <li><a href="api-architecture.html">How the USD API Is Organized</a></li>
+        </ul>
+      </div>
+    </div>
+
+    <p class="lede">A plain traversal visits everything. Real scripts need to skip subtrees, match predicates, and gather results — a few patterns cover almost every case.</p>
+
+    <div class="lesson-cols">
+      <div class="lesson-main prose">
+
+      <h2 id="prune">Prune what you skip</h2>
+
+      <p>On a big stage, descending into subtrees you don't care about wastes time. An iterator lets you prune a branch and skip its children entirely.</p>
+
+      <div class="code">
+        <div class="bar"><span>python</span><button class="copy" type="button">Copy</button></div>
+<pre>it = iter(Usd.PrimRange(stage.GetPseudoRoot()))
+<span class='tok-kw'>for</span> prim <span class='tok-kw'>in</span> it:
+    <span class='tok-kw'>if</span> prim.GetName() == <span class='tok-str'>"Proxy"</span>:
+        it.PruneChildren()</pre>
+      </div>
+
+      <h2 id="predicate">Traverse with predicates</h2>
+
+      <p>Predicates filter which prims a range yields — for example, only defined, active, loaded prims — so you don't hand-check each one.</p>
+
+      <div class="keyidea">
+        <span class="k">Key idea</span>
+        <p>Let the traversal do the filtering. Pruning and predicates beat visiting everything and discarding most of it.</p>
+      </div>
+
+      <h2 id="collect">Collecting results</h2>
+
+      <p>Build lists with comprehensions over a traversal, casting to the schema you want as you go. It's concise and fast enough for most pipeline tasks.</p>
+
+      <div class="callout good">
+        <p class="h">Good habit</p>
+        <p>Profile before micro-optimizing, but reach for pruning first on million-prim stages — it's the biggest easy win.</p>
+      </div>
+
+      </div>
+
+      <aside class="lesson-rail" aria-label="Lesson summary">
+        <nav class="rail-nav" aria-label="On this page">
+          <span class="label">On this page</span>
+          <ol>
+          <li><a href="#prune">Prune what you skip</a></li>
+          <li><a href="#predicate">Traverse with predicates</a></li>
+          <li><a href="#collect">Collecting results</a></li>
+          </ol>
+        </nav>
+        <figure class="diagram rail-fig"><img src="../../assets/diagrams/traversal.svg" alt="Traversal with a pruned subtree"><figcaption>Pruning skips an entire subtree, saving work on large stages.</figcaption></figure>
+        <div class="rail-take">
+          <span class="label">Takeaways</span>
+          <ul>
+          <li>Prune subtrees you don't need with PruneChildren.</li>
+          <li>Predicates filter a traversal so you visit less.</li>
+          <li>Pruning is the biggest easy speedup on large stages.</li>
+          </ul>
+        </div>
+      </aside>
+
+    </div>
+
+    <nav class="prevnext">
+      <a class="prev" href="api-architecture.html"><span class="dir">← Previous</span><span>How the USD API Is Organized</span></a>
+      <a class="next" href="notices.html"><span class="dir">Next →</span><span>Change Notification (Notices)</span></a>
+    </nav>
+
+  </main>
+</div>
+
+<footer class="footer">Built from curated NVIDIA OpenUSD, USD Composer, and robotics learning content. Static files, no build step.</footer>
+<script src="../../assets/js/site.js"></script>
+</body>
+</html>

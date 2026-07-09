@@ -1,0 +1,148 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kit Architecture | OpenUSD Learning Portal</title>
+<!-- v13 lesson — sticky right rail (visual summary + on-page + takeaways), wide layout. -->
+<link rel="stylesheet" href="../../assets/css/site.css">
+</head>
+<body>
+
+<header class="topbar">
+  <a class="brand" href="../../index.html"><span class="brand-mark"></span>OpenUSD Portal</a>
+  <nav class="topnav">
+    <a href="../../what-is-usd/index.html">What is USD?</a>
+    <a href="../../installation/index.html">Installation</a>
+    <a class="active" href="../../learning-path/index.html">Learning Path</a>
+    <a href="../../dcc-guides/index.html">DCC Guides</a>
+    <a href="../../reference/index.html">Reference</a>
+    <a href="../../all-topics.html">All Topics</a>
+  </nav>
+  <button class="theme-toggle" type="button" aria-label="Toggle theme">Light</button>
+</header>
+
+<div class="shell">
+
+  <aside class="sidebar" aria-label="Section navigation">
+    <a class="sec" href="index.html">Kit &amp; Extensions</a>
+    <nav>
+      <a class="active" href="kit-architecture.html">Kit Architecture</a>
+      <a href="extension-anatomy.html">Anatomy of an Extension</a>
+      <a href="ui-extension.html">Building a UI Extension</a>
+      <a href="menu-hotkeys.html">Menus &amp; Hotkeys</a>
+      <a href="extension-registry.html">The Extension Registry</a>
+      <a href="testing-extensions.html">Testing Extensions</a>
+      <a href="kit-app-template.html">The Kit App Template</a>
+    </nav>
+    <div class="div"></div>
+    <div class="label">All sections</div>
+    <nav class="jump">
+      <a href="../foundations/index.html">Foundations</a>
+      <a href="../first-hands-on/index.html">First Hands-On</a>
+      <a href="../composer/index.html">USD Composer</a>
+      <a href="../patterns/index.html">Intermediate Patterns</a>
+      <a href="../scripting/index.html">Scripting &amp; Automation</a>
+      <a class="active" href="index.html">Kit &amp; Extensions</a>
+      <a href="../omnigraph/index.html">OmniGraph</a>
+      <a href="../robotics/index.html">Robotics &amp; Isaac Sim</a>
+      <a href="../production/index.html">Production &amp; Expert</a>
+    </nav>
+  </aside>
+
+  <main class="content">
+
+    <div class="breadcrumbs">
+      <a href="../../index.html">Home</a><span>/</span><a href="../index.html">Learning Path</a><span>/</span><a href="index.html">Kit &amp; Extensions</a><span>/</span><span>Kit Architecture</span>
+    </div>
+
+    <header class="lesson-head">
+      <p class="eyebrow">Kit &amp; Extensions · 1 of 7</p>
+      <h1>Kit Architecture</h1>
+      <div class="badge-row"><span class="badge">advanced</span><span class="badge">concept</span></div>
+    </header>
+
+    <div class="learn-grid">
+      <div class="learn-box">
+        <h2>What you'll learn</h2>
+        <ul>
+          <li>What Kit is</li>
+          <li>How apps are composed from extensions</li>
+          <li>Why this mirrors USD's own philosophy</li>
+        </ul>
+      </div>
+      <div class="learn-box">
+        <h2>Prerequisites</h2>
+        <ul>
+          <li><strong>Recommended first</strong></li>
+          <li><a href="../composer/interface-tour.html">A Tour of USD Composer</a></li>
+          <li><a href="../scripting/api-architecture.html">How the USD API Is Organized</a></li>
+        </ul>
+      </div>
+    </div>
+
+    <p class="lede">Every Omniverse application — Composer, Isaac Sim — is built from <strong>Kit</strong>. Kit is a small core that does almost nothing alone and everything through extensions.</p>
+
+    <div class="lesson-cols">
+      <div class="lesson-main prose">
+
+      <h2 id="core">A composable core</h2>
+
+      <p>Kit itself is a minimal runtime. An application is defined by the list of extensions it loads — UI, viewport, physics, and so on.</p>
+
+      <p>Change the extension list and you change the app. Composer and Isaac Sim are largely the same core with different extensions.</p>
+
+      <h2 id="compose">Composition, again</h2>
+
+      <p>This should feel familiar: an app composed from independent, layered pieces is exactly how USD composes a scene from layers.</p>
+
+      <div class="keyidea">
+        <span class="k">Key idea</span>
+        <p>Kit applies USD's composition philosophy to software. The app is the result of composing extensions, not a monolith.</p>
+      </div>
+
+      <h2 id="why">Why it matters to you</h2>
+
+      <p>Because apps are just extension sets, anything you want to add is itself an extension. Customizing Omniverse means writing one.</p>
+
+      <div class="callout good">
+        <p class="h">Good habit</p>
+        <p>Think in extensions from the start. Even a small tweak is cleanest as a self-contained extension, not a patch to a built-in one.</p>
+      </div>
+
+      </div>
+
+      <aside class="lesson-rail" aria-label="Lesson summary">
+        <nav class="rail-nav" aria-label="On this page">
+          <span class="label">On this page</span>
+          <ol>
+          <li><a href="#core">A composable core</a></li>
+          <li><a href="#compose">Composition, again</a></li>
+          <li><a href="#why">Why it matters to you</a></li>
+          </ol>
+        </nav>
+        <figure class="diagram rail-fig"><img src="../../assets/diagrams/kit-layers2.svg" alt="A Kit app as layers of extensions"><figcaption>A Kit application is composed from layers of extensions.</figcaption></figure>
+        <div class="rail-take">
+          <span class="label">Takeaways</span>
+          <ul>
+          <li>Kit is a thin core; extensions provide all real functionality.</li>
+          <li>An app is defined by the extensions it loads.</li>
+          <li>It mirrors USD: software composed from independent pieces.</li>
+          </ul>
+        </div>
+      </aside>
+
+    </div>
+
+    <nav class="prevnext">
+      <a class="prev" href="../scripting/code-sample-library.html"><span class="dir">← Prev section</span><span>Scripting &amp; Automation: Building a Code-Sample Library</span></a>
+      <a class="next" href="extension-anatomy.html"><span class="dir">Next →</span><span>Anatomy of an Extension</span></a>
+    </nav>
+
+  </main>
+</div>
+
+<footer class="footer">Built from curated NVIDIA OpenUSD, USD Composer, and robotics learning content. Static files, no build step.</footer>
+<script src="../../assets/js/site.js"></script>
+</body>
+</html>

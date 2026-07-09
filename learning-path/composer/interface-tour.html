@@ -1,0 +1,196 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>A Tour of USD Composer | OpenUSD Learning Portal</title>
+<!-- v13 lesson — sticky right rail (visual summary + on-page + takeaways), wide layout. -->
+<link rel="stylesheet" href="../../assets/css/site.css">
+</head>
+<body>
+
+<header class="topbar">
+  <a class="brand" href="../../index.html"><span class="brand-mark"></span>OpenUSD Portal</a>
+  <nav class="topnav">
+    <a href="../../what-is-usd/index.html">What is USD?</a>
+    <a href="../../installation/index.html">Installation</a>
+    <a class="active" href="../../learning-path/index.html">Learning Path</a>
+    <a href="../../dcc-guides/index.html">DCC Guides</a>
+    <a href="../../reference/index.html">Reference</a>
+    <a href="../../all-topics.html">All Topics</a>
+  </nav>
+  <button class="theme-toggle" type="button" aria-label="Toggle theme">Light</button>
+</header>
+
+<div class="shell">
+
+  <aside class="sidebar" aria-label="Section navigation">
+    <a class="sec" href="index.html">USD Composer</a>
+    <nav>
+      <a class="active" href="interface-tour.html">A Tour of USD Composer</a>
+      <a href="importing-assets.html">Importing &amp; Referencing Assets</a>
+      <a href="visual-layer-stack.html">The Layer Stack, Visually</a>
+      <a href="rtx-rendering.html">RTX Rendering &amp; Lighting</a>
+      <a href="scene-optimizer.html">Optimizing Scenes &amp; Performance</a>
+      <a href="live-sync.html">Live Sync &amp; Collaboration</a>
+      <a href="omnilive.html">Working with Live Layers</a>
+      <a href="advanced-ui-reference.html">Composer UI Reference</a>
+      <a href="common-workflows.html">Composer Common Workflows</a>
+    </nav>
+    <div class="div"></div>
+    <div class="label">All sections</div>
+    <nav class="jump">
+      <a href="../foundations/index.html">Foundations</a>
+      <a href="../first-hands-on/index.html">First Hands-On</a>
+      <a class="active" href="index.html">USD Composer</a>
+      <a href="../patterns/index.html">Intermediate Patterns</a>
+      <a href="../scripting/index.html">Scripting &amp; Automation</a>
+      <a href="../kit/index.html">Kit &amp; Extensions</a>
+      <a href="../omnigraph/index.html">OmniGraph</a>
+      <a href="../robotics/index.html">Robotics &amp; Isaac Sim</a>
+      <a href="../production/index.html">Production &amp; Expert</a>
+    </nav>
+  </aside>
+
+  <main class="content">
+
+    <div class="breadcrumbs">
+      <a href="../../index.html">Home</a><span>/</span><a href="../index.html">Learning Path</a><span>/</span><a href="index.html">USD Composer</a><span>/</span><span>A Tour of USD Composer</span>
+    </div>
+
+    <header class="lesson-head">
+      <p class="eyebrow">USD Composer · 1 of 9</p>
+      <h1>A Tour of USD Composer</h1>
+      <div class="badge-row"><span class="badge">intermediate</span><span class="badge">concept</span></div>
+    </header>
+
+    <div class="learn-grid">
+      <div class="learn-box">
+        <h2>What you'll learn</h2>
+        <ul>
+          <li>What each Composer panel is for</li>
+          <li>How selection modes and the toolbar work</li>
+          <li>A first-five-minutes orientation workflow</li>
+        </ul>
+      </div>
+      <div class="learn-box">
+        <h2>Prerequisites</h2>
+        <ul>
+          <li>None — start here</li>
+        </ul>
+      </div>
+    </div>
+
+    <p class="lede">USD Composer is Omniverse's visual scene-assembly app, built on Kit with USD as its in-memory model. Everything you've authored in text has a home in its panels — click a panel in the layout below to see what it does.</p>
+
+    <div class="lesson-cols">
+      <div class="lesson-main prose">
+
+      <h2 id="panels">The interface — click a panel</h2>
+
+      <p>This is Composer's default layout. <strong>Click any panel</strong> in the interface to highlight it and read its role — the description updates beside (or below) the UI.</p>
+
+      <div class="composer-ui13">
+  <div class="cu13-grid">
+    <div class="cu13-frame" role="group" aria-label="USD Composer interface — click a panel to learn what it does">
+      <svg xmlns="http://www.w3.org/2000/svg" width="1600" height="900" viewBox="0 0 1600 900" font-family="Arial, Helvetica, sans-serif">
+<rect width="1600" height="900" rx="14" fill="#0b0c0e"/><rect x="8" y="8" width="1584" height="46" rx="9" fill="#171a1e" stroke="#2a2f36" stroke-width="1.5"/><text x="26" y="38" fill="#e9ebed" font-size="16" font-weight="600">File    Edit    Create    Window    Layout    Help</text><text x="1292" y="38" fill="#8fd11a" font-size="14" font-weight="700">CACHE: ON    LIVE SYNC: OFF</text><rect x="8" y="60" width="54" height="600" rx="9" fill="#15181c" stroke="#2a2f36" stroke-width="1.5"/><rect x="22" y="78" width="26" height="26" rx="6" fill="#1f242a" stroke="#2a2f36"/><rect x="22" y="120" width="26" height="26" rx="6" fill="#1f242a" stroke="#2a2f36"/><rect x="22" y="162" width="26" height="26" rx="6" fill="#1f242a" stroke="#2a2f36"/><rect x="22" y="204" width="26" height="26" rx="6" fill="#1f242a" stroke="#2a2f36"/><rect x="22" y="246" width="26" height="26" rx="6" fill="#1f242a" stroke="#2a2f36"/><rect x="22" y="288" width="26" height="26" rx="6" fill="#1f242a" stroke="#2a2f36"/><rect x="22" y="330" width="26" height="26" rx="6" fill="#1f242a" stroke="#2a2f36"/><rect x="68" y="60" width="936" height="560" rx="10" fill="#1a1012" stroke="#2a2f36" stroke-width="1.5"/><defs><radialGradient id="vg" cx="50%" cy="55%" r="60%"><stop offset="0%" stop-color="#3a1c1f"/><stop offset="100%" stop-color="#160d0e"/></radialGradient></defs><rect x="69" y="61" width="934" height="558" rx="10" fill="url(#vg)"/><ellipse cx="536" cy="270" rx="46" ry="52" fill="#d8d4cf"/><ellipse cx="536" cy="270" rx="30" ry="34" fill="#b9952f"/><rect x="476" y="314" width="120" height="190" rx="44" fill="#e7e3dd"/><text x="84" y="86" fill="#8fd11a" font-size="14" font-weight="600">LongView   ·   RTX – Interactive (Path Tracing)</text><text x="784" y="86" fill="#9aa1a8" font-size="13" font-weight="400">PathTracing 64/64 spp</text><rect x="1010" y="60" width="582" height="300" rx="10" fill="#15181c" stroke="#2a2f36" stroke-width="1.5"/><rect x="1010" y="60" width="582" height="34" rx="10" fill="#171a1e"/><text x="1026" y="83" fill="#8fd11a" font-size="14" font-weight="700">Stage</text><text x="1176" y="83" fill="#9aa1a8" font-size="14" font-weight="500">Layer</text><text x="1326" y="83" fill="#9aa1a8" font-size="14" font-weight="500">Render Settings</text><line x1="1026" y1="112" x2="1160" y2="112" stroke="#76B900"/><text x="1028" y="138" fill="#e9ebed" font-size="14" font-family="monospace">Root</text><text x="1028" y="166" fill="#9aa1a8" font-size="14" font-family="monospace">  defaultPrim</text><text x="1028" y="194" fill="#9aa1a8" font-size="14" font-family="monospace">  Astronaut · Xform</text><text x="1028" y="222" fill="#9aa1a8" font-size="14" font-family="monospace">    DomeLight</text><text x="1028" y="250" fill="#9aa1a8" font-size="14" font-family="monospace">    LongView · Camera</text><text x="1028" y="278" fill="#9aa1a8" font-size="14" font-family="monospace">    CloseUp · Camera</text><text x="1028" y="306" fill="#9aa1a8" font-size="14" font-family="monospace">  Background · Mesh</text><rect x="1010" y="366" width="582" height="526" rx="10" fill="#15181c" stroke="#2a2f36" stroke-width="1.5"/><rect x="1010" y="366" width="582" height="30" rx="10" fill="#171a1e"/><text x="1024" y="386" fill="#9aa1a8" font-size="15" font-weight="700">Property</text><text x="1026" y="424" fill="#9aa1a8" font-size="13" font-weight="400">Prim Path: /Root/Background/Background</text><text x="1026" y="458" fill="#e9ebed" font-size="14" font-weight="700">Transform</text><text x="1026" y="486" fill="#9aa1a8" font-size="13" font-family="monospace">translate   2.32   1.98   0.0</text><text x="1026" y="512" fill="#9aa1a8" font-size="13" font-family="monospace">rotate       0.0   0.0   0.0</text><text x="1026" y="538" fill="#9aa1a8" font-size="13" font-family="monospace">scale         1.0   1.0   1.0</text><text x="1026" y="578" fill="#e9ebed" font-size="14" font-weight="700">Materials on selected models</text><text x="1026" y="604" fill="#9aa1a8" font-size="13" font-weight="400">/Root/Looks/Backdrop</text><text x="1026" y="658" fill="#e9ebed" font-size="14" font-weight="700">Geometry · Mesh</text><text x="1026" y="686" fill="#9aa1a8" font-size="13" font-family="monospace">Normals   [...]</text><text x="1026" y="712" fill="#9aa1a8" font-size="13" font-family="monospace">Orientation   rightHanded</text><text x="1026" y="738" fill="#9aa1a8" font-size="13" font-family="monospace">Points   [...]</text><rect x="68" y="626" width="936" height="266" rx="10" fill="#15181c" stroke="#2a2f36" stroke-width="1.5"/><rect x="68" y="626" width="936" height="30" rx="10" fill="#171a1e"/><text x="82" y="646" fill="#9aa1a8" font-size="15" font-weight="700">Content   ·   NVIDIA Assets   ·   Samples   ·   Environments   ·   Materials   ·   Console</text><text x="86" y="688" fill="#9aa1a8" font-size="14">Bookmarks</text><text x="86" y="722" fill="#9aa1a8" font-size="14">Omniverse  ·  localhost</text><text x="86" y="756" fill="#9aa1a8" font-size="14">My Computer  ·  C:  ·  Documents</text>
+</svg>
+      <button class="cu13-hot cu13-menu" type="button" aria-pressed="false" style="left:0.500%;top:0.889%;width:99.000%;height:5.111%" data-title="Menu bar" data-info="File, Edit, Create, Window, Layout, and Help menus. The top-right shows Cache Status (the Nucleus cache) and Live Sync Status (your live connection to Nucleus)." aria-label="Menu bar"></button>
+      <button class="cu13-hot cu13-tool" type="button" aria-pressed="false" style="left:0.500%;top:6.667%;width:3.375%;height:66.667%" data-title="Toolbar" data-info="The transform tools: Select, Move, Rotate, Scale, and Snap (Global or Local). The selection-mode toggle switches between selecting by type (deepest prim) and by model kind (the whole asset). Paint lives here too." aria-label="Toolbar"></button>
+      <button class="cu13-hot cu13-view" type="button" aria-pressed="false" style="left:4.250%;top:6.667%;width:58.500%;height:62.222%" data-title="Viewport" data-info="The RTX-rendered 3D view of your stage — what the scene actually looks like, in real time. Pick the active camera (e.g. LongView) and renderer (RTX Interactive or Path Tracing)." aria-label="Viewport"></button>
+      <button class="cu13-hot cu13-content" type="button" aria-pressed="false" style="left:4.250%;top:69.556%;width:58.500%;height:29.556%" data-title="Content Browser" data-info="Assets on disk and on Nucleus, plus the NVIDIA Assets browser, Asset Stores, Samples, Environments, Materials, and the Console. Drag an asset from here onto the stage to reference it in." aria-label="Content Browser"></button>
+      <button class="cu13-hot cu13-stage" type="button" aria-pressed="false" style="left:63.125%;top:6.667%;width:36.375%;height:33.333%" data-title="Stage panel" data-info="The prim tree: every prim on the stage with its Type and visibility, exactly like usdview. Click a prim to select it; the Property panel fills with its data." aria-label="Stage panel"></button>
+      <button class="cu13-hot cu13-prop" type="button" aria-pressed="false" style="left:63.125%;top:40.667%;width:36.375%;height:58.444%" data-title="Property panel" data-info="Attributes and relationships of the selected prim, grouped into Transform, Materials, and Geometry. Edits you make here are written to the current edit target." aria-label="Property panel"></button>
+      <button class="cu13-hot cu13-tab" type="button" aria-pressed="false" style="left:63.400%;top:6.444%;width:6.000%;height:4.200%" data-title="Stage tab" data-info="Shows the prim tree — the scenegraph of the composed stage. This is the default tab." aria-label="Stage tab"></button>
+      <button class="cu13-hot cu13-tab" type="button" aria-pressed="false" style="left:72.500%;top:6.444%;width:5.600%;height:4.200%" data-title="Layer tab" data-info="The layer stack and the edit target: where opinions live and where your new edits will land. This is LIVRPS, visualized." aria-label="Layer tab"></button>
+      <button class="cu13-hot cu13-tab" type="button" aria-pressed="false" style="left:81.900%;top:6.444%;width:10.600%;height:4.200%" data-title="Render Settings tab" data-info="Options for the active RTX renderer: real-time vs. path-traced, quality, denoising, and sampling rate." aria-label="Render Settings tab"></button>
+    </div>
+    <div class="cu13-desc" aria-live="polite" aria-label="Selected panel description"></div>
+  </div>
+  <details class="cu13-fallback"><summary>Panel list (text view)</summary><ul><li><strong>Menu bar</strong> — File/Edit/Create/Window/Layout/Help + Cache &amp; Live Sync status.</li><li><strong>Toolbar</strong> — Select, Move, Rotate, Scale, Snap; select by type vs. by model kind.</li><li><strong>Viewport</strong> — the RTX-rendered 3D view; choose camera and renderer.</li><li><strong>Stage / Layer / Render Settings tabs</strong> — prim tree, layer stack + edit target, RTX options.</li><li><strong>Property panel</strong> — Transform, Materials, and Geometry of the selected prim.</li><li><strong>Content Browser</strong> — assets on disk and Nucleus, NVIDIA Assets, Samples, Console.</li></ul></details>
+</div>
+
+      <h2 id="same">It's the USD you already know</h2>
+
+      <div class="visual-callout"><span class="mark">Key idea</span><p>The Stage panel is the prim tree you traversed in code; the Layers panel is the layer stack you reasoned about with LIVRPS. Composer is a viewer/editor for ordinary USD, not a new model.</p></div>
+
+      <h2 id="first5">Your first five minutes</h2>
+
+      <div class="workflow-strip"><div class="workflow-step"><span class="num">1</span><div class="h">Open a stage</div><p>File ▸ Open, or drag a <code>.usd</code> from the Content Browser.</p></div><div class="workflow-step"><span class="num">2</span><div class="h">Look around</div><p>Orbit/pan/zoom the Viewport; the Stage panel shows the tree.</p></div><div class="workflow-step"><span class="num">3</span><div class="h">Select a prim</div><p>Click it in the Viewport or Stage; the Property panel fills in.</p></div><div class="workflow-step"><span class="num">4</span><div class="h">Check the layer</div><p>Glance at the Layer panel so you know where edits will land.</p></div></div>
+
+      <h2 id="selection">Selection modes</h2>
+
+      <details class="adv"><summary>Selection modes — type vs. model kind<span class="tag">source</span></summary><div class="adv-body">      <p>Omniverse has two selection modes, toggled by the top icon in the toolbar beside the viewport:</p>
+
+      <div class="compare-grid"><div class="compare-card"><span class="tag">type</span><p class="h">Selection by type</p><ul><li>Selects as deep in the tree as possible</li><li>A prim's type is set when it's created</li><li>Good for grabbing the exact mesh</li></ul></div><div class="compare-card is-pri"><span class="tag">kind</span><p class="h">Selection by model kind</p><ul><li>Starts at the clicked mesh and searches up</li><li>Stops at the first prim of the specified kind</li><li>Good for selecting a whole asset/component</li></ul></div></div>
+
+      <p>A prim's <strong>kind</strong> is a property you can set in the Properties window; its <strong>type</strong> is fixed at creation.</p></div></details>
+
+      <h2 id="toolbar">The toolbar</h2>
+
+      <details class="adv"><summary>Transform tools reference<span class="tag">reference</span></summary><div class="adv-body">      <table>
+        <thead><tr><th>Tool</th><th>Action</th></tr></thead>
+        <tbody>
+          <tr><td>Select (Model / Primitive)</td><td>Pick an object in the viewport (default mouse behavior)</td></tr>
+          <tr><td>Move (Global / Local)</td><td>Translate the selected object(s)</td></tr>
+          <tr><td>Rotate (Global / Local)</td><td>Rotate the selection</td></tr>
+          <tr><td>Scale</td><td>Scale the selection</td></tr>
+          <tr><td>Snap</td><td>Snap to increments or to a surface</td></tr>
+          <tr><td>Select Mode</td><td>Toggle transform widgets between local and global</td></tr>
+        </tbody>
+      </table></div></details>
+
+      <h2 id="perf">Keeping it fast</h2>
+
+      <details class="adv"><summary>Performance &amp; monitoring<span class="tag">production notes</span></summary><div class="adv-body">      <p>Because Kit apps use the full range of RTX capabilities, the two things to watch are <strong>GPU usage</strong> and <strong>GPU memory</strong> (CPU can also be overrun). If any hit their limit, performance suffers.</p>
+
+      <p>Composer includes monitoring tools and a profiler extension to diagnose where time and memory go before you optimize.</p></div></details>
+
+      <h2 id="further">Further reading</h2>
+
+      <ul>
+        <li><a href="advanced-ui-reference.html">Composer UI Reference</a> — grab handles, layouts, preferences</li>
+        <li><a href="common-workflows.html">Common Workflows</a> — menus and Skills</li>
+        <li><a href="../../installation/usd-composer.html">Build USD Composer</a></li>
+      </ul>
+
+      </div>
+
+      <aside class="lesson-rail" aria-label="Lesson summary">
+        <nav class="rail-nav" aria-label="On this page">
+          <span class="label">On this page</span>
+          <ol>
+          <li><a href="#panels">The interface — click a panel</a></li>
+          <li><a href="#same">It's the USD you already know</a></li>
+          <li><a href="#first5">Your first five minutes</a></li>
+          <li><a href="#selection">Selection modes</a></li>
+          <li><a href="#toolbar">The toolbar</a></li>
+          <li><a href="#perf">Keeping it fast</a></li>
+          <li><a href="#further">Further reading</a></li>
+          </ol>
+        </nav>
+        <div class="rail-take">
+          <span class="label">Takeaways</span>
+          <ul>
+          <li>Composer surrounds an RTX viewport with Stage, Layers, Properties, Content Browser, and Render Settings panels.</li>
+          <li>Selection by type grabs the deepest prim; selection by model kind grabs the whole asset.</li>
+          <li>The Stage and Layers panels are the prim tree and layer stack you already understand.</li>
+          </ul>
+        </div>
+      </aside>
+
+    </div>
+
+    <nav class="prevnext">
+      <a class="prev" href="../first-hands-on/usdview-composition-panels.html"><span class="dir">← Prev section</span><span>First Hands-On: Seeing Composition in usdview</span></a>
+      <a class="next" href="importing-assets.html"><span class="dir">Next →</span><span>Importing &amp; Referencing Assets</span></a>
+    </nav>
+
+  </main>
+</div>
+
+<footer class="footer">Built from curated NVIDIA OpenUSD, USD Composer, and robotics learning content. Static files, no build step.</footer>
+<script src="../../assets/js/site.js"></script>
+</body>
+</html>

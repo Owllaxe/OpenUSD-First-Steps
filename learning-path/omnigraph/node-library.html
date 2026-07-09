@@ -1,0 +1,153 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Node Library | OpenUSD Learning Portal</title>
+<!-- v13 lesson — sticky right rail (visual summary + on-page + takeaways), wide layout. -->
+<link rel="stylesheet" href="../../assets/css/site.css">
+</head>
+<body>
+
+<header class="topbar">
+  <a class="brand" href="../../index.html"><span class="brand-mark"></span>OpenUSD Portal</a>
+  <nav class="topnav">
+    <a href="../../what-is-usd/index.html">What is USD?</a>
+    <a href="../../installation/index.html">Installation</a>
+    <a class="active" href="../../learning-path/index.html">Learning Path</a>
+    <a href="../../dcc-guides/index.html">DCC Guides</a>
+    <a href="../../reference/index.html">Reference</a>
+    <a href="../../all-topics.html">All Topics</a>
+  </nav>
+  <button class="theme-toggle" type="button" aria-label="Toggle theme">Light</button>
+</header>
+
+<div class="shell">
+
+  <aside class="sidebar" aria-label="Section navigation">
+    <a class="sec" href="index.html">OmniGraph</a>
+    <nav>
+      <a href="what-is-omnigraph.html">What OmniGraph Is</a>
+      <a href="graph-types.html">Graph Types: Push, Pull &amp; Action</a>
+      <a class="active" href="node-library.html">The Node Library</a>
+      <a href="action-graphs.html">Action Graphs in Depth</a>
+      <a href="usd-attributes.html">Reading &amp; Writing USD from a Graph</a>
+      <a href="custom-node.html">Writing a Custom Node</a>
+      <a href="robotics-ros-bridge.html">The ROS Bridge</a>
+    </nav>
+    <div class="div"></div>
+    <div class="label">All sections</div>
+    <nav class="jump">
+      <a href="../foundations/index.html">Foundations</a>
+      <a href="../first-hands-on/index.html">First Hands-On</a>
+      <a href="../composer/index.html">USD Composer</a>
+      <a href="../patterns/index.html">Intermediate Patterns</a>
+      <a href="../scripting/index.html">Scripting &amp; Automation</a>
+      <a href="../kit/index.html">Kit &amp; Extensions</a>
+      <a class="active" href="index.html">OmniGraph</a>
+      <a href="../robotics/index.html">Robotics &amp; Isaac Sim</a>
+      <a href="../production/index.html">Production &amp; Expert</a>
+    </nav>
+  </aside>
+
+  <main class="content">
+
+    <div class="breadcrumbs">
+      <a href="../../index.html">Home</a><span>/</span><a href="../index.html">Learning Path</a><span>/</span><a href="index.html">OmniGraph</a><span>/</span><span>The Node Library</span>
+    </div>
+
+    <header class="lesson-head">
+      <p class="eyebrow">OmniGraph · 3 of 7</p>
+      <h1>The Node Library</h1>
+      <div class="badge-row"><span class="badge">advanced</span><span class="badge">concept</span></div>
+    </header>
+
+    <div class="learn-grid">
+      <div class="learn-box">
+        <h2>What you'll learn</h2>
+        <ul>
+          <li>The main categories of built-in nodes</li>
+          <li>How to find the node you need</li>
+          <li>How far you get before writing your own</li>
+        </ul>
+      </div>
+      <div class="learn-box">
+        <h2>Prerequisites</h2>
+        <ul>
+          <li><a href="graph-types.html">Graph Types: Push, Pull &amp; Action</a></li>
+        </ul>
+      </div>
+    </div>
+
+    <p class="lede">Most graphs are built entirely from nodes that already exist. Knowing the library's categories means you assemble behavior instead of coding it.</p>
+
+    <div class="lesson-cols">
+      <div class="lesson-main prose">
+
+      <h2 id="categories">What's in the box</h2>
+
+      <p>The built-in library spans math, logic, USD access, events, and more. Between them they cover a large share of everyday behavior.</p>
+
+      <table>
+        <thead><tr><th>Category</th><th>Examples</th></tr></thead>
+        <tbody>
+          <tr><td>Math</td><td>add, multiply, dot, lerp</td></tr>
+          <tr><td>Logic</td><td>compare, branch, gate</td></tr>
+          <tr><td>USD</td><td>read/write attribute, get prim</td></tr>
+          <tr><td>Events</td><td>on tick, on keyboard, on stage event</td></tr>
+        </tbody>
+      </table>
+
+      <h2 id="find">Finding a node</h2>
+
+      <p>Search by name or category in the editor. Most tasks map to a node whose name says what it does, so describe the operation and search for it.</p>
+
+      <div class="keyidea">
+        <span class="k">Key idea</span>
+        <p>Compose from existing nodes first. A custom node is a last resort, not a starting point.</p>
+      </div>
+
+      <h2 id="limits">When you run out</h2>
+
+      <p>Eventually you'll need an operation no built-in node provides. That's the cue for a custom node — covered shortly.</p>
+
+      <div class="callout good">
+        <p class="h">Good habit</p>
+        <p>Before writing a node, double-check the library. The operation you want often exists under a name you didn't expect.</p>
+      </div>
+
+      </div>
+
+      <aside class="lesson-rail" aria-label="Lesson summary">
+        <nav class="rail-nav" aria-label="On this page">
+          <span class="label">On this page</span>
+          <ol>
+          <li><a href="#categories">What's in the box</a></li>
+          <li><a href="#find">Finding a node</a></li>
+          <li><a href="#limits">When you run out</a></li>
+          </ol>
+        </nav>
+        <div class="rail-take">
+          <span class="label">Takeaways</span>
+          <ul>
+          <li>Built-in nodes cover math, logic, USD access, and events.</li>
+          <li>Search by operation name; most tasks have a node.</li>
+          <li>Compose from existing nodes before writing your own.</li>
+          </ul>
+        </div>
+      </aside>
+
+    </div>
+
+    <nav class="prevnext">
+      <a class="prev" href="graph-types.html"><span class="dir">← Previous</span><span>Graph Types: Push, Pull &amp; Action</span></a>
+      <a class="next" href="action-graphs.html"><span class="dir">Next →</span><span>Action Graphs in Depth</span></a>
+    </nav>
+
+  </main>
+</div>
+
+<footer class="footer">Built from curated NVIDIA OpenUSD, USD Composer, and robotics learning content. Static files, no build step.</footer>
+<script src="../../assets/js/site.js"></script>
+</body>
+</html>

@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 920 320" role="img" aria-labelledby="ss-title">
+<title id="ss-title">Production layer / asset / shot structure</title>
+<style>.bg{fill:#111}.box{fill:#1a1a1a;stroke:#76B900;stroke-width:2.5}.stg{fill:#15240a;stroke:#76B900;stroke-width:3}.lbl{fill:#f0f0f0;font:600 16px Inter,Arial}.sub{fill:#9aa1a8;font:400 12px Inter,Arial}.ar{stroke:#76B900;stroke-width:2.5;fill:none;marker-end:url(#a)}</style>
+<defs><marker id="a" markerWidth="10" markerHeight="10" refX="7" refY="3" orient="auto"><path d="M0,0 L7,3 L0,6 Z" fill="#76B900"/></marker></defs>
+<rect class="bg" width="920" height="320" rx="24"/>
+<text x="120" y="40" text-anchor="middle" class="sub">PUBLISHED ASSETS</text>
+<rect x="40" y="56" width="160" height="50" rx="10" class="box"/><text x="120" y="86" text-anchor="middle" class="lbl">character</text>
+<rect x="40" y="120" width="160" height="50" rx="10" class="box"/><text x="120" y="150" text-anchor="middle" class="lbl">set</text>
+<rect x="40" y="184" width="160" height="50" rx="10" class="box"/><text x="120" y="214" text-anchor="middle" class="lbl">props</text>
+<text x="455" y="40" text-anchor="middle" class="sub">SHOT LAYERS (by dept)</text>
+<rect x="360" y="56" width="190" height="44" rx="10" class="box"/><text x="455" y="83" text-anchor="middle" class="lbl">layout</text>
+<rect x="360" y="110" width="190" height="44" rx="10" class="box"/><text x="455" y="137" text-anchor="middle" class="lbl">animation</text>
+<rect x="360" y="164" width="190" height="44" rx="10" class="box"/><text x="455" y="191" text-anchor="middle" class="lbl">lighting</text>
+<rect x="360" y="218" width="190" height="44" rx="10" class="box"/><text x="455" y="245" text-anchor="middle" class="lbl">fx</text>
+<rect x="690" y="116" width="190" height="90" rx="12" class="stg"/><text x="785" y="152" text-anchor="middle" class="lbl">composed</text><text x="785" y="176" text-anchor="middle" class="lbl">shot stage</text>
+<path d="M202 81 L356 95" class="ar"/><path d="M202 145 L356 140" class="ar"/><path d="M202 205 L356 200" class="ar"/>
+<path d="M552 78 L688 140" class="ar"/><path d="M552 132 L688 152" class="ar"/><path d="M552 186 L688 168" class="ar"/><path d="M552 240 L688 182" class="ar"/>
+</svg>

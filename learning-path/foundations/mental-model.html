@@ -1,0 +1,159 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Stage, Layer, Prim &amp; Property | OpenUSD Learning Portal</title>
+<!-- v13 lesson — sticky right rail (visual summary + on-page + takeaways), wide layout. -->
+<link rel="stylesheet" href="../../assets/css/site.css">
+</head>
+<body>
+
+<header class="topbar">
+  <a class="brand" href="../../index.html"><span class="brand-mark"></span>OpenUSD Portal</a>
+  <nav class="topnav">
+    <a href="../../what-is-usd/index.html">What is USD?</a>
+    <a href="../../installation/index.html">Installation</a>
+    <a class="active" href="../../learning-path/index.html">Learning Path</a>
+    <a href="../../dcc-guides/index.html">DCC Guides</a>
+    <a href="../../reference/index.html">Reference</a>
+    <a href="../../all-topics.html">All Topics</a>
+  </nav>
+  <button class="theme-toggle" type="button" aria-label="Toggle theme">Light</button>
+</header>
+
+<div class="shell">
+
+  <aside class="sidebar" aria-label="Section navigation">
+    <a class="sec" href="index.html">Foundations</a>
+    <nav>
+      <a href="what-usd-is.html">What USD Is &amp; the Problem It Solves</a>
+      <a class="active" href="mental-model.html">Stage, Layer, Prim &amp; Property</a>
+      <a href="opinions-strength.html">Opinions, Strength &amp; Composition</a>
+      <a href="livrps.html">The LIVRPS Composition Stack</a>
+      <a href="omniverse-relation.html">What Omniverse Is</a>
+      <a href="core-vocabulary.html">Core Vocabulary</a>
+      <a href="good-habits.html">Good Habits from the Start</a>
+    </nav>
+    <div class="div"></div>
+    <div class="label">All sections</div>
+    <nav class="jump">
+      <a class="active" href="index.html">Foundations</a>
+      <a href="../first-hands-on/index.html">First Hands-On</a>
+      <a href="../composer/index.html">USD Composer</a>
+      <a href="../patterns/index.html">Intermediate Patterns</a>
+      <a href="../scripting/index.html">Scripting &amp; Automation</a>
+      <a href="../kit/index.html">Kit &amp; Extensions</a>
+      <a href="../omnigraph/index.html">OmniGraph</a>
+      <a href="../robotics/index.html">Robotics &amp; Isaac Sim</a>
+      <a href="../production/index.html">Production &amp; Expert</a>
+    </nav>
+  </aside>
+
+  <main class="content">
+
+    <div class="breadcrumbs">
+      <a href="../../index.html">Home</a><span>/</span><a href="../index.html">Learning Path</a><span>/</span><a href="index.html">Foundations</a><span>/</span><span>Stage, Layer, Prim &amp; Property</span>
+    </div>
+
+    <header class="lesson-head">
+      <p class="eyebrow">Foundations · 2 of 7</p>
+      <h1>Stage, Layer, Prim &amp; Property</h1>
+      <div class="badge-row"><span class="badge beginner">beginner</span><span class="badge">concept</span></div>
+    </header>
+
+    <div class="learn-grid">
+      <div class="learn-box">
+        <h2>What you'll learn</h2>
+        <ul>
+          <li>How a stage composes layers into one scene graph</li>
+          <li>What a prim is and how to read its path</li>
+          <li>Attributes vs. relationships on a property</li>
+        </ul>
+      </div>
+      <div class="learn-box">
+        <h2>Prerequisites</h2>
+        <ul>
+          <li><a href="what-usd-is.html">What USD Is &amp; the Problem It Solves</a></li>
+        </ul>
+      </div>
+    </div>
+
+    <p class="lede">USD has four words you'll use constantly: <strong>stage</strong>, <strong>layer</strong>, <strong>prim</strong>, and <strong>property</strong>. Get these straight and most of USD stops being mysterious.</p>
+
+    <div class="lesson-cols">
+      <div class="lesson-main prose">
+
+      <h2 id="model">The model at a glance</h2>
+
+      <div class="diagram-with-explainer"><figure class="diagram"><img src="../../assets/diagrams/prim-tree.svg" alt="A stage composing layers into a tree of prims with properties"><figcaption>A stage composes layers into one namespace of prims; properties live on prims.</figcaption></figure><div class="explain">      <p>Read the picture first: a <strong>stage</strong> is the composed tree; <strong>layers</strong> are the files behind it; <strong>prims</strong> are the nodes; <strong>properties</strong> hang off the prims.</p>
+
+      <p>The docs define a stage as "the entry point for accessing and manipulating the contents of a USD file or composition" — and it's <em>computed</em> from layers, not stored.</p></div></div>
+
+      <h2 id="explore-tree">Explore the prim tree</h2>
+
+      <div class="widget"><p class="wlabel">Interactive · prim tree</p><div class="ptree"><div class="ptree-nodes"><button class="pnode" type="button" data-path="/World" data-type="Xform" data-props="(group — holds the scene)">/World</button><button class="pnode" type="button" data-path="/World/Car" data-type="Xform" data-props="xformOp:translate|kind = component">/World/Car</button><button class="pnode" type="button" data-path="/World/Car/Body" data-type="Mesh" data-props="points[]|double size">/World/Car/Body</button><button class="pnode" type="button" data-path="/World/Sun" data-type="DistantLight" data-props="intensity|angle">/World/Sun</button></div><div class="ptree-props"></div></div><p class="whint">Click a prim to see its type and properties.</p></div>
+
+      <h2 id="four">The four terms</h2>
+
+      <div class="concept-grid"><div class="panel"><p class="h">Stage</p><p>The composed scene graph — the single tree you see and edit. Computed from layers, in memory.</p></div><div class="panel"><p class="h">Layer</p><p>A file of edits on disk (<code>.usda</code>/<code>.usdc</code>). Stack several; USD merges them.</p></div><div class="panel"><p class="h">Prim</p><p>One object in the tree — mesh, light, group — with a unique path like <code>/World/Characters/CharacterA</code>.</p></div><div class="panel"><p class="h">Property</p><p>Data on a prim: an <strong>attribute</strong> (typed value) or a <strong>relationship</strong> (pointer to prims).</p></div></div>
+
+      <h2 id="example">Seeing all four in a file</h2>
+
+      <div class="code-with-notes"><div class="code"><div class="bar"><span>scene.usda</span><button class="copy" type="button">Copy</button></div><pre><span class='tok-com'>#usda 1.0</span>
+<span class='tok-kw'>def</span> Xform <span class='tok-str'>"World"</span> {
+  <span class='tok-kw'>def</span> Sphere <span class='tok-str'>"Ball"</span> {
+    <span class='tok-kw'>double</span> radius = <span class='tok-num'>2</span>
+  }
+}</pre></div><div class="notes"><p class="h">Notes</p><ul><li>The file is one <strong>layer</strong>; opening it gives a <strong>stage</strong>.</li><li><code>World</code> and <code>Ball</code> are <strong>prims</strong>.</li><li><code>Sphere</code> is Ball's <em>type</em>; <code>Ball</code> is its <em>name</em>.</li><li><code>radius</code> is an <strong>attribute</strong> (a property).</li></ul></div></div>
+
+      <details class="adv" id="mistakes"><summary>Common failure modes<span class="tag">advanced</span></summary><div class="adv-body">      <div class="callout warn">
+        <p class="h">Watch out for</p>
+        <p>Thinking the stage "contains" data — it composes it. Confusing a prim's type (Sphere) with its name (Ball). Treating attributes and relationships as the same thing — one holds values, the other points at prims.</p>
+      </div></div></details>
+
+      <h2 id="further">Further reading</h2>
+
+      <ul>
+        <li><a href="opinions-strength.html">Opinions, Strength &amp; Composition</a> — how layers combine</li>
+        <li><a href="core-vocabulary.html">Core Vocabulary</a> — every term in one place</li>
+      </ul>
+
+      </div>
+
+      <aside class="lesson-rail" aria-label="Lesson summary">
+        <nav class="rail-nav" aria-label="On this page">
+          <span class="label">On this page</span>
+          <ol>
+          <li><a href="#model">The model at a glance</a></li>
+          <li><a href="#explore-tree">Explore the prim tree</a></li>
+          <li><a href="#four">The four terms</a></li>
+          <li><a href="#example">Seeing all four in a file</a></li>
+          <li><a href="#further">Further reading</a></li>
+          </ol>
+        </nav>
+        <figure class="diagram rail-fig"><img src="../../assets/diagrams/stage-layer-prim.svg" alt="A file becomes a stage of prims with properties"><figcaption>scene.usda composes into a stage; prims carry properties.</figcaption></figure>
+        <div class="rail-take">
+          <span class="label">Takeaways</span>
+          <ul>
+          <li>The stage is the composed scene graph; layers are the files behind it.</li>
+          <li>Prims are objects in a tree, addressed by a path like /World/Characters/CharacterA.</li>
+          <li>Properties are attributes (typed values) or relationships (pointers to prims).</li>
+          </ul>
+        </div>
+      </aside>
+
+    </div>
+
+    <nav class="prevnext">
+      <a class="prev" href="what-usd-is.html"><span class="dir">← Previous</span><span>What USD Is &amp; the Problem It Solves</span></a>
+      <a class="next" href="opinions-strength.html"><span class="dir">Next →</span><span>Opinions, Strength &amp; Composition</span></a>
+    </nav>
+
+  </main>
+</div>
+
+<footer class="footer">Built from curated NVIDIA OpenUSD, USD Composer, and robotics learning content. Static files, no build step.</footer>
+<script src="../../assets/js/site.js"></script>
+</body>
+</html>

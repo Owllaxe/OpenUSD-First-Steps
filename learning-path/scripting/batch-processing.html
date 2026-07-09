@@ -1,0 +1,185 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Batch Processing Stages | OpenUSD Learning Portal</title>
+<!-- v13 lesson — sticky right rail (visual summary + on-page + takeaways), wide layout. -->
+<link rel="stylesheet" href="../../assets/css/site.css">
+</head>
+<body>
+
+<header class="topbar">
+  <a class="brand" href="../../index.html"><span class="brand-mark"></span>OpenUSD Portal</a>
+  <nav class="topnav">
+    <a href="../../what-is-usd/index.html">What is USD?</a>
+    <a href="../../installation/index.html">Installation</a>
+    <a class="active" href="../../learning-path/index.html">Learning Path</a>
+    <a href="../../dcc-guides/index.html">DCC Guides</a>
+    <a href="../../reference/index.html">Reference</a>
+    <a href="../../all-topics.html">All Topics</a>
+  </nav>
+  <button class="theme-toggle" type="button" aria-label="Toggle theme">Light</button>
+</header>
+
+<div class="shell">
+
+  <aside class="sidebar" aria-label="Section navigation">
+    <a class="sec" href="index.html">Scripting &amp; Automation</a>
+    <nav>
+      <a href="api-architecture.html">How the USD API Is Organized</a>
+      <a href="traversal-patterns.html">Traversal Patterns</a>
+      <a href="notices.html">Change Notification (Notices)</a>
+      <a class="active" href="batch-processing.html">Batch Processing Stages</a>
+      <a href="asset-validator.html">Writing an Asset Validator</a>
+      <a href="exchange-sdk.html">The OpenUSD Exchange SDK</a>
+      <a href="code-sample-library.html">Building a Code-Sample Library</a>
+    </nav>
+    <div class="div"></div>
+    <div class="label">All sections</div>
+    <nav class="jump">
+      <a href="../foundations/index.html">Foundations</a>
+      <a href="../first-hands-on/index.html">First Hands-On</a>
+      <a href="../composer/index.html">USD Composer</a>
+      <a href="../patterns/index.html">Intermediate Patterns</a>
+      <a class="active" href="index.html">Scripting &amp; Automation</a>
+      <a href="../kit/index.html">Kit &amp; Extensions</a>
+      <a href="../omnigraph/index.html">OmniGraph</a>
+      <a href="../robotics/index.html">Robotics &amp; Isaac Sim</a>
+      <a href="../production/index.html">Production &amp; Expert</a>
+    </nav>
+  </aside>
+
+  <main class="content">
+
+    <div class="breadcrumbs">
+      <a href="../../index.html">Home</a><span>/</span><a href="../index.html">Learning Path</a><span>/</span><a href="index.html">Scripting &amp; Automation</a><span>/</span><span>Batch Processing Stages</span>
+    </div>
+
+    <header class="lesson-head">
+      <p class="eyebrow">Scripting &amp; Automation · 4 of 7</p>
+      <h1>Batch Processing Stages</h1>
+      <div class="badge-row"><span class="badge">intermediate</span><span class="badge">practice</span></div>
+    </header>
+
+    <div class="learn-grid">
+      <div class="learn-box">
+        <h2>What you'll learn</h2>
+        <ul>
+          <li>How to process many files without a GUI</li>
+          <li>How to apply one edit across a whole stage safely</li>
+          <li>How to batch change notifications for speed</li>
+        </ul>
+      </div>
+      <div class="learn-box">
+        <h2>Prerequisites</h2>
+        <ul>
+          <li><a href="notices.html">Change Notification (Notices)</a></li>
+        </ul>
+      </div>
+    </div>
+
+    <p class="lede">Pipelines run on batch jobs: open a stage, transform it, save, repeat across hundreds of files. USD runs headless, so this is just Python — but doing it safely and fast takes a couple of habits.</p>
+
+    <div class="lesson-cols">
+      <div class="lesson-main prose">
+
+      <h2 id="headless">Headless and scriptable</h2>
+
+      <p>The USD libraries need no GUI, so a batch script runs on a render farm or in CI exactly as on your laptop. The skeleton is a loop over files with open/edit/save inside.</p>
+
+      <div class="code">
+        <div class="bar"><span>batch.py</span><button class="copy" type="button">Copy</button></div>
+<pre><span class='tok-kw'>import</span> sys, glob
+<span class='tok-kw'>from</span> pxr <span class='tok-kw'>import</span> Usd, Sdf, UsdGeom
+
+<span class='tok-kw'>def</span> process(path):
+    stage = Usd.Stage.Open(path)
+    <span class='tok-kw'>with</span> Sdf.ChangeBlock():           <span class='tok-com'># one notice, not thousands</span>
+        <span class='tok-kw'>for</span> prim <span class='tok-kw'>in</span> stage.Traverse():
+            img = UsdGeom.Imageable(prim)
+            <span class='tok-kw'>if</span> img:
+                img.CreateVisibilityAttr(UsdGeom.Tokens.inherited)
+    stage.GetRootLayer().Save()
+    <span class='tok-kw'>print</span>(<span class='tok-str'>"processed"</span>, path)
+
+<span class='tok-kw'>for</span> path <span class='tok-kw'>in</span> glob.glob(sys.argv[<span class='tok-num'>1</span>]):
+    process(path)</pre>
+      </div>
+
+      <h2 id="batch">Batch your changes</h2>
+
+      <p>Every authoring edit can fire a change notice. On a large stage, thousands of un-batched edits crawl. Wrapping the loop in <code>Sdf.ChangeBlock()</code> coalesces them into a single notification at the end.</p>
+
+      <div class="keyidea">
+        <span class="k">Key idea</span>
+        <p><code>Sdf.ChangeBlock</code> is the difference between a batch job that takes seconds and one that takes minutes. Use it whenever you author in bulk.</p>
+      </div>
+
+      <h2 id="safe">Do it safely</h2>
+
+      <p>A batch job is powerful enough to corrupt a whole library at once. Always dry-run on a few files, write to copies or a scratch output, and keep originals until you've inspected the results.</p>
+
+      <div class="callout good">
+        <p class="h">Good habit</p>
+        <p>Add a <code>--dry-run</code> flag that prints what would change without saving. Run it on the full set first; only then run for real.</p>
+      </div>
+
+      <details class="adv" id="mistakes"><summary>Common failure modes<span class="tag">advanced</span></summary><div class="adv-body">      <div class="callout warn">
+        <p class="h">Watch out for</p>
+        <p>Don't author inside a <code>ChangeBlock</code> while also relying on notices firing during the loop — they're deferred until the block closes. And never overwrite source files in place on the first run; a bad rule then has no undo.</p>
+      </div></div></details>
+
+      <h2 id="checklist">Checklist</h2>
+
+      <ul>
+        <li>Loop opens, edits, saves each file</li>
+        <li>Bulk edits wrapped in <code>Sdf.ChangeBlock()</code></li>
+        <li>A dry-run mode that doesn't save</li>
+        <li>Originals preserved until output is verified</li>
+      </ul>
+
+      <h2 id="further">Further reading</h2>
+
+      <ul>
+        <li><a href="notices.html">Change notification</a> — why batching matters</li>
+        <li><a href="asset-validator.html">Asset validator</a> — validate batch output before publishing</li>
+      </ul>
+
+      </div>
+
+      <aside class="lesson-rail" aria-label="Lesson summary">
+        <nav class="rail-nav" aria-label="On this page">
+          <span class="label">On this page</span>
+          <ol>
+          <li><a href="#headless">Headless and scriptable</a></li>
+          <li><a href="#batch">Batch your changes</a></li>
+          <li><a href="#safe">Do it safely</a></li>
+          <li><a href="#checklist">Checklist</a></li>
+          <li><a href="#further">Further reading</a></li>
+          </ol>
+        </nav>
+        <div class="rail-take">
+          <span class="label">Takeaways</span>
+          <ul>
+          <li>USD runs headless, so batch jobs are plain Python loops.</li>
+          <li>Wrap bulk edits in Sdf.ChangeBlock() for a single notice and big speedups.</li>
+          <li>Dry-run, write to copies, and keep originals until verified.</li>
+          </ul>
+        </div>
+      </aside>
+
+    </div>
+
+    <nav class="prevnext">
+      <a class="prev" href="notices.html"><span class="dir">← Previous</span><span>Change Notification (Notices)</span></a>
+      <a class="next" href="asset-validator.html"><span class="dir">Next →</span><span>Writing an Asset Validator</span></a>
+    </nav>
+
+  </main>
+</div>
+
+<footer class="footer">Built from curated NVIDIA OpenUSD, USD Composer, and robotics learning content. Static files, no build step.</footer>
+<script src="../../assets/js/site.js"></script>
+</body>
+</html>

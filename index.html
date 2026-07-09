@@ -1,0 +1,133 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>OpenUSD Learning Portal — Learn USD &amp; Omniverse</title>
+<!-- v11 home — visual-first: flow band, live layer-stack demo, ecosystem map. -->
+<link rel="stylesheet" href="assets/css/site.css">
+</head>
+<body>
+
+<header class="topbar">
+  <a class="brand" href="index.html"><span class="brand-mark"></span>OpenUSD Portal</a>
+  <nav class="topnav">
+    <a href="what-is-usd/index.html">What is USD?</a>
+    <a href="installation/index.html">Installation</a>
+    <a href="learning-path/index.html">Learning Path</a>
+    <a href="dcc-guides/index.html">DCC Guides</a>
+    <a href="reference/index.html">Reference</a>
+    <a href="all-topics.html">All Topics</a>
+  </nav>
+  <button class="theme-toggle" type="button" aria-label="Toggle theme">Light</button>
+</header>
+
+<main class="page-wide">
+
+  <section>
+    <div class="wrap hero">
+      <div>
+        <p class="eyebrow">OpenUSD · NVIDIA Omniverse · a learning portal, not docs</p>
+        <h1 class="h-hero">Learn OpenUSD, from your first stage to production.</h1>
+        <p class="dek"><strong>OpenUSD</strong> is the open standard for describing and assembling 3D scenes. <strong>NVIDIA Omniverse</strong> is a platform built on it — RTX rendering, physics, collaboration, and robotics. Learn it visually here, with diagrams and live demos first and the source detail underneath.</p>
+        <div class="ctas">
+          <a class="btn btn-primary" href="learning-path/foundations/index.html">Start at Foundations →</a>
+          <a class="btn btn-ghost" href="installation/index.html">Install &amp; set up</a>
+        </div>
+      </div>
+      <div class="code-card" aria-hidden="true">
+        <div class="bar"><span class="dot"></span><span class="dot"></span><span class="dot"></span>&nbsp;hello.usda</div>
+<pre><span class="tok-com">#usda 1.0</span>
+<span class="tok-kw">def</span> Xform <span class="tok-str">"World"</span> {
+  <span class="tok-kw">def</span> Mesh <span class="tok-str">"Car"</span> {
+    point3f[] points = <span class="tok-num">[...]</span>
+    <span class="tok-kw">double</span> size = <span class="tok-num">2.0</span>
+  }
+}</pre>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <div class="wrap band">
+      <p class="eyebrow">The big picture</p>
+      <h2>How a scene becomes a stage</h2>
+      <p class="dek">You author in your tools, describe the result in USD, and USD <em>composes</em> many files into one stage that every Omniverse app can open.</p>
+      <div class="widget"><p class="wlabel">Data flow</p><div class="dataflow"><div class="df-node">DCC tools</div><div class="df-arrow"><span class="df-dot"></span></div><div class="df-node">USD files / layers</div><div class="df-arrow"><span class="df-dot"></span></div><div class="df-node">Composed stage</div><div class="df-arrow"><span class="df-dot"></span></div><div class="df-node">Omniverse apps</div></div><p class="whint">Author in any tool → describe it in USD → compose one stage → open it in Omniverse apps and services.</p></div>
+    </div>
+  </section>
+
+  <section>
+    <div class="wrap band">
+      <p class="eyebrow">Try it</p>
+      <h2>The single most important idea: the layer stack</h2>
+      <p class="dek">USD never blends values — the strongest layer with an opinion wins. Click a layer below to mute it and see the result change.</p>
+      <div class="widget lz"><p class="wlabel">Interactive · layer stack</p><div class="lz-layers"><div class="lz-layer" data-value="color = blue"><span class="ln">shot.usda (top)</span><span><span class="lv">color = blue</span> <span class="tagwin">wins</span></span></div><div class="lz-layer" data-value="(no opinion)"><span class="ln">look.usda</span><span><span class="lv">(no opinion)</span> <span class="tagwin">wins</span></span></div><div class="lz-layer" data-value="color = grey"><span class="ln">asset.usda (base)</span><span><span class="lv">color = grey</span> <span class="tagwin">wins</span></span></div></div><div class="lz-result">Composed value: <b></b></div><p class="whint">Composition in 10 seconds: click a layer to mute it and watch the strongest remaining opinion win.</p></div>
+    </div>
+  </section>
+
+  <section>
+    <div class="wrap band">
+      <p class="eyebrow">The landscape</p>
+      <h2>How the pieces fit together</h2>
+      <figure class="diagram" style="max-width:none">
+        <img src="assets/diagrams/ecosystem-map.svg" alt="OpenUSD core at the center with DCC connectors, Python, and USD files feeding in; USD Composer and Kit built on it; Isaac Sim, OmniGraph, and Nucleus running and scaling it">
+        <figcaption>OpenUSD is the standard at the center; everything else is built on or around it.</figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <section>
+    <div class="wrap band-sm">
+      <div class="stats">
+        <div class="stat"><div class="n">9</div><div class="l">sections, foundations → production</div></div>
+        <div class="stat"><div class="n">69</div><div class="l">curated lessons</div></div>
+        <div class="stat"><div class="n">29</div><div class="l">diagrams &amp; live demos</div></div>
+        <div class="stat"><div class="n">4</div><div class="l">DCC migration guides</div></div>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <div class="wrap band">
+      <p class="eyebrow">Choose your route</p>
+      <h2>Where should you start?</h2>
+      <div class="grid cols-3" style="margin-top:var(--s6)">
+        <a class="card" href="what-is-usd/index.html"><span class="idx">01</span><span class="t">I'm new to USD</span><span class="d">Plain-English explainer, then Foundations.</span></a>
+        <a class="card" href="dcc-guides/index.html"><span class="idx">02</span><span class="t">I come from a DCC</span><span class="d">Blender, Maya, Houdini, or C4D → USD.</span></a>
+        <a class="card" href="learning-path/scripting/index.html"><span class="idx">03</span><span class="t">I want to script USD</span><span class="d">The Python API, traversal, validators.</span></a>
+        <a class="card" href="installation/kit-app-template.html"><span class="idx">04</span><span class="t">I build Omniverse tools</span><span class="d">Kit SDK, the app template, extensions.</span></a>
+        <a class="card" href="learning-path/robotics/index.html"><span class="idx">05</span><span class="t">I want Isaac Sim / robotics</span><span class="d">Robot assets, physics, ROS, twins.</span></a>
+        <a class="card" href="learning-path/production/index.html"><span class="idx">06</span><span class="t">I need pipeline guidance</span><span class="d">Schemas, Nucleus, large scenes.</span></a>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <div class="wrap band">
+      <p class="eyebrow">The full arc</p>
+      <h2>Nine sections, in dependency order</h2>
+      <figure class="diagram" style="max-width:none;margin-bottom:var(--s5)">
+        <img src="assets/diagrams/learning-journey.svg" alt="Nine sections from Foundations through Composer, Patterns, and Scripting to Kit, OmniGraph, Robotics, and Production">
+        <figcaption>Each section builds on the ones before it — but every section is a real, jump-to-able page.</figcaption>
+      </figure>
+      <div class="grid cols-3">
+        <a class="card card-accent" href="learning-path/foundations/index.html"><span class="idx">1 / 9</span><span class="t">Foundations</span><span class="d">The mental model: stages, layers, prims, and habits that keep scenes clean.</span><span class="meta"><span class="badge beginner">beginner</span></span></a>
+        <a class="card" href="learning-path/first-hands-on/index.html"><span class="idx">2 / 9</span><span class="t">First Hands-On</span><span class="d">Write, inspect, and traverse real USD with light Python and usdview.</span><span class="meta"><span class="badge beginner">beginner</span></span></a>
+        <a class="card" href="learning-path/composer/index.html"><span class="idx">3 / 9</span><span class="t">USD Composer</span><span class="d">Move from files into the visual Omniverse application.</span><span class="meta"><span class="badge">intermediate</span></span></a>
+        <a class="card" href="learning-path/patterns/index.html"><span class="idx">4 / 9</span><span class="t">Intermediate Patterns</span><span class="d">References, payloads, variants, instancing — composition at scale.</span><span class="meta"><span class="badge">intermediate</span></span></a>
+        <a class="card" href="learning-path/scripting/index.html"><span class="idx">5 / 9</span><span class="t">Scripting &amp; Automation</span><span class="d">Validate, inspect, and transform USD in real pipelines.</span><span class="meta"><span class="badge">intermediate</span></span></a>
+        <a class="card" href="learning-path/kit/index.html"><span class="idx">6 / 9</span><span class="t">Kit &amp; Extensions</span><span class="d">How Omniverse apps are composed and extended.</span><span class="meta"><span class="badge">advanced</span></span></a>
+        <a class="card" href="learning-path/omnigraph/index.html"><span class="idx">7 / 9</span><span class="t">OmniGraph</span><span class="d">Graph-based behavior for interaction and simulation.</span><span class="meta"><span class="badge">advanced</span></span></a>
+        <a class="card" href="learning-path/robotics/index.html"><span class="idx">8 / 9</span><span class="t">Robotics &amp; Isaac Sim</span><span class="d">Robot assets, physics, ROS, and digital twins.</span><span class="meta"><span class="badge">advanced</span></span></a>
+        <a class="card" href="learning-path/production/index.html"><span class="idx">9 / 9</span><span class="t">Production &amp; Expert</span><span class="d">Pipelines, schemas, Nucleus, and large-scene workflows.</span><span class="meta"><span class="badge">expert</span></span></a>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<footer class="footer">Built from curated NVIDIA OpenUSD, USD Composer, and robotics learning content. Static files, no build step.</footer>
+<script src="assets/js/site.js"></script>
+</body>
+</html>

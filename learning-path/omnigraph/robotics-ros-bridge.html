@@ -1,0 +1,151 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The ROS Bridge | OpenUSD Learning Portal</title>
+<!-- v13 lesson — sticky right rail (visual summary + on-page + takeaways), wide layout. -->
+<link rel="stylesheet" href="../../assets/css/site.css">
+</head>
+<body>
+
+<header class="topbar">
+  <a class="brand" href="../../index.html"><span class="brand-mark"></span>OpenUSD Portal</a>
+  <nav class="topnav">
+    <a href="../../what-is-usd/index.html">What is USD?</a>
+    <a href="../../installation/index.html">Installation</a>
+    <a class="active" href="../../learning-path/index.html">Learning Path</a>
+    <a href="../../dcc-guides/index.html">DCC Guides</a>
+    <a href="../../reference/index.html">Reference</a>
+    <a href="../../all-topics.html">All Topics</a>
+  </nav>
+  <button class="theme-toggle" type="button" aria-label="Toggle theme">Light</button>
+</header>
+
+<div class="shell">
+
+  <aside class="sidebar" aria-label="Section navigation">
+    <a class="sec" href="index.html">OmniGraph</a>
+    <nav>
+      <a href="what-is-omnigraph.html">What OmniGraph Is</a>
+      <a href="graph-types.html">Graph Types: Push, Pull &amp; Action</a>
+      <a href="node-library.html">The Node Library</a>
+      <a href="action-graphs.html">Action Graphs in Depth</a>
+      <a href="usd-attributes.html">Reading &amp; Writing USD from a Graph</a>
+      <a href="custom-node.html">Writing a Custom Node</a>
+      <a class="active" href="robotics-ros-bridge.html">The ROS Bridge</a>
+    </nav>
+    <div class="div"></div>
+    <div class="label">All sections</div>
+    <nav class="jump">
+      <a href="../foundations/index.html">Foundations</a>
+      <a href="../first-hands-on/index.html">First Hands-On</a>
+      <a href="../composer/index.html">USD Composer</a>
+      <a href="../patterns/index.html">Intermediate Patterns</a>
+      <a href="../scripting/index.html">Scripting &amp; Automation</a>
+      <a href="../kit/index.html">Kit &amp; Extensions</a>
+      <a class="active" href="index.html">OmniGraph</a>
+      <a href="../robotics/index.html">Robotics &amp; Isaac Sim</a>
+      <a href="../production/index.html">Production &amp; Expert</a>
+    </nav>
+  </aside>
+
+  <main class="content">
+
+    <div class="breadcrumbs">
+      <a href="../../index.html">Home</a><span>/</span><a href="../index.html">Learning Path</a><span>/</span><a href="index.html">OmniGraph</a><span>/</span><span>The ROS Bridge</span>
+    </div>
+
+    <header class="lesson-head">
+      <p class="eyebrow">OmniGraph · 7 of 7</p>
+      <h1>The ROS Bridge</h1>
+      <div class="badge-row"><span class="badge">advanced</span><span class="badge">concept</span></div>
+    </header>
+
+    <div class="learn-grid">
+      <div class="learn-box">
+        <h2>What you'll learn</h2>
+        <ul>
+          <li>What the ROS bridge connects</li>
+          <li>How topics map to graph data</li>
+          <li>Why this enables hardware-in-the-loop sim</li>
+        </ul>
+      </div>
+      <div class="learn-box">
+        <h2>Prerequisites</h2>
+        <ul>
+          <li><a href="custom-node.html">Writing a Custom Node</a></li>
+        </ul>
+      </div>
+    </div>
+
+    <p class="lede">Robots run on ROS. The ROS bridge connects an Omniverse scene to a ROS graph through OmniGraph nodes, so a simulated robot and real robot software speak the same language.</p>
+
+    <div class="lesson-cols">
+      <div class="lesson-main prose">
+
+      <h2 id="connect">What it connects</h2>
+
+      <p>The bridge links Omniverse to ROS publishers and subscribers. Sensor data leaves the sim as ROS messages; commands arrive from ROS and drive the scene.</p>
+
+      <p>The robot's actual control stack can run unchanged against the simulation.</p>
+
+      <h2 id="flow">Sim ↔ ROS</h2>
+
+      <div class="widget"><p class="wlabel">Data flow</p><div class="dataflow"><div class="df-node">Sim sensor</div><div class="df-arrow"><span class="df-dot"></span></div><div class="df-node">Bridge node</div><div class="df-arrow"><span class="df-dot"></span></div><div class="df-node">ROS topic</div><div class="df-arrow"><span class="df-dot"></span></div><div class="df-node">Robot stack</div></div><p class="whint">The bridge maps simulation sensors and commands to ROS topics.</p></div>
+
+      <h2 id="topics">Topics as graph data</h2>
+
+      <p>Bridge nodes publish and subscribe to ROS topics. A subscriber node turns an incoming message into graph data; a publisher node sends graph data out as a message.</p>
+
+      <div class="keyidea">
+        <span class="k">Key idea</span>
+        <p>To the ROS side it looks like a real robot. To OmniGraph it's just more nodes reading and writing data.</p>
+      </div>
+
+      <h2 id="hil">Why it matters</h2>
+
+      <p>This is what makes hardware-in-the-loop and software-in-the-loop testing possible: validate navigation, perception, and control in sim before risking real hardware.</p>
+
+      <div class="callout good">
+        <p class="h">Good habit</p>
+        <p>Match your simulated sensor topics and rates to the real robot's. The closer the interface, the more your sim results transfer.</p>
+      </div>
+
+      </div>
+
+      <aside class="lesson-rail" aria-label="Lesson summary">
+        <nav class="rail-nav" aria-label="On this page">
+          <span class="label">On this page</span>
+          <ol>
+          <li><a href="#connect">What it connects</a></li>
+          <li><a href="#flow">Sim ↔ ROS</a></li>
+          <li><a href="#topics">Topics as graph data</a></li>
+          <li><a href="#hil">Why it matters</a></li>
+          </ol>
+        </nav>
+        <figure class="diagram rail-fig"><img src="../../assets/diagrams/ros-flow.svg" alt="Data flowing between Omniverse and ROS via the bridge"><figcaption>The bridge maps ROS topics to OmniGraph nodes in both directions.</figcaption></figure>
+        <div class="rail-take">
+          <span class="label">Takeaways</span>
+          <ul>
+          <li>The ROS bridge links Omniverse to ROS publishers and subscribers.</li>
+          <li>Bridge nodes map topics to graph data in both directions.</li>
+          <li>It enables hardware/software-in-the-loop testing before real hardware.</li>
+          </ul>
+        </div>
+      </aside>
+
+    </div>
+
+    <nav class="prevnext">
+      <a class="prev" href="custom-node.html"><span class="dir">← Previous</span><span>Writing a Custom Node</span></a>
+      <a class="next" href="../robotics/isaac-sim-overview.html"><span class="dir">Next section →</span><span>Robotics &amp; Isaac Sim: Isaac Sim Overview</span></a>
+    </nav>
+
+  </main>
+</div>
+
+<footer class="footer">Built from curated NVIDIA OpenUSD, USD Composer, and robotics learning content. Static files, no build step.</footer>
+<script src="../../assets/js/site.js"></script>
+</body>
+</html>

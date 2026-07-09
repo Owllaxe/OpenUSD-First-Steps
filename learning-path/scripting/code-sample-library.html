@@ -1,0 +1,155 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Building a Code-Sample Library | OpenUSD Learning Portal</title>
+<!-- v13 lesson — sticky right rail (visual summary + on-page + takeaways), wide layout. -->
+<link rel="stylesheet" href="../../assets/css/site.css">
+</head>
+<body>
+
+<header class="topbar">
+  <a class="brand" href="../../index.html"><span class="brand-mark"></span>OpenUSD Portal</a>
+  <nav class="topnav">
+    <a href="../../what-is-usd/index.html">What is USD?</a>
+    <a href="../../installation/index.html">Installation</a>
+    <a class="active" href="../../learning-path/index.html">Learning Path</a>
+    <a href="../../dcc-guides/index.html">DCC Guides</a>
+    <a href="../../reference/index.html">Reference</a>
+    <a href="../../all-topics.html">All Topics</a>
+  </nav>
+  <button class="theme-toggle" type="button" aria-label="Toggle theme">Light</button>
+</header>
+
+<div class="shell">
+
+  <aside class="sidebar" aria-label="Section navigation">
+    <a class="sec" href="index.html">Scripting &amp; Automation</a>
+    <nav>
+      <a href="api-architecture.html">How the USD API Is Organized</a>
+      <a href="traversal-patterns.html">Traversal Patterns</a>
+      <a href="notices.html">Change Notification (Notices)</a>
+      <a href="batch-processing.html">Batch Processing Stages</a>
+      <a href="asset-validator.html">Writing an Asset Validator</a>
+      <a href="exchange-sdk.html">The OpenUSD Exchange SDK</a>
+      <a class="active" href="code-sample-library.html">Building a Code-Sample Library</a>
+    </nav>
+    <div class="div"></div>
+    <div class="label">All sections</div>
+    <nav class="jump">
+      <a href="../foundations/index.html">Foundations</a>
+      <a href="../first-hands-on/index.html">First Hands-On</a>
+      <a href="../composer/index.html">USD Composer</a>
+      <a href="../patterns/index.html">Intermediate Patterns</a>
+      <a class="active" href="index.html">Scripting &amp; Automation</a>
+      <a href="../kit/index.html">Kit &amp; Extensions</a>
+      <a href="../omnigraph/index.html">OmniGraph</a>
+      <a href="../robotics/index.html">Robotics &amp; Isaac Sim</a>
+      <a href="../production/index.html">Production &amp; Expert</a>
+    </nav>
+  </aside>
+
+  <main class="content">
+
+    <div class="breadcrumbs">
+      <a href="../../index.html">Home</a><span>/</span><a href="../index.html">Learning Path</a><span>/</span><a href="index.html">Scripting &amp; Automation</a><span>/</span><span>Building a Code-Sample Library</span>
+    </div>
+
+    <header class="lesson-head">
+      <p class="eyebrow">Scripting &amp; Automation · 7 of 7</p>
+      <h1>Building a Code-Sample Library</h1>
+      <div class="badge-row"><span class="badge">intermediate</span><span class="badge">practice</span></div>
+    </header>
+
+    <div class="learn-grid">
+      <div class="learn-box">
+        <h2>What you'll learn</h2>
+        <ul>
+          <li>Why a snippet library pays off</li>
+          <li>How to keep samples correct over time</li>
+          <li>What belongs in one</li>
+        </ul>
+      </div>
+      <div class="learn-box">
+        <h2>Prerequisites</h2>
+        <ul>
+          <li><a href="exchange-sdk.html">The OpenUSD Exchange SDK</a></li>
+        </ul>
+      </div>
+    </div>
+
+    <p class="lede">The same little USD tasks come up again and again. A curated snippet library turns that repetition into a shared, tested asset instead of copy-pasted guesswork.</p>
+
+    <div class="lesson-cols">
+      <div class="lesson-main prose">
+
+      <h2 id="why">Why build one</h2>
+
+      <p>"How do I bind a material again?" shouldn't cost ten minutes each time. A trusted snippet answers it instantly and correctly.</p>
+
+      <p>A shared library also spreads good patterns — everyone uses the vetted version, not a half-remembered one.</p>
+
+      <h2 id="scene">Why build one</h2>
+
+      <div class="scenario"><span class="smark">Scenario</span><div class="sbody"><p class="sh">A trusted snippet, not guesswork</p><p>"How do I bind a material again?" should cost seconds, not ten minutes. A shared, tested snippet library answers it correctly and spreads the vetted pattern instead of a half-remembered one.</p></div></div>
+
+      <h2 id="keep">Keeping it correct</h2>
+
+      <p>Snippets rot as APIs evolve. Keep them runnable and test them against the USD version you target so a stale sample doesn't mislead someone.</p>
+
+      <div class="keyidea">
+        <span class="k">Key idea</span>
+        <p>An untested snippet library quietly becomes a museum of bugs. Treat samples as code, with tests, not as comments.</p>
+      </div>
+
+      <h2 id="contents">What belongs</h2>
+
+      <ul>
+        <li>Creating and saving a stage</li>
+        <li>Authoring common schemas (mesh, camera, light)</li>
+        <li>Adding references, payloads, and variants</li>
+        <li>Traversal and validation helpers</li>
+      </ul>
+
+      <div class="callout good">
+        <p class="h">Good habit</p>
+        <p>Pair each snippet with a one-line "when to use this" note. Discoverability is half the value of a library.</p>
+      </div>
+
+      </div>
+
+      <aside class="lesson-rail" aria-label="Lesson summary">
+        <nav class="rail-nav" aria-label="On this page">
+          <span class="label">On this page</span>
+          <ol>
+          <li><a href="#why">Why build one</a></li>
+          <li><a href="#scene">Why build one</a></li>
+          <li><a href="#keep">Keeping it correct</a></li>
+          <li><a href="#contents">What belongs</a></li>
+          </ol>
+        </nav>
+        <div class="rail-take">
+          <span class="label">Takeaways</span>
+          <ul>
+          <li>A snippet library replaces repeated guesswork with trusted code.</li>
+          <li>Test samples against your USD version so they don't rot.</li>
+          <li>Cover stage setup, schemas, composition, and traversal.</li>
+          </ul>
+        </div>
+      </aside>
+
+    </div>
+
+    <nav class="prevnext">
+      <a class="prev" href="exchange-sdk.html"><span class="dir">← Previous</span><span>The OpenUSD Exchange SDK</span></a>
+      <a class="next" href="../kit/kit-architecture.html"><span class="dir">Next section →</span><span>Kit &amp; Extensions: Kit Architecture</span></a>
+    </nav>
+
+  </main>
+</div>
+
+<footer class="footer">Built from curated NVIDIA OpenUSD, USD Composer, and robotics learning content. Static files, no build step.</footer>
+<script src="../../assets/js/site.js"></script>
+</body>
+</html>

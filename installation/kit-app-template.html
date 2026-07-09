@@ -1,0 +1,139 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Kit App Template | OpenUSD Learning Portal</title>
+<!-- v4 section page — Mode B, readability rhythm. -->
+<link rel="stylesheet" href="../assets/css/site.css">
+</head>
+<body>
+
+<header class="topbar">
+  <a class="brand" href="../index.html"><span class="brand-mark"></span>OpenUSD Portal</a>
+  <nav class="topnav">
+    <a href="../what-is-usd/index.html">What is USD?</a>
+    <a class="active" href="../installation/index.html">Installation</a>
+    <a href="../learning-path/index.html">Learning Path</a>
+    <a href="../dcc-guides/index.html">DCC Guides</a>
+    <a href="../reference/index.html">Reference</a>
+    <a href="../all-topics.html">All Topics</a>
+  </nav>
+  <button class="theme-toggle" type="button" aria-label="Toggle theme">Light</button>
+</header>
+
+<div class="shell">
+
+  <aside class="sidebar" aria-label="Section navigation">
+    <a class="sec" href="index.html">Installation</a>
+    <nav>
+      <a href="overview.html">Choose What You Need</a>
+      <a href="usd-core.html">Install usd-core (Python)</a>
+      <a href="usdview.html">Get usdview</a>
+      <a href="usd-composer.html">Build USD Composer</a>
+      <a class="active" href="kit-app-template.html">The Kit App Template</a>
+      <a href="isaac-sim.html">Install Isaac Sim</a>
+      <a href="troubleshooting.html">Troubleshooting</a>
+    </nav>
+    <div class="div"></div>
+    <div class="label">Sections</div>
+    <nav class="jump">
+      <a href="../what-is-usd/index.html">What is USD?</a>
+      <a class="active" href="../installation/index.html">Installation</a>
+      <a href="../learning-path/index.html">Learning Path</a>
+      <a href="../dcc-guides/index.html">DCC Guides</a>
+      <a href="../reference/index.html">Reference</a>
+      <a href="../all-topics.html">All Topics</a>
+    </nav>
+  </aside>
+
+  <main class="content">
+
+    <div class="breadcrumbs">
+      <a href="../index.html">Home</a><span>/</span><a href="index.html">Installation</a><span>/</span><span>The Kit App Template</span>
+    </div>
+
+    <header class="lesson-head">
+      <p class="eyebrow">Installation</p>
+      <h1>The Kit App Template</h1>
+      <div class="badge-row"><span class="badge">guide</span></div>
+    </header>
+
+    <p class="lede">The Kit App Template is the repository all of this builds from. It's a toolkit for creating GPU-accelerated, OpenUSD-based applications with the Omniverse Kit SDK — and the home of the USD Composer template.</p>
+
+    <nav class="on-page" aria-label="On this page">
+      <span class="label">On this page</span>
+      <ol>
+        <li><a href="#what">What the repo is</a></li>
+        <li><a href="#templates">The templates it ships</a></li>
+        <li><a href="#connect">How this connects to the learning path</a></li>
+      </ol>
+    </nav>
+
+    <div class="prose">
+
+      <h2 id="what">What the repo is</h2>
+
+      <p>Per its README, <code>kit-app-template</code> provides streamlined tools and templates to create high-performance, OpenUSD-based desktop or cloud-streaming applications with the Kit SDK. You can develop in Python or C++.</p>
+
+      <div class="visual-callout"><span class="mark">Key idea</span><p>USD Composer is just one template in this repo. Building it and building your own custom app are the same workflow with a different template choice.</p></div>
+
+      <h2 id="templates">The templates it ships</h2>
+
+      <div class="three-up"><div class="panel">      <h3>Applications</h3>
+
+      <ul>
+        <li>Kit Base Editor — minimal load/render app</li>
+        <li>USD Composer — authoring complex scenes</li>
+        <li>USD Explorer — large-scene collaboration</li>
+        <li>USD Viewer — viewport-only, streamable</li>
+        <li>Kit Service — headless service</li>
+      </ul></div><div class="panel">      <h3>Extensions</h3>
+
+      <ul>
+        <li>Basic Python — minimal Python extension</li>
+        <li>Python UI — extendable omni.ui interface</li>
+        <li>Basic C++ — minimal C++ extension</li>
+        <li>C++ w/ Python bindings</li>
+      </ul></div><div class="panel">      <h3>repo tools</h3>
+
+      <ul>
+        <li><code>template</code> — scaffold from a template</li>
+        <li><code>build</code> — compile apps/extensions</li>
+        <li><code>launch</code> — run the app</li>
+        <li><code>test</code> — run test suites</li>
+        <li><code>package</code> — package for distribution</li>
+      </ul></div></div>
+
+      <h2 id="connect">How this connects to the learning path</h2>
+
+      <p>Everything in the <a href='../learning-path/kit/index.html'>Kit &amp; Extensions</a> section maps onto this repo: extension anatomy is a template extension, the UI lesson is the Python UI template, and "The Kit App Template" lesson covers assembling a custom app from it.</p>
+
+      <div class="callout good">
+        <p class="h">Good habit</p>
+        <p>Keep your own extensions in their own repo and reference them from a template app, rather than forking the template around your code.</p>
+      </div>
+
+    </div>
+
+    <div class="takeaways">
+      <span class="label">Takeaways</span>
+      <ul>
+        <li>kit-app-template is the Kit-SDK toolkit for building OpenUSD apps in Python or C++.</li>
+        <li>It ships app templates (incl. USD Composer) and extension templates, driven by the repo tool.</li>
+        <li>It's the practical home of the Kit & Extensions learning section.</li>
+      </ul>
+    </div>
+
+    <nav class="prevnext">
+      <a class="prev" href="usd-composer.html"><span class="dir">← Previous</span><span>Build USD Composer</span></a>
+      <a class="next" href="isaac-sim.html"><span class="dir">Next →</span><span>Install Isaac Sim</span></a>
+    </nav>
+
+  </main>
+</div>
+
+<footer class="footer">Built from curated NVIDIA OpenUSD, USD Composer, and robotics learning content. Static files, no build step.</footer>
+<script src="../assets/js/site.js"></script>
+</body>
+</html>
