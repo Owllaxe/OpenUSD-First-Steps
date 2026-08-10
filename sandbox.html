@@ -13,14 +13,18 @@
 
   <!-- ================================================================ bar -->
   <div class="bar">
-    <a class="home" href="index.html" title="Back to First Steps in OpenUSD">
-      <svg width="17" height="17" viewBox="0 0 32 32" aria-hidden="true">
-        <rect x="2" y="4" width="28" height="24" fill="none" stroke="#E8E4DB" stroke-width="2"/>
-        <rect x="6" y="8" width="20" height="7" fill="#D2AE55"/>
-        <rect x="11" y="21" width="10" height="3" rx="1.5" fill="#E8E4DB"/>
-      </svg>
-      <span><b>USD Sandbox</b> <i>· First Steps in OpenUSD</i></span>
+    <a class="back" href="index.html">
+      <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M10 3L5 8l5 5"/></svg>
+      <span>Back to <b>First Steps in OpenUSD</b></span>
     </a>
+    <span class="sep"></span>
+    <span class="appname">
+      <svg width="15" height="15" viewBox="0 0 32 32" aria-hidden="true">
+        <rect x="2" y="4" width="28" height="24" fill="none" stroke="#8E877C" stroke-width="2"/>
+        <rect x="6" y="8" width="20" height="7" fill="#D2AE55"/>
+        <rect x="11" y="21" width="10" height="3" rx="1.5" fill="#8E877C"/>
+      </svg>USD Sandbox
+    </span>
     <span class="sep"></span>
 
     <button class="mbtn" id="mCreate" aria-expanded="false" aria-haspopup="true">Create</button>
@@ -28,86 +32,126 @@
     <button class="mbtn" id="mLayer"  aria-expanded="false" aria-haspopup="true">Layer</button>
     <button class="mbtn" id="mCam"    aria-expanded="false" aria-haspopup="true">Camera</button>
     <button class="mbtn" id="mScene"  aria-expanded="false" aria-haspopup="true">Scene</button>
+    <button class="mbtn" id="mHelp" title="Keyboard and mouse reference (F1)">Controls</button>
 
     <span class="grow"></span>
-    <span class="stat" id="barStat"></span>
-    <button class="mbtn" id="mHelp" title="Keyboard and mouse reference (F1)">Controls</button>
+    <a class="exit" href="index.html">Exit the sandbox ✕</a>
   </div>
 
-  <!-- =============================================================== left -->
-  <div class="left">
+  <!-- ======================================================== tool strip -->
+  <div class="tools" role="toolbar" aria-label="Transform tools">
+    <button class="tool" data-tool="select" aria-pressed="true" title="Select — Q">
+      <svg viewBox="0 0 20 20"><path d="M5 3l10 6.2-4.3 1.1-1.5 4.3z"/></svg><s>Q</s></button>
+    <button class="tool" data-tool="move" title="Move — W">
+      <svg viewBox="0 0 20 20"><path d="M10 2v16M2 10h16M10 2L7.6 4.6M10 2l2.4 2.6M10 18l-2.4-2.6M10 18l2.4-2.6M2 10l2.6-2.4M2 10l2.6 2.4M18 10l-2.6-2.4M18 10l-2.6 2.4"/></svg><s>W</s></button>
+    <button class="tool" data-tool="rotate" title="Rotate — R">
+      <svg viewBox="0 0 20 20"><path d="M16.2 7.4A7 7 0 1 0 17 10"/><path d="M17 3.4V7.6h-4.2"/></svg><s>R</s></button>
+    <button class="tool" data-tool="scale" title="Scale — S">
+      <svg viewBox="0 0 20 20"><rect x="2.5" y="11.5" width="6" height="6"/><path d="M11 9l6.5-6.5M12.4 2.5h5.1v5.1"/></svg><s>S</s></button>
 
-    <section class="pan" style="flex:1 1 56%">
-      <h2>Stage <span class="tag" id="primCount"></span></h2>
-      <div class="body"><div class="tree" id="tree"></div></div>
-    </section>
+    <hr>
 
-    <section class="pan" style="flex:1 1 44%">
-      <h2>Layer <button class="iconbtn" id="addLayer" title="New sublayer">+</button></h2>
-      <div class="body">
-        <div class="strength"><span>Strongest</span><i></i></div>
-        <div class="lay" id="layers"></div>
-        <div class="strength"><span>Weakest</span><i></i></div>
-        <p class="laynote">Edits are authored into the layer marked <b>✎</b>. Click a layer to
-          make it the edit target; use <b>M</b> on a row to mute it and watch the stage recompose.</p>
-      </div>
-    </section>
-
+    <button class="tool" id="snapBtn" title="Snap translation to 0.25 m and rotation to 15°">
+      <svg viewBox="0 0 20 20"><path d="M3 3v14h14"/><path d="M3 8h5v5M8 8l4.5-4.5M17 3.5v4.5h-4.5"/></svg><s>snap</s></button>
+    <button class="tool" id="spaceBtn" aria-pressed="true" title="Manipulate in the prim's own space or in world space">
+      <svg viewBox="0 0 20 20"><circle cx="10" cy="10" r="7"/><path d="M3 10h14M10 3c2.5 2.6 2.5 11.4 0 14M10 3c-2.5 2.6-2.5 11.4 0 14"/></svg><s>local</s></button>
+    <button class="tool" id="gridBtn" aria-pressed="true" title="Show or hide the ground grid">
+      <svg viewBox="0 0 20 20"><path d="M2 7h16M2 13h16M7 2v16M13 2v16"/></svg><s>grid</s></button>
+    <button class="tool" id="frameBtn" title="Frame the selection — F">
+      <svg viewBox="0 0 20 20"><path d="M3 7V3h4M17 7V3h-4M3 13v4h4M17 13v4h-4"/><circle cx="10" cy="10" r="2.6"/></svg><s>F</s></button>
   </div>
 
   <!-- ============================================================= centre -->
   <div class="centre">
 
+    <div class="vbar">
+      <span class="vpill" title="This sandbox draws with plain WebGL. USD Composer would offer RTX Real-Time, RTX Interactive and Iray here.">
+        <em>renderer</em> WebGL — solid</span>
+      <button class="vpill" id="camPick" title="Standard views"><em>camera</em> <b>Perspective</b> ▾</button>
+      <span class="grow"></span>
+      <span class="vpill vpill--tool" id="toolName"><em>tool</em> <b>select</b></span>
+      <span class="vpill" id="editPill" title="Where every edit you make is written"><em>edit layer</em> <b>—</b></span>
+    </div>
+
     <div class="view" id="view">
       <canvas id="gl"></canvas>
 
-      <div class="vtop">
-        <button class="tool" data-tool="select" aria-pressed="true" title="Select (Q)">
-          <svg viewBox="0 0 20 20"><path d="M5 3l10 6.2-4.3 1.1-1.5 4.3z"/></svg></button>
-        <button class="tool" data-tool="move" title="Move (W)">
-          <svg viewBox="0 0 20 20"><path d="M10 2v16M2 10h16M10 2L7.6 4.6M10 2l2.4 2.6M10 18l-2.4-2.6M10 18l2.4-2.6M2 10l2.6-2.4M2 10l2.6 2.4M18 10l-2.6-2.4M18 10l-2.6 2.4"/></svg></button>
-        <button class="tool" data-tool="rotate" title="Rotate (E)">
-          <svg viewBox="0 0 20 20"><path d="M16.2 7.4A7 7 0 1 0 17 10"/><path d="M17 3.4V7.6h-4.2"/></svg></button>
-        <button class="tool" data-tool="scale" title="Scale (R)">
-          <svg viewBox="0 0 20 20"><rect x="2.5" y="11.5" width="6" height="6"/><path d="M11 9l6.5-6.5M12.4 2.5h5.1v5.1"/></svg></button>
-        <span class="sep"></span>
-        <button class="pill" id="spaceBtn" title="Manipulate in the prim's own space or in world space">space <b>local</b></button>
-        <button class="pill" id="snapBtn" title="Snap translation to 0.25 m and rotation to 15°">snap <b>off</b></button>
-        <button class="pill" id="gridBtn" title="Show or hide the ground grid">grid <b>on</b></button>
-        <span class="sep"></span>
-        <button class="pill" id="frameBtn" title="Frame the selection (F)">frame</button>
-      </div>
-
+      <div class="stats" id="stats"></div>
       <svg class="axis" id="axisGizmo" viewBox="-50 -50 100 100" aria-hidden="true"></svg>
-
-      <div class="vfoot">
-        <div class="hud" id="hudLeft"></div>
-        <div class="hud right" id="hudRight"></div>
-      </div>
+      <div class="hud" id="hudLeft"></div>
 
       <div class="hint" id="hint">
         <b>Nothing is selected</b>
         Click a prim, or use <kbd>Create</kbd> to add one.<br>
-        <kbd>Alt</kbd>+drag to orbit · <kbd>MMB</kbd> to pan · wheel to dolly · <kbd>F1</kbd> for every control
+        <kbd>Alt</kbd>+drag to orbit · <kbd>MMB</kbd> pan · wheel to dolly · <kbd>F1</kbd> for every control
       </div>
+      <div class="tiphint" id="tipHint"></div>
     </div>
-
-    <!-- ------------------------------------------------------- usda pane -->
-    <section class="usd" id="usdPane">
-      <div class="tabs" id="usdTabs">
-        <span class="grow"></span>
-        <button class="iconbtn" id="copyUsd" title="Copy this text">copy</button>
-        <button class="iconbtn" id="foldUsd" title="Collapse the pane">▾</button>
-      </div>
-      <div class="body" style="overflow:auto;flex:1;min-height:0"><pre id="usdText"></pre></div>
-    </section>
 
   </div>
 
-  <!-- ============================================================== right -->
+  <!-- ---------------------------------------------------- bottom dock -->
+  <section class="bottom" id="usdPane">
+    <div class="tabs" id="usdTabs">
+      <span class="grow"></span>
+      <button class="iconbtn" id="copyUsd" title="Copy this text">copy</button>
+      <button class="iconbtn" id="foldUsd" title="Collapse the pane">▾</button>
+    </div>
+    <div class="pane"><pre id="usdText"></pre></div>
+  </section>
+
+  <!-- ========================================================= right dock -->
   <div class="right">
-    <div class="pth" id="selPath"></div>
-    <div class="props" id="props"></div>
+    <div class="dtabs" role="tablist">
+      <button class="dtab" data-dock="stage" role="tab" aria-selected="true">Stage</button>
+      <button class="dtab" data-dock="layer" role="tab" aria-selected="false">Layer</button>
+      <button class="dtab" data-dock="render" role="tab" aria-selected="false">Render Settings</button>
+    </div>
+
+    <div class="dsearch">
+      <input id="dq" type="search" placeholder="Search" aria-label="Search this panel">
+    </div>
+
+    <!-- Stage -------------------------------------------------------- -->
+    <div class="dock" data-dock="stage">
+      <div class="thead"><span>Name</span><span class="ty">Type</span><span class="ey">Vis</span></div>
+      <div class="dbody"><div class="tree" id="tree"></div></div>
+    </div>
+
+    <!-- Layer -------------------------------------------------------- -->
+    <div class="dock" data-dock="layer" hidden>
+      <div class="thead"><span>Layer — strongest first</span><span class="ty">Specs</span></div>
+      <div class="dbody">
+        <div class="lay" id="layers"></div>
+        <p class="laynote">Edits are authored into the layer marked <b>✎</b>. Click a row to make it the
+          edit target; <b>M</b> mutes it and the stage recomposes without it.</p>
+        <button class="wide" id="addLayer">+ New sublayer</button>
+      </div>
+    </div>
+
+    <!-- Render Settings ---------------------------------------------- -->
+    <div class="dock" data-dock="render" hidden>
+      <div class="dbody" id="renderDock"></div>
+    </div>
+
+    <!-- Property ----------------------------------------------------- -->
+    <div class="prop">
+      <div class="dtabs"><button class="dtab" aria-selected="true">Property</button></div>
+      <div class="dsearch">
+        <input id="pq" type="search" placeholder="Search properties" aria-label="Search properties">
+      </div>
+      <div class="pth" id="selPath"></div>
+      <div class="props" id="props"></div>
+    </div>
+  </div>
+
+  <!-- ============================================================= status -->
+  <div class="status">
+    <span id="stEdit"></span>
+    <span class="sep"></span>
+    <span id="stPrims"></span>
+    <span class="grow"></span>
+    <span id="stHint">Select a prim, press <b>W</b> to move it, then drag an arrow — or drag the prim itself.</span>
   </div>
 
 </div>
@@ -141,9 +185,10 @@
         </dl>
         <h3>Manipulate</h3>
         <dl>
-          <dt>Q W E R</dt><dd>Select · Move · Rotate · Scale</dd>
+          <dt>Q W R S</dt><dd>Select · Move · Rotate · Scale <i>(E also rotates — Composer's own binding is W E R)</i></dd>
           <dt>Drag a handle</dt><dd>Along one axis; the flat square moves in a plane</dd>
-          <dt>Ctrl</dt><dd>Hold while dragging to snap</dd>
+          <dt>Drag the prim</dt><dd>With Move active, dragging the prim itself slides it along the ground</dd>
+          <dt>Ctrl</dt><dd>Hold while dragging to invert the snap setting</dd>
           <dt>X</dt><dd>Toggle local and world space</dd>
         </dl>
       </div>

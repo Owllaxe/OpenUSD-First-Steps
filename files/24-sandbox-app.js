@@ -100,6 +100,9 @@ var snap = false;
 var showGrid = true;
 var expanded = {};
 var usdTab = 'composed';
+var dock = 'stage';                   /* which right-hand tab is showing */
+var search = '';                      /* the Stage / Layer search box */
+var psearch = '';                     /* the Property search box */
 var comp = null;
 var renderer = null, canvas = null, view = null;
 var needsDraw = true, fps = 0, lastT = 0, frames = 0, fpsT = 0;
@@ -411,6 +414,27 @@ function beginDrag(id, ev) {
   }
 }
 
+/* Dragging the prim itself. The drag plane is the ground unless the camera is
+   nearly level with it, where a ground drag would send the prim to the horizon
+   on a few pixels of mouse travel — then it falls back to the plane facing the
+   camera, which always behaves. */
+function beginBodyDrag(ev) {
+  if (!sel || !comp.prims[sel]) return;
+  var p = comp.prims[sel];
+  if (!p.defined || p.pruned) return;
+  var world = stage.worldMatrix(comp, sel);
+  var origin = [world[12], world[13], world[14]];
+  var nrm = Math.abs(Math.sin(cam.pitch)) > 0.21 ? [0,1,0] : V3.norm(V3.sub(camEye(), origin));
+  var ray = rayAt(ev.x, ev.y);
+  var hit = rayPlane(ray, origin, nrm);
+  if (!hit) return;
+  drag = { id:0, kind:'plane', nrm:nrm, p0:hit, path:sel, moved:false,
+           g:{ origin:origin }, before: stage.snapshot(),
+           start: { t:(p.resolved['xformOp:translate'] || [0,0,0]).slice(),
+                    r:(p.resolved['xformOp:rotateXYZ'] || [0,0,0]).slice(),
+                    s:(p.resolved['xformOp:scale'] || [1,1,1]).slice() } };
+}
+
 function ringAngle(v, nrm) {
   var ref = Math.abs(nrm[1]) > 0.9 ? [1,0,0] : [0,1,0];
   var a = V3.norm(V3.cross(nrm, ref)), b = V3.cross(nrm, a);
@@ -542,7 +566,15 @@ function initViewport() {
     else if (e.button === 0) {
       var hit = renderer.pick(currentScene(), x, y, 7);
       if (hit >= GL.Renderer.OVERLAY_MIN) { beginDrag(hit, { x:x, y:y }); pressed.mode = 'gizmo'; }
-      else { selectPath(hit ? currentIds()[hit] : null); pressed.mode = 'click'; }
+      else {
+        var path = hit ? currentIds()[hit] : null;
+        if (path !== sel) selectPath(path);
+        /* Grabbing a 3px arrow is a skill; grabbing the prim is not. With Move
+           active, dragging the body itself slides the prim across the ground —
+           the handles stay the only way to constrain to one axis. */
+        if (path && tool === 'move') { beginBodyDrag({ x:x, y:y }); pressed.mode = 'gizmo'; }
+        else pressed.mode = 'click';
+      }
     }
     if (pressed.mode === 'orbit') view.classList.add('orbiting');
     e.preventDefault();
@@ -701,11 +733,24 @@ function updateHud() {
   if (_scene) _scene.items.forEach(function (it) {
     n++; tris += renderer.geometry(it.key, it.build).count / 3;
   });
-  $('hudRight').textContent =
-    (sel ? sel : 'no selection') + '\n' +
-    n + ' gprims · ' + Math.round(tris).toLocaleString() + ' tris\n' +
-    fps + ' fps · ' + tool + ' · ' + space;
+  $('stats').textContent =
+    fps + ' fps\n' + n + ' gprims · ' + Math.round(tris).toLocaleString() + ' tris\n' +
+    'space ' + space + ' · snap ' + (snap ? 'on' : 'off');
   $('hint').style.display = sel ? 'none' : '';
+  $('tipHint').innerHTML = tipFor();
+}
+
+/* The line under the viewport: what this tool will do to this selection, in
+   one sentence, so nobody has to guess why a drag did nothing. */
+function tipFor() {
+  if (!sel || !comp.prims[sel]) return '';
+  var name = USD.leafName(sel);
+  if (tool === 'select')
+    return '<kbd>W</kbd> move · <kbd>R</kbd> rotate · <kbd>S</kbd> scale &nbsp;—&nbsp; ' + escape_(name) + ' selected';
+  if (tool === 'move')
+    return 'Drag an arrow for one axis, a square for a plane, or drag ' + escape_(name) + ' itself to slide it along the ground';
+  if (tool === 'rotate') return 'Drag a ring to rotate ' + escape_(name) + ' about that axis';
+  return 'Drag a handle to scale ' + escape_(name) + ' along that axis, or the centre cube for all three';
 }
 function f2(v) { return (Math.round(v * 100) / 100).toFixed(2); }
 
@@ -846,35 +891,59 @@ function setAttrUndoable(path, name, value, label) {
 
 /* ================================================================= panels === */
 function refreshPanels() {
-  renderTree(); renderLayers(); renderProps(); renderUsd(); updateBar();
+  renderTree(); renderLayers(); renderProps(); renderUsd(); updateChrome();
   needsDraw = true;
 }
 
-function updateBar() {
+function updateChrome() {
   var n = 0, o = 0;
   Object.keys(comp.prims).forEach(function (p) {
     if (comp.prims[p].pruned) return;
     if (comp.prims[p].defined) n++; else o++;
   });
-  $('primCount').textContent = n + ' prim' + (n === 1 ? '' : 's') + (o ? ' · ' + o + ' orphan over' : '');
-  $('barStat').textContent = 'edit target: ' + stage.editLayer().name +
-    '   ·   ' + stage.layers.filter(function (l) { return !l.muted; }).length +
-    '/' + stage.layers.length + ' layers composed';
+  var live = stage.layers.filter(function (l) { return !l.muted; }).length;
+  $('stPrims').textContent = n + ' prim' + (n === 1 ? '' : 's') +
+    (o ? ' · ' + o + ' orphan over' : '') + ' · ' + live + '/' + stage.layers.length + ' layers composed';
+  $('stEdit').innerHTML = 'edit layer <b>' + escape_(stage.editLayer().name) + '</b>';
+  $('editPill').innerHTML = '<em>edit layer</em> <b>' + escape_(stage.editLayer().name) + '</b>';
+  $('toolName').innerHTML = '<em>tool</em> <b>' + tool + '</b>';
+  $('tipHint').innerHTML = tipFor();
 }
 
 /* ----------------------------------------------------------------- tree --- */
 function renderTree() {
-  var host = $('tree');
+  var host = $('tree'), q = search.trim().toLowerCase();
   host.innerHTML = '';
+
+  /* A search hit has to drag its ancestors on screen with it, or the result
+     is a flat list with no idea where anything sits. */
+  var show = null;
+  if (q) {
+    show = {};
+    Object.keys(comp.prims).forEach(function (path) {
+      var p = comp.prims[path];
+      if (p.name.toLowerCase().indexOf(q) < 0 && String(p.type).toLowerCase().indexOf(q) < 0) return;
+      show[path] = 1;
+      USD.ancestors(path).forEach(function (a) { show[a] = show[a] || 2; });
+    });
+  }
+
   comp.roots.forEach(function (r) { row(r, 0); });
+  if (q && !host.childNodes.length) {
+    var none = el('div', 'sel-empty', 'No prim matches “' + search + '”.');
+    host.appendChild(none);
+  }
 
   function row(path, depth) {
+    if (show && !show[path]) return;
     var p = comp.prims[path];
     var kids = p.children;
-    var open = expanded[path] !== false && (expanded[path] || depth < 1);
+    var open = q ? true : (expanded[path] !== false && (expanded[path] || depth < 1));
+    var hidden = p.resolved.visibility === 'invisible';
     var r = el('div', 'tr' + (path === sel ? ' sel' : '') +
                        (p.active === false ? ' off' : '') +
                        (p.pruned ? ' ghost' : '') +
+                       (hidden ? ' hid' : '') +
                        (!p.defined ? ' orphan' : ''));
     r.style.paddingLeft = (depth * 12 + 4) + 'px';
     r.title = path + (p.defined ? '  ·  def ' + p.type + ' in ' + nameOf(p.typeLayer)
@@ -891,6 +960,17 @@ function renderTree() {
     }
     r.appendChild(el('span', 'nm', p.name));
     r.appendChild(el('span', 'ty', p.defined ? p.type : 'over'));
+
+    if (p.defined && p.type !== 'Xform' && p.type !== 'Scope') {
+      var eye = el('button', 'ey', hidden ? '◌' : '◉');
+      eye.title = hidden ? 'visibility = invisible — click to show' : 'visible — click to hide';
+      eye.onclick = function (e) {
+        e.stopPropagation();
+        setAttrUndoable(path, 'visibility', hidden ? 'inherited' : 'invisible', 'Set visibility');
+      };
+      r.appendChild(eye);
+    }
+
     r.onclick = function () { selectPath(path); };
     r.ondblclick = function () { frame([path]); };
     host.appendChild(r);
@@ -902,9 +982,10 @@ function nameOf(layerId) { var l = stage.layer(layerId); return l ? l.name : '�
 
 /* --------------------------------------------------------------- layers --- */
 function renderLayers() {
-  var host = $('layers');
+  var host = $('layers'), q = dock === 'layer' ? search.trim().toLowerCase() : '';
   host.innerHTML = '';
   stage.layers.forEach(function (l, i) {
+    if (q && l.name.toLowerCase().indexOf(q) < 0) return;
     var r = el('div', 'lyr' + (l.id === stage.editId ? ' edit' : '') +
                       (l.muted ? ' muted' : '') + (l.root ? ' root' : ''));
     r.title = (l.root ? 'Root layer — stronger than every sublayer.' : l.note) +
@@ -1060,6 +1141,31 @@ function renderProps() {
     g4.appendChild(rb);
   }
   host.appendChild(g4.parentNode);
+  filterProps();
+}
+
+/* The Property panel's own search, as in Composer: hide any row whose
+   property name does not match, and any group left with nothing in it. */
+function filterProps() {
+  var q = psearch.trim().toLowerCase();
+  var host = $('props');
+  Array.prototype.forEach.call(host.querySelectorAll('.grp'), function (g) {
+    var any = false;
+    /* A property is a .rowhead plus everything up to the next .rowhead, so
+       hide the run rather than guessing at the shape of the control. */
+    var heads = g.querySelectorAll('.rowhead');
+    Array.prototype.forEach.call(heads, function (head) {
+      var label = head.firstChild ? head.firstChild.textContent : '';
+      var hit = !q || label.toLowerCase().indexOf(q) >= 0;
+      head.hidden = !hit;
+      for (var n = head.nextElementSibling; n && !n.classList.contains('rowhead'); n = n.nextElementSibling)
+        n.hidden = !hit;
+      if (hit) any = true;
+    });
+    /* A group with no .rowhead at all — Composition — has nothing to match on,
+       so it only survives an empty query. */
+    g.hidden = q ? !any : false;
+  });
 }
 
 function group(title, open) {
@@ -1510,25 +1616,48 @@ function download(name, text) {
 
 /* ================================================================= chrome === */
 function bindChrome() {
-  Array.prototype.forEach.call(doc.querySelectorAll('.tool'), function (b) {
+  Array.prototype.forEach.call(doc.querySelectorAll('.tool[data-tool]'), function (b) {
     b.onclick = function () { setTool(b.dataset.tool); };
   });
   $('spaceBtn').onclick = function () {
     space = space === 'local' ? 'world' : 'local';
-    $('spaceBtn').innerHTML = 'space <b>' + space + '</b>';
-    invalidateScene();
+    $('spaceBtn').querySelector('s').textContent = space;
+    $('spaceBtn').setAttribute('aria-pressed', space === 'local' ? 'true' : 'false');
+    invalidateScene(); updateChrome();
   };
   $('snapBtn').onclick = function () {
     snap = !snap;
-    $('snapBtn').innerHTML = 'snap <b>' + (snap ? '0.25 m / 15°' : 'off') + '</b>';
+    $('snapBtn').querySelector('s').textContent = snap ? '.25' : 'snap';
+    $('snapBtn').setAttribute('aria-pressed', snap ? 'true' : 'false');
+    needsDraw = true;
   };
   $('gridBtn').onclick = function () {
     showGrid = !showGrid;
-    $('gridBtn').innerHTML = 'grid <b>' + (showGrid ? 'on' : 'off') + '</b>';
+    $('gridBtn').setAttribute('aria-pressed', showGrid ? 'true' : 'false');
     if (_scene) _scene.showGrid = showGrid;
     needsDraw = true;
   };
   $('frameBtn').onclick = function () { frame(sel ? [sel] : null); };
+  $('camPick').onclick = function (e) { e.stopPropagation(); $('mCam').click(); };
+
+  /* right dock tabs -------------------------------------------------- */
+  Array.prototype.forEach.call(doc.querySelectorAll('.dtab[data-dock]'), function (b) {
+    b.onclick = function () { setDock(b.dataset.dock); };
+  });
+  $('dq').oninput = function () {
+    search = this.value;
+    if (dock === 'stage') renderTree(); else if (dock === 'layer') renderLayers();
+  };
+  $('dq').onkeydown = function (e) {
+    if (e.key === 'Escape') { this.value = ''; this.dispatchEvent(new Event('input')); this.blur(); }
+    e.stopPropagation();
+  };
+  $('pq').oninput = function () { psearch = this.value; filterProps(); };
+  $('pq').onkeydown = function (e) {
+    if (e.key === 'Escape') { this.value = ''; psearch = ''; filterProps(); this.blur(); }
+    e.stopPropagation();
+  };
+
   $('foldUsd').onclick = function () {
     var p = $('usdPane'), on = p.classList.toggle('collapsed');
     $('foldUsd').textContent = on ? '▴' : '▾';
@@ -1546,10 +1675,82 @@ function bindChrome() {
 
 function setTool(t) {
   tool = t;
-  Array.prototype.forEach.call(doc.querySelectorAll('.tool'), function (b) {
+  Array.prototype.forEach.call(doc.querySelectorAll('.tool[data-tool]'), function (b) {
     b.setAttribute('aria-pressed', b.dataset.tool === t ? 'true' : 'false');
   });
-  invalidateScene();
+  invalidateScene(); updateChrome();
+}
+
+function setDock(which) {
+  dock = which;
+  Array.prototype.forEach.call(doc.querySelectorAll('.dtab[data-dock]'), function (b) {
+    b.setAttribute('aria-selected', b.dataset.dock === which ? 'true' : 'false');
+  });
+  Array.prototype.forEach.call(doc.querySelectorAll('.dock[data-dock]'), function (d) {
+    d.hidden = d.dataset.dock !== which;
+  });
+  var q = $('dq');
+  q.placeholder = which === 'stage' ? 'Search prims' : which === 'layer' ? 'Search layers' : 'Search';
+  q.parentNode.hidden = which === 'render';
+  if (which === 'stage') renderTree(); else if (which === 'layer') renderLayers();
+  else renderRenderDock();
+}
+
+/* Render Settings. Composer puts RTX here; this page has one renderer and no
+   business pretending otherwise, so the panel carries the display controls it
+   really does have and says plainly what is missing. */
+function renderRenderDock() {
+  var host = $('renderDock');
+  host.innerHTML = '';
+  var d = el('div', 'rset');
+  d.innerHTML =
+    '<h4>Renderer</h4>' +
+    '<p>Plain WebGL, solid shading, two keys and a bounce. USD Composer would list ' +
+    'RTX&nbsp;Real-Time, RTX&nbsp;Interactive and Iray here; none of them fits in a browser tab, ' +
+    'and pretending otherwise would teach you something false.</p>' +
+    '<h4>Viewport</h4>';
+  host.appendChild(d);
+
+  d.appendChild(toggle('Ground grid', showGrid, function (v) {
+    showGrid = v; if (_scene) _scene.showGrid = showGrid; needsDraw = true;
+  }));
+  d.appendChild(slider('Focal — field of view', cam.fov, 18, 90, 1, '°', function (v) {
+    cam.fov = v; needsDraw = true;
+  }));
+
+  var h = el('h4', null, 'Stage');
+  d.appendChild(h);
+  var info = el('p');
+  info.innerHTML = 'upAxis <b style="color:var(--acc)">Y</b> · metersPerUnit ' +
+    '<b style="color:var(--acc)">1</b> · defaultPrim ' +
+    '<b style="color:var(--acc)">/World</b><br>Set in the root layer\'s metadata — ' +
+    'see the <code>stage.usda</code> tab below.';
+  d.appendChild(info);
+}
+
+function toggle(label, value, fn) {
+  var l = el('label');
+  var i = doc.createElement('input');
+  i.type = 'checkbox'; i.checked = !!value;
+  i.onchange = function () { fn(i.checked); };
+  l.appendChild(i);
+  l.appendChild(el('span', null, label));
+  return l;
+}
+
+function slider(label, value, lo, hi, step, unit, fn) {
+  var wrap = el('div');
+  var l = el('label');
+  l.appendChild(el('span', null, label));
+  wrap.appendChild(l);
+  var r = el('label');
+  var i = doc.createElement('input');
+  i.type = 'range'; i.min = lo; i.max = hi; i.step = step; i.value = value;
+  var out = el('span', 'val', value + unit);
+  i.oninput = function () { out.textContent = i.value + unit; fn(parseFloat(i.value)); };
+  r.appendChild(i); r.appendChild(out);
+  wrap.appendChild(r);
+  return wrap;
 }
 
 var toastT = null;
@@ -1577,10 +1778,13 @@ function bindKeys() {
     if ((e.ctrlKey || e.metaKey) && k.toLowerCase() === 's') { e.preventDefault(); return save(true); }
     if (e.ctrlKey || e.metaKey) return;
 
+    /* Q W R S, as asked for. E is kept as a second binding for rotate so the
+       W E R muscle memory Composer itself installs still lands somewhere
+       sensible rather than doing nothing. */
     if (k === 'q' || k === 'Q') setTool('select');
     else if (k === 'w' || k === 'W') setTool('move');
-    else if (k === 'e' || k === 'E') setTool('rotate');
-    else if (k === 'r' || k === 'R') setTool('scale');
+    else if (k === 'r' || k === 'R' || k === 'e' || k === 'E') setTool('rotate');
+    else if (k === 's' || k === 'S') setTool('scale');
     else if (k === 'x' || k === 'X') $('spaceBtn').onclick();
     else if (k === 'f' || k === 'F') frame(sel ? [sel] : null);
     else if (k === 'a' || k === 'A') frame(null);
@@ -1634,13 +1838,15 @@ function boot() {
   comp = stage.compose();
   var ok = initViewport();
   buildMenus(); bindChrome(); bindKeys();
+  setDock('stage');
   refreshPanels();
   if (ok) {
     requestAnimationFrame(loop);
     global.addEventListener('resize', function () { needsDraw = true; });
     setTimeout(function () {
       toast('Two layers disagree about where <b>/World/Ball</b> sits. Select it, then click the ' +
-            '<b>layout.usda</b> badge next to Translate — or mute that layer and watch it drop.');
+            '<b>layout.usda</b> badge next to Translate — or mute that layer in the <b>Layer</b> tab ' +
+            'and watch it drop.');
     }, 900);
   }
 }
