@@ -69,7 +69,8 @@ button{font:inherit}
          background:var(--paper);font-size:.8rem;color:var(--ink);font-family:var(--sans)}
 .menu nav{overflow-y:auto;padding:.45rem .5rem 1rem;flex:1}
 .mrow{display:flex;align-items:baseline;gap:.55rem;width:100%;text-align:left;background:none;border:0;
-      padding:.42rem .55rem;border-radius:4px;cursor:pointer;color:var(--ink)}
+      padding:.42rem .55rem;border-radius:4px;cursor:pointer;color:var(--ink);
+      text-decoration:none;font:inherit}
 .mrow:hover{background:var(--sunk)}
 .mrow.cur{background:var(--wash);box-shadow:inset 2px 0 0 var(--acc)}
 .mrow em{font-style:normal;font-family:var(--mono);font-size:.7rem;color:var(--ink3);width:1.9em;flex:none}
@@ -123,11 +124,23 @@ body[data-view=home] .wrap{margin-right:0;padding-bottom:0}
 .herofig figcaption{padding:.5rem .7rem;font-family:var(--sans);font-size:.7rem;color:var(--ink2);
                     border-top:1px solid var(--rule)}
 .guideban{max-width:1560px;margin:0 auto;padding:.4rem 2rem 0}
-.guideban button{width:100%;display:flex;align-items:center;gap:.7rem;text-align:left;cursor:pointer;
-     background:var(--wash);border:1px solid var(--acc);border-radius:6px;padding:.7rem .9rem;color:var(--ink)}
+.guideban button,.guideban a{width:100%;display:flex;align-items:center;gap:.7rem;text-align:left;cursor:pointer;
+     background:var(--wash);border:1px solid var(--acc);border-radius:6px;padding:.7rem .9rem;color:var(--ink);
+     text-decoration:none;font:inherit}
+/* .sandban overrides follow the .guideban rules it has to beat — same
+   specificity, so source order is what decides. */
 .guideban b{font-family:var(--sans);font-size:.9rem}
 .guideban span{font-family:var(--sans);font-size:.76rem;color:var(--ink2)}
 .guideban s{text-decoration:none;margin-left:auto;font-family:var(--sans);font-size:.72rem;color:var(--acctxt);white-space:nowrap}
+/* The sandbox is a tool, not a chapter: a dark plate, so it does not read as
+   one more thing to read. */
+.sandban a{background:var(--ink);border-color:var(--ink)}
+.sandban a:hover{background:#2A2620;border-color:#2A2620}
+.sandban b{color:var(--paper)}
+.sandban span{color:#CFC7B6}
+.sandban s{color:#D2AE55}
+.sandban code{background:rgba(255,255,255,.09);color:#E4D6B0}
+.sandban .ic{color:#D2AE55}
 .chapwall{max-width:1560px;margin:0 auto;padding:1.1rem 2rem 3rem}
 .band{display:flex;align-items:baseline;gap:.8rem;font-family:var(--sans);font-size:.66rem;letter-spacing:.1em;
       text-transform:uppercase;color:var(--ink3);border-bottom:1px solid var(--rule);padding-bottom:.4rem;margin-bottom:.9rem}
@@ -568,6 +581,19 @@ body[data-view=home] .wrap{margin-right:0;padding-bottom:0}
         <span>A standalone guide — not part of the chapter path. Clone NVIDIA's Kit App Template and build a running authoring app.</span></span>
       <s>~1 h →</s>
     </button>
+  </section>
+
+  <!-- The sandbox is a separate document, so this is a real link rather than
+       a view switch — the reader's engine never has to know about it. -->
+  <section class="guideban sandban">
+    <a href="sandbox.html">
+      <svg class="ic" aria-hidden="true"><use href="#i-stage"/></svg>
+      <span><b>Open the USD Sandbox</b><br>
+        <span>A small authoring surface in your browser. Add prims, move and rotate them,
+          then mute a layer and watch the stage recompose — with the <code>.usda</code>
+          text updating as you work.</span></span>
+      <s>no install →</s>
+    </a>
   </section>
 
   <section class="chapwall">
@@ -2425,6 +2451,15 @@ stage.<span class="k">GetRootLayer</span>().<span class="k">Save</span>()</pre><
         <div class="dbody">Instancing, asset interfaces, variant-driven LODs, and every "why is my
           material wrong" in the robotics chapters.</div></details>
     </div>
+
+    <a class="tryit" href="sandbox.html">
+      <svg class="ic" aria-hidden="true"><use href="#i-layer"/></svg>
+      <span><b>See a value get won and lost</b>
+        The sandbox opens with two layers that disagree about where one sphere sits. Mute the
+        stronger one and watch the weaker opinion take over — in the viewport and in the
+        <code>.usda</code> text at the same time.</span>
+      <s>USD Sandbox →</s>
+    </a>
 
     <p class="takeaway">When a value looks wrong, ask which layer spoke loudest — not what the average was.</p>
   </section>
@@ -4814,6 +4849,15 @@ sphere = UsdGeom.Sphere(invalid_prim)</pre>
     <figcaption class="figc">The value on the right is not in dispute — any tool can show it. What usdview adds is the left-hand column and the arrow between them.</figcaption>
   </figure>
 
+  <a class="tryit" href="sandbox.html">
+    <svg class="ic" aria-hidden="true"><use href="#i-opinion"/></svg>
+    <span><b>The same three panels, without the install</b>
+      The sandbox has a stage tree, a viewport and a property panel, and every property names the
+      layer that won it. It is not usdview — but the reading habit it builds is the same one, and
+      it runs in this tab.</span>
+    <s>USD Sandbox →</s>
+  </a>
+
   <p class="takeaway">Learn to read a stage before you learn to write one. This chapter is the reading tool.</p>
 </section>
 
@@ -5690,6 +5734,15 @@ sphere = UsdGeom.Sphere(invalid_prim)</pre>
     <div class="lrow"><span class="term">Console</span><span class="def">Log output. The first place to look when something silently did nothing.</span></div>
     <div class="lrow"><span class="term">Cache &amp; Live Sync status</span><span class="def">Nucleus cache state, and whether live collaboration is active.</span></div>
   </div>
+
+  <a class="tryit" href="sandbox.html">
+    <svg class="ic" aria-hidden="true"><use href="#i-edit-target"/></svg>
+    <span><b>Make that mistake somewhere cheap</b>
+      The sandbox is laid out like this window — stage tree, viewport, property panel, layer stack —
+      and it always shows which layer your next edit lands in. Change the edit target, move
+      something, and watch where the opinion appears.</span>
+    <s>USD Sandbox →</s>
+  </a>
 
   <p class="takeaway">Stage tells you what exists. Layer tells you where your next edit will be written. Confusing the two is the most common early mistake.</p>
 </section>
@@ -10025,6 +10078,8 @@ document.getElementById('menuNav').innerHTML=
  +'<button class="mrow" data-goto-home><em>⌂</em><b>Home</b><s>the route</s></button>'
  +'<button class="mrow"><em>?</em><b>Reference &amp; search</b><s>116 topics</s></button>'
  +'<button class="mrow"><em>i</em><b>About &amp; provenance</b><s></s></button>'
+ +'<div class="msec">Tools</div>'
+ +'<a class="mrow" href="sandbox.html"><em>◆</em><b>USD Sandbox</b><s>opens a tool</s></a>'
  +'<div class="msec">Guides</div>'
  +'<button class="mrow" data-goto-chapter="0"><em>▶</em><b>'+GUIDE.t+'</b><s>~'+GUIDE.m+' min</s></button>'
  +'<div class="msec">Chapters</div>'

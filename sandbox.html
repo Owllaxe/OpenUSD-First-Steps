@@ -1,0 +1,182 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>USD Sandbox — First Steps in OpenUSD</title>
+<meta name="description" content="A small OpenUSD authoring surface in the browser: add prims, transform them, and watch a layer stack compose into a stage — with the .usda text updating as you work.">
+<link rel="stylesheet" href="files/24-sandbox.css">
+</head>
+<body>
+
+<div class="app">
+
+  <!-- ================================================================ bar -->
+  <div class="bar">
+    <a class="home" href="index.html" title="Back to First Steps in OpenUSD">
+      <svg width="17" height="17" viewBox="0 0 32 32" aria-hidden="true">
+        <rect x="2" y="4" width="28" height="24" fill="none" stroke="#E8E4DB" stroke-width="2"/>
+        <rect x="6" y="8" width="20" height="7" fill="#D2AE55"/>
+        <rect x="11" y="21" width="10" height="3" rx="1.5" fill="#E8E4DB"/>
+      </svg>
+      <span><b>USD Sandbox</b> <i>· First Steps in OpenUSD</i></span>
+    </a>
+    <span class="sep"></span>
+
+    <button class="mbtn" id="mCreate" aria-expanded="false" aria-haspopup="true">Create</button>
+    <button class="mbtn" id="mEdit"   aria-expanded="false" aria-haspopup="true">Edit</button>
+    <button class="mbtn" id="mLayer"  aria-expanded="false" aria-haspopup="true">Layer</button>
+    <button class="mbtn" id="mCam"    aria-expanded="false" aria-haspopup="true">Camera</button>
+    <button class="mbtn" id="mScene"  aria-expanded="false" aria-haspopup="true">Scene</button>
+
+    <span class="grow"></span>
+    <span class="stat" id="barStat"></span>
+    <button class="mbtn" id="mHelp" title="Keyboard and mouse reference (F1)">Controls</button>
+  </div>
+
+  <!-- =============================================================== left -->
+  <div class="left">
+
+    <section class="pan" style="flex:1 1 56%">
+      <h2>Stage <span class="tag" id="primCount"></span></h2>
+      <div class="body"><div class="tree" id="tree"></div></div>
+    </section>
+
+    <section class="pan" style="flex:1 1 44%">
+      <h2>Layer <button class="iconbtn" id="addLayer" title="New sublayer">+</button></h2>
+      <div class="body">
+        <div class="strength"><span>Strongest</span><i></i></div>
+        <div class="lay" id="layers"></div>
+        <div class="strength"><span>Weakest</span><i></i></div>
+        <p class="laynote">Edits are authored into the layer marked <b>✎</b>. Click a layer to
+          make it the edit target; use <b>M</b> on a row to mute it and watch the stage recompose.</p>
+      </div>
+    </section>
+
+  </div>
+
+  <!-- ============================================================= centre -->
+  <div class="centre">
+
+    <div class="view" id="view">
+      <canvas id="gl"></canvas>
+
+      <div class="vtop">
+        <button class="tool" data-tool="select" aria-pressed="true" title="Select (Q)">
+          <svg viewBox="0 0 20 20"><path d="M5 3l10 6.2-4.3 1.1-1.5 4.3z"/></svg></button>
+        <button class="tool" data-tool="move" title="Move (W)">
+          <svg viewBox="0 0 20 20"><path d="M10 2v16M2 10h16M10 2L7.6 4.6M10 2l2.4 2.6M10 18l-2.4-2.6M10 18l2.4-2.6M2 10l2.6-2.4M2 10l2.6 2.4M18 10l-2.6-2.4M18 10l-2.6 2.4"/></svg></button>
+        <button class="tool" data-tool="rotate" title="Rotate (E)">
+          <svg viewBox="0 0 20 20"><path d="M16.2 7.4A7 7 0 1 0 17 10"/><path d="M17 3.4V7.6h-4.2"/></svg></button>
+        <button class="tool" data-tool="scale" title="Scale (R)">
+          <svg viewBox="0 0 20 20"><rect x="2.5" y="11.5" width="6" height="6"/><path d="M11 9l6.5-6.5M12.4 2.5h5.1v5.1"/></svg></button>
+        <span class="sep"></span>
+        <button class="pill" id="spaceBtn" title="Manipulate in the prim's own space or in world space">space <b>local</b></button>
+        <button class="pill" id="snapBtn" title="Snap translation to 0.25 m and rotation to 15°">snap <b>off</b></button>
+        <button class="pill" id="gridBtn" title="Show or hide the ground grid">grid <b>on</b></button>
+        <span class="sep"></span>
+        <button class="pill" id="frameBtn" title="Frame the selection (F)">frame</button>
+      </div>
+
+      <svg class="axis" id="axisGizmo" viewBox="-50 -50 100 100" aria-hidden="true"></svg>
+
+      <div class="vfoot">
+        <div class="hud" id="hudLeft"></div>
+        <div class="hud right" id="hudRight"></div>
+      </div>
+
+      <div class="hint" id="hint">
+        <b>Nothing is selected</b>
+        Click a prim, or use <kbd>Create</kbd> to add one.<br>
+        <kbd>Alt</kbd>+drag to orbit · <kbd>MMB</kbd> to pan · wheel to dolly · <kbd>F1</kbd> for every control
+      </div>
+    </div>
+
+    <!-- ------------------------------------------------------- usda pane -->
+    <section class="usd" id="usdPane">
+      <div class="tabs" id="usdTabs">
+        <span class="grow"></span>
+        <button class="iconbtn" id="copyUsd" title="Copy this text">copy</button>
+        <button class="iconbtn" id="foldUsd" title="Collapse the pane">▾</button>
+      </div>
+      <div class="body" style="overflow:auto;flex:1;min-height:0"><pre id="usdText"></pre></div>
+    </section>
+
+  </div>
+
+  <!-- ============================================================== right -->
+  <div class="right">
+    <div class="pth" id="selPath"></div>
+    <div class="props" id="props"></div>
+  </div>
+
+</div>
+
+<!-- ============================================================= overlays -->
+<div class="drop" id="dropCreate" role="menu"></div>
+<div class="drop" id="dropEdit"   role="menu"></div>
+<div class="drop" id="dropLayer"  role="menu"></div>
+<div class="drop" id="dropCam"    role="menu"></div>
+<div class="drop" id="dropScene"  role="menu"></div>
+<div class="opin" id="opin" role="dialog" aria-label="Opinions for this property"></div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<div class="sheet" id="sheet" role="dialog" aria-modal="true" aria-label="Controls">
+  <div class="card">
+    <header>
+      <h2>Controls</h2>
+      <button id="sheetClose" aria-label="Close">✕</button>
+    </header>
+    <div class="cols">
+      <div>
+        <h3>Navigation — as in USD Composer</h3>
+        <dl>
+          <dt>Alt + LMB</dt><dd>Orbit around the point of interest</dd>
+          <dt>MMB drag</dt><dd>Pan; the point of interest moves with you</dd>
+          <dt>RMB drag</dt><dd>Look around from where you stand</dd>
+          <dt>Wheel</dt><dd>Dolly toward or away from the point of interest</dd>
+          <dt>Alt + RMB</dt><dd>Dolly by dragging, for fine control</dd>
+          <dt>F</dt><dd>Frame the selection — the whole stage if nothing is selected</dd>
+          <dt>Shift + drag</dt><dd>Slower, while orbiting, panning or dollying</dd>
+        </dl>
+        <h3>Manipulate</h3>
+        <dl>
+          <dt>Q W E R</dt><dd>Select · Move · Rotate · Scale</dd>
+          <dt>Drag a handle</dt><dd>Along one axis; the flat square moves in a plane</dd>
+          <dt>Ctrl</dt><dd>Hold while dragging to snap</dd>
+          <dt>X</dt><dd>Toggle local and world space</dd>
+        </dl>
+      </div>
+      <div>
+        <h3>Prims</h3>
+        <dl>
+          <dt>Click</dt><dd>Select · empty space clears the selection</dd>
+          <dt>Ctrl + D</dt><dd>Duplicate into the current edit layer</dd>
+          <dt>Del</dt><dd>Delete — or deactivate, if a weaker layer defines it</dd>
+          <dt>G</dt><dd>Group the selection under a new Xform</dd>
+          <dt>Esc</dt><dd>Clear the selection</dd>
+        </dl>
+        <h3>Stage</h3>
+        <dl>
+          <dt>Ctrl + Z / Y</dt><dd>Undo · redo</dd>
+          <dt>Ctrl + S</dt><dd>Save the stage into your browser</dd>
+          <dt>1 – 5</dt><dd>Set the edit layer</dd>
+          <dt>F1 / ?</dt><dd>This sheet</dd>
+        </dl>
+      </div>
+    </div>
+    <div class="foot">
+      This is a simulation, not a USD runtime: it models layers, strength ordering,
+      <code>def</code> and <code>over</code> specs, opinion resolution, muting and deactivation.
+      References, payloads, variants and time samples are deliberately left out — Chapter 3
+      of <a href="index.html">First Steps in OpenUSD</a> covers those properly.
+      Nothing here talks to a server; the stage lives in this tab.
+    </div>
+  </div>
+</div>
+
+<script src="files/24-sandbox-gl.js"></script>
+<script src="files/24-sandbox-usd.js"></script>
+<script src="files/24-sandbox-app.js"></script>
+</body>
+</html>

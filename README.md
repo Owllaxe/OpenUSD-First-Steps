@@ -7,6 +7,7 @@ server required.
 | | Live | Source |
 |---|---|---|
 | **First Steps in OpenUSD** (current) | [`/`](https://owllaxe.github.io/NV-OpenUSD/) | `index.html` + `files/` |
+| **USD Sandbox** — the interactive tool | [`/sandbox.html`](https://owllaxe.github.io/NV-OpenUSD/sandbox.html) | `sandbox.html` + `files/24-*` |
 | **v13 learning portal** (previous) | [`/v13/`](https://owllaxe.github.io/NV-OpenUSD/v13/) | `v13/` |
 
 ---
@@ -30,8 +31,51 @@ only uses words an earlier one introduced.
 
 ```
 index.html          the whole site — all 12 chapters in one document
-files/              37 assets: 6 stylesheets, 4 scripts, 27 diagrams
+sandbox.html        the USD Sandbox (below) — a separate document
+files/              stylesheets, scripts and diagram assets for both
 .nojekyll           serve the tree verbatim, no Jekyll processing
+```
+
+---
+
+## USD Sandbox
+
+A small OpenUSD authoring surface that runs in the browser, linked from the
+home page, the menu, and from Chapters 2, 6 and 7 where it is relevant.
+
+- **Author prims** — Cube, Sphere, Cylinder, Cone and Capsule as the schema
+  declares them, plus `Mesh` prims that carry their own points and faces, and
+  `Xform`/`Scope` for structure.
+- **Manipulate them** — translate, rotate and scale gizmos in local or world
+  space, with the same keys USD Composer uses (`Q W E R`, `F` to frame,
+  `Ctrl+D` to duplicate) and the same navigation (Alt+LMB orbit, MMB pan,
+  RMB look, wheel dolly).
+- **Simulate the layer stack** — four layers with real disagreement in the
+  sample scene. Retarget your edits, mute a layer, reorder strength, and watch
+  the stage recompose. Every property names the layer that won it, and one
+  click shows the whole opinion stack, losers and schema fallback included.
+- **Read the result as USD** — a tab per layer plus the flattened composition,
+  generated from the same specs the viewport draws, and close enough to
+  `usdcat` output to paste into a real `.usda` file.
+- Deleting a prim a weaker layer defined authors `active = false` instead of
+  erasing it, because that is what USD actually does.
+
+What it models: layers, strength order, `def` and `over` specs, opinion
+resolution, muting, deactivation. What it deliberately does not: references,
+payloads, variants, and time samples — Chapter 3 covers those, and a toy
+editor would teach them badly.
+
+Everything runs locally: raw WebGL, no libraries, no server, and the stage is
+saved into your own browser.
+
+### Sandbox source
+
+```
+sandbox.html            page shell
+files/24-sandbox.css    the four-panel dark shell
+files/24-sandbox-gl.js  mat4/vec3, prim geometry, renderer, colour-id picking
+files/24-sandbox-usd.js layers, composition, .usda serialisation
+files/24-sandbox-app.js camera, manipulators, panels, menus, keys
 ```
 
 Everything is plain HTML, CSS and vanilla JS. There is no framework, no

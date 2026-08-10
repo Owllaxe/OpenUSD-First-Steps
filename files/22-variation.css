@@ -132,7 +132,29 @@
    Diagrams that DO animate must gate themselves — see 23-intro.js for the
    pattern this project uses. */
 
-/* ---------- 9. Print / narrow fallbacks ------------------------------------ */
+/* ---------- 9. Try-it link --------------------------------------------------
+   The one place a chapter sends you off the page. It is deliberately not a
+   .note: a note is an aside you can skip, this is an invitation to leave and
+   come back, so it gets a target-sized plate and says where it goes. */
+
+.tryit{display:flex;align-items:center;gap:.7rem;max-width:var(--measure);
+  margin:1.1rem 0 1.3rem;padding:.6rem .8rem;text-decoration:none;color:var(--ink);
+  background:var(--ink);border-radius:var(--r);border:1px solid var(--ink)}
+.tryit:hover{background:#2A2620;border-color:#2A2620}
+/* --acc is tuned for ink on paper and falls to about 3.5:1 on this plate, so
+   the dark-ground pieces take the lighter gold the intro sequence uses. */
+.tryit .ic{width:19px;height:19px;flex:none;color:#D2AE55}
+.tryit b{display:block;font-family:var(--sans);font-size:.83rem;font-weight:600;color:var(--paper)}
+.tryit span{font-family:var(--sans);font-size:.76rem;line-height:1.45;color:#CFC7B6;max-width:none}
+.tryit code{background:rgba(255,255,255,.09);color:#E4D6B0}
+.tryit s{text-decoration:none;margin-left:auto;font-family:var(--sans);font-size:.72rem;
+  color:#D2AE55;white-space:nowrap}
+@media (max-width:640px){
+  .tryit{flex-wrap:wrap}
+  .tryit s{margin-left:0;flex-basis:100%}
+}
+
+/* ---------- 10. Print / narrow fallbacks ----------------------------------- */
 @media (max-width:1099px){
   .inset{float:none;margin-inline:0;max-width:100%}
   .offset--right,.offset--left{margin-inline:0;padding-inline:0}
