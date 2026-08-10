@@ -1,4 +1,4 @@
-# NV-OpenUSD — OpenUSD & NVIDIA Omniverse Learning Portal
+# OpenUSD First Steps — OpenUSD & NVIDIA Omniverse Learning Portal
 
 Two static, self-contained learning sites for **OpenUSD** and **NVIDIA
 Omniverse**, reorganized from NVIDIA's documentation. No build step and no
@@ -6,9 +6,9 @@ server required.
 
 | | Live | Source |
 |---|---|---|
-| **First Steps in OpenUSD** (current) | [`/`](https://owllaxe.github.io/NV-OpenUSD/) | `index.html` + `files/` |
-| **USD Sandbox** — the interactive tool | [`/sandbox.html`](https://owllaxe.github.io/NV-OpenUSD/sandbox.html) | `sandbox.html` + `files/24-*` |
-| **v13 learning portal** (previous) | [`/v13/`](https://owllaxe.github.io/NV-OpenUSD/v13/) | `v13/` |
+| **First Steps in OpenUSD** (current) | [`/`](https://owllaxe.github.io/OpenUSD-First-Steps/) | `index.html` + `files/` |
+| **USD Sandbox** — the interactive tool | [`/sandbox.html`](https://owllaxe.github.io/OpenUSD-First-Steps/sandbox.html) | `sandbox.html` + `files/24-*` |
+| **v13 learning portal** (previous) | [`/v13/`](https://owllaxe.github.io/OpenUSD-First-Steps/v13/) | `v13/` |
 
 ---
 
@@ -47,9 +47,11 @@ home page, the menu, and from Chapters 2, 6 and 7 where it is relevant.
   declares them, plus `Mesh` prims that carry their own points and faces, and
   `Xform`/`Scope` for structure.
 - **Manipulate them** — translate, rotate and scale gizmos in local or world
-  space, with the same keys USD Composer uses (`Q W E R`, `F` to frame,
-  `Ctrl+D` to duplicate) and the same navigation (Alt+LMB orbit, MMB pan,
-  RMB look, wheel dolly).
+  space. Keys are `Q` select, `W` move, `R` rotate, `S` scale (`E` also
+  rotates, since Composer itself binds W/E/R), plus `F` to frame and `Ctrl+D`
+  to duplicate. Navigation is Composer's: Alt+LMB orbit, MMB pan, RMB look,
+  wheel dolly. With Move active you can also just drag a prim along the ground
+  rather than hunting for a handle.
 - **Simulate the layer stack** — four layers with real disagreement in the
   sample scene. Retarget your edits, mute a layer, reorder strength, and watch
   the stage recompose. Every property names the layer that won it, and one
@@ -72,7 +74,7 @@ saved into your own browser.
 
 ```
 sandbox.html            page shell
-files/24-sandbox.css    the four-panel dark shell
+files/24-sandbox.css    the shell, laid out after USD Composer
 files/24-sandbox-gl.js  mat4/vec3, prim geometry, renderer, colour-id picking
 files/24-sandbox-usd.js layers, composition, .usda serialisation
 files/24-sandbox-app.js camera, manipulators, panels, menus, keys
@@ -97,7 +99,7 @@ Honest list of what is not finished:
 
 ## v13 learning portal — the previous site
 
-Still fully live at [`/v13/`](https://owllaxe.github.io/NV-OpenUSD/v13/), with
+Still fully live at [`/v13/`](https://owllaxe.github.io/OpenUSD-First-Steps/v13/), with
 every internal link intact.
 
 - **110 pages / 69 lessons** across Foundations, What is USD?, First Hands-On,
