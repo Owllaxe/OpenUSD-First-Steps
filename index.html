@@ -36,8 +36,9 @@ button{font:inherit}
 .sprite{position:absolute;width:0;height:0;overflow:hidden}
 .ic{width:1.05em;height:1.05em;vertical-align:-.15em;color:var(--acc);flex:none}
 
-/* the dot mapping is exactly 1:1 only if the document can scroll 0.65vh past
-   the last section — see 01-scroll-notes §Risks. This is that room. */
+/* The reading line sits at 0.35vh, so the last section only reaches full
+   intensity on the rail if the document can scroll 0.65vh past it — see
+   01-scroll-notes §Risks. This is that room. */
 .wrap{padding-bottom:66vh}
 
 /* ---------- masthead ---------- */
@@ -54,7 +55,6 @@ button{font:inherit}
 .crumb{margin-left:auto;font-size:.72rem;color:var(--ink2);display:flex;align-items:center;gap:.6rem;
        min-width:0;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
 .pct{font-variant-numeric:tabular-nums;color:var(--acctxt);font-weight:650;min-width:2.8em;text-align:right}
-.topbar{position:absolute;left:0;bottom:-1px;height:2px;background:var(--acc);width:0}
 @media(max-width:700px){.crumb span:not(.pct){display:none}}
 
 /* ---------- menu ---------- */
@@ -97,16 +97,39 @@ button{font:inherit}
 .seg.done::after{background:var(--rule2)}
 .seg.on::after{background:var(--acc)}
 .seg:focus-visible{outline:2px solid var(--acc);outline-offset:-3px}
-.dot{position:fixed;right:calc(var(--rail) - 5px);width:10px;height:10px;border-radius:50%;background:var(--acc);
-     box-shadow:0 0 0 3px var(--paper);z-index:51}
+
+/* Continuous rail. The engine publishes --i per segment every time it changes:
+   0 at that section's edges, 1 when the reading line sits on its centre. The
+   binary .on/.done classes above are still authoritative for 11-scan.js and are
+   what a browser without color-mix() falls back to — everything here is layered
+   on top, at matching specificity, and only inside @supports.
+   Contrast floor: both ends of every mix are already legible on --chrome
+   (--ink3 idle, --acctxt at peak), and a mix between two such colours only ever
+   sits between them in lightness, so no intermediate state can drop below the
+   idle colour's ratio. */
+@supports (color: color-mix(in srgb, red, blue)) {
+  .seg{--i:0;--bar:transparent;
+       color:color-mix(in srgb, var(--acctxt) calc(var(--i) * 100%), var(--ink3));
+       background:color-mix(in srgb, var(--wash) calc(var(--i) * 100%), transparent)}
+  /* .on no longer paints its own slab — the wash it used to switch on is now the
+     top of the ramp — but the weight stays, so the current section is still
+     nameable at the boundary where both neighbours have fallen back to 0. */
+  .seg.on{background:color-mix(in srgb, var(--wash) calc(var(--i) * 100%), transparent);
+          color:color-mix(in srgb, var(--acctxt) calc(var(--i) * 100%), var(--ink3))}
+  .seg.done{--bar:var(--rule2);color:color-mix(in srgb, var(--acctxt) calc(var(--i) * 100%), var(--ink2))}
+  /* read sections keep their --rule2 tick as a floor; the ramp rides it to --acc */
+  .seg::after,.seg.on::after,.seg.done::after{
+       background:color-mix(in srgb, var(--acc) calc(var(--i) * 100%), var(--bar))}
+  /* hover is re-stated because the rules above outrank the original by order */
+  .seg:hover{background:var(--sunk);color:var(--acctxt)}
+}
 
 /* ---------- views ---------- */
 .view{display:none}
 body[data-view=home] #home{display:block}
 body[data-view=chapter] #chapter{display:block}
 body[data-view=chapter] .rail{display:flex}
-body[data-view=chapter] .dot{display:block}
-body[data-view=home] .rail,body[data-view=home] .dot{display:none}
+body[data-view=home] .rail{display:none}
 body[data-view=home] .wrap{margin-right:0;padding-bottom:0}
 
 /* ---------- home ---------- */
@@ -613,7 +636,6 @@ body[data-view=home] .wrap{margin-right:0;padding-bottom:0}
     <span id="crumbTxt">12 chapters · ~4 h</span>
     <span class="pct" id="pct"></span>
   </span>
-  <span class="topbar" id="topbar"></span>
 </header>
 
 <div class="scrim" id="scrim"></div>
@@ -628,7 +650,6 @@ body[data-view=home] .wrap{margin-right:0;padding-bottom:0}
 </aside>
 
 <nav class="rail" id="rail" aria-label="Sections in this chapter"></nav>
-<span class="dot" id="dot" aria-hidden="true"></span>
 
 <!-- ================================ HOME ================================ -->
 <div class="view" id="home">

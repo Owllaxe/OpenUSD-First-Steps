@@ -1,5 +1,14 @@
 # 01 — scroll engine notes
 
+> **Later change, read this first.** The travelling bronze dot and the 2px
+> `#topbar` progress strip have both been removed. The rail now shows position
+> *within* a section as a continuous colour ramp instead: `paint()` publishes a
+> `--i` per `.seg` that peaks at the section's centre and falls to 0 at its
+> edges. Everything below about the reading-line arithmetic still holds — the
+> ramp is derived from the same `line` value the dot was — but wherever the
+> prose says "the dot", read "the active segment's `--i`". The `dotSize` config
+> key and the `#dot` / `#topbar` DOM requirements are gone.
+
 ## 1. The root cause of the scroll-truncation bug
 
 **It is not Lenis. It is the reading-line arithmetic.** Your hypothesis (stale
@@ -253,7 +262,7 @@ than touch styling — just don't read it as a bug.
 
 ```js
 Spine.init(config)      // boot once; returns Spine. Throws if config.chapters
-                        // is missing or #chapter / #rail / #dot are absent.
+                        // is missing or #chapter / #rail are absent.
 Spine.openChapter(n)    // n is a chapter number (string or number). Unknown n
                         // is a silent no-op — it never falls back to "some
                         // other chapter", which is how the old bug happened.
@@ -272,7 +281,6 @@ Spine.lenis             // the Lenis instance, or null in fallback mode.
 | `chapters` | *required* | single source of truth. Accepts `{n,t,d,s,m,p}` or `{n,title,desc,sections,minutes,progress}` |
 | `readingLine` | `0.35` | reading line as a fraction of the viewport |
 | `topOffset` | `58` | px subtracted on rail-click scrolls (52 masthead + 6) |
-| `dotSize` | `10` | must match the `.dot` width/height in CSS |
 | `homeCrumb` | `"N chapters"` | crumb text on the home view |
 | `placeholderTemplateId` | `'chapPlaceholder'` | id of the optional `<template>` |
 | `onNavigate(chapter\|null)` | – | called after every view switch; close your menu here |
@@ -280,7 +288,7 @@ Spine.lenis             // the Lenis instance, or null in fallback mode.
 
 DOM contract: `body[data-view=home|chapter]`, `#chapter`, `#chapter .wrap`
 (mount point for generated placeholders), `[data-chapter-body="N"]`,
-`.sect[data-label]`, `#rail`, `#dot`, `#pct`, `#topbar`, `#crumbTxt`,
+`.sect[data-label]`, `#rail`, `#pct`, `#crumbTxt`,
 `#lenisBadge` (optional), `#audit` (optional), `[data-goto-chapter="N"]`,
 `[data-goto-home]`, `[data-endcap]` + `[data-endcap-title|-next|-go]`.
 

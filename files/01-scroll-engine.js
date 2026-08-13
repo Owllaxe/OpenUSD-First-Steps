@@ -22,7 +22,6 @@
                 host uses this to close its menu; the engine does not own the menu.
      readingLine : 0.35   fraction of the viewport that defines the reading line
      topOffset   : 58     px subtracted on rail-click scrolls (52px masthead + 6)
-     dotSize     : 10     px diameter of the bronze dot (must match CSS)
      placeholderTemplateId : 'chapPlaceholder'  optional <template> id
 
    See 01-scroll-notes.md for the DOM/CSS contract the host page must satisfy.
@@ -205,14 +204,14 @@
            M[] is entirely in document space.
 
        (2) VIEWPORT space  — y measured from the top of the window.
-           Rail segments and the dot live here: both are position:fixed,
-           and getBoundingClientRect() already returns viewport coords, so
-           the dot needs NO scroll correction.
+           Rail segments live here: the rail is position:fixed, and
+           getBoundingClientRect() already returns viewport coords, so it
+           needs NO scroll correction.
 
        (3) SCROLL space    — window.scrollY, range [0, scrollMax].
 
-     The "reading line" is a single value in DOCUMENT space that drives BOTH
-     the active segment and the dot. Naively it is:
+     The "reading line" is a single value in DOCUMENT space that drives the
+     active segment and each segment's --i intensity. Naively it is:
 
            line = scrollY + innerHeight * READ            (READ = 0.35)
 
@@ -264,7 +263,7 @@
       S.scrollMax = Math.max(0, docHeight() - window.innerHeight);
       // Rail segments sized from MEASURED heights. flex-grow carries the real
       // pixel height; CSS min-height:38px still wins for very short sections,
-      // which is exactly why the dot must use each segment's ACTUAL rect below.
+      // so a segment's height is not strictly proportional to its section's.
       for (var k = 0; k < S.segs.length; k++) {
         S.segs[k].style.flex = m[k].h + ' 1 0';
       }
@@ -306,6 +305,24 @@
       seg.classList.toggle('done', j < i);
       if (j === i) seg.setAttribute('aria-current', 'true');
       else seg.removeAttribute('aria-current');
+
+      /* Continuous intensity on top of the binary classes (which 11-scan.js
+         reads, so they stay). Distance from the reading line to the section's
+         centre, normalised by its OWN half-height: peak exactly at the centre,
+         exactly 0 at both edges. Normalising by height rather than a fixed
+         viewport distance is what makes the ramp uniform in RAIL space —
+         measure() flex-sizes each segment by its section's height, so equal
+         travel down the rail is equal change in --i whatever the section's
+         length. It also guarantees the crossover: a segment can only be lit
+         while the line is inside it, so two of them never peak at once.
+         Smoothstep rather than the raw ramp: zero slope at the centre and at
+         both edges, so the hand-off in and out has no visible corner. */
+      var m = M[j];
+      var u = 1 - Math.min(1, Math.abs(line - (m.top + m.h / 2)) / Math.max(1, m.h / 2));
+      // Quantised to 2dp and edge-triggered: paint() runs every frame, custom
+      // property writes must not. Same discipline as the spine:section event.
+      var q = Math.round(u * u * (3 - 2 * u) * 100) / 100;
+      if (seg._i !== q) { seg._i = q; seg.style.setProperty('--i', q); }
     }
 
     // Broadcast the active section so other layers (the .abstract scan list)
@@ -319,19 +336,14 @@
       }}));
     }
 
-    // Position inside the ACTIVE SEGMENT'S ACTUAL rect. Segments are not
-    // strictly proportional (min-height:38px), so we must read the rect —
-    // computing the dot from the chapter fraction alone would drift.
+    // How far through the ACTIVE section the reading line sits. The travelling
+    // dot that used to be placed from this is gone — the rail's own colour ramp
+    // now carries position within a section — but the audit readout still wants
+    // the fraction, and it is what `--i` above is derived from.
     var f = clamp01((line - M[i].top) / Math.max(1, M[i].h));
-    var r = S.segs[i].getBoundingClientRect();
-    var railR = el.rail.getBoundingClientRect();
-    var d = S.cfg.dotSize;
-    var top = clamp(railR.top, r.top + r.height * f - d / 2, railR.bottom - d);
-    el.dot.style.top = top + 'px';
 
     var p = Math.round(t * 100);
     if (el.pct) el.pct.textContent = p + '%';
-    if (el.topbar) el.topbar.style.width = p + '%';
     if (el.audit) {
       el.audit.textContent = '§' + (i + 1) + '/' + M.length + ' · ' +
         Math.round(f * 100) + '% through · chapter ' + p + '%';
@@ -510,7 +522,6 @@
     unbindChapter();                       // drops every chapter observer
     paintIdentity(null);
     if (el.pct) el.pct.textContent = '';
-    if (el.topbar) el.topbar.style.width = '0';
     if (el.audit) el.audit.textContent = '—';
     scrollToTopNow();
     syncLenis();                           // document just SHRANK — critical
@@ -533,7 +544,6 @@
     S.cfg = {
       readingLine: config.readingLine != null ? config.readingLine : 0.35,
       topOffset: config.topOffset != null ? config.topOffset : 58,
-      dotSize: config.dotSize != null ? config.dotSize : 10,
       homeCrumb: config.homeCrumb,
       placeholderTemplateId: config.placeholderTemplateId != null
         ? config.placeholderTemplateId : 'chapPlaceholder',
@@ -544,14 +554,12 @@
     el.chapter = $('#chapter');
     el.mount = $('#chapter .wrap') || el.chapter;
     el.rail = $('#rail');
-    el.dot = $('#dot');
     el.pct = $('#pct');
-    el.topbar = $('#topbar');
     el.crumb = $('#crumbTxt');
     el.badge = $('#lenisBadge');
     el.audit = $('#audit');
-    if (!el.chapter || !el.rail || !el.dot) {
-      throw new Error('Spine.init: #chapter, #rail and #dot are required.');
+    if (!el.chapter || !el.rail) {
+      throw new Error('Spine.init: #chapter and #rail are required.');
     }
 
     startDriver();
