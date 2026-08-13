@@ -1,0 +1,973 @@
+<div class="abstract">
+  <p class="abstract__h">What is on this page</p>
+  <ol class="abstract__l">
+    <li><a href="#s-urdf-usd"><b>URDF and USD</b><span>two descriptions of the same robot</span></a></li>
+    <li><a href="#s-joint-types"><b>Joint types</b><span>what URDF has, what USD adds</span></a></li>
+    <li><a href="#s-asset-structure"><b>Modular structure</b><span>one entry point, many workflows</span></a></li>
+    <li><a href="#s-colliders"><b>Colliders</b><span>seeing what physics actually sees</span></a></li>
+    <li><a href="#s-mesh-merging"><b>Mesh merging</b><span>many submeshes become one</span></a></li>
+    <li><a href="#s-instanceable"><b>Instanceable references</b><span>chapter 3, applied to a gripper</span></a></li>
+    <li><a href="#s-urdf-import"><b>Importing a URDF</b><span>the UR10e, end to end</span></a></li>
+    <li><a href="#s-gripper-variant"><b>A gripper variant</b><span>one asset, two configurations</span></a></li>
+    <li><a href="#s-training-scene"><b>The training scene</b><span>warehouse, housing, robot, physics</span></a></li>
+    <li><a href="#s-ik-control"><b>IK control</b><span>drive a target, let the solver find the joints</span></a></li>
+    <li><a href="#s-digital-twin"><b>Digital twin &amp; SIL</b><span>testing real control software against a simulated robot</span></a></li>
+    <li><a href="#s-multi-robot"><b>Multi-robot</b><span>namespacing, Nav2, simulation interfaces</span></a></li>
+  </ol>
+</div>
+
+<section class="sect" id="s-urdf-usd" data-label="URDF and USD">
+  <div class="shead"><span class="n">01</span><h2>URDF and USD</h2><span class="mins">3 min</span></div>
+  <div class="brief"><em>In brief</em><p>URDF is an XML convention describing a robot's physical aspects. USD is the scene description Isaac Sim is built on. The concepts overlap, and the importer does the conversion.</p></div>
+
+  <div class="split3">
+    <div>
+      <h3 class="subhead">What a URDF describes</h3>
+      <ul class="keys">
+        <li><b>Links</b> — the rigid bodies of a robot.</li>
+        <li><b>Joints</b> — the relationships between links, and how they may move.</li>
+        <li><b>Physical properties</b> — mass and inertia.</li>
+        <li><b>Sensors</b> — both type and mount location.</li>
+        <li><b>Visual and collision components</b> — what you see and what physics uses.</li>
+      </ul>
+    </div>
+    <figure>
+      <svg class="dgm" viewBox="0 0 420 320" role="img" style="font-family:var(--sans);font-size:12px;fill:var(--ink2)">
+        <title>What the URDF importer turns each XML element into on the USD side</title>
+        <text x="90" y="28" text-anchor="middle" style="font-size:11px;fill:var(--ink3)">URDF XML</text>
+        <text x="330" y="28" text-anchor="middle" style="font-size:11px;fill:var(--ink3)">USD prims</text>
+        <rect x="14" y="42" width="152" height="34" rx="4" style="fill:var(--wash);stroke:var(--rule2);stroke-width:1"/>
+        <text x="90" y="63" text-anchor="middle" style="font-size:10px">link</text>
+        <rect x="254" y="42" width="152" height="34" rx="4" style="fill:var(--card);stroke:var(--rule2);stroke-width:1"/>
+        <text x="330" y="63" text-anchor="middle" style="font-size:10px">Xform + RigidBodyAPI</text>
+        <rect x="14" y="86" width="152" height="34" rx="4" style="fill:var(--wash);stroke:var(--rule2);stroke-width:1"/>
+        <text x="90" y="107" text-anchor="middle" style="font-size:10px">joint</text>
+        <rect x="254" y="86" width="152" height="34" rx="4" style="fill:var(--card);stroke:var(--rule2);stroke-width:1"/>
+        <text x="330" y="107" text-anchor="middle" style="font-size:10px">PhysicsRevoluteJoint</text>
+        <rect x="14" y="130" width="152" height="34" rx="4" style="fill:var(--wash);stroke:var(--rule2);stroke-width:1"/>
+        <text x="90" y="151" text-anchor="middle" style="font-size:10px">inertial</text>
+        <rect x="254" y="130" width="152" height="34" rx="4" style="fill:var(--card);stroke:var(--rule2);stroke-width:1"/>
+        <text x="330" y="151" text-anchor="middle" style="font-size:10px">MassAPI</text>
+        <rect x="14" y="174" width="152" height="34" rx="4" style="fill:var(--wash);stroke:var(--rule2);stroke-width:1"/>
+        <text x="90" y="195" text-anchor="middle" style="font-size:10px">collision</text>
+        <rect x="254" y="174" width="152" height="34" rx="4" style="fill:var(--card);stroke:var(--rule2);stroke-width:1"/>
+        <text x="330" y="195" text-anchor="middle" style="font-size:10px">Mesh + CollisionAPI</text>
+        <rect x="14" y="218" width="152" height="34" rx="4" style="fill:var(--wash);stroke:var(--rule2);stroke-width:1"/>
+        <text x="90" y="239" text-anchor="middle" style="font-size:10px">visual</text>
+        <rect x="254" y="218" width="152" height="34" rx="4" style="fill:var(--card);stroke:var(--rule2);stroke-width:1"/>
+        <text x="330" y="239" text-anchor="middle" style="font-size:10px">Mesh + Material</text>
+        <g style="stroke:var(--rule2);stroke-width:1.2">
+          <line x1="166" y1="59" x2="246" y2="59"/><line x1="166" y1="103" x2="246" y2="103"/>
+          <line x1="166" y1="147" x2="246" y2="147"/><line x1="166" y1="191" x2="246" y2="191"/>
+          <line x1="166" y1="235" x2="246" y2="235"/>
+        </g>
+        <g style="fill:var(--rule2)">
+          <path d="M253,59 l -7,-4 l 0,8 z"/><path d="M253,103 l -7,-4 l 0,8 z"/>
+          <path d="M253,147 l -7,-4 l 0,8 z"/><path d="M253,191 l -7,-4 l 0,8 z"/>
+          <path d="M253,235 l -7,-4 l 0,8 z"/>
+        </g>
+        <path d="M330,252 L330,268 L210,268 L210,278" style="fill:none;stroke:var(--acc);stroke-width:1.3"/>
+        <path d="M210,284 l -4,-7 l 8,0 z" style="fill:var(--acc)"/>
+        <rect x="14" y="286" width="392" height="30" rx="4" style="fill:var(--sunk);stroke:var(--acc);stroke-width:1.5"/>
+        <text x="210" y="306" text-anchor="middle" style="font-size:10px;fill:var(--acctxt);font-weight:600">all of it under one articulation root prim</text>
+      </svg>
+      <figcaption class="figc">The conversion is element by element, but the result is not a flat translation: everything ends up beneath a single articulation root, which is the prim PhysX actually solves. Delete or reparent that root and the arm becomes five unrelated rigid bodies.</figcaption>
+    </figure>
+    <div>
+      <h3 class="subhead">What it becomes in USD</h3>
+      <ul class="keys">
+        <li><b>Prims</b> — the building blocks, as everywhere else in USD.</li>
+        <li><b>Geometry</b> and <b>rigid bodies</b> — shapes, and shapes that interact with physics.</li>
+        <li><b>Colliders</b> — meshes defining the collision volumes.</li>
+        <li><b>Articulation</b> — the tree of rigid bodies and joints that is one robot.</li>
+        <li><b>Materials, layers, references and overrides</b> — the composition you already know.</li>
+      </ul>
+    </div>
+  </div>
+
+  <p class="note note--tip">This is the payoff for the earlier chapters. A robot in Isaac Sim is a USD stage — you can open it in usdview, read its layer stack, and debug it with exactly the tools from chapter 6.</p>
+
+  <p class="takeaway">URDF says what the robot is. USD says it in a way that composes, references and instances.</p>
+</section>
+
+<section class="sect sect--wide" id="s-joint-types" data-label="Joint types">
+  <div class="shead"><span class="n">02</span><h2>Joint types</h2><span class="mins">3 min</span></div>
+  <div class="brief"><em>In brief</em><p>Some joints map one-to-one. Some exist only in USD. One exists only in URDF. The gaps are where import surprises come from.</p></div>
+
+  <h3 class="subhead">Shared by both</h3>
+
+  <div class="ledger">
+    <div class="lrow"><span class="term">Prismatic</span><span class="def">Linear joints — an elevator, a slide.</span></div>
+    <div class="lrow"><span class="term">Revolute</span><span class="def">A rotating joint <em>with</em> limits — an arm joint.</span></div>
+    <div class="lrow"><span class="term">Fixed</span><span class="def">Fixes the robot in place. No movement at all.</span></div>
+  </div>
+
+  <h3 class="subhead">USD only</h3>
+
+  <div class="ledger">
+    <div class="lrow"><span class="term">D6</span><span class="def">Movement in selected degrees of freedom. Select all of them and it is equivalent to a floating joint.</span></div>
+    <div class="lrow"><span class="term">Spherical</span><span class="def">Rotation in x, y and z — equivalent to three revolute joints.</span></div>
+    <div class="lrow"><span class="term">Distance</span><span class="def">Total freedom until a maximum distance between two bodies is reached. Like tying a rope between them.</span></div>
+    <div class="lrow"><span class="term">Gear</span><span class="def">Gears.</span></div>
+    <div class="lrow"><span class="term">Rack and Pinion</span><span class="def">Rotation converted to translation.</span></div>
+    <div class="lrow"><span class="term">Mimic Joint</span><span class="def">An attribute letting one joint follow another's — like gear and rack-and-pinion, but for an articulation. URDF has a mimic tag.</span></div>
+  </div>
+
+  <h3 class="subhead">The mismatches</h3>
+
+  <div class="mosaic">
+    <div class="t t--text">
+      <h4>Continuous</h4>
+      <p>URDF's revolute joint <em>without</em> limits — a wheel. USD has no direct equivalent name.</p>
+    </div>
+    <div class="t t--text">
+      <h4>Floating</h4>
+      <p>URDF's unrestricted joint. In USD this is simply no joint at all.</p>
+    </div>
+    <div class="t t--text">
+      <h4>Planar</h4>
+      <p>URDF's linear motion along a plane — 2 DOF. No USD counterpart.</p>
+    </div>
+  </div>
+
+  <div class="figrow figrow--2">
+    <figure>
+      <svg class="dgm" viewBox="0 0 440 280" role="img" style="font-family:var(--sans);font-size:12px;fill:var(--ink2)">
+        <title>Which of the six degrees of freedom each joint type leaves free</title>
+        <text x="220" y="24" text-anchor="middle" style="font-size:10px;fill:var(--ink3)">a joint is defined by what it locks, not by what it is called</text>
+        <text x="164" y="52" text-anchor="middle" style="font-size:10px;fill:var(--ink3)">Tx</text>
+        <text x="212" y="52" text-anchor="middle" style="font-size:10px;fill:var(--ink3)">Ty</text>
+        <text x="260" y="52" text-anchor="middle" style="font-size:10px;fill:var(--ink3)">Tz</text>
+        <text x="308" y="52" text-anchor="middle" style="font-size:10px;fill:var(--ink3)">Rx</text>
+        <text x="356" y="52" text-anchor="middle" style="font-size:10px;fill:var(--ink3)">Ry</text>
+        <text x="404" y="52" text-anchor="middle" style="font-size:10px;fill:var(--ink3)">Rz</text>
+        <text x="14" y="82" style="font-size:10px">Fixed</text>
+        <g style="fill:var(--wash);stroke:var(--rule2);stroke-width:1">
+          <rect x="140" y="62" width="48" height="26" rx="3"/><rect x="188" y="62" width="48" height="26" rx="3"/>
+          <rect x="236" y="62" width="48" height="26" rx="3"/><rect x="284" y="62" width="48" height="26" rx="3"/>
+          <rect x="332" y="62" width="48" height="26" rx="3"/><rect x="380" y="62" width="48" height="26" rx="3"/>
+        </g>
+        <text x="14" y="116" style="font-size:10px">Prismatic</text>
+        <g style="fill:var(--wash);stroke:var(--rule2);stroke-width:1">
+          <rect x="188" y="96" width="48" height="26" rx="3"/><rect x="236" y="96" width="48" height="26" rx="3"/>
+          <rect x="284" y="96" width="48" height="26" rx="3"/><rect x="332" y="96" width="48" height="26" rx="3"/>
+          <rect x="380" y="96" width="48" height="26" rx="3"/>
+        </g>
+        <rect x="140" y="96" width="48" height="26" rx="3" style="fill:var(--sunk);stroke:var(--acc);stroke-width:1.4"/>
+        <text x="14" y="150" style="font-size:10px">Revolute</text>
+        <g style="fill:var(--wash);stroke:var(--rule2);stroke-width:1">
+          <rect x="140" y="130" width="48" height="26" rx="3"/><rect x="188" y="130" width="48" height="26" rx="3"/>
+          <rect x="236" y="130" width="48" height="26" rx="3"/><rect x="284" y="130" width="48" height="26" rx="3"/>
+          <rect x="332" y="130" width="48" height="26" rx="3"/>
+        </g>
+        <rect x="380" y="130" width="48" height="26" rx="3" style="fill:var(--sunk);stroke:var(--acc);stroke-width:1.4"/>
+        <text x="14" y="184" style="font-size:10px">Spherical</text>
+        <g style="fill:var(--wash);stroke:var(--rule2);stroke-width:1">
+          <rect x="140" y="164" width="48" height="26" rx="3"/><rect x="188" y="164" width="48" height="26" rx="3"/>
+          <rect x="236" y="164" width="48" height="26" rx="3"/>
+        </g>
+        <g style="fill:var(--sunk);stroke:var(--acc);stroke-width:1.4">
+          <rect x="284" y="164" width="48" height="26" rx="3"/><rect x="332" y="164" width="48" height="26" rx="3"/>
+          <rect x="380" y="164" width="48" height="26" rx="3"/>
+        </g>
+        <text x="14" y="218" style="font-size:10px">D6</text>
+        <g style="fill:var(--card);stroke:var(--acc);stroke-width:1.2;stroke-dasharray:4 3">
+          <rect x="140" y="198" width="48" height="26" rx="3"/><rect x="188" y="198" width="48" height="26" rx="3"/>
+          <rect x="236" y="198" width="48" height="26" rx="3"/><rect x="284" y="198" width="48" height="26" rx="3"/>
+          <rect x="332" y="198" width="48" height="26" rx="3"/><rect x="380" y="198" width="48" height="26" rx="3"/>
+        </g>
+        <text x="14" y="248" style="font-size:10px;fill:var(--acctxt)">filled = free</text>
+        <text x="14" y="264" style="font-size:10px;fill:var(--ink3)">pale = locked</text>
+        <text x="284" y="248" style="font-size:10px;fill:var(--ink3)">dashed = you choose, per axis</text>
+        <text x="284" y="264" style="font-size:10px;fill:var(--ink3)">free all six and D6 is a floating joint</text>
+      </svg>
+      <figcaption class="figc">Read down a column instead of across a row and the USD-only joints stop looking exotic: spherical is three revolutes sharing a centre, and D6 is the general case every other row is a preset of.</figcaption>
+    </figure>
+    <figure>
+      <svg class="dgm" viewBox="0 0 440 280" role="img" style="font-family:var(--sans);font-size:12px;fill:var(--ink2)">
+        <title>The three URDF joints with no clean USD counterpart</title>
+        <text x="90" y="30" text-anchor="middle" style="font-size:11px;fill:var(--ink3)">URDF</text>
+        <text x="330" y="30" text-anchor="middle" style="font-size:11px;fill:var(--ink3)">USD</text>
+        <rect x="14" y="46" width="152" height="46" rx="4" style="fill:var(--wash);stroke:var(--rule2);stroke-width:1"/>
+        <text x="90" y="66" text-anchor="middle" style="font-size:10px">continuous</text>
+        <text x="90" y="82" text-anchor="middle" style="font-size:10px;fill:var(--ink3)">a wheel, no limits</text>
+        <rect x="234" y="46" width="192" height="46" rx="4" style="fill:var(--card);stroke:var(--rule2);stroke-width:1"/>
+        <text x="330" y="66" text-anchor="middle" style="font-size:10px">revolute, limits left unset</text>
+        <text x="330" y="82" text-anchor="middle" style="font-size:10px;fill:var(--ink3)">works, but has no name of its own</text>
+        <line x1="166" y1="69" x2="226" y2="69" style="stroke:var(--rule2);stroke-width:1.2"/>
+        <path d="M233,69 l -7,-4 l 0,8 z" style="fill:var(--rule2)"/>
+        <rect x="14" y="118" width="152" height="46" rx="4" style="fill:var(--wash);stroke:var(--rule2);stroke-width:1"/>
+        <text x="90" y="138" text-anchor="middle" style="font-size:10px">floating</text>
+        <text x="90" y="154" text-anchor="middle" style="font-size:10px;fill:var(--ink3)">unrestricted</text>
+        <rect x="234" y="118" width="192" height="46" rx="4" style="fill:var(--card);stroke:var(--rule2);stroke-width:1"/>
+        <text x="330" y="138" text-anchor="middle" style="font-size:10px">no joint prim at all</text>
+        <text x="330" y="154" text-anchor="middle" style="font-size:10px;fill:var(--ink3)">absence is the encoding</text>
+        <line x1="166" y1="141" x2="226" y2="141" style="stroke:var(--rule2);stroke-width:1.2"/>
+        <path d="M233,141 l -7,-4 l 0,8 z" style="fill:var(--rule2)"/>
+        <rect x="14" y="190" width="152" height="46" rx="4" style="fill:var(--wash);stroke:var(--rule2);stroke-width:1"/>
+        <text x="90" y="210" text-anchor="middle" style="font-size:10px">planar</text>
+        <text x="90" y="226" text-anchor="middle" style="font-size:10px;fill:var(--ink3)">2 DOF in a plane</text>
+        <rect x="234" y="190" width="192" height="46" rx="4" style="fill:var(--card);stroke:var(--acc);stroke-width:1.4;stroke-dasharray:4 3"/>
+        <text x="330" y="210" text-anchor="middle" style="font-size:10px;fill:var(--acctxt)">nothing equivalent</text>
+        <text x="330" y="226" text-anchor="middle" style="font-size:10px;fill:var(--acctxt)">assemble one from a D6</text>
+        <line x1="166" y1="213" x2="196" y2="213" style="stroke:var(--rule2);stroke-width:1.2;stroke-dasharray:4 3"/>
+        <line x1="216" y1="213" x2="226" y2="213" style="stroke:var(--rule2);stroke-width:1.2;stroke-dasharray:4 3"/>
+        <line x1="199" y1="206" x2="213" y2="220" style="stroke:var(--acctxt);stroke-width:1.6"/>
+        <line x1="213" y1="206" x2="199" y2="220" style="stroke:var(--acctxt);stroke-width:1.6"/>
+        <text x="220" y="264" text-anchor="middle" style="font-size:10px;fill:var(--ink3)">the importer must choose something; these are where it guesses</text>
+      </svg>
+      <figcaption class="figc">Only the third row is a genuine gap. The first two import correctly but arrive unnamed, so the surprise is usually in the Property panel rather than in the simulation.</figcaption>
+    </figure>
+  </div>
+
+  <p class="takeaway">When an imported joint behaves oddly, check whether it was one of the three that has no clean counterpart.</p>
+</section>
+
+<section class="sect sect--mid" id="s-asset-structure" data-label="Modular structure">
+  <div class="shead"><span class="n">03</span><h2>A modular robot asset</h2><span class="mins">3 min</span></div>
+  <div class="brief"><em>In brief</em><p>The recommended structure composes a robot in a modular, non-destructive way, so every workflow enters through one file.</p></div>
+
+  <div>
+    <div>
+      <figure class="inset inset--right">
+        <img src="files/robot-asset-structure.svg" alt="A robot asset structure: an interface layer over a configuration folder of feature assets and a base asset, composing into one articulation." loading="lazy" style="width:100%;height:auto">
+        <figcaption class="figc">One interface layer, several configuration layers beneath it.</figcaption>
+      </figure>
+      <p>Each time a component is modified, the change streams toward the final asset rather than being applied to a copy of it. That is what gives a single point of entry for simulation, training, and downstream assembly at once.</p>
+      <p>The gripper example makes this concrete: <code>robotiq_2f_140.usd</code> is the <b>interface layer</b>. Inside a <code>configuration/</code> folder sit the individual feature assets alongside the base asset. The interface layer is what everyone else references.</p>
+      <p class="note note--tip">Select the <code>defaultPrim</code> and look at the <b>Variants</b> section of the Property panel. The dropdowns there are the feature options the asset offers — the public interface of the robot, in exactly the sense chapter 3 meant it.</p>
+    </div>
+  </div>
+
+  <figure class="stack">
+    <svg class="dgm" viewBox="0 0 620 290" role="img" style="font-family:var(--sans);font-size:12px;fill:var(--ink2)">
+      <title>The interface layer as the single entry point to a robot asset</title>
+      <rect x="56" y="24" width="130" height="32" rx="4" style="fill:var(--wash);stroke:var(--rule2);stroke-width:1"/>
+      <text x="121" y="44" text-anchor="middle" style="font-size:10px">training scene</text>
+      <rect x="242" y="24" width="118" height="32" rx="4" style="fill:var(--wash);stroke:var(--rule2);stroke-width:1"/>
+      <text x="301" y="44" text-anchor="middle" style="font-size:10px">assembly</text>
+      <rect x="404" y="24" width="126" height="32" rx="4" style="fill:var(--wash);stroke:var(--rule2);stroke-width:1"/>
+      <text x="467" y="44" text-anchor="middle" style="font-size:10px">simulation</text>
+      <g style="stroke:var(--rule2);stroke-width:1.2">
+        <line x1="121" y1="56" x2="121" y2="80"/><line x1="301" y1="56" x2="301" y2="80"/>
+        <line x1="467" y1="56" x2="467" y2="80"/>
+      </g>
+      <g style="fill:var(--rule2)">
+        <path d="M121,86 l -4,-7 l 8,0 z"/><path d="M301,86 l -4,-7 l 8,0 z"/><path d="M467,86 l -4,-7 l 8,0 z"/>
+      </g>
+      <rect x="56" y="88" width="474" height="48" rx="4" style="fill:var(--sunk);stroke:var(--acc);stroke-width:1.6"/>
+      <text x="293" y="108" text-anchor="middle" style="fill:var(--acctxt);font-weight:600">robotiq_2f_140.usd — the interface layer</text>
+      <text x="293" y="126" text-anchor="middle" style="font-size:10px;fill:var(--acctxt)">its defaultPrim carries the variant sets you are allowed to switch</text>
+      <rect x="56" y="180" width="474" height="82" rx="4" style="fill:none;stroke:var(--rule);stroke-width:1;stroke-dasharray:5 4"/>
+      <text x="68" y="198" style="font-size:10px;fill:var(--ink3)">configuration/</text>
+      <rect x="72" y="208" width="134" height="38" rx="4" style="fill:var(--wash);stroke:var(--acc);stroke-width:1.4"/>
+      <text x="139" y="232" text-anchor="middle" style="font-size:10px;fill:var(--acctxt)">_base.usd</text>
+      <rect x="222" y="208" width="140" height="38" rx="4" style="fill:var(--card);stroke:var(--rule2);stroke-width:1"/>
+      <text x="292" y="232" text-anchor="middle" style="font-size:10px;fill:var(--ink3)">_physics.usd</text>
+      <rect x="378" y="208" width="136" height="38" rx="4" style="fill:var(--card);stroke:var(--rule2);stroke-width:1"/>
+      <text x="446" y="232" text-anchor="middle" style="font-size:10px;fill:var(--ink3)">_sensor.usd</text>
+      <line x1="139" y1="208" x2="139" y2="143" style="stroke:var(--acc);stroke-width:1.4"/>
+      <path d="M139,136 l -4,7 l 8,0 z" style="fill:var(--acc)"/>
+      <line x1="292" y1="208" x2="292" y2="143" style="stroke:var(--rule2);stroke-width:1.2;stroke-dasharray:4 3"/>
+      <line x1="446" y1="208" x2="446" y2="143" style="stroke:var(--rule2);stroke-width:1.2;stroke-dasharray:4 3"/>
+      <text x="150" y="170" style="font-size:10px;fill:var(--acctxt)">the selected variant is the only arc that composes</text>
+      <text x="293" y="282" text-anchor="middle" style="font-size:10px;fill:var(--ink3)">no consumer above ever names a file below the dashed line</text>
+    </svg>
+    <figcaption class="figc">The value is in the arrow that does not exist: because nothing references a configuration file directly, the set of files down there can be reorganised at will. Renaming one only breaks the asset if it also appears in the variant set above.</figcaption>
+  </figure>
+
+  <p class="takeaway">The asset-structure principles from chapter 4 are not theoretical. This is what they look like when the asset is a robot.</p>
+</section>
+
+<section class="sect sect--end" id="s-colliders" data-label="Colliders">
+  <div class="shead"><span class="n">04</span><h2>Seeing the colliders</h2><span class="mins">3 min</span></div>
+  <div class="brief"><em>In brief</em><p>Physics does not act on what you see. It acts on collision shapes, and the first debugging step is always to make those visible.</p></div>
+
+  <ol class="steps">
+    <li class="step"><h4>Show colliders</h4>
+      <p>Click the eye icon and choose <b>Show by Type ‣ Physics ‣ Colliders ‣ All</b>.</p>
+      <p class="expect">You should see: green outlines marking collider locations and shapes.</p></li>
+    <li class="step"><h4>Compare against the visuals</h4>
+      <p>Select the gripper or its individual parts. Check how closely the colliders match — especially inside the gripper fingers, where a mismatch stops a grasp from working.</p></li>
+    <li class="step"><h4>Expand the fingers in the Stage panel</h4>
+      <p>Expand <code>left_inner_finger</code> and <code>right_inner_finger</code>.</p>
+      <p class="expect">You should see: the two are not equal, and each contains multiple meshes — which hurts performance.</p></li>
+  </ol>
+
+  <div class="figrow figrow--2">
+    <figure>
+      <svg class="dgm" viewBox="0 0 420 260" role="img" style="font-family:var(--sans);font-size:12px;fill:var(--ink2)">
+        <title>A convex hull collider filling in the recess of a gripper finger</title>
+        <text x="100" y="28" text-anchor="middle" style="font-size:10px;fill:var(--ink3)">what you see</text>
+        <path d="M40,54 L120,54 L120,96 L78,96 L78,144 L120,144 L120,186 L40,186 Z" style="fill:var(--wash);stroke:var(--rule2);stroke-width:1.3"/>
+        <circle cx="146" cy="120" r="34" style="fill:var(--card);stroke:var(--rule2);stroke-width:1.2"/>
+        <text x="146" y="124" text-anchor="middle" style="font-size:10px;fill:var(--ink3)">part</text>
+        <text x="100" y="212" text-anchor="middle" style="font-size:10px;fill:var(--ink3)">the pad closes on the part</text>
+        <line x1="210" y1="30" x2="210" y2="236" style="stroke:var(--rule);stroke-width:1"/>
+        <text x="310" y="28" text-anchor="middle" style="font-size:10px;fill:var(--acctxt)">what physics sees</text>
+        <path d="M250,54 L330,54 L330,96 L288,96 L288,144 L330,144 L330,186 L250,186 Z" style="fill:none;stroke:var(--rule);stroke-width:1;stroke-dasharray:4 3"/>
+        <rect x="250" y="54" width="80" height="132" style="fill:var(--sunk);stroke:var(--acc);stroke-width:1.6"/>
+        <circle cx="366" cy="120" r="34" style="fill:var(--card);stroke:var(--rule2);stroke-width:1.2"/>
+        <text x="366" y="124" text-anchor="middle" style="font-size:10px;fill:var(--ink3)">part</text>
+        <line x1="330" y1="104" x2="330" y2="136" style="stroke:var(--acctxt);stroke-width:2"/>
+        <text x="310" y="212" text-anchor="middle" style="font-size:10px;fill:var(--acctxt)">contact happens at the hull face</text>
+        <text x="310" y="228" text-anchor="middle" style="font-size:10px;fill:var(--acctxt)">the recess never touches anything</text>
+        <text x="210" y="252" text-anchor="middle" style="font-size:10px;fill:var(--ink3)">a convex hull cannot represent a concave grip surface</text>
+      </svg>
+      <figcaption class="figc">This is why a visually perfect grasp slides: the part is held by a flat face standing off the pad, so the contact patch is small and the friction has nothing to bite on. A concave finger needs several convex pieces, not one hull.</figcaption>
+    </figure>
+    <figure>
+      <svg class="dgm" viewBox="0 0 420 260" role="img" style="font-family:var(--sans);font-size:12px;fill:var(--ink2)">
+        <title>Two fingers that should be mirror images arriving with different mesh counts</title>
+        <rect x="14" y="34" width="184" height="188" rx="4" style="fill:var(--wash);stroke:var(--rule2);stroke-width:1"/>
+        <text x="26" y="54" style="font-size:10px;fill:var(--acctxt);font-weight:600">left_inner_finger</text>
+        <g style="fill:var(--card);stroke:var(--rule2);stroke-width:1">
+          <rect x="42" y="66" width="140" height="26" rx="3"/><rect x="42" y="98" width="140" height="26" rx="3"/>
+          <rect x="42" y="130" width="140" height="26" rx="3"/><rect x="42" y="162" width="140" height="26" rx="3"/>
+        </g>
+        <text x="54" y="84" style="font-size:10px;fill:var(--ink3)">mesh_0</text>
+        <text x="54" y="116" style="font-size:10px;fill:var(--ink3)">mesh_1</text>
+        <text x="54" y="148" style="font-size:10px;fill:var(--ink3)">mesh_2</text>
+        <text x="54" y="180" style="font-size:10px;fill:var(--ink3)">mesh_3</text>
+        <line x1="30" y1="66" x2="30" y2="175" style="stroke:var(--rule2);stroke-width:1"/>
+        <text x="106" y="210" text-anchor="middle" style="font-size:10px;fill:var(--acctxt)">four submeshes</text>
+        <rect x="222" y="34" width="184" height="188" rx="4" style="fill:var(--wash);stroke:var(--rule2);stroke-width:1"/>
+        <text x="234" y="54" style="font-size:10px;fill:var(--acctxt);font-weight:600">right_inner_finger</text>
+        <rect x="250" y="66" width="140" height="26" rx="3" style="fill:var(--card);stroke:var(--rule2);stroke-width:1"/>
+        <text x="262" y="84" style="font-size:10px;fill:var(--ink3)">mesh_0</text>
+        <line x1="238" y1="66" x2="238" y2="79" style="stroke:var(--rule2);stroke-width:1"/>
+        <text x="314" y="210" text-anchor="middle" style="font-size:10px;fill:var(--acctxt)">one submesh</text>
+        <line x1="198" y1="128" x2="220" y2="128" style="stroke:var(--rule2);stroke-width:1.2;stroke-dasharray:4 3"/>
+        <line x1="202" y1="121" x2="216" y2="135" style="stroke:var(--acctxt);stroke-width:1.6"/>
+        <line x1="216" y1="121" x2="202" y2="135" style="stroke:var(--acctxt);stroke-width:1.6"/>
+        <text x="210" y="244" text-anchor="middle" style="font-size:10px;fill:var(--ink3)">the same part, imported twice, with two different results</text>
+      </svg>
+      <figcaption class="figc">Mesh count is a proxy for something worse: two fingers built differently get different colliders and different mass distributions, so a symmetric command produces an asymmetric grasp long before frame rate becomes the complaint.</figcaption>
+    </figure>
+  </div>
+
+  <p class="note note--warn">Asymmetry between left and right is a signal, not a cosmetic detail. It usually means the two sides came through the import differently, and they will behave differently in simulation.</p>
+
+  <p class="takeaway">Look at the colliders before you debug the physics. Half of "the grasp does not work" is a collider that does not match the finger.</p>
+</section>
+
+<section class="sect" id="s-mesh-merging" data-label="Mesh merging">
+  <div class="shead"><span class="n">05</span><h2>Mesh merging</h2><span class="mins">3 min</span></div>
+  <div class="brief"><em>In brief</em><p>An asset imported from custom CAD can arrive with numerous meshes per rigid body. Merging them is the single biggest performance win available.</p></div>
+
+  <div class="mosaic">
+    <div class="t t--fact"><b>40 FPS</b><span>the unoptimised Jetbot asset, imported from CAD</span></div>
+    <div class="t t--fact"><b>64 FPS</b><span>the same asset after optimisation</span></div>
+    <div class="t t--text">
+      <h4>Why the URDF importer spared you this</h4>
+      <p>Assets imported through the URDF importer arrive largely optimised already. The problem appears when the geometry comes from somewhere else — CAD in particular.</p>
+    </div>
+  </div>
+
+  <figure class="band band--wash">
+    <svg class="dgm" viewBox="0 0 960 300" role="img" style="font-family:var(--sans);font-size:12px;fill:var(--ink2)">
+      <title>Merging submeshes and combining materials to collapse the draw-call groups of one rigid body</title>
+      <text x="160" y="34" text-anchor="middle" style="font-size:11px;fill:var(--ink3)">one rigid body, as imported from CAD</text>
+      <rect x="20" y="46" width="280" height="164" rx="4" style="fill:var(--wash);stroke:var(--rule2);stroke-width:1"/>
+      <g style="fill:var(--card);stroke:var(--rule2);stroke-width:1">
+        <rect x="38" y="66" width="78" height="60" rx="3"/><rect x="126" y="66" width="78" height="60" rx="3"/>
+        <rect x="214" y="66" width="70" height="60" rx="3"/>
+        <rect x="38" y="136" width="78" height="60" rx="3"/><rect x="126" y="136" width="78" height="60" rx="3"/>
+        <rect x="214" y="136" width="70" height="60" rx="3"/>
+      </g>
+      <g style="fill:var(--acc)">
+        <circle cx="48" cy="76" r="4"/><circle cx="136" cy="76" r="4"/><circle cx="224" cy="76" r="4"/>
+        <circle cx="48" cy="146" r="4"/><circle cx="136" cy="146" r="4"/><circle cx="224" cy="146" r="4"/>
+      </g>
+      <text x="77" y="102" text-anchor="middle" style="font-size:10px;fill:var(--ink3)">mesh_0</text>
+      <text x="165" y="102" text-anchor="middle" style="font-size:10px;fill:var(--ink3)">mesh_1</text>
+      <text x="249" y="102" text-anchor="middle" style="font-size:10px;fill:var(--ink3)">mesh_2</text>
+      <text x="77" y="172" text-anchor="middle" style="font-size:10px;fill:var(--ink3)">mesh_3</text>
+      <text x="165" y="172" text-anchor="middle" style="font-size:10px;fill:var(--ink3)">mesh_4</text>
+      <text x="249" y="172" text-anchor="middle" style="font-size:10px;fill:var(--ink3)">mesh_5</text>
+      <text x="160" y="232" text-anchor="middle" style="font-size:10px;fill:var(--acctxt)">six meshes, six materials, six geometry subsets</text>
+      <text x="160" y="250" text-anchor="middle" style="font-size:10px;fill:var(--ink3)">each dot is a separate material binding</text>
+
+      <line x1="312" y1="128" x2="380" y2="128" style="stroke:var(--acc);stroke-width:1.5"/>
+      <path d="M387,128 l -7,-4 l 0,8 z" style="fill:var(--acc)"/>
+      <text x="349" y="112" text-anchor="middle" style="font-size:10px;fill:var(--acctxt)">Merge Mesh</text>
+      <text x="349" y="150" text-anchor="middle" style="font-size:10px;fill:var(--acctxt)">Combine Materials</text>
+
+      <rect x="396" y="46" width="248" height="164" rx="4" style="fill:var(--wash);stroke:var(--rule2);stroke-width:1"/>
+      <rect x="426" y="82" width="188" height="92" rx="3" style="fill:var(--sunk);stroke:var(--acc);stroke-width:1.5"/>
+      <circle cx="440" cy="96" r="4" style="fill:var(--acc)"/>
+      <text x="520" y="134" text-anchor="middle" style="font-size:10px;fill:var(--acctxt);font-weight:600">merged mesh</text>
+      <text x="520" y="232" text-anchor="middle" style="font-size:10px;fill:var(--acctxt)">one mesh, one material, one subset</text>
+      <text x="520" y="250" text-anchor="middle" style="font-size:10px;fill:var(--ink3)">merging alone would still leave six bindings</text>
+
+      <line x1="668" y1="30" x2="668" y2="270" style="stroke:var(--rule);stroke-width:1"/>
+      <text x="820" y="46" text-anchor="middle" style="font-size:11px;fill:var(--ink3)">the Jetbot asset, measured</text>
+      <line x1="700" y1="212" x2="944" y2="212" style="stroke:var(--rule2);stroke-width:1"/>
+      <rect x="736" y="132" width="72" height="80" style="fill:var(--wash);stroke:var(--rule2);stroke-width:1"/>
+      <text x="772" y="124" text-anchor="middle" style="font-size:11px;fill:var(--ink2)">40</text>
+      <text x="772" y="230" text-anchor="middle" style="font-size:10px;fill:var(--ink3)">before</text>
+      <rect x="846" y="84" width="72" height="128" style="fill:var(--sunk);stroke:var(--acc);stroke-width:1.4"/>
+      <text x="882" y="76" text-anchor="middle" style="font-size:11px;fill:var(--acctxt);font-weight:600">64</text>
+      <text x="882" y="230" text-anchor="middle" style="font-size:10px;fill:var(--acctxt)">after</text>
+      <text x="820" y="256" text-anchor="middle" style="font-size:10px;fill:var(--ink3)">frames per second</text>
+    </svg>
+    <figcaption class="figc">The two checkboxes do different jobs and only the pair pays off: merging collapses the meshes, combining materials collapses the bindings, and it is the count of distinct bindings that the renderer turns into draw calls. Merge without combining and the prim count improves while the frame rate does not.</figcaption>
+  </figure>
+
+  <h3 class="subhead">Set the authoring layer first</h3>
+
+  <ol class="steps">
+    <li class="step"><h4>Open the physics layer</h4>
+      <p><code>configuration/robotiq_2f_140_physics.usd</code> — the multi-layered file.</p></li>
+    <li class="step"><h4>Switch to the Layer tab and double-click the base layer</h4>
+      <p>Double-clicking <code>robotiq_2f_140_base.usd</code> makes it the authoring layer, so your edits land there.</p>
+      <p class="expect">You should see: the base layer marked as the current edit target. Switch back to Stage before continuing.</p></li>
+    <li class="step"><h4>Merge the finger meshes</h4>
+      <p>Select the inner finger, then <b>Tools ‣ Robotics ‣ Asset Editors ‣ Merge Mesh Tool</b>. Check <b>Combine Materials</b> and set the path to the asset's <code>Looks</code> scope, then Merge.</p></li>
+    <li class="step"><h4>Clean up</h4>
+      <p>Move the merged mesh out of the <code>Merged</code> scope into <code>meshes</code>. Reset the transform — click the blue squares beside each translate and orient value — then delete the leftover submeshes and the <code>Merged</code> scope. Save on the authoring layer.</p>
+      <p class="expect">You should see: the fingers snap back into place. They will look like they are floating until the transform is reset.</p></li>
+  </ol>
+
+  <figure class="inset inset--left">
+    <svg class="dgm" viewBox="0 0 360 260" role="img" style="font-family:var(--sans);font-size:12px;fill:var(--ink2)">
+      <title>The authoring layer decides which file an edit is written into</title>
+      <text x="180" y="26" text-anchor="middle" style="font-size:10px;fill:var(--ink3)">the layer stack of the open stage</text>
+      <rect x="70" y="40" width="256" height="44" rx="4" style="fill:var(--card);stroke:var(--rule);stroke-width:1"/>
+      <text x="198" y="60" text-anchor="middle" style="font-size:10px;fill:var(--ink3)">robotiq_2f_140_physics.usd</text>
+      <text x="198" y="75" text-anchor="middle" style="font-size:10px;fill:var(--ink3)">read by this configuration only</text>
+      <rect x="70" y="98" width="256" height="44" rx="4" style="fill:var(--card);stroke:var(--rule);stroke-width:1"/>
+      <text x="198" y="118" text-anchor="middle" style="font-size:10px;fill:var(--ink3)">robotiq_2f_140_sensor.usd</text>
+      <text x="198" y="133" text-anchor="middle" style="font-size:10px;fill:var(--ink3)">read by this configuration only</text>
+      <rect x="70" y="156" width="256" height="44" rx="4" style="fill:var(--sunk);stroke:var(--acc);stroke-width:1.6"/>
+      <text x="198" y="176" text-anchor="middle" style="font-size:10px;fill:var(--acctxt);font-weight:600">robotiq_2f_140_base.usd</text>
+      <text x="198" y="191" text-anchor="middle" style="font-size:10px;fill:var(--acctxt)">read by every configuration</text>
+      <line x1="16" y1="178" x2="60" y2="178" style="stroke:var(--acc);stroke-width:1.6"/>
+      <path d="M67,178 l -7,-4 l 0,8 z" style="fill:var(--acc)"/>
+      <text x="16" y="164" style="font-size:10px;fill:var(--acctxt)">double-clicked</text>
+      <text x="16" y="204" style="font-size:10px;fill:var(--acctxt)">the merge lands here</text>
+      <line x1="16" y1="62" x2="52" y2="62" style="stroke:var(--rule2);stroke-width:1.2;stroke-dasharray:4 3"/>
+      <line x1="42" y1="55" x2="56" y2="69" style="stroke:var(--acctxt);stroke-width:1.5"/>
+      <line x1="56" y1="55" x2="42" y2="69" style="stroke:var(--acctxt);stroke-width:1.5"/>
+      <text x="16" y="48" style="font-size:10px;fill:var(--ink3)">edit here instead</text>
+      <text x="180" y="228" text-anchor="middle" style="font-size:10px;fill:var(--ink3)">the stage looks identical either way while it is open</text>
+      <text x="180" y="246" text-anchor="middle" style="font-size:10px;fill:var(--ink3)">the difference only appears in the other configurations</text>
+    </svg>
+    <figcaption class="figc">The edit target is invisible in the viewport, which is what makes this survivable for an hour: the gripper you are looking at is optimised either way. Only a colleague opening the sensor configuration finds the unmerged fingers.</figcaption>
+  </figure>
+
+  <p class="note note--warn">Setting the authoring layer is not an optional tidiness step. Edit with the wrong layer active and the optimisation lands in a file that other configurations do not read.</p>
+
+  <p class="takeaway">Combining materials matters as much as combining meshes — it minimises geometry subsets, which is where the draw calls come from.</p>
+</section>
+
+<section class="sect sect--mid" id="s-instanceable" data-label="Instanceable references">
+  <div class="shead"><span class="n">06</span><h2>Instanceable references</h2><span class="mins">3 min</span></div>
+  <div class="brief"><em>In brief</em><p>Once the mesh is merged, point the references at it and mark them instanceable. This is chapter 3's machinery doing its job on a real asset.</p></div>
+
+  <div class="duo">
+    <div>
+      <ul class="keys">
+        <li><b>Update the references</b> so both fingers use the single merged, instanceable mesh rather than their own copies.</li>
+        <li><b>Mark them instanceable</b> so USD builds one shared prototype behind both.</li>
+        <li><b>Check the colliders survived</b> — an efficient collider setup is part of the optimisation, not a separate step.</li>
+        <li><b>Re-run the stats</b> from chapter 8 to confirm the primary prim count actually dropped.</li>
+      </ul>
+    </div>
+    <div>
+      <p class="note note--tip">Both halves are required, exactly as in chapter 3: <code>instanceable</code> set to true <em>and</em> a composition arc authored directly on the prim. A merged mesh with no reference gains nothing from the flag.</p>
+      <p class="note note--warn">Instanced hierarchies are immutable. If you later need a per-finger override, you must de-instance — so make the structural decision before the tuning pass, not during it.</p>
+    </div>
+  </div>
+
+  <div class="figrow figrow--2">
+    <figure>
+      <svg class="dgm" viewBox="0 0 420 270" role="img" style="font-family:var(--sans);font-size:12px;fill:var(--ink2)">
+        <title>Two finger prims sharing one prototype once both are marked instanceable</title>
+        <text x="105" y="26" text-anchor="middle" style="font-size:10px;fill:var(--ink3)">reference only</text>
+        <text x="315" y="26" text-anchor="middle" style="font-size:10px;fill:var(--acctxt)">reference + instanceable</text>
+        <line x1="210" y1="34" x2="210" y2="246" style="stroke:var(--rule);stroke-width:1"/>
+        <rect x="14" y="40" width="82" height="30" rx="4" style="fill:var(--wash);stroke:var(--rule2);stroke-width:1"/>
+        <text x="55" y="60" text-anchor="middle" style="font-size:10px">left</text>
+        <rect x="114" y="40" width="82" height="30" rx="4" style="fill:var(--wash);stroke:var(--rule2);stroke-width:1"/>
+        <text x="155" y="60" text-anchor="middle" style="font-size:10px">right</text>
+        <g style="stroke:var(--rule2);stroke-width:1.2">
+          <line x1="55" y1="70" x2="55" y2="94"/><line x1="155" y1="70" x2="155" y2="94"/>
+        </g>
+        <g style="fill:var(--rule2)"><path d="M55,100 l -4,-7 l 8,0 z"/><path d="M155,100 l -4,-7 l 8,0 z"/></g>
+        <rect x="14" y="102" width="82" height="86" rx="4" style="fill:var(--card);stroke:var(--rule2);stroke-width:1"/>
+        <rect x="114" y="102" width="82" height="86" rx="4" style="fill:var(--card);stroke:var(--rule2);stroke-width:1"/>
+        <g style="fill:var(--wash);stroke:var(--rule2);stroke-width:1">
+          <rect x="24" y="112" width="62" height="18" rx="2"/><rect x="24" y="136" width="62" height="18" rx="2"/>
+          <rect x="24" y="160" width="62" height="18" rx="2"/>
+          <rect x="124" y="112" width="62" height="18" rx="2"/><rect x="124" y="136" width="62" height="18" rx="2"/>
+          <rect x="124" y="160" width="62" height="18" rx="2"/>
+        </g>
+        <text x="105" y="212" text-anchor="middle" style="font-size:10px;fill:var(--ink3)">the subtree is composed twice</text>
+        <text x="105" y="230" text-anchor="middle" style="font-size:10px;fill:var(--ink3)">two copies of every prim</text>
+        <rect x="224" y="40" width="82" height="30" rx="4" style="fill:var(--wash);stroke:var(--acc);stroke-width:1.3"/>
+        <text x="265" y="60" text-anchor="middle" style="font-size:10px;fill:var(--acctxt)">left</text>
+        <rect x="324" y="40" width="82" height="30" rx="4" style="fill:var(--wash);stroke:var(--acc);stroke-width:1.3"/>
+        <text x="365" y="60" text-anchor="middle" style="font-size:10px;fill:var(--acctxt)">right</text>
+        <path d="M265,70 L265,88 L315,88 L315,100" style="fill:none;stroke:var(--acc);stroke-width:1.3"/>
+        <path d="M365,70 L365,88 L315,88" style="fill:none;stroke:var(--acc);stroke-width:1.3"/>
+        <path d="M315,106 l -4,-7 l 8,0 z" style="fill:var(--acc)"/>
+        <rect x="274" y="108" width="82" height="86" rx="4" style="fill:var(--sunk);stroke:var(--acc);stroke-width:1.6"/>
+        <g style="fill:var(--card);stroke:var(--acc);stroke-width:1">
+          <rect x="284" y="120" width="62" height="18" rx="2"/><rect x="284" y="144" width="62" height="18" rx="2"/>
+          <rect x="284" y="168" width="62" height="18" rx="2"/>
+        </g>
+        <text x="315" y="212" text-anchor="middle" style="font-size:10px;fill:var(--acctxt)">one prototype behind both</text>
+        <text x="315" y="230" text-anchor="middle" style="font-size:10px;fill:var(--acctxt)">counted once in the stats</text>
+        <text x="210" y="260" text-anchor="middle" style="font-size:10px;fill:var(--ink3)">the flag without a reference on the prim changes nothing</text>
+      </svg>
+      <figcaption class="figc">The two boxes at the top are identical in both halves — the instances still exist as prims and still carry their own transforms. What collapses is everything underneath, which is where the prim count lives.</figcaption>
+    </figure>
+    <figure>
+      <svg class="dgm" viewBox="0 0 420 270" role="img" style="font-family:var(--sans);font-size:12px;fill:var(--ink2)">
+        <title>Why an override inside an instanced hierarchy has no effect</title>
+        <rect x="120" y="34" width="180" height="34" rx="4" style="fill:var(--wash);stroke:var(--acc);stroke-width:1.3"/>
+        <text x="210" y="56" text-anchor="middle" style="font-size:10px;fill:var(--acctxt)">left_inner_finger  (instance)</text>
+        <rect x="14" y="92" width="164" height="44" rx="4" style="fill:var(--card);stroke:var(--rule);stroke-width:1;stroke-dasharray:4 3"/>
+        <text x="96" y="112" text-anchor="middle" style="font-size:10px;fill:var(--ink3)">override: pad material</text>
+        <text x="96" y="127" text-anchor="middle" style="font-size:10px;fill:var(--ink3)">authored on a child prim</text>
+        <line x1="96" y1="136" x2="96" y2="160" style="stroke:var(--rule);stroke-width:1.2;stroke-dasharray:4 3"/>
+        <line x1="30" y1="170" x2="286" y2="170" style="stroke:var(--acc);stroke-width:2"/>
+        <text x="300" y="166" style="font-size:10px;fill:var(--acctxt)">the instance</text>
+        <text x="300" y="180" style="font-size:10px;fill:var(--acctxt)">boundary</text>
+        <line x1="89" y1="182" x2="103" y2="196" style="stroke:var(--acctxt);stroke-width:1.6"/>
+        <line x1="103" y1="182" x2="89" y2="196" style="stroke:var(--acctxt);stroke-width:1.6"/>
+        <rect x="120" y="198" width="180" height="42" rx="4" style="fill:var(--sunk);stroke:var(--acc);stroke-width:1.6"/>
+        <text x="210" y="218" text-anchor="middle" style="font-size:10px;fill:var(--acctxt);font-weight:600">shared prototype</text>
+        <text x="210" y="233" text-anchor="middle" style="font-size:10px;fill:var(--acctxt)">read-only, and shared with the other finger</text>
+        <line x1="210" y1="68" x2="210" y2="160" style="stroke:var(--acc);stroke-width:1.3"/>
+        <line x1="210" y1="180" x2="210" y2="192" style="stroke:var(--acc);stroke-width:1.3"/>
+        <path d="M210,198 l -4,-7 l 8,0 z" style="fill:var(--acc)"/>
+        <text x="210" y="262" text-anchor="middle" style="font-size:10px;fill:var(--ink3)">to override a single finger you must de-instance it first</text>
+      </svg>
+      <figcaption class="figc">The override is not rejected — it is authored, saved and simply never composed, so the file on disk disagrees with the viewport. That silence is the reason to settle the structural decision before the tuning pass.</figcaption>
+    </figure>
+  </div>
+
+  <p class="takeaway">Merge to cut mesh count, instance to cut prim count. They are different wins and you want both.</p>
+</section>
+
+<section class="sect sect--end" id="s-urdf-import" data-label="Importing a URDF">
+  <div class="shead"><span class="n">07</span><h2>Importing a URDF</h2><span class="mins">3 min</span></div>
+  <div class="brief"><em>In brief</em><p>The UR10e arm, from a Universal Robots ROS package to a USD asset. Most of the work is environment setup, not import.</p></div>
+
+  <ol class="steps">
+    <li class="step"><h4>Clone the UR description package</h4>
+      <pre>cd ~/IsaacSim-ros_workspaces/humble_ws/src
+git clone https://github.com/UniversalRobots/Universal_Robots_ROS2_Description.git</pre></li>
+    <li class="step"><h4>Source it</h4>
+      <pre>source ~/IsaacSim-ros_workspaces/humble_ws/install/setup.bash</pre></li>
+    <li class="step"><h4>Build the Isaac Sim ROS workspace</h4>
+      <pre>cd ~/IsaacSim-ros_workspaces
+./build_ros.sh</pre>
+      <p>Keep this terminal open — the following steps use it.</p></li>
+    <li class="step"><h4>Source, launch, and enable the URDF extension</h4>
+      <p>Source the Isaac Sim ROS workspace and <code>humble_ws</code>, launch Isaac Sim, then enable the URDF import extension. The robot description is published by <code>robot_state_publisher</code> and converted from there.</p></li>
+  </ol>
+
+  <figure class="stack">
+    <svg class="dgm" viewBox="0 0 620 270" role="img" style="font-family:var(--sans);font-size:12px;fill:var(--ink2)">
+      <title>Two terminals sourcing two different Humble builds, and which one Isaac Sim survives</title>
+      <rect x="14" y="34" width="284" height="196" rx="4" style="fill:var(--wash);stroke:var(--rule2);stroke-width:1"/>
+      <text x="156" y="56" text-anchor="middle" style="font-size:10px;fill:var(--ink3)">terminal A</text>
+      <rect x="34" y="66" width="244" height="34" rx="3" style="fill:var(--card);stroke:var(--rule2);stroke-width:1"/>
+      <text x="156" y="87" text-anchor="middle" style="font-size:10px">source /opt/ros/humble/setup.bash</text>
+      <text x="156" y="120" text-anchor="middle" style="font-size:10px;fill:var(--ink3)">this shell now carries Python 3.10</text>
+      <line x1="156" y1="128" x2="156" y2="148" style="stroke:var(--rule2);stroke-width:1.2"/>
+      <path d="M156,154 l -4,-7 l 8,0 z" style="fill:var(--rule2)"/>
+      <rect x="34" y="156" width="244" height="54" rx="3" style="fill:var(--card);stroke:var(--rule2);stroke-width:1"/>
+      <text x="156" y="176" text-anchor="middle" style="font-size:10px">launch Isaac Sim, which wants 3.11</text>
+      <text x="156" y="196" text-anchor="middle" style="font-size:10px;fill:var(--acctxt);font-weight:600">it exits, and does not say why</text>
+      <line x1="42" y1="164" x2="56" y2="178" style="stroke:var(--acctxt);stroke-width:1.6"/>
+      <line x1="56" y1="164" x2="42" y2="178" style="stroke:var(--acctxt);stroke-width:1.6"/>
+
+      <rect x="322" y="34" width="284" height="196" rx="4" style="fill:var(--wash);stroke:var(--acc);stroke-width:1.4"/>
+      <text x="464" y="56" text-anchor="middle" style="font-size:10px;fill:var(--acctxt)">terminal B</text>
+      <rect x="342" y="66" width="244" height="34" rx="3" style="fill:var(--card);stroke:var(--acc);stroke-width:1.2"/>
+      <text x="464" y="82" text-anchor="middle" style="font-size:10px;fill:var(--acctxt)">source the Humble build shipped inside</text>
+      <text x="464" y="95" text-anchor="middle" style="font-size:10px;fill:var(--acctxt)">IsaacSim-ros_workspaces</text>
+      <text x="464" y="120" text-anchor="middle" style="font-size:10px;fill:var(--acctxt)">this shell now carries Python 3.11</text>
+      <line x1="464" y1="128" x2="464" y2="148" style="stroke:var(--acc);stroke-width:1.3"/>
+      <path d="M464,154 l -4,-7 l 8,0 z" style="fill:var(--acc)"/>
+      <rect x="342" y="156" width="244" height="54" rx="3" style="fill:var(--sunk);stroke:var(--acc);stroke-width:1.4"/>
+      <text x="464" y="176" text-anchor="middle" style="font-size:10px;fill:var(--acctxt)">launch Isaac Sim, which wants 3.11</text>
+      <text x="464" y="196" text-anchor="middle" style="font-size:10px;fill:var(--acctxt);font-weight:600">it comes up, ROS included</text>
+      <text x="310" y="256" text-anchor="middle" style="font-size:10px;fill:var(--ink3)">both terminals ran ROS 2 Humble; only one ran a Humble compiled for the same Python</text>
+    </svg>
+    <figcaption class="figc">Nothing distinguishes the two shells afterwards — same distribution, same commands, same version string. The only reliable check is which setup script was sourced, which is why the failure reads as a broken install rather than a sourcing mistake.</figcaption>
+  </figure>
+
+  <p class="note note--warn">Isaac Sim 5.0 uses Python 3.11 while ROS 2 Humble uses Python 3.10. The terminal launching Isaac Sim must source a special build of Humble compiled against Python 3.11 — it ships inside the Isaac Sim ROS workspace. Source the ordinary Humble and the launch fails in a way that does not obviously point at Python versions.</p>
+
+  <p class="note note--tip">An extension is a plugin for an Omniverse application. The URDF importer is one, and it is not enabled by default.</p>
+
+  <figure class="offset offset--right">
+    <svg class="dgm" viewBox="0 0 800 200" role="img" style="font-family:var(--sans);font-size:12px;fill:var(--ink2)">
+      <title>From a ROS description package to a USD asset, in five stages</title>
+      <rect x="16" y="46" width="140" height="80" rx="4" style="fill:var(--wash);stroke:var(--rule2);stroke-width:1"/>
+      <text x="86" y="74" text-anchor="middle" style="font-size:10px">clone the UR</text>
+      <text x="86" y="90" text-anchor="middle" style="font-size:10px">description package</text>
+      <text x="86" y="110" text-anchor="middle" style="font-size:10px;fill:var(--ink3)">XML on disk</text>
+      <rect x="176" y="46" width="140" height="80" rx="4" style="fill:var(--wash);stroke:var(--rule2);stroke-width:1"/>
+      <text x="246" y="74" text-anchor="middle" style="font-size:10px">build_ros.sh</text>
+      <text x="246" y="90" text-anchor="middle" style="font-size:10px">builds the workspace</text>
+      <text x="246" y="110" text-anchor="middle" style="font-size:10px;fill:var(--ink3)">install/ appears</text>
+      <rect x="336" y="46" width="140" height="80" rx="4" style="fill:var(--sunk);stroke:var(--acc);stroke-width:1.5"/>
+      <text x="406" y="74" text-anchor="middle" style="font-size:10px;fill:var(--acctxt)">source both</text>
+      <text x="406" y="90" text-anchor="middle" style="font-size:10px;fill:var(--acctxt)">workspaces</text>
+      <text x="406" y="110" text-anchor="middle" style="font-size:10px;fill:var(--acctxt)">the Python fork is here</text>
+      <rect x="496" y="46" width="140" height="80" rx="4" style="fill:var(--wash);stroke:var(--rule2);stroke-width:1"/>
+      <text x="566" y="70" text-anchor="middle" style="font-size:10px">robot_state_publisher</text>
+      <text x="566" y="86" text-anchor="middle" style="font-size:10px">publishes</text>
+      <text x="566" y="102" text-anchor="middle" style="font-size:10px;fill:var(--acctxt)">robot_description</text>
+      <rect x="656" y="46" width="140" height="80" rx="4" style="fill:var(--wash);stroke:var(--rule2);stroke-width:1"/>
+      <text x="726" y="74" text-anchor="middle" style="font-size:10px">URDF importer</text>
+      <text x="726" y="90" text-anchor="middle" style="font-size:10px">extension converts</text>
+      <text x="726" y="110" text-anchor="middle" style="font-size:10px;fill:var(--ink3)">a USD asset</text>
+      <g style="stroke:var(--rule2);stroke-width:1.2">
+        <line x1="156" y1="86" x2="169" y2="86"/><line x1="316" y1="86" x2="329" y2="86"/>
+        <line x1="476" y1="86" x2="489" y2="86"/><line x1="636" y1="86" x2="649" y2="86"/>
+      </g>
+      <g style="fill:var(--rule2)">
+        <path d="M175,86 l -7,-4 l 0,8 z"/><path d="M335,86 l -7,-4 l 0,8 z"/>
+        <path d="M495,86 l -7,-4 l 0,8 z"/><path d="M655,86 l -7,-4 l 0,8 z"/>
+      </g>
+      <text x="406" y="30" text-anchor="middle" style="font-size:10px;fill:var(--ink3)">four stages of environment, then one dialog</text>
+      <text x="726" y="150" text-anchor="middle" style="font-size:10px;fill:var(--ink3)">not enabled by default</text>
+      <line x1="726" y1="126" x2="726" y2="138" style="stroke:var(--rule);stroke-width:1.2;stroke-dasharray:3 3"/>
+      <text x="566" y="150" text-anchor="middle" style="font-size:10px;fill:var(--ink3)">the description travels over a topic, not as a file path</text>
+      <line x1="566" y1="126" x2="566" y2="138" style="stroke:var(--rule);stroke-width:1.2;stroke-dasharray:3 3"/>
+    </svg>
+    <figcaption class="figc">Notice where the robot actually crosses into Isaac Sim: over a ROS topic, not by opening a file. That is why the importer sees nothing if <code>robot_state_publisher</code> is not running, however correct the path you typed.</figcaption>
+  </figure>
+
+  <p class="takeaway">The import itself is one dialog. The Python-version mismatch is the step that actually costs people an afternoon.</p>
+</section>
+
+<section class="sect" id="s-gripper-variant" data-label="A gripper variant">
+  <div class="shead"><span class="n">08</span><h2>A gripper variant</h2><span class="mins">3 min</span></div>
+  <div class="brief"><em>In brief</em><p>A real robot has its tools changed for different tasks. A variant set gives a simulated robot the same capability, in one asset.</p></div>
+
+  <div class="duo duo--flip">
+    <div>
+      <p>The Robot Assembler automates joining two robots — here an arm and a gripper. You tell it which prims are the base and the attachment, and where they meet.</p>
+      <ol class="steps">
+        <li class="step"><h4>Load both</h4>
+          <p>Open the converted UR10e, then drag <code>robotiq_2f_140.usd</code> into the Stage panel.</p></li>
+        <li class="step"><h4>Open the assembler</h4>
+          <p><b>Tools ‣ Robotics ‣ Asset Editors ‣ Robot Assembler</b>.</p></li>
+        <li class="step"><h4>Set base, attachment and namespace</h4>
+          <p>Base robot <code>/ur</code> at <code>wrist_3_link</code>; attach robot <code>/ur/robotiq_2f_140</code> at <code>robotiq_arg2f_base_link</code>; assembly namespace <code>ee_link</code>.</p></li>
+        <li class="step"><h4>Fix the orientation, then test</h4>
+          <p>Rotate the gripper 90 degrees about z with <b>Z +90</b>. Click <b>Assemble and Simulate</b>.</p>
+          <p class="expect">You should see: the gripper stays in place under simulation. Then <b>End Simulation And Finish</b>.</p></li>
+      </ol>
+    </div>
+    <figure class="aside stick">
+      <img src="files/01-variant-set-switch.png" alt="A variant set switching one asset between two configurations." loading="lazy" style="width:100%;height:auto">
+      <figcaption class="figc">The same variant-set mechanism from chapter 2, now swapping a tool on and off an arm.</figcaption>
+    </figure>
+  </div>
+
+  <figure class="stack">
+    <svg class="dgm" viewBox="0 0 620 280" role="img" style="font-family:var(--sans);font-size:12px;fill:var(--ink2)">
+      <title>What the Robot Assembler authors between an arm and a gripper</title>
+      <text x="110" y="28" text-anchor="middle" style="font-size:10px;fill:var(--ink3)">base robot</text>
+      <rect x="20" y="40" width="180" height="30" rx="4" style="fill:var(--wash);stroke:var(--rule2);stroke-width:1"/>
+      <text x="110" y="60" text-anchor="middle" style="font-size:10px">/ur</text>
+      <line x1="40" y1="70" x2="40" y2="98" style="stroke:var(--rule2);stroke-width:1.2"/>
+      <line x1="40" y1="98" x2="52" y2="98" style="stroke:var(--rule2);stroke-width:1.2"/>
+      <rect x="54" y="84" width="146" height="30" rx="4" style="fill:var(--sunk);stroke:var(--acc);stroke-width:1.5"/>
+      <text x="127" y="104" text-anchor="middle" style="font-size:10px;fill:var(--acctxt)">wrist_3_link</text>
+      <text x="510" y="28" text-anchor="middle" style="font-size:10px;fill:var(--ink3)">attach robot</text>
+      <rect x="420" y="40" width="180" height="30" rx="4" style="fill:var(--wash);stroke:var(--rule2);stroke-width:1"/>
+      <text x="510" y="60" text-anchor="middle" style="font-size:10px">/ur/robotiq_2f_140</text>
+      <line x1="440" y1="70" x2="440" y2="98" style="stroke:var(--rule2);stroke-width:1.2"/>
+      <line x1="440" y1="98" x2="452" y2="98" style="stroke:var(--rule2);stroke-width:1.2"/>
+      <rect x="420" y="84" width="180" height="30" rx="4" style="fill:var(--sunk);stroke:var(--acc);stroke-width:1.5"/>
+      <text x="510" y="104" text-anchor="middle" style="font-size:10px;fill:var(--acctxt)">robotiq_arg2f_base_link</text>
+      <line x1="200" y1="99" x2="248" y2="99" style="stroke:var(--acc);stroke-width:1.4"/>
+      <line x1="372" y1="99" x2="418" y2="99" style="stroke:var(--acc);stroke-width:1.4"/>
+      <rect x="250" y="80" width="120" height="38" rx="4" style="fill:var(--card);stroke:var(--acc);stroke-width:1.6"/>
+      <text x="310" y="104" text-anchor="middle" style="font-size:10px;fill:var(--acctxt);font-weight:600">a fixed joint</text>
+      <text x="310" y="140" text-anchor="middle" style="font-size:10px;fill:var(--ink3)">this prim is the entire output of the tool</text>
+      <rect x="176" y="164" width="128" height="34" rx="4" style="fill:var(--wash);stroke:var(--rule2);stroke-width:1"/>
+      <text x="240" y="185" text-anchor="middle" style="font-size:10px">rotate Z by +90</text>
+      <text x="240" y="216" text-anchor="middle" style="font-size:10px;fill:var(--ink3)">the joint frame, not the mesh</text>
+      <rect x="330" y="164" width="128" height="34" rx="4" style="fill:var(--wash);stroke:var(--rule2);stroke-width:1"/>
+      <text x="394" y="185" text-anchor="middle" style="font-size:10px">namespace ee_link</text>
+      <text x="394" y="216" text-anchor="middle" style="font-size:10px;fill:var(--ink3)">prefixes the attached prim paths</text>
+      <line x1="310" y1="118" x2="310" y2="150" style="stroke:var(--acc);stroke-width:1.3"/>
+      <path d="M240,158 l -4,7 l 8,0 z" style="fill:var(--acc)"/>
+      <path d="M394,158 l -4,7 l 8,0 z" style="fill:var(--acc)"/>
+      <path d="M310,150 L240,150 L240,158 M310,150 L394,150 L394,158" style="fill:none;stroke:var(--acc);stroke-width:1.3"/>
+      <text x="310" y="256" text-anchor="middle" style="font-size:10px;fill:var(--ink3)">Assemble and Simulate only checks that the joint holds under gravity</text>
+    </svg>
+    <figcaption class="figc">The assembler is not a merge — it authors one joint prim and a naming prefix, and nothing else. Everything it did can therefore be inspected or undone in the Stage panel, which is what makes the arm-plus-gripper combination a variant rather than a new asset.</figcaption>
+  </figure>
+
+  <p class="takeaway">Encapsulating several robot configurations in one USD asset is exactly what variant sets are for. Nothing here is robotics-specific except the vocabulary.</p>
+</section>
+
+<section class="sect sect--mid" id="s-training-scene" data-label="The training scene">
+  <div class="shead"><span class="n">09</span><h2>Assembling the training scene</h2><span class="mins">3 min</span></div>
+  <div class="brief"><em>In brief</em><p>A warehouse, a housing, and the robot — brought together by reference and payload, then checked with the physics inspector.</p></div>
+
+  <ol class="steps">
+    <li class="step"><h4>Start from an empty stage</h4>
+      <p><b>File ‣ New</b>, then drag <code>small_warehouse_digital_twin.usd</code> onto the Stage panel to load it <em>as a reference</em>.</p></li>
+    <li class="step"><h4>Add the Sortbot housing</h4>
+      <p>Drag <code>sortbot_housing.usd</code> under the World defaultPrim. Add a Transform if none exists, and set Translate to <code>(-4.0, -5.0, 0.0)</code>. Press <b>F</b> to frame it.</p></li>
+    <li class="step"><h4>Add the UR10e as a payload</h4>
+      <p>Drag the imported robot onto <code>/World</code> to load it <em>as a payload</em>. Rename the <code>ur</code> prim to <code>robot</code> and set Translate to <code>(0.02, 0.285, 1.175)</code>.</p>
+      <p class="expect">You should see: the arm resting on the stand rather than floating or intersecting it.</p></li>
+    <li class="step"><h4>Inspect the physics</h4>
+      <p><b>Tools ‣ Physics ‣ Physics Inspector</b> to validate joints and drive parameters before trying to control anything.</p></li>
+  </ol>
+
+  <figure class="band band--wash">
+    <svg class="dgm" viewBox="0 0 960 280" role="img" style="font-family:var(--sans);font-size:12px;fill:var(--ink2)">
+      <title>Reference and payload bringing two files into one stage, and what unloading changes</title>
+      <rect x="150" y="34" width="150" height="34" rx="4" style="fill:var(--wash);stroke:var(--rule2);stroke-width:1"/>
+      <text x="225" y="56" text-anchor="middle" style="font-size:10px">/World</text>
+      <path d="M190,68 L110,68 L110,120" style="fill:none;stroke:var(--acc);stroke-width:1.5"/>
+      <path d="M110,126 l -4,-7 l 8,0 z" style="fill:var(--acc)"/>
+      <text x="118" y="98" style="font-size:10px;fill:var(--acctxt);font-weight:600">reference</text>
+      <rect x="20" y="128" width="180" height="52" rx="4" style="fill:var(--sunk);stroke:var(--acc);stroke-width:1.5"/>
+      <text x="110" y="148" text-anchor="middle" style="font-size:10px;fill:var(--acctxt)">small_warehouse</text>
+      <text x="110" y="163" text-anchor="middle" style="font-size:10px;fill:var(--acctxt)">_digital_twin.usd</text>
+      <text x="110" y="176" text-anchor="middle" style="font-size:10px;fill:var(--acctxt)">always composed</text>
+      <path d="M260,68 L340,68 L340,120" style="fill:none;stroke:var(--rule2);stroke-width:1.5;stroke-dasharray:5 4"/>
+      <path d="M340,126 l -4,-7 l 8,0 z" style="fill:var(--rule2)"/>
+      <text x="266" y="98" style="font-size:10px;fill:var(--acctxt);font-weight:600">payload</text>
+      <rect x="250" y="128" width="180" height="52" rx="4" style="fill:var(--card);stroke:var(--rule2);stroke-width:1.3;stroke-dasharray:5 4"/>
+      <text x="340" y="148" text-anchor="middle" style="font-size:10px">the UR10e robot</text>
+      <text x="340" y="163" text-anchor="middle" style="font-size:10px;fill:var(--ink3)">composed only when</text>
+      <text x="340" y="176" text-anchor="middle" style="font-size:10px;fill:var(--ink3)">the stage is told to load it</text>
+      <text x="225" y="212" text-anchor="middle" style="font-size:10px;fill:var(--ink3)">both are composition arcs; only one of them is optional</text>
+
+      <line x1="470" y1="24" x2="470" y2="256" style="stroke:var(--rule);stroke-width:1"/>
+
+      <text x="600" y="46" text-anchor="middle" style="font-size:10px;fill:var(--acctxt)">payload loaded</text>
+      <rect x="504" y="60" width="192" height="150" rx="4" style="fill:var(--wash);stroke:var(--rule2);stroke-width:1"/>
+      <rect x="520" y="150" width="160" height="44" style="fill:var(--sunk);stroke:var(--rule2);stroke-width:1"/>
+      <text x="600" y="178" text-anchor="middle" style="font-size:10px;fill:var(--ink3)">warehouse + housing</text>
+      <rect x="574" y="96" width="52" height="48" rx="3" style="fill:var(--card);stroke:var(--acc);stroke-width:1.5"/>
+      <text x="600" y="126" text-anchor="middle" style="font-size:10px;fill:var(--acctxt)">arm</text>
+      <text x="600" y="230" text-anchor="middle" style="font-size:10px;fill:var(--ink3)">every joint and mesh in memory</text>
+
+      <text x="840" y="46" text-anchor="middle" style="font-size:10px;fill:var(--acctxt)">payload unloaded</text>
+      <rect x="744" y="60" width="192" height="150" rx="4" style="fill:var(--wash);stroke:var(--rule2);stroke-width:1"/>
+      <rect x="760" y="150" width="160" height="44" style="fill:var(--sunk);stroke:var(--rule2);stroke-width:1"/>
+      <text x="840" y="178" text-anchor="middle" style="font-size:10px;fill:var(--ink3)">warehouse + housing</text>
+      <rect x="814" y="96" width="52" height="48" rx="3" style="fill:none;stroke:var(--rule);stroke-width:1.2;stroke-dasharray:4 3"/>
+      <text x="840" y="126" text-anchor="middle" style="font-size:10px;fill:var(--ink3)">robot</text>
+      <text x="840" y="230" text-anchor="middle" style="font-size:10px;fill:var(--ink3)">the prim is still there; its contents are not</text>
+      <text x="720" y="256" text-anchor="middle" style="font-size:10px;fill:var(--ink3)">unloading is not deleting — paths keep resolving, so overrides above survive</text>
+    </svg>
+    <figcaption class="figc">The dashed box on the right is the whole distinction: the prim, its name and its transform stay authored, so a scene that references <code>/World/robot</code> does not break when the robot is unloaded. That is what makes the choice reversible per person rather than per file.</figcaption>
+  </figure>
+
+  <p class="note note--tip">The environment comes in as a <b>reference</b> and the robot as a <b>payload</b> — a deliberate distinction. You always want the warehouse; you may well want to work on the scene without loading the robot.</p>
+
+  <p class="note note--tip">Camera controls here: Alt + left-click orbits, right mouse rotates about the camera, scroll zooms, middle mouse pans.</p>
+
+  <p class="takeaway">Reference the things that define the scene. Payload the things you might not need loaded.</p>
+</section>
+
+<section class="sect sect--end" id="s-ik-control" data-label="IK control">
+  <div class="shead"><span class="n">10</span><h2>Controlling with an IK solver</h2><span class="mins">3 min</span></div>
+  <div class="brief"><em>In brief</em><p>Command a position for the end of the arm and let the solver work out the joint angles. You drive a cube; the robot follows.</p></div>
+
+  <div class="duo">
+    <div>
+      <ol class="steps">
+        <li class="step"><h4>Point the example at your scene</h4>
+          <p>In <code>follow_target.py</code>, change the asset path on line 51 to your completed warehouse, and confirm the prim paths on lines 57 and 71 match your end-effector prim path.</p></li>
+        <li class="step"><h4>Run it with Isaac Sim's Python</h4>
+          <pre>cd ~/LOUSD_RBP_example
+~/IsaacSim-main/_build/linux-x86_64/release/python.sh \
+  follow_target_example.py</pre></li>
+        <li class="step"><h4>Drive the target</h4>
+          <p>Find <code>/World/TargetCube</code> in the Stage panel. Drag it with the transform widget to move the end effector; switch to the Rotate tool to control its orientation. Press <b>N</b> to toggle the gripper open and closed.</p></li>
+      </ol>
+    </div>
+    <div>
+      <figure class="inset inset--left">
+        <svg class="dgm" viewBox="0 0 360 280" role="img" style="font-family:var(--sans);font-size:12px;fill:var(--ink2)">
+          <title>The loop that runs every frame while you drag the target cube</title>
+          <rect x="86" y="26" width="188" height="38" rx="4" style="fill:var(--sunk);stroke:var(--acc);stroke-width:1.5"/>
+          <text x="180" y="43" text-anchor="middle" style="font-size:10px;fill:var(--acctxt);font-weight:600">/World/TargetCube</text>
+          <text x="180" y="57" text-anchor="middle" style="font-size:10px;fill:var(--acctxt)">a pose you drag by hand</text>
+          <line x1="180" y1="64" x2="180" y2="84" style="stroke:var(--acc);stroke-width:1.3"/>
+          <path d="M180,90 l -4,-7 l 8,0 z" style="fill:var(--acc)"/>
+          <rect x="86" y="92" width="188" height="38" rx="4" style="fill:var(--wash);stroke:var(--rule2);stroke-width:1"/>
+          <text x="180" y="116" text-anchor="middle" style="font-size:10px">the IK solver</text>
+          <line x1="180" y1="130" x2="180" y2="150" style="stroke:var(--rule2);stroke-width:1.3"/>
+          <path d="M180,156 l -4,-7 l 8,0 z" style="fill:var(--rule2)"/>
+          <rect x="86" y="158" width="188" height="38" rx="4" style="fill:var(--wash);stroke:var(--rule2);stroke-width:1"/>
+          <text x="180" y="182" text-anchor="middle" style="font-size:10px">joint angle targets</text>
+          <line x1="180" y1="196" x2="180" y2="216" style="stroke:var(--rule2);stroke-width:1.3"/>
+          <path d="M180,222 l -4,-7 l 8,0 z" style="fill:var(--rule2)"/>
+          <rect x="86" y="224" width="188" height="38" rx="4" style="fill:var(--wash);stroke:var(--rule2);stroke-width:1"/>
+          <text x="180" y="248" text-anchor="middle" style="font-size:10px">the articulation drives there</text>
+          <path d="M274,243 L316,243 L316,45 L282,45" style="fill:none;stroke:var(--rule);stroke-width:1.2;stroke-dasharray:4 3"/>
+          <path d="M276,45 l 7,-4 l 0,8 z" style="fill:var(--rule)"/>
+          <text x="330" y="150" text-anchor="middle" style="font-size:10px;fill:var(--ink3)">every frame</text>
+          <line x1="86" y1="111" x2="60" y2="111" style="stroke:var(--acc);stroke-width:1.2;stroke-dasharray:4 3"/>
+          <path d="M53,111 l 7,-4 l 0,8 z" style="fill:var(--acc)"/>
+          <text x="46" y="98" text-anchor="end" style="font-size:10px;fill:var(--acctxt)">out of</text>
+          <text x="46" y="112" text-anchor="end" style="font-size:10px;fill:var(--acctxt)">reach:</text>
+          <text x="46" y="126" text-anchor="end" style="font-size:10px;fill:var(--acctxt)">a warning</text>
+          <text x="46" y="140" text-anchor="end" style="font-size:10px;fill:var(--ink3)">and the</text>
+          <text x="46" y="154" text-anchor="end" style="font-size:10px;fill:var(--ink3)">arm holds</text>
+        </svg>
+        <figcaption class="figc">The cube is an ordinary prim with no special powers — the script reads its pose each frame. That is why moving it while the sim is paused does nothing until playback resumes.</figcaption>
+      </figure>
+      <p class="note note--warn">If Isaac Sim starts and then shuts down, the asset paths from step one are almost certainly still wrong. That is the failure mode, and the error message is not helpful about it.</p>
+      <p class="note note--tip">Move the cube somewhere the arm cannot physically reach and a warning appears in the console. That is the solver telling you the pose has no solution — useful feedback, not an error.</p>
+      <p>The challenge NVIDIA sets: use the target cube and the gripper to pick up the toolbox and lift it off the ground.</p>
+    </div>
+  </div>
+
+  <p class="takeaway">Inverse kinematics works backward from where you want the tool to be. You stop thinking in joint angles, which is the whole point.</p>
+</section>
+
+<section class="sect" id="s-digital-twin" data-label="Digital twin &amp; SIL">
+  <div class="shead"><span class="n">11</span><h2>Digital twin and software-in-the-loop</h2><span class="mins">2 min</span></div>
+  <div class="brief"><em>In brief</em><p>A second track tests real control software against a simulated robot — the H1 humanoid, wired to ROS through OmniGraph.</p></div>
+
+  <div class="mosaic">
+    <div class="t t--text">
+      <h4>What SIL means</h4>
+      <p>Software-in-the-loop: the actual control software runs unmodified, against a simulated robot instead of hardware. Bugs surface without risking a machine.</p>
+    </div>
+
+    <div class="t t--text">
+      <h4>The wiring</h4>
+      <p>An Action Graph — an OmniGraph running every simulation step — publishes IMU data and joint states, and subscribes to commands, through the ROS 2 bridge.</p>
+    </div>
+
+    <div class="t t--text">
+      <h4>The payload</h4>
+      <p>A clock publisher, a joint state publisher and subscriber, and a locomotion policy driven by teleoperation.</p>
+    </div>
+
+    <div class="t t--fact"><b>two workspaces</b><span>source the local ROS workspace <em>and</em> the Isaac Sim one before launching</span></div>
+  </div>
+
+  <figure class="stack">
+    <svg class="dgm" viewBox="0 0 620 280" role="img" style="font-family:var(--sans);font-size:12px;fill:var(--ink2)">
+      <title>The same control software attached to real hardware or to a simulated robot</title>
+      <rect x="180" y="26" width="260" height="44" rx="4" style="fill:var(--sunk);stroke:var(--acc);stroke-width:1.6"/>
+      <text x="310" y="46" text-anchor="middle" style="font-size:10px;fill:var(--acctxt);font-weight:600">the control software, unmodified</text>
+      <text x="310" y="61" text-anchor="middle" style="font-size:10px;fill:var(--acctxt)">the same binary in both columns</text>
+      <line x1="310" y1="70" x2="310" y2="92" style="stroke:var(--acc);stroke-width:1.4"/>
+      <rect x="120" y="94" width="380" height="36" rx="4" style="fill:var(--wash);stroke:var(--acc);stroke-width:1.4"/>
+      <text x="310" y="117" text-anchor="middle" style="font-size:10px;fill:var(--acctxt)">/joint_states  ·  /imu  ·  /joint_command</text>
+      <text x="310" y="150" text-anchor="middle" style="font-size:10px;fill:var(--ink3)">the topic names are the interface, and they do not change below this line</text>
+      <path d="M200,130 L200,166" style="fill:none;stroke:var(--rule);stroke-width:1.3;stroke-dasharray:4 3"/>
+      <path d="M200,172 l -4,-7 l 8,0 z" style="fill:var(--rule)"/>
+      <path d="M420,130 L420,166" style="fill:none;stroke:var(--acc);stroke-width:1.4"/>
+      <path d="M420,172 l -4,-7 l 8,0 z" style="fill:var(--acc)"/>
+      <rect x="60" y="174" width="280" height="76" rx="4" style="fill:var(--card);stroke:var(--rule);stroke-width:1;stroke-dasharray:5 4"/>
+      <text x="200" y="198" text-anchor="middle" style="font-size:10px;fill:var(--ink3)">real H1 hardware</text>
+      <text x="200" y="216" text-anchor="middle" style="font-size:10px;fill:var(--ink3)">motor drivers publish the same topics</text>
+      <text x="200" y="236" text-anchor="middle" style="font-size:10px;fill:var(--ink3)">a bug here costs a machine</text>
+      <rect x="356" y="174" width="264" height="76" rx="4" style="fill:var(--wash);stroke:var(--acc);stroke-width:1.4"/>
+      <text x="488" y="196" text-anchor="middle" style="font-size:10px;fill:var(--acctxt)">ROS 2 bridge</text>
+      <text x="488" y="214" text-anchor="middle" style="font-size:10px;fill:var(--acctxt)">Action Graph, once per physics step</text>
+      <text x="488" y="234" text-anchor="middle" style="font-size:10px;fill:var(--acctxt)">the simulated H1 in a USD stage</text>
+      <text x="310" y="272" text-anchor="middle" style="font-size:10px;fill:var(--ink3)">software-in-the-loop is this substitution, and nothing else</text>
+    </svg>
+    <figcaption class="figc">The substitution is only honest as far as the topics are: anything the real robot conveys outside these names — timing jitter, thermal limits, a cable — is not being tested. Software-in-the-loop finds logic bugs, not hardware ones.</figcaption>
+  </figure>
+
+  <p class="note note--unverified">This track is the most version-sensitive material on the site — it depends on specific Isaac Sim and ROS 2 Humble builds. Treat exact commands as illustrative and check them against the current course materials.</p>
+
+  <p class="takeaway">The simulated robot speaks real ROS topics. That is what makes the control software unable to tell the difference.</p>
+</section>
+
+<section class="sect sect--mid" id="s-multi-robot" data-label="Multi-robot">
+  <div class="shead"><span class="n">12</span><h2>Multi-robot workflows</h2><span class="mins">2 min</span></div>
+  <div class="brief"><em>In brief</em><p>Several robots in one scene, each with its own topics, navigating autonomously — and a standard for talking to the simulator itself.</p></div>
+
+  <ul class="keys">
+    <li><b>Namespacing is the foundation.</b> Prefix each robot's topics — <code>/carter1/cmd_vel</code>, <code>/carter2/cmd_vel</code> — or they collide immediately.</li>
+    <li><b>ROS graphs per robot.</b> Each Nova Carter gets its own graph of publishers and subscribers wired into the sim.</li>
+    <li><b>Nav2 drives them.</b> Given a goal pose it plans a path and avoids obstacles using costmaps, per robot.</li>
+    <li><b>Simulation Interfaces</b> are a ROS standard for controlling the simulator itself — spawning, deleting and querying entities — rather than only the robots inside it.</li>
+    <li><b>Environment setup matters.</b> FastDDS profile path, <code>ROS_DOMAIN_ID</code>, the ROS workspace path and the course assets path all have to be right before anything discovers anything.</li>
+  </ul>
+
+  <div class="figrow figrow--2">
+    <figure>
+      <svg class="dgm" viewBox="0 0 420 280" role="img" style="font-family:var(--sans);font-size:12px;fill:var(--ink2)">
+        <title>One command reaching two robots, and the same command after namespacing</title>
+        <text x="14" y="26" style="font-size:10px;fill:var(--ink3)">without a namespace</text>
+        <rect x="120" y="36" width="180" height="30" rx="4" style="fill:var(--sunk);stroke:var(--acc);stroke-width:1.4"/>
+        <text x="210" y="56" text-anchor="middle" style="font-size:10px;fill:var(--acctxt)">/cmd_vel</text>
+        <path d="M160,66 L80,66 L80,94" style="fill:none;stroke:var(--acc);stroke-width:1.3"/>
+        <path d="M80,100 l -4,-7 l 8,0 z" style="fill:var(--acc)"/>
+        <path d="M260,66 L340,66 L340,94" style="fill:none;stroke:var(--acc);stroke-width:1.3"/>
+        <path d="M340,100 l -4,-7 l 8,0 z" style="fill:var(--acc)"/>
+        <rect x="26" y="102" width="108" height="34" rx="4" style="fill:var(--wash);stroke:var(--rule2);stroke-width:1"/>
+        <text x="80" y="123" text-anchor="middle" style="font-size:10px">carter1</text>
+        <rect x="286" y="102" width="108" height="34" rx="4" style="fill:var(--wash);stroke:var(--rule2);stroke-width:1"/>
+        <text x="340" y="123" text-anchor="middle" style="font-size:10px">carter2</text>
+        <text x="210" y="156" text-anchor="middle" style="font-size:10px;fill:var(--acctxt)">both drive off together</text>
+        <line x1="14" y1="172" x2="406" y2="172" style="stroke:var(--rule);stroke-width:1"/>
+        <text x="14" y="196" style="font-size:10px;fill:var(--ink3)">with a namespace per robot</text>
+        <rect x="14" y="206" width="180" height="30" rx="4" style="fill:var(--sunk);stroke:var(--acc);stroke-width:1.4"/>
+        <text x="104" y="226" text-anchor="middle" style="font-size:10px;fill:var(--acctxt)">/carter1/cmd_vel</text>
+        <rect x="226" y="206" width="180" height="30" rx="4" style="fill:var(--sunk);stroke:var(--acc);stroke-width:1.4"/>
+        <text x="316" y="226" text-anchor="middle" style="font-size:10px;fill:var(--acctxt)">/carter2/cmd_vel</text>
+        <line x1="104" y1="236" x2="104" y2="246" style="stroke:var(--acc);stroke-width:1.3"/>
+        <path d="M104,252 l -4,-7 l 8,0 z" style="fill:var(--acc)"/>
+        <line x1="316" y1="236" x2="316" y2="246" style="stroke:var(--acc);stroke-width:1.3"/>
+        <path d="M316,252 l -4,-7 l 8,0 z" style="fill:var(--acc)"/>
+        <text x="104" y="272" text-anchor="middle" style="font-size:10px">carter1 only</text>
+        <text x="316" y="272" text-anchor="middle" style="font-size:10px">carter2 only</text>
+      </svg>
+      <figcaption class="figc">Nothing is enforcing the separation — a prefix is just a longer name. Which is also the good news: a robot that ignores its own commands has usually been namespaced on one side of the graph and not the other.</figcaption>
+    </figure>
+    <figure>
+      <svg class="dgm" viewBox="0 0 420 280" role="img" style="font-family:var(--sans);font-size:12px;fill:var(--ink2)">
+        <title>Simulation Interfaces addressing the simulator itself rather than the robots inside it</title>
+        <rect x="140" y="26" width="140" height="34" rx="4" style="fill:var(--wash);stroke:var(--rule2);stroke-width:1"/>
+        <text x="210" y="47" text-anchor="middle" style="font-size:10px">a ROS 2 client</text>
+        <path d="M170,60 L96,60 L96,96" style="fill:none;stroke:var(--acc);stroke-width:1.3"/>
+        <path d="M96,102 l -4,-7 l 8,0 z" style="fill:var(--acc)"/>
+        <text x="20" y="86" style="font-size:10px;fill:var(--acctxt)">topics</text>
+        <path d="M250,60 L324,60 L324,96" style="fill:none;stroke:var(--acc);stroke-width:1.3"/>
+        <path d="M324,102 l -4,-7 l 8,0 z" style="fill:var(--acc)"/>
+        <text x="336" y="86" style="font-size:10px;fill:var(--acctxt)">services</text>
+        <rect x="14" y="104" width="166" height="140" rx="4" style="fill:var(--wash);stroke:var(--rule2);stroke-width:1"/>
+        <text x="97" y="126" text-anchor="middle" style="font-size:10px;fill:var(--ink3)">the robots in the scene</text>
+        <rect x="30" y="138" width="134" height="28" rx="3" style="fill:var(--card);stroke:var(--rule2);stroke-width:1"/>
+        <text x="97" y="156" text-anchor="middle" style="font-size:10px">drive carter1</text>
+        <rect x="30" y="174" width="134" height="28" rx="3" style="fill:var(--card);stroke:var(--rule2);stroke-width:1"/>
+        <text x="97" y="192" text-anchor="middle" style="font-size:10px">read its lidar</text>
+        <text x="97" y="226" text-anchor="middle" style="font-size:10px;fill:var(--ink3)">things inside the world</text>
+        <rect x="240" y="104" width="166" height="140" rx="4" style="fill:var(--sunk);stroke:var(--acc);stroke-width:1.5"/>
+        <text x="323" y="126" text-anchor="middle" style="font-size:10px;fill:var(--acctxt)">the simulator itself</text>
+        <rect x="256" y="138" width="134" height="28" rx="3" style="fill:var(--card);stroke:var(--acc);stroke-width:1.2"/>
+        <text x="323" y="156" text-anchor="middle" style="font-size:10px;fill:var(--acctxt)">spawn an entity</text>
+        <rect x="256" y="174" width="134" height="28" rx="3" style="fill:var(--card);stroke:var(--acc);stroke-width:1.2"/>
+        <text x="323" y="192" text-anchor="middle" style="font-size:10px;fill:var(--acctxt)">delete, or list them</text>
+        <text x="323" y="226" text-anchor="middle" style="font-size:10px;fill:var(--acctxt)">the world itself</text>
+        <text x="210" y="266" text-anchor="middle" style="font-size:10px;fill:var(--ink3)">a standard API means a test script survives a change of simulator</text>
+      </svg>
+      <figcaption class="figc">The left column has an equivalent on real hardware; the right column does not, and that is the honest boundary of what a simulated test can cover. Anything reached through the right-hand services is scaffolding, not the system under test.</figcaption>
+    </figure>
+  </div>
+
+  <p class="note note--tip">If two robots respond to the same command, the namespacing is incomplete. If neither responds, check the domain ID and the QoS first — as in chapter 9.</p>
+
+  <p class="takeaway">Multi-robot is single-robot plus disciplined naming. Almost every failure at this scale is a name collision or a discovery setting.</p>
+</section>

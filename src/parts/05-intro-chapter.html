@@ -1,0 +1,111 @@
+<section class="sect" data-label="What it is">
+  <div class="shead"><span class="n">01</span><h2>What OpenUSD is</h2><span class="mins">2 min</span></div>
+  <div class="brief"><em>In brief</em><p>OpenUSD is an open-source way to write down what is in a 3D scene — plus a set of rules for merging many of those written-down scenes into one, without editing any of the originals.</p></div>
+
+  <p>Both halves matter. The first is a description: a USD file on disk — <code>.usda</code> for text, <code>.usdc</code> for binary, <code>.usd</code> for either — records what objects exist, where they sit, what they are made of, and how they change over time. The second is the merging: one USD file can point at others, and opening it gives you everything they collectively say, assembled on the fly. That second half is what separates USD from every 3D format you have used before.</p>
+
+  <p>The name is short for <b>Universal Scene Description</b>. Pixar built it for its own films and open-sourced it in 2016. The implementation is C++ with Python bindings, and Python is where nearly everyone starts.</p>
+
+  <p>If you keep one line: <b>USD is a description of a scene, and a recipe for assembling that description out of many separate files.</b></p>
+
+  <!-- VISUAL: one composed scene on the right, three or four contributing .usd files fanned out on the left with arrows pointing in. Caption idea: "one scene, many files, none of them modified." -->
+</section>
+
+<section class="sect" data-label="The problem">
+  <div class="shead"><span class="n">02</span><h2>The problem it solves</h2><span class="mins">3 min</span></div>
+  <div class="brief"><em>In brief</em><p>Before USD, a scene lived inside whichever application built it. Getting it to the next application meant exporting a copy — and copies go stale the moment someone edits the original.</p></div>
+
+  <p>Take a car. One person models the body, another authors its materials, animation happens in a third tool, physics in a solver, final frames in a renderer. Each tool has its own native scene file, so every hop means export then import — dropping whatever the target cannot express and producing a copy that starts drifting immediately. Change the body two weeks later and every downstream copy is wrong.</p>
+
+  <p>Robotics teams hit the same wall from another direction: the robot's structure is one file, its sensors another, the warehouse comes from CAD, the props from an asset library, and the simulator has its own format on top. Testing one robot in twenty environments should not need twenty conversions.</p>
+
+  <p>Why not FBX or <a href="https://www.khronos.org/gltf/">glTF</a>, then? Because those are delivery formats — flatten one finished scene into one file, hand it to a runtime. Neither lets a file reference another so the original stays the source of truth, records an edit as a separate removable statement over someone else's data, or lets five people work on one scene at once. They answer <em>how do I ship this scene</em>. USD answers <em>how do we keep building it, across teams and tools, for the next eighteen months</em>.</p>
+
+  <!-- VISUAL: two-row comparison. Top row: linear export chain app to app to app, each arrow labelled "lossy copy". Bottom row: several tools all reading and writing the same set of shared .usd layers. -->
+</section>
+
+<section class="sect" data-label="Description">
+  <div class="shead"><span class="n">03</span><h2>Idea one: it describes, it does not draw</h2><span class="mins">2 min</span></div>
+  <div class="brief"><em>In brief</em><p>A USD file says what is in a scene. It says nothing about how to put it on screen. That separation is deliberate.</p></div>
+
+  <p>Open a USD file for our car and you find statements: a mesh with these points and faces; a transform node positioned here; a material whose roughness is <code>0.4</code>; a camera, a light, and a value that changes between frame 1 and frame 120. No pixels, no draw calls, no assumption about which renderer will read it.</p>
+
+  <p>So the same file feeds very different machinery. A path tracer reads it for a marketing render, a game engine for a realtime walkthrough, a physics simulator to run the car into a wall. Each brings its own interpretation; the description stays neutral.</p>
+
+  <p>It also lets USD grow into fields Pixar never had in mind. New kinds of data arrive as <b>schemas</b> — named bundles of properties you attach to an object — which is how physics added mass and joints, and how robotics describes sensors. You extend the vocabulary instead of inventing a format.</p>
+
+  <!-- VISUAL: one .usd file in the centre feeding three different consumers - offline renderer, game engine, physics simulator - each drawing the same car differently. -->
+</section>
+
+<section class="sect" data-label="Composition">
+  <div class="shead"><span class="n">04</span><h2>Idea two: many files, one scene</h2><span class="mins">3 min</span></div>
+  <div class="brief"><em>In brief</em><p>A USD file can point at other USD files. Opening it gives you the combined result of all of them, and none of the source files were modified to make that happen. This merging is called <b>composition</b>, and the rest of the site leans on it.</p></div>
+
+  <p>Two words of vocabulary. A <b>layer</b> is one USD file. A <b>stage</b> is the merged scene you get once USD has followed a layer's pointers and gathered everything they say. You open a layer; you work with a stage. The stage is not a file on disk — it is the result of assembling files.</p>
+
+  <div class="grid3">
+    <div class="gc"><b>reuse</b><span>one chair file referenced two hundred times; fix the chair once, every seat updates</span></div>
+    <div class="gc"><b>override</b><span>your layer says this chair is red; the chair file is untouched, and deleting your layer removes the red</span></div>
+    <div class="gc"><b>parallel work</b><span>lighting, animation and layout in separate files, combined into one shot; nobody waits to check a file out</span></div>
+  </div>
+
+  <p>A single statement inside a layer is an <b>opinion</b> — one claim about one value, such as "the ball's radius is 2". When two layers disagree about the same value, USD does not average them and does not complain: it applies a fixed priority order and the strongest wins outright. That is the whole mechanism. The ordering has a well-known acronym and a section of its own later; you do not need it yet.</p>
+
+  <p>Fix one property in your head now: composition is <b>non-destructive</b>. The files you compose are never rewritten, so an override is always something you can take back. Nearly every later topic — variants, payloads, instancing, asset structure — is composition with a specific job to do.</p>
+
+  <!-- VISUAL: a base asset layer at the bottom, two edit layers stacked above it, and the resolved stage to the side showing which opinion won for one highlighted value. -->
+</section>
+
+<section class="sect" data-label="What it is not">
+  <div class="shead"><span class="n">05</span><h2>What OpenUSD is not</h2><span class="mins">2 min</span></div>
+  <div class="brief"><em>In brief</em><p>Four things newcomers reasonably assume USD is, and isn't. Clearing them up early saves a lot of confused searching.</p></div>
+
+  <p><b>Not a renderer.</b> USD stores cameras, lights and materials and draws none of them. Pixels come from a renderer that reads the scene — RenderMan, a game engine's renderer, or Storm, the basic viewport renderer that ships with USD. If an image looks wrong, the description and the renderer are two separate places to look.</p>
+
+  <p><b>Not a modelling application.</b> There is no USD program you launch to build a car. You author USD from Python or C++, or through an application that speaks it — Houdini, Maya, Blender, Omniverse apps, Isaac Sim. USD ships <code>usdview</code>, but that inspects a scene rather than building one.</p>
+
+  <p><b>Not merely a file format.</b> The format is the visible part; the substance is the library and the composition engine — the code that resolves references, layers opinions, and hands you a stage. A format specification alone could not do that.</p>
+
+  <p><b>Not an NVIDIA product.</b> Pixar wrote it and open-sourced it under a modified Apache 2.0 licence, developed in the open on <a href="https://github.com/PixarAnimationStudios/OpenUSD">GitHub</a>. NVIDIA contributes heavily and builds a platform on top, which is why so much beginner material is theirs — but you can use OpenUSD without installing anything of NVIDIA's.</p>
+</section>
+
+<section class="sect" data-label="Four names">
+  <div class="shead"><span class="n">06</span><h2>USD, OpenUSD, AOUSD, Omniverse</h2><span class="mins">2 min</span></div>
+  <div class="brief"><em>In brief</em><p>You will meet all four names in your first week. They are related, and they are not interchangeable.</p></div>
+
+  <p><b>USD</b> is the technology — the data model and the composition rules. It is Pixar's, originally built for their own films.</p>
+
+  <p><b>OpenUSD</b> is the open-source project and reference implementation: the code you install, the repository you file issues against. People use both names for the same thing; OpenUSD is the one the project and the industry now prefer, and the one this site uses.</p>
+
+  <p><b>AOUSD</b> is the <a href="https://aousd.org/">Alliance for OpenUSD</a>, formed in 2023 under the Linux Foundation's Joint Development Foundation by Pixar, Adobe, Apple, Autodesk and NVIDIA. It ships no software; its job is to write the specification down so independent implementations agree on what a file means.</p>
+
+  <p><b>Omniverse</b> is NVIDIA's platform of applications and SDKs built on top of OpenUSD. If you are using Omniverse you are using USD; the reverse does not hold. That is the most useful distinction here, because most documentation on the web mixes the two freely.</p>
+
+  <!-- VISUAL: four labelled blocks showing the relationship - USD (the technology) implemented by OpenUSD (the project), specified by AOUSD (the alliance), and built upon by Omniverse (one platform among several). -->
+</section>
+
+<section class="sect" data-label="Who uses it">
+  <div class="shead"><span class="n">07</span><h2>Who uses it, and for what</h2><span class="mins">2 min</span></div>
+  <div class="brief"><em>In brief</em><p>Four industries, four reasons, one underlying need: many contributors, many tools, one scene.</p></div>
+
+  <p><b>Film and visual effects</b> — the original home. A shot is assembled from hundreds of assets touched by modelling, rigging, animation, lighting and effects at once, and referencing beats copying when a hero asset changes late.</p>
+
+  <p><b>Games</b> — mostly production-side, as the interchange spine between content tools and the engine; both Unreal and Unity can bring USD scenes in. Studios still ship a runtime format to players, so USD is what the pipeline runs on, not what the player downloads.</p>
+
+  <p><b>Robotics and simulation</b> — a robot's links, joints, sensors and physical properties live in the scene as ordinary USD data, so one robot drops into many test environments and one environment hosts many robots. NVIDIA's Isaac Sim uses USD as its native scene format.</p>
+
+  <p><b>Industrial digital twins</b> — a digital twin is a live 3D model of a real facility, such as a factory or a building. It pulls geometry from a dozen vendor CAD tools and must stay current as the real thing changes: a referencing problem, not an export problem.</p>
+
+  <p>You may also meet <b>USDZ</b> — a zipped single-file flavour of USD, used by Apple platforms to hand an AR object to a phone.</p>
+</section>
+
+<section class="sect" data-label="What's next">
+  <div class="shead"><span class="n">08</span><h2>What you can do with it today</h2><span class="mins">1 min</span></div>
+  <div class="brief"><em>In brief</em><p>The shape of what the rest of this site gets you to, so you know what you are working towards.</p></div>
+
+  <p>By the end of the core chapters you should be able to read a USD file as text and understand it; inspect a scene in <code>usdview</code> and work out why an object looks wrong; write Python to create a scene, add objects, set values and save; reference one asset into another and override it without touching the original; and hand the result to a renderer or a simulator.</p>
+
+  <p>Starting costs very little — nothing to license, no account. For official reference alongside this site, <a href="https://openusd.org/release/index.html">openusd.org</a> holds the specification and API docs, and NVIDIA publishes a free <a href="https://docs.nvidia.com/learn-openusd/latest/index.html">Learn OpenUSD</a> path that runs in the browser.</p>
+
+  <div class="endcap"><b>You now have the two ideas everything else hangs on.</b> A USD file describes a scene, and composition merges many of those files into one stage without altering them. Next: getting a tool installed so you can open something real.</div>
+</section>

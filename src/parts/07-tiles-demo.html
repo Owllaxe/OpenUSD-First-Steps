@@ -1,0 +1,384 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>07 — Tiling layer (v2) · First Steps in OpenUSD</title>
+
+<!-- v1 layout system first: it defines every palette token, --measure, --gap,
+     --gut, --r, the global measure guard and the pre/code overflow rules. -->
+<link rel="stylesheet" href="02-layout.css">
+<!-- v2 tiling layer: everything this demo is actually showing. -->
+<link rel="stylesheet" href="07-tiles.css">
+
+<style>
+/* ---------------------------------------------------------------------------
+   DEMO CHROME ONLY. Not part of the deliverable stylesheet. This block exists
+   so the file stands alone from file:// without the spine: page background,
+   base type, section headings, and a dummy 74px rail so you can SEE that
+   nothing slides under it. Delete this block when integrating.
+   --------------------------------------------------------------------------- */
+body{margin:0;background:var(--paper);color:var(--ink);font-family:var(--serif);
+     font-size:17px;line-height:1.6;-webkit-font-smoothing:antialiased}
+.demorail{position:fixed;top:0;right:0;bottom:0;width:74px;background:var(--chrome);
+          border-left:1px solid var(--rule2);z-index:5;
+          display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.6rem}
+.demorail i{display:block;width:8px;height:8px;border-radius:99px;background:var(--rule2)}
+.demorail b{writing-mode:vertical-rl;font-family:var(--sans);font-size:.6rem;letter-spacing:.14em;
+            text-transform:uppercase;color:var(--ink2)}
+.shead{display:flex;align-items:baseline;gap:.7rem;margin:0 0 .9rem}
+.shead em{font-style:normal;font-family:var(--mono);font-size:.78rem;color:var(--ink2)}
+.shead h2{margin:0;font-family:var(--sans);font-size:1.24rem;font-weight:650;letter-spacing:-.015em}
+h1.demoh{max-width:1560px;margin:0 auto;padding:0 var(--gut);font-family:var(--sans);
+         font-size:1.6rem;font-weight:650;letter-spacing:-.02em}
+.demonote{max-width:1560px;margin:.3rem auto 1.4rem;padding:0 var(--gut);
+          font-family:var(--sans);font-size:.8rem;color:var(--ink2)}
+</style>
+</head>
+<body>
+
+<div class="demorail" aria-hidden="true"><i></i><i></i><i></i><b>rail 74px</b></div>
+
+<div class="wrap">
+
+  <h1 class="demoh">Layout v2 — the tiling layer</h1>
+  <p class="demonote">Every pattern in VOCAB-v2, with real OpenUSD content. Section 3 is built
+     entirely from tiles so the density is visible. The strip on the right is a stand-in for the
+     fixed 74&nbsp;px rail — nothing on this page may reach it.</p>
+
+
+  <!-- ===================================================================
+       .abstract — the scan layer. Once per chapter, first thing.
+       =================================================================== -->
+  <section class="sect" id="s-abstract" data-label="Abstract">
+    <div class="abstract">
+      <p class="abstract__h">What is on this page</p>
+      <ol class="abstract__l">
+        <li><a href="#s-stage"><b>The stage</b><span>the composed scene, not a file on disk</span></a></li>
+        <li><a href="#s-prim"><b>Prims and paths</b><span>every object is a node at <code>/World/Set/Bench</code></span></a></li>
+        <li><a href="#s-arcs"><b>Composition arcs</b><span>the six ways one layer pulls in another</span></a></li>
+        <li><a href="#s-units"><b>metersPerUnit</b><span>why an imported asset arrives 100× too big</span></a></li>
+        <li><a href="#s-kit"><b>Building a Kit app</b><span>five commands, start to running window</span></a></li>
+        <li><a href="#s-notes"><b>Callouts and breaks</b><span>tips, cautions, and what we could not verify</span></a></li>
+      </ol>
+    </div>
+  </section>
+
+
+  <!-- ===================================================================
+       SECTION 1 — .keys, .cols, .takeaway. Prose that stopped being a river.
+       =================================================================== -->
+  <section class="sect" id="s-stage" data-label="The stage">
+    <div class="shead"><em>01</em><h2>The stage is not a file</h2></div>
+
+    <ul class="keys">
+      <li><b>A stage is composed</b> it is the runtime result of layering files together, not any one of them.</li>
+      <li><b>Files are layers</b> a <code>.usd</code>, <code>.usda</code> or <code>.usdc</code> file is one layer that may contribute to many stages.</li>
+      <li><b>Opening is cheap</b> <code>Usd.Stage.Open()</code> reads the root layer and resolves the rest lazily.</li>
+      <li><b>Saving is per-layer</b> there is no "save the stage" — you save the layers you edited.</li>
+    </ul>
+
+    <div class="cols">
+      <p>The single most common misconception about OpenUSD is that a stage and a file are the
+        same object. They are not. A stage is what you get after the composition engine has walked
+        every sublayer, reference, variant and payload reachable from a root layer and resolved
+        them into one scenegraph.</p>
+      <p>That is why two people can open the same root layer and see different scenes: a session
+        layer, a different variant selection, or an unloaded payload changes the composed result
+        without changing a single byte on disk.</p>
+    </div>
+
+    <p class="takeaway">A stage is the <em>result</em> of composing layers, never a layer itself.</p>
+  </section>
+
+
+  <!-- ===================================================================
+       SECTION 2 — .mosaic, mixed tile types, plain spans.
+       =================================================================== -->
+  <section class="sect" id="s-prim" data-label="Prims and paths">
+    <div class="shead"><em>02</em><h2>Prims, paths and properties</h2></div>
+
+    <div class="mosaic">
+
+      <div class="t t--text">
+        <h4>Prim</h4>
+        <p>The unit of scene structure. A prim is a named node with a type, a path, and a set of
+          properties. Meshes, lights, cameras and plain group nodes are all prims.</p>
+      </div>
+
+      <div class="t t--text">
+        <h4>Path</h4>
+        <p>Every prim has one absolute path from the pseudo-root. Paths are the addressing system
+          the whole API is built on: <code>/World/Characters/CharacterA/Geom</code>.</p>
+      </div>
+
+      <div class="t t--fact">
+        <b>SdfPath</b>
+        <span>the C++/Python type behind every path; interned, so comparison is a pointer test</span>
+      </div>
+
+      <figure class="t t--fig">
+        <div class="frame"><svg viewBox="0 0 240 180" role="img" aria-label="A prim hierarchy: World contains Set and Characters.">
+          <rect width="240" height="180" fill="#EFEAE0"></rect>
+          <g fill="none" stroke="#8A6E2A" stroke-width="1.5">
+            <rect x="16" y="18" width="70" height="22" rx="3"></rect>
+            <rect x="76" y="62" width="82" height="22" rx="3"></rect>
+            <rect x="76" y="104" width="122" height="22" rx="3"></rect>
+            <path d="M40 40 V 73 H 76 M40 40 V 115 H 76"></path>
+          </g>
+          <g font-family="Courier Prime, monospace" font-size="10" fill="#1E1B16">
+            <text x="24" y="33">/World</text><text x="84" y="77">/World/Set</text>
+            <text x="84" y="119">/World/Characters</text>
+          </g>
+        </svg></div>
+        <figcaption class="figc">Paths are the hierarchy. There is no separate parent pointer.</figcaption>
+      </figure>
+
+      <div class="t t--code">
+        <h4>Python</h4>
+<pre><span class="c"># open, then address a prim by path</span>
+stage = Usd.Stage.Open(<span class="k">"set.usda"</span>)
+p = stage.GetPrimAtPath(
+      <span class="k">"/World/Characters/CharacterA"</span>)
+print(p.GetTypeName())</pre>
+      </div>
+
+      <div class="t t--fact">
+        <b>4</b>
+        <span>kinds of authored opinion on a prim: metadata, attributes, relationships, and the prim spec itself</span>
+      </div>
+
+      <div class="t t--quote">
+        <p>If you can name it, it has a path. If it has a path, you can override it.</p>
+        <cite>the thing to remember</cite>
+      </div>
+
+      <div class="t t--text">
+        <h4>Property</h4>
+        <p>Attributes carry typed, possibly time-sampled values. Relationships carry paths to other
+          prims. Between them they hold every value in a scene.</p>
+      </div>
+
+    </div>
+  </section>
+
+
+  <!-- ===================================================================
+       SECTION 3 — BUILT ENTIRELY FROM TILES. Spans in use: --w2, --w3, --h2.
+       This is the density the complaint asked for.
+       =================================================================== -->
+  <section class="sect" id="s-arcs" data-label="Composition arcs">
+    <div class="shead"><em>03</em><h2>The six composition arcs</h2></div>
+
+    <div class="mosaic">
+
+      <!-- --w2 on a text tile: 3 paragraphs, flowed in two internal columns -->
+      <div class="t t--text t--w2">
+        <h4>What an arc is</h4>
+        <p>A composition arc is an instruction on one layer that says "also bring in that other
+          layer, and here is how strongly its opinions count."</p>
+        <p>The engine evaluates arcs in a fixed strength order, remembered as LIVRPS: Local,
+          Inherits, Variants, References, Payloads, Specializes. Local opinions always win.</p>
+        <p>Strength order is not a preference; it is the entire reason two studios can hand each
+          other a shot and both keep their overrides.</p>
+      </div>
+
+      <!-- --h2 figure: takes two rows, so the diagram gets real height -->
+      <figure class="t t--fig t--h2">
+        <div class="frame"><svg viewBox="0 0 200 260" role="img" aria-label="LIVRPS strength order, strongest at the top.">
+          <rect width="200" height="260" fill="#EFEAE0"></rect>
+          <g font-family="Libre Franklin, sans-serif" font-size="11" fill="#1E1B16">
+            <text x="20" y="34">Local</text><text x="20" y="72">Inherits</text>
+            <text x="20" y="110">Variants</text><text x="20" y="148">References</text>
+            <text x="20" y="186">Payloads</text><text x="20" y="224">Specializes</text>
+          </g>
+          <g stroke="#C7BCA6" stroke-width="1">
+            <path d="M14 44 H186 M14 82 H186 M14 120 H186 M14 158 H186 M14 196 H186"></path>
+          </g>
+          <path d="M176 24 V 234" stroke="#8A6E2A" stroke-width="2"></path>
+          <path d="M176 234 l -4 -8 h 8 z" fill="#8A6E2A"></path>
+        </svg></div>
+        <figcaption class="figc">LIVRPS, strongest first. The arrow is decreasing strength.</figcaption>
+      </figure>
+
+      <div class="t t--fact">
+        <b>references</b>
+        <span>composes another layer's prim under this one, with full override rights</span>
+      </div>
+
+      <div class="t t--fact">
+        <b>payload</b>
+        <span>a reference you can leave unloaded — the scale mechanism, not a variant of reference</span>
+      </div>
+
+      <div class="t t--code">
+        <h4>USDA</h4>
+<pre>def Xform <span class="k">"CharacterA"</span> (
+    references = @chars/a.usd@&lt;/Char&gt;
+    payload = @chars/a_hires.usd@
+) {
+    double3 xformOp:translate = (0, 0, 4)
+}</pre>
+      </div>
+
+      <div class="t t--text">
+        <h4>Inherits vs specializes</h4>
+        <p>Both point at a class prim. <code>inherits</code> is stronger than the referencing prim's
+          own broad opinions; <code>specializes</code> is deliberately the weakest arc there is.</p>
+      </div>
+
+      <div class="t t--quote">
+        <p>Payloads are about how much you load. References are about what the scene contains.</p>
+        <cite>the distinction people get wrong</cite>
+      </div>
+
+      <div class="t t--text">
+        <h4>Variants</h4>
+        <p>A variant set is a named switch on a prim, each case carrying its own opinions. Selecting
+          a case recomposes that subtree — it does not edit anything.</p>
+      </div>
+
+      <div class="t t--fact">
+        <b>LIVRPS</b>
+        <span>the strength order, strongest first — the one acronym worth memorising</span>
+      </div>
+
+      <p class="note note--tip">Composition happens once, at open or at edit. Reading a composed
+        attribute later is a cheap value lookup, not a re-composition.</p>
+
+      <!-- --w3 code tile: a wide sample that would otherwise scroll in a narrow tile.
+           Placed LAST on purpose — a span that cannot fit the current row leaves a
+           hole, and a hole at the bottom-right of a section reads as whitespace. -->
+      <div class="t t--code t--w3">
+        <h4>Python — walking the arcs on a prim</h4>
+<pre><span class="c"># every arc that contributed an opinion, strongest first</span>
+for node in prim.GetPrimIndex().rootNode.children:
+    print(node.arcType, node.layerStack.identifier.rootLayer.identifier, node.path)
+<span class="c"># /World/Characters/CharacterA  &lt;- arcType=reference, chars/a.usd, /Char</span></pre>
+      </div>
+
+    </div>
+  </section>
+
+
+  <!-- ===================================================================
+       SECTION 4 — .subhead, .mosaic with facts, .note--warn.
+       =================================================================== -->
+  <section class="sect" id="s-units" data-label="metersPerUnit">
+    <div class="shead"><em>04</em><h2>Units, and why the asset arrived 100× too big</h2></div>
+
+    <div class="mosaic">
+      <div class="t t--fact"><b>0.01</b><span>metersPerUnit for an asset authored in centimetres</span></div>
+      <div class="t t--fact"><b>1.0</b><span>metersPerUnit for an asset authored in metres — the Omniverse default</span></div>
+      <div class="t t--fact"><b>0.0254</b><span>metersPerUnit for inches, if you inherited a CAD pipeline</span></div>
+      <div class="t t--fact"><b>Y / Z</b><span><code>upAxis</code> — stage metadata, and the other half of every import bug</span></div>
+    </div>
+
+    <h3 class="subhead">Where it goes wrong</h3>
+
+    <div class="mosaic">
+      <div class="t t--text t--w2">
+        <h4>The failure</h4>
+        <p>Nothing in USD rescales geometry for you. <code>metersPerUnit</code> is stage metadata that
+          declares what the numbers mean; it is the consuming application's job to honour it.</p>
+        <p>A referenced layer keeps its own numbers. If a centimetre asset is referenced into a metre
+          stage and the reference carries no scale, the asset is a hundred times too large.</p>
+      </div>
+
+      <div class="t t--code t--w2">
+        <h4>Python — read it before you trust it</h4>
+<pre>from pxr import UsdGeom
+mpu = UsdGeom.GetStageMetersPerUnit(stage)   <span class="c"># 0.01</span>
+up  = UsdGeom.GetStageUpAxis(stage)          <span class="c"># 'Y'</span>
+UsdGeom.SetStageMetersPerUnit(stage, 1.0)    <span class="c"># declares; rescales nothing</span></pre>
+      </div>
+    </div>
+
+    <p class="note note--warn">Setting <code>metersPerUnit</code> after the fact does not resize
+      anything already authored. It changes the declared meaning of numbers that did not move.</p>
+
+    <p class="takeaway">Units in USD are a <em>declaration</em>, not a conversion.</p>
+  </section>
+
+
+  <!-- ===================================================================
+       SECTION 5 — .check then .steps. The install-guide shape.
+       =================================================================== -->
+  <section class="sect" id="s-kit" data-label="Building a Kit app">
+    <div class="shead"><em>05</em><h2>Build and run a Kit application</h2></div>
+
+    <h3 class="subhead">Before you start</h3>
+
+    <ul class="check">
+      <li><b>An RTX GPU</b><span>Run <code>nvidia-smi</code>; it should print a driver version, not "command not found".</span></li>
+      <li><b>Driver 537.58 or newer</b><span>The version column of <code>nvidia-smi</code>. Older drivers fail at RTX device creation.</span></li>
+      <li><b>Git and Git LFS</b><span>Run <code>git lfs version</code>; it should print a version, not an "is not a git command" error.</span></li>
+      <li><b>~30 GB free on the build drive</b><span>The Kit SDK and its cache land in <code>_build/</code> next to the repo.</span></li>
+    </ul>
+
+    <h3 class="subhead">The five commands</h3>
+
+    <ol class="steps">
+      <li class="step">
+        <h4>Clone the application template</h4>
+<pre>git clone https://github.com/NVIDIA-Omniverse/kit-app-template
+cd kit-app-template</pre>
+        <p class="expect">You should see a <code>repo.sh</code> / <code>repo.bat</code> at the repository root.</p>
+      </li>
+      <li class="step">
+        <h4>Choose a template</h4>
+<pre>./repo.sh template new</pre>
+        <p>Pick <b>Kit Base Editor</b> for a first build; it is the smallest template that still opens a stage.</p>
+        <p class="expect">A new <code>.kit</code> file appears under <code>source/apps/</code>.</p>
+      </li>
+      <li class="step">
+        <h4>Build</h4>
+<pre>./repo.sh build</pre>
+        <p>The first build pulls the Kit SDK and several gigabytes of extensions. Ten to thirty minutes is normal.</p>
+        <p class="expect">The last line reads <code>BUILD (RELEASE) SUCCEEDED</code>.</p>
+      </li>
+      <li class="step">
+        <h4>Launch</h4>
+<pre>./repo.sh launch</pre>
+        <p class="expect">A window opens with a viewport, a stage tree, and a property panel.</p>
+      </li>
+      <li class="step">
+        <h4>Open a stage to confirm it composes</h4>
+<pre>./repo.sh launch -- --/app/content/emptyStageOnStartup=true</pre>
+        <p class="expect">An empty stage with a default <code>/World</code> prim in the stage tree.</p>
+      </li>
+    </ol>
+  </section>
+
+
+  <!-- ===================================================================
+       SECTION 6 — the three .note tones side by side, and .cols--3.
+       =================================================================== -->
+  <section class="sect" id="s-notes" data-label="Callouts">
+    <div class="shead"><em>06</em><h2>Callouts, and the honesty tone</h2></div>
+
+    <p class="note note--tip">Use <code>usdcat -o out.usda in.usdc</code> to read a binary layer as
+      text. It is the fastest way to see what a layer actually authored.</p>
+
+    <p class="note note--warn">Never edit a layer that another department owns. Author an override
+      in your own layer and sublayer it above theirs — that is what the strength order is for.</p>
+
+    <p class="note note--unverified">Kit 107 is reported to change the default
+      <code>--/app/window/</code> arguments. We could not confirm this against a release note, so
+      treat the launch flags above as 106-era.</p>
+
+    <h3 class="subhead">Three columns, for genuinely linear short prose</h3>
+
+    <div class="cols cols--3">
+      <p>The three tones are told apart by shape as well as colour: a solid accent rule for a tip, a
+        solid flag rule for a caution, and a dashed neutral rule for something unverified.</p>
+      <p>That matters because a reader who cannot distinguish the accent gold from the flag rust must
+        still be able to tell "helpful" from "dangerous" from "we are not sure".</p>
+      <p>The label in front of each note is real text in the accessibility tree, so a screen reader
+        announces "Unverified" before the sentence rather than after it, or not at all.</p>
+    </div>
+  </section>
+
+</div>
+</body>
+</html>

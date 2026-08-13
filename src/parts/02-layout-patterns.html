@@ -1,0 +1,255 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Layout patterns — First Steps in OpenUSD</title>
+<link rel="stylesheet" href="02-layout.css">
+<style>
+/* ---- demo-only chrome. NOT part of the deliverable: a stub masthead and a
+       stub 74px rail, present purely to prove nothing slides under them. ---- */
+body{margin:0;background:var(--paper);color:var(--ink);font:400 17px/1.68 var(--serif)}
+*,*::before,*::after{box-sizing:border-box}
+.mast-stub{position:fixed;top:0;left:0;right:0;height:var(--top);z-index:60;background:var(--chrome);
+  border-bottom:1px solid var(--rule);display:flex;align-items:center;padding:0 1rem;gap:.6rem;
+  font-family:var(--sans);font-size:.8rem;font-weight:600}
+.mast-stub span{margin-left:auto;font-weight:400;font-size:.7rem;color:var(--ink2)}
+.rail-stub{position:fixed;top:var(--top);right:0;bottom:0;width:var(--rail);z-index:50;
+  background:var(--chrome);border-left:1px solid var(--rule);display:flex;align-items:center;
+  justify-content:center;font-family:var(--sans);font-size:.62rem;color:var(--ink3);
+  writing-mode:vertical-rl;letter-spacing:.14em;text-transform:uppercase}
+.shead{display:flex;flex-wrap:wrap;align-items:baseline;gap:.4rem .8rem;margin-bottom:.9rem}
+.shead h2{margin:0;font-size:1.6rem;font-weight:600;letter-spacing:-.02em}
+.shead .n{font-family:var(--sans);font-size:.65rem;color:var(--acctxt);background:var(--wash);
+  border:1px solid var(--acc);border-radius:99px;padding:.1rem .46rem;letter-spacing:.06em}
+.shead .use{margin-left:auto;font-family:var(--sans);font-size:.68rem;color:var(--ink3);
+  max-width:34ch;text-align:right;line-height:1.4}
+h3{font-family:var(--sans);font-size:1.02rem;font-weight:600;margin:0 0 .5rem}
+p{margin:0 0 .9rem}
+.brief{background:var(--card);border:1px solid var(--rule);border-top:3px solid var(--acc);
+  padding:.8rem 1rem;margin:0 0 1.1rem}
+.brief em{font-style:normal;font-family:var(--sans);font-weight:700;font-size:.62rem;
+  letter-spacing:.1em;text-transform:uppercase;color:var(--acctxt);display:block;margin-bottom:.25rem}
+.brief p{margin:0;font-size:.97rem}
+.ascii{font-family:var(--mono);font-size:.78rem;line-height:1.55;color:var(--ink2);margin:0;
+  overflow-x:auto}
+</style>
+</head>
+<body>
+
+<header class="mast-stub">First Steps in OpenUSD <span>demo chrome — masthead and rail are stubs</span></header>
+<nav class="rail-stub" aria-hidden="true">rail 74px</nav>
+
+<div class="wrap">
+
+<!-- =========================================================== PATTERN 1 -->
+<section class="sect">
+  <div class="shead"><span class="n">01</span><h2>.duo — figure beside text</h2>
+    <span class="use">The workhorse. One idea, one visual, read together.</span></div>
+  <div class="brief"><em>In brief</em><p>A <b>stage</b> is not a file. It is the <em>result</em> of composing files: you open <code>scene.usda</code>, but what you get back is a stage built from that layer and everything it references.</p></div>
+
+  <div class="duo">
+    <div>
+      <p>The text column is pinned at the measure — 66&nbsp;characters — no matter how wide the shell gets. The figure column takes every pixel that is left over, which is exactly the width a code pane or a diagram wants and prose does not.</p>
+      <p>Four capabilities cover almost everything you will do with a stage: load and save, reach a prim, walk the graph, and edit through a chosen layer.</p>
+    </div>
+    <div class="pane"><h4>Python</h4>
+<pre><span class="c"># open, reach, walk, edit</span>
+stage = Usd.Stage.<span class="k">Open</span>(<span class="k">"scene.usda"</span>)
+ball  = stage.<span class="k">GetPrimAtPath</span>(<span class="k">"/World/Characters/CharacterA"</span>)
+
+<span class="k">for</span> prim <span class="k">in</span> stage.<span class="k">Traverse</span>():
+    print(prim.<span class="k">GetPath</span>(), prim.<span class="k">GetTypeName</span>())
+
+stage.<span class="k">GetEditTarget</span>().<span class="k">GetLayer</span>().<span class="k">Save</span>()</pre></div>
+  </div>
+
+  <div class="duo duo--flip">
+    <figure class="pane"><h4>Path anatomy</h4>
+<pre>/World/Characters/CharacterA
+<span class="c">│     │          └ the prim</span>
+<span class="c">│     └ a group prim</span>
+<span class="c">└ pseudo-root's child</span></pre>
+      <figcaption class="figc">.duo--flip puts the figure on the left. Source order stays figure-first, so the reading order is honest.</figcaption>
+    </figure>
+    <div>
+      <p>A prim's path is its address and also its identity. Rename an ancestor and every descendant's path changes with it — which is why asset structure earns a chapter of its own.</p>
+    </div>
+  </div>
+</section>
+
+<!-- =========================================================== PATTERN 2 -->
+<section class="sect">
+  <div class="shead"><span class="n">02</span><h2>.aside — prose + sticky visual</h2>
+    <span class="use">One diagram that several paragraphs keep pointing at.</span></div>
+
+  <div class="aside">
+    <div>
+      <p><b>Composition</b> is how OpenUSD combines many layers into one scene. Each layer contributes <b>opinions</b> — statements like "<code>/World/Ball</code>'s radius is 2". When several layers speak about the same property, one fixed ordering decides who wins.</p>
+      <p>Read the first letters of the arcs downward and you get <b>LIVRPS</b>. Local opinions are strongest; specializes is always weakest. Nearly everything in OpenUSD that surprises you turns out to be this list, applied.</p>
+      <p>Scroll this section and the strength table on the right stays with you. That is the point of <code>.stick</code>: the reader never has to scroll back up to check which arc sits where.</p>
+      <p>Use it when three to six paragraphs all refer to the same picture. Do not use it for a figure that only the first paragraph needs — that is <code>.duo</code>.</p>
+      <p>The sticky offset is <code>calc(var(--top) + 1rem)</code>, so the visual parks just under the masthead and never under it.</p>
+      <p>Below 980&nbsp;px the visual un-sticks and moves above the prose, because a sticky element in a one-column layout is just a thing that covers your reading.</p>
+    </div>
+    <div class="pane stick"><h4>LIVRPS — strongest first</h4>
+      <pre>L  Local        opinions in this layer
+I  Inherits     inherits = &lt;/_class_Chair&gt;
+V  VariantSet   variantSet = "LOD"
+R  References   references = @chair.usd@
+P  Payload      payload = @heavy.usd@
+S  Specializes  specializes = &lt;/Base&gt;</pre>
+      <p class="figc">Strength order, not authoring order.</p>
+    </div>
+  </div>
+</section>
+
+<!-- =========================================================== PATTERN 3 -->
+<section class="sect">
+  <div class="shead"><span class="n">03</span><h2>.wide — full-shell band</h2>
+    <span class="use">A table or diagram that is genuinely wide. Never prose.</span></div>
+  <p>A comparison table with five columns has no business being squeezed into 66&nbsp;characters. <code>.wide--bleed</code> additionally eats the section's own side padding.</p>
+
+  <div class="wide wide--bleed scrollx">
+    <table>
+      <thead><tr><th>Arc</th><th>Authored as</th><th>Strength</th><th>Loadable?</th><th>Reach for it when</th></tr></thead>
+      <tbody>
+        <tr><td>Local</td><td>opinions in the layer itself</td><td>strongest</td><td>n/a</td><td>you are editing this file directly</td></tr>
+        <tr><td>Inherits</td><td><code>inherits = &lt;/_class_Chair&gt;</code></td><td>2</td><td>no</td><td>one edit must reach every chair at once</td></tr>
+        <tr><td>VariantSet</td><td><code>variantSet = "LOD"</code></td><td>3</td><td>no</td><td>a prim carries swappable versions of itself</td></tr>
+        <tr><td>References</td><td><code>references = @chair.usd@</code></td><td>4</td><td>no</td><td>you are pulling another asset in at a prim</td></tr>
+        <tr><td>Payload</td><td><code>payload = @heavy.usd@</code></td><td>5</td><td>yes</td><td>the asset is heavy and not always needed</td></tr>
+        <tr><td>Specializes</td><td><code>specializes = &lt;/Base&gt;</code></td><td>weakest</td><td>no</td><td>"like this, unless stated otherwise"</td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<!-- =========================================================== PATTERN 4 -->
+<section class="sect">
+  <div class="shead"><span class="n">04</span><h2>.facts — fact grid</h2>
+    <span class="use">3–6 short facts as tiles instead of 6 stacked paragraphs.</span></div>
+  <p>USD files do not force one unit — each records <code>metersPerUnit</code>. The catch: USD does <b>not</b> auto-rescale when you reference a metres file into a centimetres one.</p>
+
+  <div class="facts">
+    <div class="tile"><b>1.0</b><span>metres — what Isaac Sim expects</span></div>
+    <div class="tile"><b>0.01</b><span>centimetres — the USD default</span></div>
+    <div class="tile"><b>0.0254</b><span>inches</span></div>
+    <div class="tile"><b>0.001</b><span>millimetres — common from CAD</span></div>
+    <div class="tile"><b>upAxis</b><span>Z or Y, also recorded per file</span></div>
+    <div class="tile"><b>100×</b><span>the classic robot-too-big bug</span></div>
+  </div>
+
+  <div class="facts facts--roomy">
+    <div class="tile"><b>component</b><span>a leaf model — one chair</span></div>
+    <div class="tile"><b>assembly</b><span>built from other models — a car</span></div>
+    <div class="tile"><b>group</b><span>an organizing container, no geometry of its own</span></div>
+    <div class="tile"><b>subcomponent</b><span>a named part inside a component — a wheel bolt</span></div>
+  </div>
+</section>
+
+<!-- =========================================================== PATTERN 5 -->
+<section class="sect">
+  <div class="shead"><span class="n">05</span><h2>.versus — compare</h2>
+    <span class="use">Before/after, right/wrong, Python/USDA.</span></div>
+  <p>The same authoring step, said twice. Equal columns are the contract here — the reader is meant to scan across, line for line.</p>
+
+  <div class="versus">
+    <div class="pane"><h4>Python</h4>
+<pre>chair = stage.<span class="k">GetPrimAtPath</span>(<span class="k">"/World/Chair"</span>)
+vset  = chair.<span class="k">GetVariantSets</span>().<span class="k">GetVariantSet</span>(<span class="k">"material"</span>)
+vset.<span class="k">SetVariantSelection</span>(<span class="k">"red"</span>)</pre></div>
+    <div class="pane"><h4>USDA</h4>
+<pre><span class="k">over</span> <span class="k">"Chair"</span> (
+    variants = {
+        string <span class="k">material</span> = <span class="k">"red"</span>
+    }
+)</pre></div>
+  </div>
+
+  <div class="versus">
+    <div class="pane bad"><h4>Don't — edit lands in the wrong layer</h4>
+      <p>You author over a strong reference from a weak session layer, then wonder why the viewport did not change. Nothing errored; something stronger simply spoke.</p></div>
+    <div class="pane good"><h4>Do — set the edit target first</h4>
+      <p>Choose the layer that will receive the opinion, then author. If the change still does not show, walk LIVRPS downward from Local until you find who is winning.</p></div>
+  </div>
+</section>
+
+<!-- =========================================================== PATTERN 6 -->
+<section class="sect">
+  <div class="shead"><span class="n">06</span><h2>.reel — horizontal scroller</h2>
+    <span class="use">An enumerable set: the 5 nouns, the 6 arcs.</span></div>
+  <p class="reelhint">Cards fill the row when they fit and scroll sideways when they don't — ↔</p>
+
+  <div class="reel">
+    <div class="card"><b>Stage</b><s>UsdStage</s><p>The scene you have open. A live document resolving every layer into one scene graph.</p></div>
+    <div class="card"><b>Prim</b><s>UsdPrim</s><p>One object — a mesh, a light, a camera, or a group holding others.</p></div>
+    <div class="card"><b>Property</b><s>UsdAttribute</s><p>A named value on a prim: radius, colour, transform.</p></div>
+    <div class="card"><b>Layer</b><s>SdfLayer</s><p>One USD file. Layers stack, and stacking is where composition begins.</p></div>
+    <div class="card"><b>Opinion</b><s>—</s><p>A single statement: "<code>/World/Ball</code>'s radius is 2". The strongest one wins.</p></div>
+  </div>
+
+  <div class="reel">
+    <div class="card"><b>L — Local</b><s>the layer itself</s><p>Opinions authored directly here. Strongest.</p></div>
+    <div class="card"><b>I — Inherits</b><s>inherits = &lt;/_class_Chair&gt;</s><p>Broadcast edits: change the class, change everything inheriting it.</p></div>
+    <div class="card"><b>V — VariantSet</b><s>variantSet = "LOD"</s><p>A named switch with named positions.</p></div>
+    <div class="card"><b>R — References</b><s>references = @chair.usd@</s><p>Pull another asset in at a prim.</p></div>
+    <div class="card"><b>P — Payload</b><s>payload = @heavy.usd@</s><p>A reference you can leave unloaded.</p></div>
+    <div class="card"><b>S — Specializes</b><s>specializes = &lt;/Base&gt;</s><p>Always weaker than the thing specializing it.</p></div>
+  </div>
+</section>
+
+<!-- =========================================================== PATTERN 7 -->
+<section class="sect">
+  <div class="shead"><span class="n">07</span><h2>.asks — Q&amp;A grid</h2>
+    <span class="use">The questions a reader actually has, two or three up.</span></div>
+
+  <div class="asks">
+    <details><summary>Why did my edit not show up?</summary><div class="dbody">Something stronger is speaking. Your opinion landed in a weaker layer, or a reference overrides it locally. Check the edit target, then walk LIVRPS downward.</div></details>
+    <details><summary>Reference or payload?</summary><div class="dbody">Identical composition behaviour; payloads can be left unloaded. Use a payload when the asset is heavy and not always needed.</div></details>
+    <details><summary>Inherits or specializes?</summary><div class="dbody">Inherits for "make all of these the same"; specializes for "unless stated otherwise". Specializes is always weakest.</div></details>
+    <details><summary>Is a stage a file?</summary><div class="dbody">No. A stage is the composed result of a root layer plus everything it references, inherits, and payloads in.</div></details>
+    <details><summary>What is the pseudo-root?</summary><div class="dbody">One hidden prim at path <code>/</code> so the scene is a single tree with one trunk. usdview shows it as <em>root</em>; USD Composer hides it.</div></details>
+    <details><summary>Where does this bite me later?</summary><div class="dbody">Instancing, asset interfaces, variant-driven LODs, and every "why is my material wrong" in the robotics chapters.</div></details>
+  </div>
+</section>
+
+<!-- =========================================================== PATTERN 8 -->
+<section class="sect">
+  <div class="shead"><span class="n">08</span><h2>.ledger — term / definition rows</h2>
+    <span class="use">A glossary run, two pairs per row. The height killer.</span></div>
+  <p>Twelve "X is Y" paragraphs become six rows. Definitions must stay to one short clause — if it needs two sentences, it is a <code>.duo</code>, not a ledger row.</p>
+
+  <div class="ledger">
+    <div class="lrow"><div class="term">UsdStage</div><div class="def">the composed scene you have open</div></div>
+    <div class="lrow"><div class="term">UsdPrim</div><div class="def">one object in the scene tree</div></div>
+    <div class="lrow"><div class="term">SdfLayer</div><div class="def">one USD file on disk or in memory</div></div>
+    <div class="lrow"><div class="term">SdfPath</div><div class="def">an absolute address, e.g. <code>/World/Characters/CharacterA</code></div></div>
+    <div class="lrow"><div class="term">UsdAttribute</div><div class="def">a named, typed value on a prim</div></div>
+    <div class="lrow"><div class="term">UsdRelationship</div><div class="def">a property that points at other prims</div></div>
+    <div class="lrow"><div class="term">EditTarget</div><div class="def">which layer receives what you author next</div></div>
+    <div class="lrow"><div class="term">Kind</div><div class="def">metadata for the role a prim plays</div></div>
+    <div class="lrow"><div class="term">metersPerUnit</div><div class="def">the file's linear unit, recorded not enforced</div></div>
+    <div class="lrow"><div class="term">upAxis</div><div class="def">Z or Y, also recorded per file</div></div>
+  </div>
+</section>
+
+<!-- =========================================================== PATTERN 9 -->
+<section class="sect">
+  <div class="shead"><span class="n">09</span><h2>.plates — media row</h2>
+    <span class="use">2–4 screenshots or diagrams sharing one row and one caption voice.</span></div>
+  <p>Media only. Text tiles belong in <code>.facts</code>; text cards belong in <code>.reel</code>. Frames hold a fixed 4:3 box so the row never jitters while images load.</p>
+
+  <div class="plates">
+    <figure><div class="frame"><p class="ascii">usdview<br>tree · viewport</p></div>
+      <figcaption class="figc">usdview — tree on the left, Hydra viewport on the right.</figcaption></figure>
+    <figure><div class="frame"><p class="ascii">Composer<br>stage · layers</p></div>
+      <figcaption class="figc">USD Composer — the stage panel and the layer stack.</figcaption></figure>
+    <figure><div class="frame"><p class="ascii">Isaac Sim<br>metersPerUnit 1.0</p></div>
+      <figcaption class="figc">Isaac Sim expects metres; Composer authors centimetres.</figcaption></figure>
+  </div>
+</section>
+
+</div><!-- /wrap -->
+</body>
+</html>

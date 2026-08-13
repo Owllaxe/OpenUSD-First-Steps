@@ -1,0 +1,632 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>First Steps in OpenUSD — spine v3</title>
+<link rel="stylesheet" href="files/02-layout.css">
+<link rel="stylesheet" href="files/03-motion.css">
+<style>
+/* ==========================================================================
+   Shell: masthead, menu, rail, home. Layout patterns live in 02-layout.css;
+   motion lives in 03-motion.css. This sheet loads last and owns only chrome.
+   ========================================================================== */
+:root{
+  --paper:#F6F3EC; --card:#FDFBF6; --chrome:#F0ECE2; --sunk:#EFEAE0;
+  --ink:#1E1B16; --ink2:#5E574B; --ink3:#8B8474;
+  --rule:#E0D8C8; --rule2:#C7BCA6;
+  --acc:#8A6E2A; --acctxt:#634E18; --wash:#F2EBDA;
+  --flag:#7A4128; --flagrule:#9A5A3C; --flagwash:#F6E9E2;
+  --sans:'Libre Franklin',system-ui,-apple-system,'Segoe UI',sans-serif;
+  --serif:'Source Serif 4',Georgia,'Times New Roman',serif;
+  --mono:'Courier Prime',ui-monospace,Consolas,monospace;
+  --rail:74px; --top:52px;
+}
+*,*::before,*::after{box-sizing:border-box}
+html.lenis,html.lenis body{height:auto}
+.lenis.lenis-smooth{scroll-behavior:auto !important}
+.lenis.lenis-stopped{overflow:hidden}
+body{margin:0;background:var(--paper);color:var(--ink);font:400 17px/1.68 var(--serif)}
+button{font:inherit}
+.sprite{position:absolute;width:0;height:0;overflow:hidden}
+.ic{width:1.05em;height:1.05em;vertical-align:-.15em;color:var(--acc);flex:none}
+
+/* the dot mapping is exactly 1:1 only if the document can scroll 0.65vh past
+   the last section — see 01-scroll-notes §Risks. This is that room. */
+.wrap{padding-bottom:66vh}
+
+/* ---------- masthead ---------- */
+.mast{position:fixed;top:0;left:0;right:0;height:var(--top);z-index:60;background:var(--chrome);
+      border-bottom:1px solid var(--rule);display:flex;align-items:center;gap:.85rem;padding:0 1rem;
+      font-family:var(--sans)}
+.burger{width:32px;height:28px;border:1px solid var(--rule2);border-radius:4px;background:var(--card);
+        cursor:pointer;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:3px;padding:0}
+.burger i{display:block;width:15px;height:1.6px;background:var(--ink)}
+.burger:hover{border-color:var(--acc)}
+.plate{display:flex;align-items:center;gap:.5rem;cursor:pointer;background:none;border:0;padding:0;text-align:left}
+.plate b{font-size:.88rem;font-weight:650;letter-spacing:-.012em;display:block;line-height:1.15}
+.plate i{font-style:normal;font-size:.61rem;color:var(--ink2);letter-spacing:.09em;text-transform:uppercase;display:block}
+.crumb{margin-left:auto;font-size:.72rem;color:var(--ink2);display:flex;align-items:center;gap:.6rem;
+       min-width:0;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.pct{font-variant-numeric:tabular-nums;color:var(--acctxt);font-weight:650;min-width:2.8em;text-align:right}
+.topbar{position:absolute;left:0;bottom:-1px;height:2px;background:var(--acc);width:0}
+@media(max-width:700px){.crumb span:not(.pct){display:none}}
+
+/* ---------- menu ---------- */
+.scrim{position:fixed;inset:0;z-index:70;background:rgba(30,27,22,.34);opacity:0;pointer-events:none}
+.scrim.open{opacity:1;pointer-events:auto}
+.menu{position:fixed;top:0;left:0;bottom:0;width:340px;max-width:88vw;z-index:80;background:var(--card);
+      border-right:1px solid var(--rule2);transform:translateX(-101%);display:flex;flex-direction:column;
+      font-family:var(--sans);box-shadow:2px 0 22px rgba(60,50,30,.14)}
+.menu.open{transform:none}
+.menu header{padding:.85rem 1rem .6rem;border-bottom:1px solid var(--rule)}
+.menu header p{margin:0;font-size:.63rem;letter-spacing:.1em;text-transform:uppercase;color:var(--ink3)}
+.menu .q{margin:.5rem 0 0;width:100%;padding:.4rem .55rem;border:1px solid var(--rule2);border-radius:4px;
+         background:var(--paper);font-size:.8rem;color:var(--ink);font-family:var(--sans)}
+.menu nav{overflow-y:auto;padding:.45rem .5rem 1rem;flex:1}
+.mrow{display:flex;align-items:baseline;gap:.55rem;width:100%;text-align:left;background:none;border:0;
+      padding:.42rem .55rem;border-radius:4px;cursor:pointer;color:var(--ink)}
+.mrow:hover{background:var(--sunk)}
+.mrow.cur{background:var(--wash);box-shadow:inset 2px 0 0 var(--acc)}
+.mrow em{font-style:normal;font-family:var(--mono);font-size:.7rem;color:var(--ink3);width:1.9em;flex:none}
+.mrow b{font-weight:550;font-size:.83rem}
+.mrow s{text-decoration:none;margin-left:auto;font-size:.63rem;color:var(--ink3);white-space:nowrap;padding-left:.4rem}
+.mrow.cur b{font-weight:700;color:var(--acctxt)}
+.msec{padding:.7rem .55rem .2rem;font-size:.6rem;letter-spacing:.1em;text-transform:uppercase;color:var(--ink3)}
+.menu footer{border-top:1px solid var(--rule);padding:.6rem 1rem;font-size:.64rem;color:var(--ink2);line-height:1.5}
+
+/* ---------- rail ---------- */
+.rail{position:fixed;top:var(--top);right:0;bottom:0;width:var(--rail);z-index:50;background:var(--chrome);
+      border-left:1px solid var(--rule);display:flex;flex-direction:column}
+.seg{position:relative;display:flex;align-items:center;justify-content:center;border:0;border-top:1px solid var(--rule2);
+     background:none;cursor:pointer;color:var(--ink3);padding:0;min-height:38px;overflow:hidden}
+.seg:first-child{border-top:0}
+.seg span{writing-mode:vertical-rl;text-orientation:mixed;font-family:var(--sans);font-size:.7rem;
+          white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-height:90%;padding:.3rem 0}
+.seg:hover{background:var(--sunk);color:var(--acctxt)}
+.seg.done{color:var(--ink2)}
+.seg.on{background:var(--wash);color:var(--acctxt)}
+.seg.on span{font-weight:650}
+.seg::after{content:"";position:absolute;left:0;top:0;bottom:0;width:3px;background:transparent}
+.seg.done::after{background:var(--rule2)}
+.seg.on::after{background:var(--acc)}
+.seg:focus-visible{outline:2px solid var(--acc);outline-offset:-3px}
+.dot{position:fixed;right:calc(var(--rail) - 5px);width:10px;height:10px;border-radius:50%;background:var(--acc);
+     box-shadow:0 0 0 3px var(--paper);z-index:51}
+
+/* ---------- views ---------- */
+.view{display:none}
+body[data-view=home] #home{display:block}
+body[data-view=chapter] #chapter{display:block}
+body[data-view=chapter] .rail{display:flex}
+body[data-view=chapter] .dot{display:block}
+body[data-view=home] .rail,body[data-view=home] .dot{display:none}
+body[data-view=home] .wrap{margin-right:0;padding-bottom:0}
+
+/* ---------- home ---------- */
+.hero{max-width:1560px;margin:0 auto;padding:3rem 2rem 1.6rem;display:grid;
+      grid-template-columns:minmax(0,1.1fr) minmax(0,.78fr);gap:2.6rem;align-items:start}
+@media(max-width:900px){.hero{grid-template-columns:1fr;gap:1.4rem}}
+.hero h1{margin:0 0 .7rem;font-size:clamp(2rem,4.4vw,3rem);line-height:1.08;letter-spacing:-.03em;font-weight:600}
+.lede{font-size:1.06rem;color:var(--ink2);max-width:48ch}
+.cta{display:inline-flex;align-items:center;gap:.5rem;margin-top:1.1rem;background:var(--acc);color:#FDFBF6;
+     border:0;border-radius:5px;padding:.6rem 1rem;font-family:var(--sans);font-size:.9rem;font-weight:600;cursor:pointer}
+.cta:hover{background:var(--acctxt)}
+.resume{display:block;margin-top:.6rem;font-family:var(--sans);font-size:.78rem;color:var(--acctxt);
+        background:none;border:0;padding:0;cursor:pointer;text-align:left}
+.herofig{margin:0;border:1px solid var(--rule);border-radius:6px;overflow:hidden;background:var(--card)}
+.herofig img{display:block;width:100%;height:auto}
+.herofig figcaption{padding:.5rem .7rem;font-family:var(--sans);font-size:.7rem;color:var(--ink2);
+                    border-top:1px solid var(--rule)}
+.guideban{max-width:1560px;margin:0 auto;padding:.4rem 2rem 0}
+.guideban button{width:100%;display:flex;align-items:center;gap:.7rem;text-align:left;cursor:pointer;
+     background:var(--wash);border:1px solid var(--acc);border-radius:6px;padding:.7rem .9rem;color:var(--ink)}
+.guideban b{font-family:var(--sans);font-size:.9rem}
+.guideban span{font-family:var(--sans);font-size:.76rem;color:var(--ink2)}
+.guideban s{text-decoration:none;margin-left:auto;font-family:var(--sans);font-size:.72rem;color:var(--acctxt);white-space:nowrap}
+.chapwall{max-width:1560px;margin:0 auto;padding:1.1rem 2rem 3rem}
+.band{display:flex;align-items:baseline;gap:.8rem;font-family:var(--sans);font-size:.66rem;letter-spacing:.1em;
+      text-transform:uppercase;color:var(--ink3);border-bottom:1px solid var(--rule);padding-bottom:.4rem;margin-bottom:.9rem}
+.band span:last-child{margin-left:auto}
+.chaps{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,286px),1fr));gap:.7rem}
+.chapcard{background:var(--card);border:1px solid var(--rule);border-radius:6px;padding:.7rem .85rem;
+          text-align:left;cursor:pointer;display:flex;flex-direction:column;gap:.3rem;color:var(--ink)}
+.chapcard:hover{border-color:var(--acc)}
+.chapcard .r1{display:flex;align-items:baseline;gap:.5rem;min-width:0}
+.chapcard em{font-style:normal;font-family:var(--mono);font-size:.72rem;color:var(--ink3)}
+.chapcard b{font-size:.97rem;font-weight:600;letter-spacing:-.01em}
+.chapcard p{margin:0;font-size:.8rem;color:var(--ink2);line-height:1.5;max-width:none}
+.chapcard .meter{height:3px;background:var(--rule);border-radius:99px;overflow:hidden;margin-top:.25rem}
+.chapcard .meter i{display:block;height:100%;background:var(--acc)}
+.chapcard s{text-decoration:none;font-family:var(--sans);font-size:.66rem;color:var(--ink3)}
+
+/* ---------- shared content chrome the fragments rely on ---------- */
+.brief{background:var(--card);border:1px solid var(--rule);border-top:3px solid var(--acc);padding:.8rem 1rem;
+       max-width:66ch;margin:0 0 1.1rem}
+.brief em{font-style:normal;font-family:var(--sans);font-weight:700;font-size:.62rem;letter-spacing:.1em;
+          text-transform:uppercase;color:var(--acctxt);display:block;margin-bottom:.25rem}
+.brief p{margin:0;font-size:.97rem}
+.flagbox{background:var(--flagwash);border-left:3px solid var(--flagrule);padding:.55rem .8rem;
+         max-width:66ch;margin:0 0 1rem;font-size:.9rem;color:var(--ink2);display:flex;gap:.6rem;align-items:flex-start}
+.flagbox b{display:block;font-family:var(--sans);color:var(--flag);font-size:.62rem;letter-spacing:.08em;
+           text-transform:uppercase;margin-bottom:.15rem}
+.flagbox .ic{color:var(--flagrule);margin-top:.15rem}
+.endcap{max-width:66ch;margin:1.6rem 0 0;padding:.8rem .95rem;background:var(--sunk);
+        border:1px dashed var(--rule2);border-radius:5px;font-family:var(--sans);font-size:.84rem;color:var(--ink2)}
+.endcap b{color:var(--ink);display:block;margin-bottom:.15rem}
+.endcap button{margin-top:.6rem;background:var(--acc);color:#FDFBF6;border:0;border-radius:4px;
+               padding:.45rem .75rem;font-size:.82rem;font-weight:600;cursor:pointer;
+               display:inline-flex;align-items:center;gap:.4rem}
+.endcap button .ic{color:#FDFBF6}
+/* the install guide uses h3 and tables; no other fragment does */
+.sect h3{font-family:var(--sans);font-size:.95rem;font-weight:650;letter-spacing:-.005em;margin:1.4rem 0 .5rem;max-width:66ch}
+.sect > table{border-collapse:collapse;width:100%;max-width:1100px;font-size:.86rem;margin:0 0 1.1rem}
+.sect > table th,.sect > table td{text-align:left;padding:.4rem .6rem;border-bottom:1px solid var(--rule);vertical-align:top}
+.sect > table th{font-family:var(--sans);font-size:.68rem;letter-spacing:.06em;text-transform:uppercase;color:var(--ink3)}
+.sect pre{background:var(--card);border:1px solid var(--rule);border-radius:5px;padding:.6rem .75rem;
+          overflow-x:auto;font-family:var(--mono);font-size:.8rem;line-height:1.6;max-width:1100px}
+/* the intro fragment was written against v2's .grid3/.gc; keep them working
+   rather than rewriting an agent's markup by hand */
+.grid3{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,190px),1fr));gap:.6rem;margin:0 0 1.1rem;max-width:1100px}
+.gc{background:var(--card);border:1px solid var(--rule);border-radius:5px;padding:.6rem .75rem;min-width:0}
+.gc b{display:block;font-family:var(--sans);font-size:.88rem;color:var(--acctxt);margin-bottom:.1rem;
+      display:flex;align-items:center;gap:.4rem}
+.gc span{font-family:var(--sans);font-size:.76rem;color:var(--ink2);line-height:1.45}
+.unverified{background:var(--flagwash);border-left:3px solid var(--flagrule);padding:.5rem .75rem;
+            font-size:.85rem;color:var(--ink2);max-width:66ch;margin:0 0 1rem}
+.unverified b{font-family:var(--sans);color:var(--flag);font-size:.62rem;letter-spacing:.08em;text-transform:uppercase;display:block}
+</style>
+</head>
+<body data-view="home">
+
+{{ICONS}}
+
+<header class="mast">
+  <button class="burger" id="burger" aria-expanded="false" aria-controls="menu" aria-label="Open navigation menu">
+    <i></i><i></i><i></i>
+  </button>
+  <button class="plate" data-goto-home>
+    <svg width="22" height="22" viewBox="0 0 32 32" aria-hidden="true"><rect x="2" y="4" width="28" height="24" fill="none" stroke="#1E1B16" stroke-width="2"/><rect x="6" y="8" width="20" height="7" fill="#8A6E2A"/><rect x="11" y="21" width="10" height="3" rx="1.5" fill="#1E1B16"/></svg>
+    <span><b>First Steps in OpenUSD</b><i>a community learning project</i></span>
+  </button>
+  <span class="crumb">
+    <span id="crumbTxt">12 chapters · ~4 h</span>
+    <span class="pct" id="pct"></span>
+  </span>
+  <span class="topbar" id="topbar"></span>
+</header>
+
+<div class="scrim" id="scrim"></div>
+<aside class="menu" id="menu" aria-label="Quick navigation" aria-hidden="true">
+  <header>
+    <p>Go to</p>
+    <input class="q" id="q" type="search" placeholder="Search — metersPerUnit, LIVRPS, variant set…">
+  </header>
+  <nav id="menuNav"></nav>
+  <footer>A community learning project — not affiliated with, endorsed by, or sponsored by NVIDIA.
+    NVIDIA, Omniverse and Isaac Sim are trademarks of NVIDIA Corporation. Content sourced 2026-06-11.</footer>
+</aside>
+
+<nav class="rail" id="rail" aria-label="Sections in this chapter"></nav>
+<span class="dot" id="dot" aria-hidden="true"></span>
+
+<!-- ================================ HOME ================================ -->
+<div class="view" id="home">
+ <div class="wrap" style="margin-right:0;padding-top:var(--top)">
+  <section class="hero">
+    <div>
+      <h1>Your first steps<br>into OpenUSD.</h1>
+      <p class="lede">Twelve chapters in the order they actually make sense — each one only uses words
+        the last one gave you. Start at the beginning, or jump straight to a fact if you already know
+        what you are after.</p>
+      <button class="cta" data-goto-chapter="1">Start at Chapter 1 →</button>
+      <button class="resume" data-goto-chapter="2">or resume Chapter 2 · Core concepts — 64% through</button>
+    </div>
+    <figure class="herofig">
+      <img src="files/learning-path-tiers.svg" alt="Five tiers left to right — orientation, core concepts, working with data, tools — then two branches, Composer authoring and robotics, with a reference layer running underneath all of them." loading="lazy">
+      <figcaption>Everyone walks the same four tiers, then the path forks into authoring or robotics.</figcaption>
+    </figure>
+  </section>
+
+  <section class="guideban">
+    <button data-goto-chapter="0">
+      <svg class="ic" aria-hidden="true"><use href="#i-build"/></svg>
+      <span><b>Build your own USD Composer</b><br>
+        <span>A standalone guide — not part of the chapter path. Clone NVIDIA's Kit App Template and build a running authoring app.</span></span>
+      <s>~1 h →</s>
+    </button>
+  </section>
+
+  <section class="chapwall">
+    <div class="band"><span>Twelve chapters</span><span id="wallCount"></span></div>
+    <div class="chaps" id="chaps"></div>
+  </section>
+ </div>
+</div>
+
+<!-- =============================== CHAPTER =============================== -->
+<div class="view" id="chapter">
+ <div class="wrap">
+
+  <template id="chapPlaceholder">
+    <section class="sect" data-label="Not written yet">
+      <div class="shead"><span class="n">—</span><h2>This chapter is not written yet</h2></div>
+      <div class="brief"><em>Honest gap</em><p>The learning path is planned in full, but only some
+        chapters have been written. This one has not. Nothing is being hidden from you — there is
+        simply nothing here yet.</p></div>
+      <p>Chapter 1 (what OpenUSD is) and Chapter 2 (core concepts) are written, and the
+        installation guide is complete. Use the menu to reach them.</p>
+    </section>
+  </template>
+
+  <!-- ---------------- guide (n=0), deliberately outside the chapter path -->
+  <div data-chapter-body="0">
+{{INSTALL}}
+  </div>
+
+  <!-- ---------------- chapter 1: what OpenUSD is -->
+  <div data-chapter-body="1">
+{{INTRO}}
+  </div>
+
+  <!-- ---------------- chapter 2: core concepts -->
+  <div data-chapter-body="2">
+
+  <section class="sect" data-label="Five nouns">
+    <div class="shead"><span class="n">01</span><h2>The whole data model is five nouns</h2><span class="mins">2 min</span></div>
+    <div class="brief"><em>In brief</em><p>Before the alphabetical glossary overwhelms you: OpenUSD's
+      entire data model is five nouns. Learn these and the rest of the vocabulary is detail hanging off them.</p></div>
+
+    <p class="reelhint">The five, in the order they contain each other — ↔</p>
+    <div class="reel">
+      <div class="card"><b><svg class="ic" aria-hidden="true"><use href="#i-stage"/></svg> Stage</b><s>UsdStage</s><p>The scene you have open. A live document resolving every layer into one scene graph.</p></div>
+      <div class="card"><b><svg class="ic" aria-hidden="true"><use href="#i-prim"/></svg> Prim</b><s>UsdPrim</s><p>One object — a mesh, a light, a camera, or a group holding others.</p></div>
+      <div class="card"><b><svg class="ic" aria-hidden="true"><use href="#i-property"/></svg> Property</b><s>UsdAttribute</s><p>A named value on a prim: radius, colour, transform.</p></div>
+      <div class="card"><b><svg class="ic" aria-hidden="true"><use href="#i-layer"/></svg> Layer</b><s>SdfLayer</s><p>One USD file. Layers stack, and stacking is where composition begins.</p></div>
+      <div class="card"><b><svg class="ic" aria-hidden="true"><use href="#i-opinion"/></svg> Opinion</b><s>—</s><p>A single statement: "<code>/World/Ball</code>'s radius is 2". The strongest one wins.</p></div>
+    </div>
+
+    <div class="duo">
+      <div>
+        <p>Everything else in this chapter is one of these five seen from another angle. When a term
+          feels unfamiliar later, ask which of the five it belongs to before you look it up.</p>
+        <p>Three of them nest inside each other, which is the shape worth holding in your head: a stage
+          holds prims, and each prim holds properties. Layers and opinions are the other axis — they are
+          where those prims and properties come <em>from</em>.</p>
+      </div>
+      <figure class="pane">
+        <img src="files/data-model-containment.svg" alt="Left: a stage box containing three prims indented as a tree — /World, /World/Car, /World/Car/Wheel — each tagged with its type. Right: the Wheel prim opened up, listing four properties with their value types, one of them a relationship pointing at a material." loading="lazy" style="width:100%;height:auto">
+        <figcaption class="figc">Three of the five nest inside each other: a stage holds prims, and each prim holds properties.</figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <section class="sect" data-label="Stage">
+    <div class="shead"><span class="n">02</span><h2>Stage</h2><span class="mins">3 min</span></div>
+    <div class="brief"><em>In brief</em><p>The <b>stage</b> is your scene as a whole — the thing you open,
+      edit, and save. The live document that holds every prim and resolves all the layered USD files into
+      one coherent scene graph.</p></div>
+
+    <figure class="wide">
+      <img src="files/01-stage-composes-layers.png" alt="Three file cards labelled geometry.usd, materials.usd and lighting.usd, with arrows converging into a single framed scene containing a cube, a sphere and a light, over the strip open, edit, save." loading="lazy" style="width:100%;height:auto">
+      <figcaption class="figc">Three separate USD files go in; one live scene comes out — that scene is the stage.</figcaption>
+    </figure>
+
+    <div class="duo">
+      <div>
+        <p>A stage is not a file. It is the <em>result</em> of composing files. That distinction is the one
+          beginners trip on: you open <code>scene.usda</code>, but what you get is a stage built from that
+          layer and everything it references.</p>
+        <p>Four capabilities cover almost everything you will do.</p>
+      </div>
+      <div class="pane"><h4>Python</h4>
+<pre><span class="c"># open, reach, walk, edit</span>
+stage = Usd.Stage.<span class="k">Open</span>(<span class="k">"scene.usda"</span>)
+ball  = stage.<span class="k">GetPrimAtPath</span>(<span class="k">"/World/Ball"</span>)
+
+<span class="k">for</span> prim <span class="k">in</span> stage.<span class="k">Traverse</span>():
+    print(prim.<span class="k">GetPath</span>())
+
+stage.<span class="k">GetRootLayer</span>().<span class="k">Save</span>()</pre></div>
+    </div>
+
+    <div class="ledger">
+      <div class="lrow"><div class="term"><svg class="ic" aria-hidden="true"><use href="#i-open-save"/></svg> Usd.Stage.Open</div><div class="def">opens a layer and composes it into a stage</div></div>
+      <div class="lrow"><div class="term"><svg class="ic" aria-hidden="true"><use href="#i-get-prim"/></svg> GetPrimAtPath</div><div class="def">reaches one prim by its absolute path</div></div>
+      <div class="lrow"><div class="term"><svg class="ic" aria-hidden="true"><use href="#i-traverse"/></svg> Traverse()</div><div class="def">walks every composed prim, depth first</div></div>
+      <div class="lrow"><div class="term"><svg class="ic" aria-hidden="true"><use href="#i-edit-target"/></svg> GetEditTarget</div><div class="def">chooses which layer receives what you author next</div></div>
+    </div>
+  </section>
+
+  <section class="sect" data-label="Prim">
+    <div class="shead"><span class="n">03</span><h2>Prim</h2><span class="mins">2 min</span></div>
+    <div class="brief"><em>In brief</em><p>A <b>prim</b> is one object in the scene — a mesh, a light, a
+      camera, or a group. Prims form a tree, and each has a unique <b>path</b> naming all its ancestors.</p></div>
+
+    <figure class="wide">
+      <img src="files/01-prim-path-anatomy.png" alt="The path /World/Characters/CharacterA written large with each name boxed, and a leader line dropping from each box to the matching node in the tree below, which hangs from a root node marked with a slash. Two grey siblings show the tree is bigger than this one path." loading="lazy" style="width:100%;height:auto">
+      <figcaption class="figc">Every slash-separated piece of the path is one step down the tree — the string and the hierarchy are the same thing.</figcaption>
+    </figure>
+
+    <p>The path is the address, and it is also the identity. Rename an ancestor and every descendant's
+      path changes with it — which is why asset structure gets a chapter of its own later.</p>
+  </section>
+
+  <section class="sect" data-label="Pseudo-root">
+    <div class="shead"><span class="n">04</span><h2>Pseudo-root</h2><span class="mins">1 min</span></div>
+    <div class="brief"><em>In brief</em><p>Every stage has one hidden top prim at path <code>/</code> — the
+      <b>pseudo-root</b> — so the scene is a single tree with one trunk. You rarely touch it directly.</p></div>
+
+    <div class="duo duo--flip">
+      <figure class="pane">
+        <img src="files/01-pseudo-root-tree-vs-forest.png" alt="Left: three small trees floating apart with a question mark in the gap. Right: the same three trees all hanging from one highlighted node labelled with a slash, over the line every path starts at slash." loading="lazy" style="width:100%;height:auto">
+        <figcaption class="figc">Without a shared top node you have separate trees and no single address for anything; the pseudo-root gives all of them one trunk.</figcaption>
+      </figure>
+      <div>
+        <p><svg class="ic" aria-hidden="true"><use href="#i-hidden-root"/></svg> usdview shows it as
+          <em>root</em>; USD Composer hides it but still walks through it. That is the whole topic — it
+          is here so the word does not ambush you later.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="sect" data-label="Composition">
+    <div class="shead"><span class="n">05</span><h2>Composition</h2><span class="mins">5 min</span></div>
+    <div class="flagbox"><svg class="ic" aria-hidden="true"><use href="#i-gap-flag"/></svg>
+      <span><b>Authored to fill a gap</b>NVIDIA's docs assume composition everywhere and teach it nowhere.
+      This section is written for this site, not sourced.</span></div>
+    <div class="brief"><em>In brief</em><p><b>Composition</b> is how OpenUSD combines many layers into one
+      scene. Each layer contributes <b>opinions</b> — "<code>/World/Ball</code>'s radius is 2". When
+      several layers speak about the same thing, one ordering decides who wins.</p></div>
+
+    <figure class="wide">
+      <img src="files/01-opinion-value-resolution.png" alt="Two layer cards, one saying radius = 2 and the other radius = 5. The first runs a solid line through a junction marked LIVRPS and out to a ball with its radius drawn as 2; the second's line stops dead at the junction with a cross. A boxed 3.5 below is struck out — the average that never happens." loading="lazy" style="width:100%;height:auto">
+      <figcaption class="figc">Two layers disagree about the ball's radius; the stronger one wins outright and the value is never split down the middle.</figcaption>
+    </figure>
+
+    <div class="aside">
+      <div>
+        <p class="reelhint">The six arcs, strongest first — ↔</p>
+        <div class="reel">
+          <div class="card"><b><svg class="ic" aria-hidden="true"><use href="#i-arc-local"/></svg> L — Local</b><s>the layer itself</s><p>Opinions authored directly here. Strongest.</p></div>
+          <div class="card"><b><svg class="ic" aria-hidden="true"><use href="#i-arc-inherits"/></svg> I — Inherits</b><s>inherits = &lt;/_class_Chair&gt;</s><p>Broadcast edits: change the class, change everything inheriting it.</p></div>
+          <div class="card"><b><svg class="ic" aria-hidden="true"><use href="#i-arc-variant"/></svg> V — VariantSet</b><s>variantSet = "LOD"</s><p>A named switch with named positions.</p></div>
+          <div class="card"><b><svg class="ic" aria-hidden="true"><use href="#i-arc-reference"/></svg> R — References</b><s>references = @chair.usd@</s><p>Pull another asset in at a prim.</p></div>
+          <div class="card"><b><svg class="ic" aria-hidden="true"><use href="#i-arc-payload"/></svg> P — Payload</b><s>payload = @heavy.usd@</s><p>A reference you can leave unloaded.</p></div>
+          <div class="card"><b><svg class="ic" aria-hidden="true"><use href="#i-arc-specializes"/></svg> S — Specializes</b><s>specializes = &lt;/Base&gt;</s><p>Always weaker than the thing specializing it.</p></div>
+        </div>
+        <p>Read the first letters downward and you get <b>LIVRPS</b> — the strength ordering. Nearly
+          everything in OpenUSD that surprises you turns out to be this list, applied.</p>
+        <p>The six differ along two axes: where the data comes from, and whether the link stays live.
+          A reference bakes its contents in at composition time; a payload can sit unloaded until you
+          ask for it. That second axis is what makes huge scenes openable at all.</p>
+      </div>
+      <figure class="pane stick">
+        <img src="files/composition-arcs-overview.svg" alt="A prim at the centre with six labelled connections arriving: sublayers, inherits, specializes, references, payloads and variants, each tagged with where it composes from, solid for encapsulated and dashed for live." loading="lazy" style="width:100%;height:auto">
+        <figcaption class="figc">The six ways data can arrive at one prim — solid arrives at reference time, dashed stays live.</figcaption>
+      </figure>
+    </div>
+
+    <div class="duo duo--flip">
+      <figure class="pane">
+        <img src="files/livrps-strength-order.svg" alt="Six stacked bars labelled Local, Inherits, Variants, References, Payloads and Specializes, shaded from dark at the top to pale at the bottom, with an arrow beside them running from strong to weak." loading="lazy" style="width:100%;height:auto">
+        <figcaption class="figc">The first opinion found going down this list is the one you see.</figcaption>
+      </figure>
+      <div>
+        <p>You do not need to memorise the order today. You need to know that an order <em>exists</em>,
+          and that when a value is not what you authored, the answer is always "something further up
+          this list spoke louder".</p>
+      </div>
+    </div>
+
+    <h3>The questions everyone asks next</h3>
+    <div class="asks">
+      <details><summary><svg class="ic" aria-hidden="true"><use href="#i-blocked-edit"/></svg> Why did my edit not show up?</summary>
+        <div class="dbody">Something stronger is speaking. Your opinion landed in a weaker layer, or a
+          reference overrides it locally. Check the edit target first, then walk LIVRPS downward.</div></details>
+      <details><summary><svg class="ic" aria-hidden="true"><use href="#i-arc-payload"/></svg> Reference or payload?</summary>
+        <div class="dbody">Identical composition behaviour; payloads can be left unloaded. Use a payload
+          when the asset is heavy and not always needed.
+          <figure><img src="files/reference-payload-pattern.svg" alt="A downstream scene referencing a small interface file that carries only kind, variants and extents; behind it a dashed payload link to a separate heavy geometry file loaded on demand." loading="lazy" style="width:100%;height:auto;margin-top:.6rem">
+          <figcaption class="figc">A light interface layer is always loaded; the heavy contents behind it come in only when you ask.</figcaption></figure></div></details>
+      <details><summary><svg class="ic" aria-hidden="true"><use href="#i-arc-inherits"/></svg> Inherits or specializes?</summary>
+        <div class="dbody">Inherits for "make all of these the same"; specializes for "unless stated
+          otherwise". Specializes is always weakest.
+          <figure><img src="files/composition-arcs-comparison.svg" alt="A four-row table comparing references, payloads, inherits and specializes on what they compose from, whether they stay live, their LIVRPS strength, and their typical use." loading="lazy" style="width:100%;height:auto;margin-top:.6rem">
+          <figcaption class="figc">Side by side: inherits broadcasts, specializes only supplies a default anything can beat.</figcaption></figure></div></details>
+      <details><summary><svg class="ic" aria-hidden="true"><use href="#i-later-chapters"/></svg> Where does this bite me later?</summary>
+        <div class="dbody">Instancing, asset interfaces, variant-driven LODs, and every "why is my
+          material wrong" in the robotics chapters.</div></details>
+    </div>
+  </section>
+
+  <section class="sect" data-label="Model kind">
+    <div class="shead"><span class="n">06</span><h2>Model kind</h2><span class="mins">2 min</span></div>
+    <div class="brief"><em>In brief</em><p>A <b>kind</b> is metadata saying what role a prim plays:
+      <code>component</code> (one chair), <code>assembly</code> (a car), <code>group</code>,
+      <code>subcomponent</code>.</p></div>
+
+    <div class="duo">
+      <div>
+        <p>Kind is not geometry and not a type — it is a label about <em>role</em>, and it is what lets a
+          tool answer "select the whole car" instead of "select this one bolt".</p>
+        <div class="facts facts--roomy">
+          <div class="tile"><b><svg class="ic" aria-hidden="true"><use href="#i-kind-component"/></svg> component</b><span>a leaf model — one chair</span></div>
+          <div class="tile"><b><svg class="ic" aria-hidden="true"><use href="#i-kind-assembly"/></svg> assembly</b><span>built from other models — a car</span></div>
+          <div class="tile"><b><svg class="ic" aria-hidden="true"><use href="#i-kind-group"/></svg> group</b><span>an organizing container</span></div>
+          <div class="tile"><b><svg class="ic" aria-hidden="true"><use href="#i-kind-subcomponent"/></svg> subcomponent</b><span>a named part inside a component</span></div>
+        </div>
+      </div>
+      <figure class="pane">
+        <img src="files/model-kind-hierarchy.svg" alt="Four nested levels: Assembly (a car, a model made of other models), Group (the suspension, an organising container), Component (the wheel assembly, a leaf model, four of them), Subcomponent (the wheel, a notable sub-part)." loading="lazy" style="width:100%;height:auto">
+        <figcaption class="figc">The four kinds in the order they nest, worked through one car.</figcaption>
+      </figure>
+    </div>
+
+    <details><summary>Worked example — what "select by kind" actually does <span>4 modes, one click</span></summary>
+      <div class="dbody">
+        <p style="max-width:none">The same click on the same wheel selects a different ancestor depending
+          on the select mode. This is the entire practical payoff of setting kinds correctly.</p>
+        <figure class="wide"><img src="files/01-kind-select-modes.png" alt="Four identical four-level trees — Car, Suspension, WheelAssembly, Wheel — each with the same cursor on the bottom node, but a different node highlighted in each: Car under assembly mode, Suspension under group, WheelAssembly under component, Wheel under subcomponent." loading="lazy" style="width:100%;height:auto">
+        <figcaption class="figc">One click, four different selections — the mode decides which ancestor you get.</figcaption></figure>
+      </div></details>
+  </section>
+
+  <section class="sect" data-label="Variant set">
+    <div class="shead"><span class="n">07</span><h2>Variant set</h2><span class="mins">2 min</span></div>
+    <div class="brief"><em>In brief</em><p>A <b>variant set</b> lets one prim carry swappable versions of
+      itself — a <code>material</code> set with <code>red</code>/<code>blue</code>, an <code>LOD</code>
+      set with <code>high</code>/<code>low</code>.</p></div>
+
+    <figure class="wide">
+      <img src="files/01-variant-set-switch.png" alt="A prim card labelled /World/Car carrying a dial under the bracket variantSet material, with three positions red, blue and green and the pointer on blue. To the right, three cars stacked; only the middle one is drawn solid, linked back to the pointer." loading="lazy" style="width:100%;height:auto">
+      <figcaption class="figc">The variant set is the switch's name; the variant is the position it points at.</figcaption>
+    </figure>
+
+    <div class="duo">
+      <div><p>The switch lives on the prim, so anyone referencing that asset inherits the choice — and
+        can override it without touching the original file.</p></div>
+      <div class="pane"><h4>USDA</h4>
+<pre><span class="k">over</span> <span class="k">"Chair"</span> (
+    variants = {
+        string <span class="k">material</span> = <span class="k">"red"</span>
+    }
+)</pre></div>
+    </div>
+  </section>
+
+  <section class="sect" data-label="Units">
+    <div class="shead"><span class="n">08</span><h2>Units</h2><span class="mins">2 min</span></div>
+    <div class="brief"><em>In brief</em><p>USD files don't force one unit — each records
+      <b>metersPerUnit</b>. The catch: USD does <b>not</b> auto-rescale when you reference a metres file
+      into a centimetres one.</p></div>
+
+    <div class="duo">
+      <div class="facts">
+        <div class="tile"><b>1.0</b><span>metres — what Isaac Sim expects</span></div>
+        <div class="tile"><b>0.01</b><span>centimetres — the USD default</span></div>
+        <div class="tile"><b>0.0254</b><span>inches</span></div>
+        <div class="tile"><b>0.001</b><span>millimetres — common from CAD</span></div>
+        <div class="tile"><b><svg class="ic" aria-hidden="true"><use href="#i-up-axis"/></svg> upAxis</b><span>Z or Y, also recorded per file</span></div>
+        <div class="tile"><b>100×</b><span>the classic robot-too-big bug</span></div>
+      </div>
+      <figure class="pane">
+        <img src="files/01-mpu-scale-ruler.png" alt="Seven flags on one logarithmic ruler — millimetre 0.001, centimetre 0.01, inch 0.0254, foot 0.3048, metre 1 highlighted as the baseline, kilometre 1000, mile 1609.34 — with a bracket from centimetre to metre marked times 100." loading="lazy" style="width:100%;height:auto">
+        <figcaption class="figc">Every common unit as a multiple of one metre — so you can see how far apart centimetres and metres really are.</figcaption>
+      </figure>
+    </div>
+
+    <figure class="wide">
+      <img src="files/units-mpu-mismatch.svg" alt="Top: a six-metre asset referenced into a centimetre stage arrives as six centimetres, marked 100 times wrong. Bottom: the same reference passed through a Metrics Assembler, which applies the correction and shows six metres." loading="lazy" style="width:100%;height:auto">
+      <figcaption class="figc">Reference a metres asset into a centimetres stage and nothing rescales it — until something corrects it.</figcaption>
+    </figure>
+  </section>
+
+  <section class="sect" data-label="Types &amp; schemas">
+    <div class="shead"><span class="n">09</span><h2>Prim types &amp; schemas</h2><span class="mins">3 min</span></div>
+    <div class="brief"><em>In brief</em><p>A prim has a <b>type</b> saying what it <em>is</em>
+      (<code>Mesh</code>, <code>Xform</code>, <code>Scope</code>), and <b>applied schemas</b> adding named
+      bundles of properties.</p></div>
+
+    <div class="duo">
+      <div>
+        <p>The two grouping types are where this first bites. An <code>Xform</code> carries a transform,
+          so moving it moves everything beneath it. A <code>Scope</code> carries none — it only tidies
+          the tree. Choosing the wrong one is why a group sometimes refuses to move.</p>
+      </div>
+      <figure class="pane">
+        <img src="files/01-xform-vs-scope.png" alt="Top: a parent with two children and a move arrow at its origin, plus a ghost of all three shifted together. Bottom: the same parent and children drawn as a plain folder with no arrow, noted no transform." loading="lazy" style="width:100%;height:auto">
+        <figcaption class="figc">An Xform moves everything under it; a Scope only tidies.</figcaption>
+      </figure>
+    </div>
+
+    <details><summary>The typed vs. applied distinction <span>the part people get wrong</span></summary>
+      <div class="dbody">
+        <p style="max-width:none">A <b>typed</b> schema answers "what is this prim". An <b>applied</b>
+          schema answers "what else can it do" — physics, collision, skeleton binding. One type, any
+          number of applied schemas.</p>
+        <figure><img src="files/typed-vs-api-schemas.svg" alt="One prim, /World/Ball, with a single typed schema (Sphere) marked exactly one, and three applied API schemas beside it — rigid body, mass and material binding — marked zero or more." loading="lazy" style="width:100%;height:auto">
+        <figcaption class="figc">Exactly one type; zero or more applied schemas bolted on.</figcaption></figure>
+      </div></details>
+
+    <div class="endcap" data-endcap>
+      <b data-endcap-title></b> <span data-endcap-next></span>
+      <br><button type="button" data-endcap-go hidden></button>
+    </div>
+  </section>
+
+  </div><!-- /chapter 2 -->
+ </div>
+</div>
+
+<script src="files/lenis.min.js"></script>
+<script src="files/01-scroll-engine.js"></script>
+<script src="files/03-motion.js"></script>
+<script>
+/* ---------------------------------------------------------------- data --- */
+var GUIDE = {n:0,t:"Build your own USD Composer",d:"A standalone guide: clone NVIDIA's Kit App Template and build a running authoring app.",s:9,m:60,p:0};
+var CHAPTERS=[
+ GUIDE,
+ {n:1,t:"What OpenUSD is",d:"What it is, the problem it solves, and the two ideas that matter.",s:8,m:17,p:0},
+ {n:2,t:"Core concepts",d:"Stage, prim, composition, kinds, variants, units, schemas.",s:9,m:18,p:64},
+ {n:3,t:"Structuring & reusing data",d:"References, payloads, instancing, asset interfaces.",s:8,m:26,p:0},
+ {n:4,t:"Asset structure in practice",d:"Model hierarchy, naming, versioning, aggregation.",s:7,m:22,p:0},
+ {n:5,t:"Interoperability",d:"Formats, data types, glTF and OBJ mapping, MDL.",s:9,m:24,p:0},
+ {n:6,t:"Inspecting with usdview",d:"Tree view, Hydra viewport, panels, menus.",s:11,m:19,p:0},
+ {n:7,t:"Authoring in USD Composer",d:"Interface, tools, materials, lighting, preferences.",s:17,m:28,p:0},
+ {n:8,t:"Performance & optimisation",d:"Draw calls, instancing, payload strategy, statistics.",s:6,m:16,p:0},
+ {n:9,t:"Robotics primer",d:"ROS 2 and Isaac Sim, enough to start the tracks.",s:6,m:20,p:0},
+ {n:10,t:"Robot assets & simulation",d:"URDF import, joints, grippers, IK, sensors.",s:12,m:34,p:0},
+ {n:11,t:"Samples & datasets",d:"Da Vinci's workshop, residential lobby, asset packs.",s:8,m:15,p:0},
+ {n:12,t:"Setup, requirements & legal",d:"GPU and driver support, telemetry, licensing.",s:6,m:12,p:0}
+];
+var BOOK = CHAPTERS.filter(function(c){return c.n>0;});   // the 12; the guide is not one
+
+/* ---------------------------------------------------------------- home --- */
+document.getElementById('chaps').innerHTML=BOOK.map(function(c){
+ return '<button class="chapcard" data-goto-chapter="'+c.n+'">'
+   +'<span class="r1"><em>'+String(c.n).padStart(2,'0')+'</em><b>'+c.t+'</b></span>'
+   +'<p>'+c.d+'</p>'
+   +'<span class="meter"><i style="width:'+c.p+'%"></i></span>'
+   +'<s>'+c.s+' sections · ~'+c.m+' min'+(c.p?' · '+c.p+'% read':'')+'</s></button>';
+}).join('');
+document.getElementById('wallCount').textContent=
+ BOOK.reduce(function(a,c){return a+c.s;},0)+" sections · ~"
+ +Math.round(BOOK.reduce(function(a,c){return a+c.m;},0)/60*10)/10+" h";
+
+/* ---------------------------------------------------------------- menu --- */
+document.getElementById('menuNav').innerHTML=
+ '<div class="msec">This site</div>'
+ +'<button class="mrow" data-goto-home><em>⌂</em><b>Home</b><s>the route</s></button>'
+ +'<button class="mrow"><em>?</em><b>Reference &amp; search</b><s>116 topics</s></button>'
+ +'<button class="mrow"><em>i</em><b>About &amp; provenance</b><s></s></button>'
+ +'<div class="msec">Guides</div>'
+ +'<button class="mrow" data-goto-chapter="0"><em>▶</em><b>'+GUIDE.t+'</b><s>~'+GUIDE.m+' min</s></button>'
+ +'<div class="msec">Chapters</div>'
+ +BOOK.map(function(c){
+   return '<button class="mrow" data-goto-chapter="'+c.n+'">'
+     +'<em>'+String(c.n).padStart(2,'0')+'</em><b>'+c.t+'</b>'
+     +'<s>'+(c.p?c.p+'%':c.m+' min')+'</s></button>';
+ }).join('');
+
+var menu=document.getElementById('menu'),scrim=document.getElementById('scrim'),burger=document.getElementById('burger');
+function openMenu(){menu.classList.add('open');scrim.classList.add('open');burger.setAttribute('aria-expanded','true');
+  menu.setAttribute('aria-hidden','false');document.getElementById('q').focus();}
+function closeMenu(){menu.classList.remove('open');scrim.classList.remove('open');burger.setAttribute('aria-expanded','false');
+  menu.setAttribute('aria-hidden','true');}
+burger.onclick=function(){menu.classList.contains('open')?closeMenu():openMenu();};
+scrim.onclick=closeMenu;
+addEventListener('keydown',function(e){if(e.key==='Escape'&&menu.classList.contains('open')){closeMenu();burger.focus();}});
+
+/* ---------------------------------------------------------------- boot --- */
+Motion.enhance(document);
+Spine.init({
+  chapters: CHAPTERS,
+  onNavigate: function(){ closeMenu(); }
+});
+/* the rail must re-measure only once a disclosure has SETTLED — `toggle`
+   fires at the start of an open, when the height is still changing. */
+document.addEventListener('motion:disclosure-settled', function(){ Spine.remeasure(); });
+</script>
+</body>
+</html>

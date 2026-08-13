@@ -1,0 +1,879 @@
+<section class="sect" id="s-before-you-start" data-label="Before you start">
+  <div class="shead"><span class="n">00</span><h2>Build your own USD Composer</h2><span class="mins">read first</span></div>
+  <div class="brief"><em>In brief</em><p>A standalone installation guide, separate from the chapters. At the end you will have compiled and launched your own OpenUSD authoring application from NVIDIA's Kit App Template.</p></div>
+
+  <div class="abstract">
+    <p class="abstract__h">What is on this page</p>
+    <ol class="abstract__l">
+      <li><a href="#s-before-you-start"><b>Before you start</b><span>who wrote this, what it was checked against</span></a></li>
+      <li><a href="#s-what-youre-building"><b>What you are building</b><span>three ideas, and the time and disk budget</span></a></li>
+      <li><a href="#s-prerequisites"><b>Prerequisites</b><span>eight checks, each with a test to run</span></a></li>
+      <li><a href="#s-clone"><b>Clone</b><span>steps 1 — get the repository</span></a></li>
+      <li><a href="#s-generate"><b>Generate</b><span>steps 2–5 — pick the template, run the wizard</span></a></li>
+      <li><a href="#s-build"><b>Build</b><span>step 6 — the long download</span></a></li>
+      <li><a href="#s-first-launch"><b>First launch</b><span>steps 7–8 — and one real thing to try</span></a></li>
+      <li><a href="#s-file-map"><b>File map</b><span>which files are yours, which the tooling owns</span></a></li>
+      <li><a href="#s-troubleshooting"><b>Troubleshooting</b><span>twelve symptoms — scan for yours, expand it</span></a></li>
+      <li><a href="#s-next"><b>Where to go next</b><span>package, test, stream, and what to read</span></a></li>
+    </ol>
+  </div>
+
+  <div class="mosaic">
+    <div class="t t--text"><h4>This site is unofficial</h4><p>Not affiliated with, endorsed by, or reviewed by NVIDIA. Everything here was written from the public repository and public documentation, both linked throughout.</p></div>
+    <div class="t t--text"><h4>Where sources disagree</h4><p>This page says so rather than guessing. Anything we could not confirm carries a visible <em>unverified</em> marker — read those before you trust the number beside them.</p></div>
+    <div class="t t--fact"><b>110.2.0</b><span>the Kit version this was verified against — changelog entry dated 2026-07-20</span></div>
+    <div class="t t--text"><h4>The repository moves</h4><p>Roughly monthly. If a command here does not match what you see, the <a href="https://github.com/NVIDIA-Omniverse/kit-app-template/blob/main/README.md">README</a> is the authority, not this page.</p></div>
+  </div>
+
+  <figure class="band band--wash">
+    <svg class="dgm" viewBox="0 0 940 320" role="img">
+      <title>The four commands in this guide, what each one downloads, and what each one leaves on disk</title>
+      <rect x="238" y="14" width="460" height="74" rx="4" style="fill:none;stroke:var(--rule2);stroke-width:1.1;stroke-dasharray:5 4"/>
+      <text x="250" y="32" style="font-family:var(--sans);font-size:11px;fill:var(--ink3)">the network — where almost all of the 45 minutes goes</text>
+      <g style="fill:var(--wash);stroke:var(--acc);stroke-width:1.2">
+        <rect x="250" y="40" width="196" height="36" rx="4"/>
+        <rect x="488" y="40" width="196" height="36" rx="4"/>
+      </g>
+      <g style="font-family:var(--sans);font-size:11px;fill:var(--acctxt)">
+        <text x="262" y="63">repo tooling + packman</text>
+        <text x="500" y="63">Kit SDK + every listed extension</text>
+      </g>
+      <g style="fill:none;stroke:var(--rule2);stroke-width:1.2">
+        <path d="M348 88 V126"/><path d="M586 88 V126"/>
+        <path d="M226 162 H244"/><path d="M464 162 H482"/><path d="M702 162 H720"/>
+      </g>
+      <g style="fill:var(--rule2)">
+        <path d="M348 130 l-4 -8 h8 z"/><path d="M586 130 l-4 -8 h8 z"/>
+        <path d="M248 162 l-8 -4 v8 z"/><path d="M486 162 l-8 -4 v8 z"/><path d="M724 162 l-8 -4 v8 z"/>
+      </g>
+      <g style="fill:var(--card);stroke:var(--rule2);stroke-width:1">
+        <rect x="10" y="130" width="212" height="98" rx="4"/>
+        <rect x="248" y="130" width="212" height="98" rx="4"/>
+        <rect x="486" y="130" width="212" height="98" rx="4"/>
+        <rect x="724" y="130" width="206" height="98" rx="4"/>
+      </g>
+      <g style="font-family:var(--sans);font-size:12px;fill:var(--ink2)">
+        <text x="24" y="154">git clone</text>
+        <text x="262" y="154">repo template new</text>
+        <text x="500" y="154">repo build</text>
+        <text x="738" y="154">repo launch</text>
+      </g>
+      <g style="font-family:var(--sans);font-size:11px;fill:var(--acctxt)">
+        <text x="24" y="176">seconds</text>
+        <text x="262" y="176">1–2 min</text>
+        <text x="500" y="176">10–30 min</text>
+        <text x="738" y="176">5–8 min, once</text>
+      </g>
+      <g style="font-family:var(--sans);font-size:10px;fill:var(--ink3)">
+        <text x="24" y="198">leaves: repo.toml, premake5.lua,</text>
+        <text x="24" y="212">tools/ — and nothing else</text>
+        <text x="262" y="198">leaves: source/ with your .kit file,</text>
+        <text x="262" y="212">and three files edited to register it</text>
+        <text x="500" y="198">leaves: _build/ — large, disposable,</text>
+        <text x="500" y="212">regenerated from source/ on demand</text>
+        <text x="738" y="198">leaves: a compiled shader cache,</text>
+        <text x="738" y="212">which is why run two takes seconds</text>
+      </g>
+      <g style="font-family:var(--sans);font-size:11px;fill:var(--ink3)">
+        <text x="10" y="258">Only the last box needs the GPU. The first three are a package manager wearing a build system's clothes —</text>
+        <text x="10" y="276">so nearly everything that goes wrong before launch is a network, path or filesystem problem, not a compiler one.</text>
+        <text x="10" y="302" style="fill:var(--ink2)">Sections 03 to 06 of this page are these four boxes, one section each.</text>
+      </g>
+    </svg>
+    <figcaption class="figc">Where the time actually goes: two of the four steps are downloads, which is why a restricted network is the single most common cause of a failed build.</figcaption>
+  </figure>
+</section>
+
+<section class="sect sect--mid" id="s-what-youre-building" data-label="What you're building">
+  <div class="shead"><span class="n">01</span><h2>What you are about to build</h2><span class="mins">4 min</span></div>
+  <div class="brief"><em>In brief</em><p>A desktop application of your own — viewport, stage tree, property panels, material tools, importers — carrying a name you chose, with source in a directory you control.</p></div>
+
+  <h3 class="subhead">Can you do this right now?</h3>
+
+  <div class="facts">
+    <div class="tile"><b>~45 min</b><span>total, most of it waiting on downloads and shader compilation</span></div>
+    <div class="tile"><b>50 GB</b><span>free disk to plan for — an estimate, see the note below</span></div>
+    <div class="tile"><b>1 GPU</b><span>an RTX card with a current driver. No software fallback exists</span></div>
+    <div class="tile"><b>0 accounts</b><span>no NVIDIA login needed for any step here</span></div>
+  </div>
+
+  <p class="note note--unverified"><b>The 50 GB figure is our own extrapolation, not NVIDIA's.</b> Neither the README nor the companion tutorial states a disk requirement — both were checked. Treat it as a floor, not a specification.</p>
+
+  <p class="note note--unverified"><b>How that estimate was reached.</b> NVIDIA's NGC listings put the Kit SDK at roughly 1 GB compressed and the air-gapped bundle at roughly 5.7 GB compressed. Uncompressed, plus a build tree, plus shader, extension and packman caches, 50 GB is a safe working figure — but still a figure we made up.</p>
+
+  <p class="note note--unverified">No NVIDIA account or login is required for any step in this guide. This is an absence-of-evidence conclusion: no login step appears anywhere in the README or the template docs, and the clone is a public repository.</p>
+
+  <h3 class="subhead">Three ideas that make sense of this</h3>
+
+  <div class="mosaic">
+    <div class="t t--text"><h4>Kit is a framework</h4><p>Renderer, UI toolkit, OpenUSD integration, extension loader. Not a program you launch — the thing programs are made of.</p></div>
+    <div class="t t--text"><h4>Everything is an extension</h4><p>The viewport, the stage tree, the file menu. No monolithic core with plugins bolted on; only a loader and a great many extensions.</p></div>
+    <div class="t t--text"><h4>An app is a list</h4><p>A <code>.kit</code> file is TOML naming the extensions to load and the settings to apply. That is close to the whole story.</p></div>
+  </div>
+
+  <figure class="stack">
+    <svg class="dgm" viewBox="0 0 620 340" role="img">
+      <title>A .kit file selects a subset of the available extensions, and that selection is the application</title>
+      <rect x="8" y="286" width="604" height="46" rx="4" style="fill:var(--sunk);stroke:var(--rule2);stroke-width:1"/>
+      <g style="font-family:var(--sans);fill:var(--ink2)">
+        <text x="22" y="308" style="font-size:12px">Kit SDK runtime</text>
+        <text x="22" y="324" style="font-size:10px;fill:var(--ink3)">renderer · UI toolkit · OpenUSD integration · the extension loader</text>
+      </g>
+      <text x="8" y="180" style="font-family:var(--sans);font-size:11px;fill:var(--ink3)">every extension the registries can offer</text>
+      <g style="fill:var(--card);stroke:var(--rule2);stroke-width:1">
+        <rect x="8" y="190" width="88" height="34" rx="4"/>
+        <rect x="188" y="190" width="88" height="34" rx="4"/>
+        <rect x="368" y="190" width="88" height="34" rx="4"/>
+        <rect x="458" y="190" width="88" height="34" rx="4"/>
+        <rect x="8" y="234" width="88" height="34" rx="4"/>
+        <rect x="188" y="234" width="88" height="34" rx="4"/>
+        <rect x="278" y="234" width="88" height="34" rx="4"/>
+        <rect x="458" y="234" width="88" height="34" rx="4"/>
+      </g>
+      <g style="fill:var(--wash);stroke:var(--acc);stroke-width:1.3">
+        <rect x="98" y="190" width="88" height="34" rx="4"/>
+        <rect x="278" y="190" width="88" height="34" rx="4"/>
+        <rect x="98" y="234" width="88" height="34" rx="4"/>
+        <rect x="368" y="234" width="88" height="34" rx="4"/>
+      </g>
+      <g style="font-family:var(--sans);font-size:10px;fill:var(--acctxt);text-anchor:middle">
+        <text x="142" y="211">viewport</text>
+        <text x="322" y="211">stage tree</text>
+        <text x="142" y="255">property panel</text>
+        <text x="412" y="255">file menu</text>
+      </g>
+      <g style="font-family:var(--sans);font-size:10px;fill:var(--ink3);text-anchor:middle">
+        <text x="52" y="211">physics</text>
+        <text x="232" y="211">streaming</text>
+        <text x="412" y="211">layer view</text>
+        <text x="502" y="211">warehouse</text>
+        <text x="52" y="255">animation</text>
+        <text x="232" y="255">material lib</text>
+        <text x="322" y="255">recorder</text>
+        <text x="502" y="255">telemetry</text>
+      </g>
+      <rect x="556" y="190" width="56" height="78" rx="4" style="fill:var(--card);stroke:var(--acc);stroke-width:1.3"/>
+      <g style="font-family:var(--sans);font-size:10px;fill:var(--acctxt);text-anchor:middle">
+        <text x="584" y="216">your</text>
+        <text x="584" y="230">.kit</text>
+        <text x="584" y="244">file</text>
+      </g>
+      <g style="fill:none;stroke:var(--acc);stroke-width:1.2">
+        <path d="M556 208 C520 200 460 196 372 205"/>
+        <path d="M556 252 C520 258 470 254 462 250"/>
+      </g>
+      <g style="fill:var(--acc)">
+        <path d="M368 206 l9 -3 v7 z"/>
+        <path d="M458 250 l9 -3 v7 z"/>
+      </g>
+      <text x="8" y="284" style="font-family:var(--sans);font-size:10px;fill:var(--ink3)">grey tiles exist but are not listed, so they never load</text>
+      <g style="fill:none;stroke:var(--rule2);stroke-width:1.2">
+        <path d="M300 190 V152"/>
+      </g>
+      <g style="fill:var(--rule2)"><path d="M300 148 l-4 8 h8 z"/></g>
+      <rect x="120" y="30" width="380" height="112" rx="4" style="fill:var(--card);stroke:var(--rule2);stroke-width:1"/>
+      <path d="M120 52 H500" style="stroke:var(--rule);stroke-width:1"/>
+      <g style="fill:none;stroke:var(--rule);stroke-width:1">
+        <path d="M214 52 V142"/><path d="M406 52 V142"/>
+      </g>
+      <g style="font-family:var(--sans);font-size:10px;fill:var(--ink3);text-anchor:middle">
+        <text x="167" y="100">stage tree</text>
+        <text x="310" y="100">viewport</text>
+        <text x="453" y="100">properties</text>
+      </g>
+      <text x="134" y="46" style="font-family:var(--sans);font-size:11px;fill:var(--ink2)">your application — the title bar carries the name you chose</text>
+      <text x="120" y="20" style="font-family:var(--sans);font-size:11px;fill:var(--ink3)">what you launch is the selection, assembled at startup</text>
+    </svg>
+    <figcaption class="figc">There is no application binary to configure: the <code>.kit</code> list <em>is</em> the application, which is why adding a panel permanently means editing that file rather than clicking anything.</figcaption>
+  </figure>
+
+  <h3 class="subhead">How this relates to USD Composer</h3>
+
+  <ul class="keys">
+    <li><b>The product</b> USD Composer is a scene-authoring application NVIDIA shipped as part of its launcher-era product line.</li>
+    <li><b>The template</b> <code>kit-app-template</code> includes a template named <b>USD Composer</b>, described in the repo as a starting point for authoring complex OpenUSD scenes, aimed particularly at configurators (<a href="https://github.com/NVIDIA-Omniverse/kit-app-template/blob/main/templates/apps/usd_composer/README.md">template README</a>).</li>
+    <li><b>You are not downloading the product</b> You are generating a new application of your own, with a Composer-like feature set and layout.</li>
+    <li><b>Deliberately reduced</b> The template is an essential set of extensions, not a byte-identical clone of the retail app.</li>
+  </ul>
+
+  <p class="takeaway">It is a foundation you extend, not a product you run.</p>
+
+  <h3 class="subhead">The time budget, step by step</h3>
+
+  <div class="ledger">
+    <div class="lrow"><span class="term">Clone</span><span class="def">seconds</span></div>
+    <div class="lrow"><span class="term"><code>template new</code></span><span class="def">1–2 minutes answering prompts</span></div>
+    <div class="lrow"><span class="term">First build</span><span class="def">10–30 minutes, mostly downloading</span></div>
+    <div class="lrow"><span class="term">First launch</span><span class="def"><b>5 to 8 minutes</b> — shaders compile. Documented and expected, not a hang</span></div>
+    <div class="lrow"><span class="term">Later launches</span><span class="def">tens of seconds</span></div>
+  </div>
+
+  <p class="note note--unverified">The <b>10 to 30 minute</b> build range is our estimate, not NVIDIA's. NVIDIA documents the 5–8 minute shader figure but says nothing about build duration. Build time is dominated by download speed, so treat the range as a rough shape rather than a number. The 5–8 minute shader figure <em>is</em> documented, in two places.</p>
+
+  <h3 class="subhead">One thing to know before you start</h3>
+
+  <ul class="keys">
+    <li><b>This is a feature branch</b> The public <code>kit-app-template</code> repository tracks a feature branch of the Kit SDK — regularly updated, intended for prototyping and testing.</li>
+    <li><b>Production lives elsewhere</b> For production work NVIDIA points to the Production Branch distributed through NGC, stated at the top of the README.</li>
+    <li><b>For learning, this is right</b> Just do not be surprised when it changes under you.</li>
+  </ul>
+</section>
+
+<section class="sect sect--end" id="s-prerequisites" data-label="Prerequisites">
+  <div class="shead"><span class="n">02</span><h2>Prerequisites</h2><span class="mins">5 min</span></div>
+  <div class="brief"><em>In brief</em><p>Each item has a test. Run the test; do not assume. Checking your driver now costs a minute — discovering it is too old after a thirty-minute build costs your evening.</p></div>
+
+  <ul class="check">
+    <li><b><svg class="ic" aria-hidden="true"><use href="#i-gpu"/></svg> An NVIDIA RTX GPU</b><span>The README requires an RTX-capable NVIDIA GPU and recommends RTX 3070 or better. Run <code>nvidia-smi</code>. If the command is not found, you have no NVIDIA driver. If it prints a table, read the GPU name from the header.</span></li>
+    <li><b><svg class="ic" aria-hidden="true"><use href="#i-driver"/></svg> A recent enough driver</b><span>Minimums are <b>550.54.15 on Linux</b> and <b>551.78 on Windows</b>. Read the <code>Driver Version</code> column of that same <code>nvidia-smi</code> output; update from <a href="https://www.nvidia.com/en-us/drivers/">nvidia.com/drivers</a> if you are below it.</span></li>
+    <li><b>A supported OS</b><span>Windows 10 or 11, or Linux (Ubuntu 22.04 or newer). On Linux run <code>lsb_release -a</code>. There is no macOS support and no path to it.</span></li>
+    <li><b>Git</b><span>Run <code>git --version</code>. Install from <a href="https://git-scm.com/downloads">git-scm.com</a> if missing.</span></li>
+    <li><b><svg class="ic" aria-hidden="true"><use href="#i-disk"/></svg> Disk space</b><span>No official figure exists. Plan for <b>50 GB free</b> — our estimate, explained in section 01. The caches do not live in your project directory.</span></li>
+    <li><b>Internet access</b><span>The build downloads the Kit SDK, the repo tooling, and every extension from NVIDIA-hosted registries. Neither optional nor small.</span></li>
+    <li><b>A writable NTFS or ext4 volume</b><span>The tooling relies on junctions and symlinks. Run <code>df -T</code> on Linux, or check the drive's properties on Windows. exFAT will fail.</span></li>
+    <li><b>A short path</b><span>Keep the repo near the root of a drive — <code>C:\kit\</code> is a good choice. A deep path under your user profile can blow the Windows path limit during build or package.</span></li>
+  </ul>
+
+  <figure class="offset offset--right">
+    <svg class="dgm" viewBox="0 0 760 300" role="img">
+      <title>The build writes into your project directory and into three global caches that live elsewhere on the machine</title>
+      <rect x="8" y="112" width="150" height="60" rx="4" style="fill:var(--wash);stroke:var(--acc);stroke-width:1.3"/>
+      <g style="font-family:var(--sans);text-anchor:middle">
+        <text x="83" y="138" style="font-size:12px;fill:var(--acctxt)">repo build</text>
+        <text x="83" y="156" style="font-size:10px;fill:var(--ink3)">one command</text>
+      </g>
+      <g style="fill:none;stroke:var(--rule2);stroke-width:1.2">
+        <path d="M158 142 C196 142 200 60 236 60"/>
+        <path d="M158 142 C196 142 200 148 236 148"/>
+        <path d="M158 142 C196 142 200 200 236 200"/>
+        <path d="M158 142 C196 142 200 252 236 252"/>
+      </g>
+      <g style="fill:var(--rule2)">
+        <path d="M240 60 l-8 -4 v8 z"/><path d="M240 148 l-8 -4 v8 z"/>
+        <path d="M240 200 l-8 -4 v8 z"/><path d="M240 252 l-8 -4 v8 z"/>
+      </g>
+      <rect x="240" y="26" width="504" height="70" rx="4" style="fill:none;stroke:var(--acc);stroke-width:1.3"/>
+      <text x="252" y="46" style="font-family:var(--sans);font-size:11px;fill:var(--acctxt)">inside your project — safe to delete the whole folder</text>
+      <g style="fill:var(--card);stroke:var(--rule2);stroke-width:1">
+        <rect x="252" y="54" width="150" height="32" rx="4"/>
+        <rect x="414" y="54" width="150" height="32" rx="4"/>
+        <rect x="576" y="54" width="156" height="32" rx="4"/>
+      </g>
+      <g style="font-family:var(--sans);font-size:11px;fill:var(--ink2)">
+        <text x="264" y="74">_build/</text>
+        <text x="426" y="74">_repo/</text>
+        <text x="588" y="74">source/ — yours</text>
+      </g>
+      <rect x="240" y="118" width="504" height="164" rx="4" style="fill:none;stroke:var(--rule2);stroke-width:1.1;stroke-dasharray:5 4"/>
+      <text x="252" y="138" style="font-family:var(--sans);font-size:11px;fill:var(--ink3)">outside your project — survives deleting it, and fills a different drive</text>
+      <g style="fill:var(--sunk);stroke:var(--rule2);stroke-width:1">
+        <rect x="252" y="146" width="480" height="38" rx="4"/>
+        <rect x="252" y="192" width="480" height="38" rx="4"/>
+        <rect x="252" y="238" width="480" height="38" rx="4"/>
+      </g>
+      <g style="font-family:var(--sans);font-size:11px;fill:var(--ink2)">
+        <text x="264" y="163">packman package cache</text>
+        <text x="264" y="209">Omniverse extension and app data</text>
+        <text x="264" y="255">uv cache</text>
+      </g>
+      <g style="font-family:var(--sans);font-size:10px;fill:var(--ink3)">
+        <text x="264" y="177">%PM_PACKAGES_ROOT% · $HOME/.cache/packman</text>
+        <text x="264" y="223">%LOCALAPPDATA%\ov · $HOME/.local/share/ov</text>
+        <text x="264" y="269">%LOCALAPPDATA%\uv\cache · $HOME/.cache/uv</text>
+      </g>
+    </svg>
+    <figcaption class="figc">This is the answer to "why is my C: drive full when the project is on D:" — three of the four destinations are outside the directory you cloned into, and none of them is cleaned by <code>repo build -c</code>.</figcaption>
+  </figure>
+
+  <h3 class="subhead">Two things you do <em>not</em> need</h3>
+
+  <div class="mosaic">
+    <div class="t t--text"><h4>Do not install Python</h4><p>The repository ships its own through packman — <code>repo.sh</code> execs <code>tools/packman/python.sh</code>. Your system Python is not used and its version does not matter. No virtualenv, no <code>pip install</code> step.</p></div>
+    <div class="t t--text"><h4>Do not install Git LFS</h4><p>The 110.1.2 changelog entry records its removal from the prerequisites. Older guides and blog posts still tell you to install it. Ignore them.</p></div>
+  </div>
+
+  <p class="note note--unverified">The "no Python needed" point is our conclusion, not NVIDIA's sentence. The README never says it outright — but <code>repo.sh</code> demonstrably uses a packman-provided interpreter, and no Python appears in the prerequisites list. Confident, but inferred.</p>
+
+  <h3 class="subhead">Build tools — only if you write C++</h3>
+
+  <p>You do <b>not</b> need these for the USD Composer template as generated; its setup extension is Python. Add them only when you decide to write a C++ extension.</p>
+
+  <div class="versus">
+    <div class="pane">
+      <h4>Windows</h4>
+      <p>Visual Studio 2019 or 2022 with the <em>Desktop development with C++</em> workload, plus the Windows SDK.</p>
+    </div>
+    <div class="pane">
+      <h4>Linux</h4>
+      <pre><code>sudo apt-get install build-essential</code></pre>
+    </div>
+  </div>
+
+  <p class="note note--warn"><b>Restricted networks.</b> Behind a corporate proxy, a strict firewall, or aggressive endpoint protection, expect trouble at the build step. NVIDIA publishes an air-gapped SDK bundle on NGC for genuinely disconnected environments, but that is a different workflow from this guide.</p>
+</section>
+
+<section class="sect" id="s-clone" data-label="Clone">
+  <div class="shead"><span class="n">03</span><h2>Clone the repository</h2><span class="mins">1 min</span></div>
+  <div class="brief"><em>In brief</em><p>Step 1 of 8. A small clone — the tooling, the SDK, and the template packages all arrive later, on first use.</p></div>
+
+  <ol class="steps">
+    <li class="step">
+      <h4><svg class="ic" aria-hidden="true"><use href="#i-clone-repo"/></svg> Clone the repository</h4>
+      <div class="versus">
+        <div class="pane">
+          <h4>Windows (PowerShell)</h4>
+          <pre><code>cd C:\
+git clone https://github.com/NVIDIA-Omniverse/kit-app-template.git
+cd kit-app-template</code></pre>
+        </div>
+        <div class="pane">
+          <h4>Linux</h4>
+          <pre><code>git clone https://github.com/NVIDIA-Omniverse/kit-app-template.git
+cd kit-app-template</code></pre>
+        </div>
+      </div>
+      <p class="expect">You should see: a clone of a few tens of megabytes. Listing the directory shows <code>repo.bat</code>, <code>repo.sh</code>, <code>repo.toml</code>, <code>premake5.lua</code>, <code>templates/</code> and <code>tools/</code>. There is no <code>source/</code> yet and no <code>_build/</code>.</p>
+    </li>
+  </ol>
+
+  <p class="takeaway">Every command from here on runs from inside this directory.</p>
+</section>
+
+<section class="sect sect--mid" id="s-generate" data-label="Generate">
+  <div class="shead"><span class="n">04</span><h2>Generate the application</h2><span class="mins">6 min</span></div>
+  <div class="brief"><em>In brief</em><p>Steps 2 to 5. <code>repo</code> is this repository's task runner — <code>repo.bat</code> on Windows, <code>repo.sh</code> on Linux. Same tool, same subcommands; the prefix is the only difference in every command below.</p></div>
+
+  <ol class="steps" start="2">
+    <li class="step">
+      <h4>See what templates are available</h4>
+      <div class="versus">
+        <div class="pane"><h4>Windows</h4><pre><code>.\repo.bat template list</code></pre></div>
+        <div class="pane"><h4>Linux</h4><pre><code>./repo.sh template list</code></pre></div>
+      </div>
+      <p class="expect">You should see: the first <code>repo</code> command you ever run bootstraps the tooling, downloading packman and the <code>repo_*</code> packages into <code>_repo/</code>. A minute or two of download progress. Subsequent commands start instantly.</p>
+    </li>
+  </ol>
+
+  <p class="note note--warn"><b>You will be asked to accept the Omniverse licensing terms</b> on first use of the template tool. Acceptance is recorded as a breadcrumb file, <code>.omniverse_eula_accepted.txt</code>, at the repo root. Accepting binds you to the <a href="https://www.nvidia.com/en-us/agreements/enterprise-software/nvidia-software-license-agreement/">NVIDIA Software License Agreement</a> and the <a href="https://www.nvidia.com/en-us/agreements/enterprise-software/product-specific-terms-for-omniverse/">Product-Specific Terms for NVIDIA Omniverse</a>.</p>
+
+  <h3 class="subhead">The five application templates</h3>
+
+  <div class="ledger">
+    <div class="lrow"><span class="term">Kit Service</span><span class="def">Headless, no UI. For services built on Kit functionality.</span></div>
+    <div class="lrow"><span class="term">Kit Base Editor</span><span class="def">The minimal graphical app — loads, manipulates and renders USD through a GUI.</span></div>
+    <div class="lrow"><span class="term">USD Composer</span><span class="def"><b>The one you want.</b> Scene authoring for complex USD, aimed at configurators.</span></div>
+    <div class="lrow"><span class="term">USD Explorer</span><span class="def">Exploring and collaborating on large scenes. Review-oriented rather than authoring-oriented.</span></div>
+    <div class="lrow"><span class="term">USD Viewer</span><span class="def">Viewport only, built to be streamed to a web page.</span></div>
+  </div>
+
+  <div class="mosaic">
+    <div class="t t--text"><h4>The exact name is <code>USD Composer</code></h4><p>That is the display string you select in the wizard. Its internal template key is <code>omni_usd_composer</code>, rendering from <code>apps/usd_composer/omni.usd_composer.kit</code> — both visible in <a href="https://github.com/NVIDIA-Omniverse/kit-app-template/blob/main/templates/sample_templates.toml"><code>templates/sample_templates.toml</code></a>.</p></div>
+    <div class="t t--text"><h4>Why the key matters</h4><p>You will not type it in the wizard. You need it if you later script this with <code>template replay</code>.</p></div>
+    <div class="t t--text"><h4>Want something lighter?</h4><p>Take <b>Kit Base Editor</b> instead. Everything here applies unchanged except that it has no setup extension prompt.</p></div>
+  </div>
+
+  <ol class="steps" start="3">
+    <li class="step">
+      <h4>Run the wizard</h4>
+      <div class="versus">
+        <div class="pane"><h4>Windows</h4><pre><code>.\repo.bat template new</code></pre></div>
+        <div class="pane"><h4>Linux</h4><pre><code>./repo.sh template new</code></pre></div>
+      </div>
+      <p class="expect">You should see: an interactive prompt sequence navigated with arrow keys and Enter.</p>
+    </li>
+
+    <li class="step">
+      <h4>Answer the prompts</h4>
+      <ol>
+        <li><b>What do you want to create?</b> → <code>Application</code></li>
+        <li><b>Which template?</b> → <code>USD Composer</code></li>
+        <li><b>Name of the application <code>.kit</code> file</b> — namespaced, lowercase, alphanumeric. The template default is <code>my_company.my_usd_composer</code>. Use your own namespace: <code>mystudio.composer</code>. This becomes a real filename, so the naming rules are not decorative.</li>
+        <li><b>Application display name</b> — free text, shown in the title bar. Default <code>My USD Composer</code>.</li>
+        <li><b>Version</b> — semantic versioning recommended. Default <code>0.1.0</code>.</li>
+      </ol>
+      <p>Then, because USD Composer requires one, you are prompted for a <b>setup extension</b>. The wizard names it: <code>omni_usd_composer_setup</code>.</p>
+      <ol start="6">
+        <li><b>Extension name</b> — default <code>my_company.my_usd_composer_setup_extension</code>. Match your namespace: <code>mystudio.composer.setup</code>.</li>
+        <li><b>Extension display name</b> and <b>version</b> — as above.</li>
+      </ol>
+      <p class="expect">You should see: the tool reporting the path it created. Defaults are fine everywhere if you are only testing.</p>
+    </li>
+
+    <li class="step">
+      <h4>Confirm the wizard did its job</h4>
+      <p>The tool edits several things on your behalf:</p>
+      <ul class="keys">
+        <li><b><code>source/apps/&lt;your-app&gt;.kit</code></b> your application definition, now on disk</li>
+        <li><b><code>premake5.lua</code></b> gains a <code>define_app("&lt;your-app&gt;.kit")</code> line so the build system finds it</li>
+        <li><b><code>repo.toml</code></b> your app path is added to <code>repo_precache_exts.apps</code></li>
+        <li><b><code>source/rendered_template_metadata.json</code></b> records what was rendered — this is what makes <code>template modify</code> and <code>template list</code> work later</li>
+      </ul>
+      <p class="expect">You should see: <code>git status</code> showing changes to <code>premake5.lua</code> and <code>repo.toml</code>, plus a new <code>source/</code> directory.</p>
+    </li>
+  </ol>
+
+  <figure class="stack">
+    <svg class="dgm" viewBox="0 0 620 340" role="img">
+      <title>The wizard renders two things into source and registers the app in three separate places that must stay in agreement</title>
+      <rect x="8" y="20" width="164" height="86" rx="4" style="fill:var(--wash);stroke:var(--acc);stroke-width:1.3"/>
+      <g style="font-family:var(--sans);fill:var(--acctxt)">
+        <text x="22" y="44" style="font-size:12px">template new</text>
+      </g>
+      <g style="font-family:var(--sans);font-size:10px;fill:var(--ink3)">
+        <text x="22" y="62">your answers:</text>
+        <text x="22" y="76">template, .kit name,</text>
+        <text x="22" y="90">display name, version</text>
+      </g>
+      <g style="fill:none;stroke:var(--rule2);stroke-width:1.2">
+        <path d="M172 44 C210 44 214 40 246 40"/>
+        <path d="M172 62 C210 62 214 96 246 96"/>
+        <path d="M172 82 C210 82 214 176 246 176"/>
+        <path d="M172 90 C210 90 214 226 246 226"/>
+        <path d="M172 98 C210 98 214 276 246 276"/>
+      </g>
+      <g style="fill:var(--rule2)">
+        <path d="M250 40 l-8 -4 v8 z"/><path d="M250 96 l-8 -4 v8 z"/>
+        <path d="M250 176 l-8 -4 v8 z"/><path d="M250 226 l-8 -4 v8 z"/><path d="M250 276 l-8 -4 v8 z"/>
+      </g>
+      <text x="250" y="18" style="font-family:var(--sans);font-size:11px;fill:var(--ink3)">written for you — this is the code you own</text>
+      <g style="fill:var(--card);stroke:var(--rule2);stroke-width:1">
+        <rect x="252" y="24" width="360" height="34" rx="4"/>
+        <rect x="252" y="80" width="360" height="34" rx="4"/>
+      </g>
+      <g style="font-family:var(--sans);font-size:11px;fill:var(--ink2)">
+        <text x="264" y="45">source/apps/&lt;your-app&gt;.kit</text>
+        <text x="264" y="101">source/extensions/&lt;your-setup-extension&gt;/</text>
+      </g>
+      <rect x="240" y="140" width="372" height="160" rx="4" style="fill:none;stroke:var(--acc);stroke-width:1.3"/>
+      <text x="252" y="160" style="font-family:var(--sans);font-size:11px;fill:var(--acctxt)">registration — all three must name the same .kit file</text>
+      <g style="fill:var(--wash);stroke:var(--rule2);stroke-width:1">
+        <rect x="252" y="168" width="348" height="34" rx="4"/>
+        <rect x="252" y="218" width="348" height="34" rx="4"/>
+        <rect x="252" y="258" width="348" height="34" rx="4"/>
+      </g>
+      <g style="font-family:var(--sans);font-size:11px;fill:var(--ink2)">
+        <text x="264" y="189">premake5.lua — define_app()</text>
+        <text x="264" y="239">repo.toml — repo_precache_exts.apps</text>
+        <text x="264" y="279">source/rendered_template_metadata.json</text>
+      </g>
+      <g style="font-family:var(--sans);font-size:11px;fill:var(--ink3)">
+        <text x="8" y="322">Hand-edit any one of the three and the app vanishes from the launch list — that is troubleshooting item two, pre-explained.</text>
+      </g>
+    </svg>
+    <figcaption class="figc">The wizard's real work is the lower box. Two files are generated for you to edit; three more are amended so the build system can find them, and keeping those three in step is the wizard's job, not yours.</figcaption>
+  </figure>
+
+  <h3 class="subhead">About the setup extension</h3>
+
+  <p>This extension holds the application's layout, window arrangement, and extension configuration. It is generated as editable source in your project — the file you will edit first when you want to change how your app looks.</p>
+
+  <h3 class="subhead">Application layers</h3>
+
+  <p>You may also be asked whether to <b>add application layers</b>. Say <b>No</b>. Layers add optional capability — notably streaming to a browser — and you do not need them to run locally. You can add them later without regenerating anything:</p>
+
+  <div class="versus">
+    <div class="pane"><h4>Windows</h4><pre><code>.\repo.bat template modify</code></pre></div>
+    <div class="pane"><h4>Linux</h4><pre><code>./repo.sh template modify</code></pre></div>
+  </div>
+
+  <h3 class="subhead">Scripting it (optional)</h3>
+
+  <p>To make this reproducible in CI, record the answers and replay them:</p>
+
+  <div class="versus">
+    <div class="pane"><h4>Windows</h4><pre><code>.\repo.bat template new --generate-playback my_playback.toml
+.\repo.bat template replay my_playback.toml</code></pre></div>
+    <div class="pane"><h4>Linux</h4><pre><code>./repo.sh template new --generate-playback my_playback.toml
+./repo.sh template replay my_playback.toml</code></pre></div>
+  </div>
+
+  <p class="note note--unverified"><b>The wizard prompts may not read exactly like this.</b> The substance — app name, display name, version, then setup extension name, display name, version — is documented in the template README, but the exact wording and ordering came from documentation, not from a live run. Real wizards drift from their docs.</p>
+
+  <p class="note note--unverified"><b>Two smaller caveats.</b> The "add application layers" prompt is documented for Kit Base Editor and <em>not</em> shown in the USD Composer prompt list, so the flow may differ. And <code>my_playback.toml</code> is our substitution for NVIDIA's <code>{playback_file_name}.toml</code> placeholder.</p>
+</section>
+
+<section class="sect sect--end" id="s-build" data-label="Build">
+  <div class="shead"><span class="n">05</span><h2>Build</h2><span class="mins">3 min + waiting</span></div>
+  <div class="brief"><em>In brief</em><p>Step 6. Ten to thirty minutes, almost all of it network rather than CPU. You are downloading the Kit SDK and every extension your <code>.kit</code> file depends on.</p></div>
+
+  <ol class="steps" start="6">
+    <li class="step">
+      <h4><svg class="ic" aria-hidden="true"><use href="#i-build"/></svg> Build the application</h4>
+      <div class="versus">
+        <div class="pane"><h4>Windows</h4><pre><code>.\repo.bat build</code></pre></div>
+        <div class="pane"><h4>Linux</h4><pre><code>./repo.sh build</code></pre></div>
+      </div>
+      <p class="expect">You should see, verbatim, the success line the README documents:</p>
+      <pre><code>BUILD (RELEASE) SUCCEEDED (Took XX.XX seconds)</code></pre>
+      <p class="expect">And a <code>_build/</code> directory that was not there before. It is large. It is also disposable — regenerated from <code>source/</code>, and correctly gitignored.</p>
+    </li>
+  </ol>
+
+  <h3 class="subhead">The flag worth remembering</h3>
+
+  <pre><code>./repo.sh build -c   # clean the build directory first</code></pre>
+
+  <p class="note note--tip">Reach for <code>-c</code> whenever a build starts behaving oddly after you have hand-edited configuration. It is the first thing to try and it costs nothing but time.</p>
+
+  <h3 class="subhead">What actually gets built</h3>
+
+  <ul class="keys">
+    <li><b>Everything in <code>source/</code></b> Build does not select just your app.</li>
+    <li><b>Every <code>template new</code> adds to that</b> Another app lands in <code>source/</code> and joins the build.</li>
+    <li><b>Fine for experimenting</b> Once a project is real, the repo's own guidance is to split projects apart so you are not rebuilding four applications to test one.</li>
+  </ul>
+</section>
+
+<section class="sect" id="s-first-launch" data-label="First launch">
+  <div class="shead"><span class="n">06</span><h2>First launch</h2><span class="mins">4 min + waiting</span></div>
+  <div class="brief"><em>In brief</em><p>Steps 7 and 8. The first run takes 5 to 8 minutes while shaders compile. NVIDIA states this twice in its own docs because everyone assumes it has hung. It has not. Leave it alone.</p></div>
+
+  <ol class="steps" start="7">
+    <li class="step">
+      <h4><svg class="ic" aria-hidden="true"><use href="#i-launch"/></svg> Launch</h4>
+      <div class="versus">
+        <div class="pane"><h4>Windows</h4><pre><code>.\repo.bat launch</code></pre></div>
+        <div class="pane"><h4>Linux</h4><pre><code>./repo.sh launch</code></pre></div>
+      </div>
+      <p class="expect">You should see: a prompt to pick which <code>.kit</code> file to run. Choose your Composer app.</p>
+    </li>
+
+    <li class="step">
+      <h4>Wait out the shader compilation</h4>
+      <p>A window may appear early and sit there looking frozen. Go make coffee. Subsequent launches take seconds, because the compiled shaders are cached. If you kill it during compilation you will simply pay the same cost again next time.</p>
+      <p class="expect">You should see, after 5 to 8 minutes: a full authoring environment — viewport in the centre, stage tree listing the prims, a property panel for the selected prim, a content browser, menus across the top. The title bar shows the display name you chose.</p>
+    </li>
+  </ol>
+
+  <p class="note note--unverified">That description of the launched window is inferred, not observed — nobody on this site has run the build. It is drawn from what a USD authoring application contains and from screenshots referenced in NVIDIA's READMEs that we did not view. Plausible; unconfirmed. This is the one gap a real screenshot would close.</p>
+
+  <h3 class="subhead">Do one real thing</h3>
+
+  <p>Reading a viewport does not make it feel like yours. Try these two, straight from the template's own README.</p>
+
+  <div class="mosaic">
+    <div class="t t--text"><h4>Window → Browsers → Configurator Samples</h4><p>Opens a browser of configurator sample content. Load one, orbit around it, select something in the stage tree, change a value in the property panel. Now you have driven the thing you built.</p></div>
+    <div class="t t--text"><h4>Developer → Extensions</h4><p>The Extension Manager. Every entry is a component; toggling one on loads it into the running application immediately, no restart. Turn something on and watch a new panel appear.</p></div>
+  </div>
+
+  <p class="note note--unverified">Both menu paths are documented in the template README but untested by us. Menu paths are exactly the kind of thing that drifts between Kit releases — if yours differ, trust the running app.</p>
+
+  <h3 class="subhead">The detail that catches everyone</h3>
+
+  <figure class="inset inset--right">
+    <svg class="dgm" viewBox="0 0 400 300" role="img">
+      <title>Where an enabled extension is remembered — the running session forgets it, the .kit file does not</title>
+      <rect x="8" y="26" width="384" height="112" rx="4" style="fill:var(--card);stroke:var(--rule2);stroke-width:1"/>
+      <text x="8" y="18" style="font-family:var(--sans);font-size:11px;fill:var(--ink3)">Extension Manager — this session only</text>
+      <g style="font-family:var(--sans);font-size:11px;fill:var(--ink2)">
+        <text x="22" y="52">toggle omni.kit.widget.layers on</text>
+      </g>
+      <g style="fill:none;stroke:var(--rule2);stroke-width:1.2">
+        <path d="M120 58 V80"/>
+        <path d="M120 108 V186"/>
+        <path d="M300 108 V186"/>
+      </g>
+      <g style="fill:var(--rule2)">
+        <path d="M120 84 l-4 -8 h8 z"/><path d="M120 190 l-4 -8 h8 z"/><path d="M300 190 l-4 -8 h8 z"/>
+      </g>
+      <rect x="22" y="86" width="196" height="34" rx="4" style="fill:var(--wash);stroke:var(--acc);stroke-width:1.2"/>
+      <text x="34" y="107" style="font-family:var(--sans);font-size:11px;fill:var(--acctxt)">panel appears immediately</text>
+      <rect x="240" y="86" width="140" height="34" rx="4" style="fill:none;stroke:var(--rule2);stroke-width:1;stroke-dasharray:4 4"/>
+      <text x="252" y="107" style="font-family:var(--sans);font-size:11px;fill:var(--ink3)">nothing on disk</text>
+      <g style="fill:var(--sunk);stroke:var(--rule2);stroke-width:1">
+        <rect x="8" y="192" width="180" height="56" rx="4"/>
+      </g>
+      <rect x="212" y="192" width="180" height="56" rx="4" style="fill:var(--wash);stroke:var(--acc);stroke-width:1.3"/>
+      <g style="font-family:var(--sans);font-size:11px;fill:var(--ink2)">
+        <text x="22" y="214">restart</text>
+        <text x="226" y="214">add to [dependencies]</text>
+      </g>
+      <g style="font-family:var(--sans);font-size:10px;fill:var(--ink3)">
+        <text x="22" y="234">the panel is gone again</text>
+        <text x="226" y="234">then rebuild — it is now part</text>
+        <text x="226" y="246">of the application</text>
+        <text x="8" y="278">Browse in the manager; commit in the .kit file.</text>
+        <text x="8" y="292">That loop is the whole development cycle.</text>
+      </g>
+    </svg>
+    <figcaption class="figc">The manager writes to memory, the <code>.kit</code> file writes to disk — which is the entire difference between trying an extension and shipping one.</figcaption>
+  </figure>
+
+  <p><b>Enabling an extension in the manager is temporary.</b> It lasts for this session only. To make it a permanent part of your application, add it to the <code>[dependencies]</code> section of your <code>.kit</code> file and rebuild. Adding the layer view, for example, means adding <code>omni.kit.widget.layers</code>:</p>
+
+  <pre><code>[dependencies]
+"omni.kit.widget.layers" = {}</code></pre>
+
+  <p class="takeaway">The Extension Manager is where you shop. The <code>.kit</code> file is where you commit. Browse, try, then write it into the <code>.kit</code> file and rebuild — that loop is the core development cycle for a Kit application.</p>
+</section>
+
+<section class="sect sect--mid" id="s-file-map" data-label="File map">
+  <div class="shead"><span class="n">07</span><h2>Where the interesting files are</h2><span class="mins">3 min</span></div>
+  <div class="brief"><em>In brief</em><p>Two directories you own, two the tooling owns. Editing the wrong ones wastes an afternoon.</p></div>
+
+  <div class="versus">
+    <div class="pane good">
+      <h4>Files you edit</h4>
+      <ul class="keys">
+        <li><b><code>source/apps/&lt;your-app&gt;.kit</code></b> the most important file in the project. TOML. Its <code>[dependencies]</code> table is the extension list that defines your application; the rest is settings.</li>
+        <li><b><code>source/extensions/&lt;your-setup-extension&gt;/</code></b> layout, window arrangement, startup configuration. Changing how the app looks starts here.</li>
+        <li><b><code>premake5.lua</code></b> build configuration, one <code>define_app()</code> call per application. <code>template new</code> maintains it.</li>
+        <li><b><code>repo.toml</code></b> tooling configuration, including <code>repo_precache_exts.apps</code> and the package name used by <code>repo package</code>.</li>
+        <li><b><code>tools/VERSION.md</code></b> the version stamped on packages by <code>repo package</code>. Deliberately separate from any <code>.kit</code> version — a package can contain several apps.</li>
+      </ul>
+    </div>
+    <div class="pane bad">
+      <h4>Directories the tooling owns</h4>
+      <p>Do not edit. Do not commit.</p>
+      <ul class="keys">
+        <li><b><code>_build/</code></b> build output. The runnable application sits at roughly <code>_build/{platform}/{config}/</code>. Disposable.</li>
+        <li><b><code>_repo/</code></b> downloaded tooling packages <em>and</em>, since 110.1.0, the template packages themselves. Disposable.</li>
+        <li><b>Anything else beginning with <code>_</code></b> <code>.gitignore</code> excludes <code>_*/</code> wholesale.</li>
+      </ul>
+    </div>
+  </div>
+
+  <figure class="band band--wash">
+    <svg class="dgm" viewBox="0 0 920 320" role="img">
+      <title>The repository tree split into the files you author and the directories the tooling regenerates</title>
+      <rect x="8" y="34" width="430" height="238" rx="4" style="fill:none;stroke:var(--acc);stroke-width:1.4"/>
+      <text x="20" y="26" style="font-family:var(--sans);font-size:12px;fill:var(--acctxt)">you author these · commit them</text>
+      <g style="fill:var(--card);stroke:var(--rule2);stroke-width:1">
+        <rect x="22" y="48" width="402" height="42" rx="4"/>
+        <rect x="22" y="98" width="402" height="42" rx="4"/>
+        <rect x="22" y="148" width="196" height="42" rx="4"/>
+        <rect x="228" y="148" width="196" height="42" rx="4"/>
+        <rect x="22" y="198" width="402" height="42" rx="4"/>
+      </g>
+      <g style="font-family:var(--sans);font-size:11px;fill:var(--ink2)">
+        <text x="34" y="66">source/apps/&lt;your-app&gt;.kit</text>
+        <text x="34" y="116">source/extensions/&lt;your-setup-extension&gt;/</text>
+        <text x="34" y="166">premake5.lua</text>
+        <text x="240" y="166">repo.toml</text>
+        <text x="34" y="216">tools/VERSION.md</text>
+      </g>
+      <g style="font-family:var(--sans);font-size:10px;fill:var(--ink3)">
+        <text x="34" y="82">the extension list — this file is the application</text>
+        <text x="34" y="132">layout and window arrangement — edit here to change how it looks</text>
+        <text x="34" y="182">define_app() per app</text>
+        <text x="240" y="182">precache list, package name</text>
+        <text x="34" y="232">the version stamped on packages — not your .kit version</text>
+      </g>
+      <text x="22" y="262" style="font-family:var(--sans);font-size:10px;fill:var(--ink3)">deleting any of these loses work</text>
+      <rect x="482" y="34" width="430" height="238" rx="4" style="fill:none;stroke:var(--rule2);stroke-width:1.2;stroke-dasharray:5 4"/>
+      <text x="494" y="26" style="font-family:var(--sans);font-size:12px;fill:var(--ink3)">the tooling regenerates these · never commit them</text>
+      <g style="fill:var(--sunk);stroke:var(--rule2);stroke-width:1">
+        <rect x="496" y="48" width="402" height="66" rx="4"/>
+        <rect x="496" y="122" width="402" height="66" rx="4"/>
+        <rect x="496" y="196" width="402" height="44" rx="4"/>
+      </g>
+      <g style="font-family:var(--sans);font-size:11px;fill:var(--ink2)">
+        <text x="508" y="70">_build/</text>
+        <text x="508" y="144">_repo/</text>
+        <text x="508" y="218">anything else starting with _</text>
+      </g>
+      <g style="font-family:var(--sans);font-size:10px;fill:var(--ink3)">
+        <text x="508" y="88">the runnable app, at _build/{platform}/{config}/</text>
+        <text x="508" y="104">rebuilt wholesale from the left-hand column</text>
+        <text x="508" y="162">repo tooling and, since 110.1.0, the template packages</text>
+        <text x="508" y="178">the wizard reads templates from here, not from templates/</text>
+        <text x="508" y="234">.gitignore excludes _*/ wholesale</text>
+      </g>
+      <text x="494" y="262" style="font-family:var(--sans);font-size:10px;fill:var(--ink3)">deleting all of these costs a rebuild and nothing more</text>
+      <g style="fill:none;stroke:var(--acc);stroke-width:1.3">
+        <path d="M438 92 H488"/>
+      </g>
+      <g style="fill:var(--acc)"><path d="M492 92 l-8 -4 v8 z"/></g>
+      <text x="440" y="84" style="font-family:var(--sans);font-size:10px;fill:var(--acctxt)">repo build</text>
+      <g style="fill:none;stroke:var(--rule2);stroke-width:1.2;stroke-dasharray:4 4">
+        <path d="M488 158 H442"/>
+      </g>
+      <g style="fill:var(--rule2)"><path d="M438 158 l8 -4 v8 z"/></g>
+      <text x="440" y="150" style="font-family:var(--sans);font-size:10px;fill:var(--ink3)">reads only</text>
+      <text x="8" y="300" style="font-family:var(--sans);font-size:11px;fill:var(--ink3)">The arrow only ever points right. Nothing in the left-hand column is generated, and nothing in the right-hand column is worth backing up.</text>
+    </svg>
+    <figcaption class="figc">If you are unsure whether to edit a file, check which side of this diagram it is on — the tooling will silently overwrite anything on the right the next time you build.</figcaption>
+  </figure>
+
+  <h3 class="subhead">One structural change worth knowing about</h3>
+
+  <p>As of the 110.1.0 release, templates are no longer plain files inside the repository. They are versioned packages (<code>kit_core_templates</code>, <code>kit_sample_templates</code>) declared in <code>tools/deps/repo-deps.packman.xml</code> and resolved into <code>_repo/deps/</code>. Both are currently pinned to <code>110.2.0+feature.11994.96415c1d.gl</code>.</p>
+
+  <ul class="keys">
+    <li><b>Your directory stays clean</b> It contains only your own code and configuration. Template boilerplate stays out of it.</li>
+    <li><b><code>templates/</code> is a reference copy</b> The directory still visible at the repo root is not what the wizard reads. The wizard reads from <code>_repo/deps/</code>.</li>
+    <li><b>Old tutorials are wrong here</b> Anything telling you to edit files under <code>templates/</code> to change what gets generated describes a model that no longer applies.</li>
+  </ul>
+
+  <p class="note note--unverified">The template keys and defaults quoted throughout this guide were read from the in-repo <code>templates/</code> copies, because packman package contents cannot be fetched over plain HTTP. They should be identical to the packaged copies, but we could not verify that. If the packaged templates have drifted, the keys and defaults could differ. Low risk, non-zero.</p>
+</section>
+
+<section class="sect sect--end" id="s-troubleshooting" data-label="Troubleshooting">
+  <div class="shead"><span class="n">08</span><h2>Troubleshooting</h2><span class="mins">6 min</span></div>
+  <div class="brief"><em>In brief</em><p>Twelve symptoms, ordered roughly by how often people hit them. Scan the headings, open only yours. Most are documented failure modes rather than folklore — the sources are in the Markdown version of this guide.</p></div>
+
+  <div class="asks">
+    <details>
+      <summary>The app seems to hang on first launch</summary>
+      <p><b>Cause:</b> it is compiling shaders. Documented behaviour.</p>
+      <p><b>Fix:</b> wait 5 to 8 minutes. Do not kill it — you will only pay the cost again. If it is still unresponsive after fifteen minutes, then start suspecting the driver.</p>
+    </details>
+
+    <details>
+      <summary>Build fails, or the app builds but does not appear in the launch list</summary>
+      <p><b>Cause:</b> a desynchronisation between the three places an application must be registered. NVIDIA's troubleshooting doc is explicit that a build is determined by:</p>
+      <ol>
+        <li>the <code>apps</code> array under <code>[[repo_precache_exts]]</code> in <code>repo.toml</code></li>
+        <li>the <code>define_app()</code> calls in <code>premake5.lua</code></li>
+        <li>the <code>.kit</code> files actually present in <code>source/apps/</code></li>
+      </ol>
+      <p><b>Fix:</b> all three must list the same <code>.kit</code> files. <code>template new</code> keeps them in sync; hand-editing breaks them. Open all three, compare, fix, then rebuild clean.</p>
+      <pre><code>./repo.sh build -c</code></pre>
+    </details>
+
+    <details>
+      <summary>Build fails on Windows with path or file-not-found errors</summary>
+      <p><b>Cause:</b> Windows path length.</p>
+      <p><b>Fix:</b> move the repository closer to the drive root — <code>C:\kit\kit-app-template</code> rather than something nested under your user profile — and rebuild clean. A documented recommendation, not folklore.</p>
+    </details>
+
+    <details>
+      <summary>Build fails with symlink or junction errors</summary>
+      <p><b>Cause:</b> you are on an exFAT volume. The tooling requires a filesystem supporting junctions and symlinks.</p>
+      <p><b>Fix:</b> move to NTFS or ext4. Common when working from an external or removable drive.</p>
+    </details>
+
+    <details>
+      <summary>Stale, wrong, or missing dependencies</summary>
+      <p><b>Fix, first pass:</b> clear the application's own caches at launch time. The <code>--</code> separator matters: everything after it is passed straight through to Kit rather than consumed by <code>repo</code>.</p>
+      <pre><code>.\repo.bat launch -- --clear-cache --clear-data --reset-user</code></pre>
+      <pre><code>./repo.sh launch -- --clear-cache --clear-data --reset-user</code></pre>
+      <p class="note note--warn"><b>Fix, last resort.</b> There are global caches outside your project. Clearing these forces a full rebuild of everything on your machine.</p>
+      <div class="ledger">
+        <div class="lrow"><span class="term">Extension and application data</span><span class="def">Windows <code>%LOCALAPPDATA%\ov</code> · Linux <code>$HOME/.local/share/ov</code></span></div>
+        <div class="lrow"><span class="term">packman packages</span><span class="def">Windows <code>%PM_PACKAGES_ROOT%</code>, defaulting to <code>{drive}\packman-repo</code> · Linux <code>$PM_PACKAGES_ROOT</code>, defaulting to <code>$HOME/.cache/packman</code></span></div>
+        <div class="lrow"><span class="term">uv</span><span class="def">Windows <code>%LOCALAPPDATA%\uv\cache</code> · Linux <code>$HOME/.cache/uv</code></span></div>
+      </div>
+      <p>This table is also the answer to "why is my C: drive full when the project is on D:" — the caches do not live with your project.</p>
+    </details>
+
+    <details>
+      <summary>The application crashes at startup, or the renderer will not initialise</summary>
+      <p><b>Cause:</b> your driver version, in the great majority of cases.</p>
+      <p><b>Fix:</b> check it against the minimums — 550.54.15 Linux, 551.78 Windows. On Linux, also confirm you are on the NVIDIA proprietary driver and not Nouveau, and that you are not running inside a remote session with no GPU access.</p>
+    </details>
+
+    <details>
+      <summary>A custom extension will not import, or breaks other extensions</summary>
+      <p><b>Cause:</b> a top-level namespace colliding with a Python standard library module — <code>random</code>, <code>sys</code>, <code>xml</code> and friends. Kit may try to load extensions out of those modules and the resulting failures are baffling.</p>
+      <p><b>Fix:</b> namespace properly — <code>mystudio.composer.myfeature</code>, not <code>random.myfeature</code>.</p>
+    </details>
+
+    <details>
+      <summary>An extension I enabled disappeared after restart</summary>
+      <p><b>Cause:</b> working as designed. The Extension Manager enables things for the current session only.</p>
+      <p><b>Fix:</b> persist it by adding the extension to <code>[dependencies]</code> in your <code>.kit</code> file and rebuilding.</p>
+    </details>
+
+    <details>
+      <summary><code>./repo.sh: Permission denied</code> on Linux</summary>
+      <p><b>Fix:</b></p>
+      <pre><code>chmod +x repo.sh</code></pre>
+      <p>If you cloned on Windows and copied the tree to Linux you may also have CRLF line endings, producing a <code>bad interpreter</code> error; <code>dos2unix repo.sh</code> fixes that.</p>
+      <p class="note note--unverified">Not documented in the repo. Inferred from general practice with shell-script entry points, not from any NVIDIA source.</p>
+    </details>
+
+    <details>
+      <summary>Downloads fail or hang at the build step</summary>
+      <p><b>Cause:</b> a corporate proxy, firewall, or endpoint protection interfering with packman's downloads from NVIDIA's registries.</p>
+      <p><b>Fix:</b> try from an unrestricted network to confirm the diagnosis. For genuinely air-gapped environments NVIDIA publishes an air-gapped SDK bundle on NGC, but that is a separate workflow.</p>
+      <p class="note note--unverified">The cause is inferred from the symptom, not documented. The air-gap bundle is real.</p>
+    </details>
+
+    <details>
+      <summary><code>launch --package</code> no longer works the way a tutorial said</summary>
+      <p><b>Cause:</b> it is deprecated as of 110.1.2 and slated for removal.</p>
+      <p><b>Fix:</b> decompress the package archive and run the extracted application's <code>.bat</code> or <code>.sh</code> directly. When running from an extracted package the <code>repo</code> tool is not available — pass arguments straight to the script:</p>
+      <pre><code>my.app.kit.sh --/app/auto_load_usd=/absolute/path/to/asset.usd</code></pre>
+    </details>
+
+    <details>
+      <summary>Docker is eating my disk (Linux)</summary>
+      <p><b>Cause:</b> only relevant if you have been using <code>repo package_container</code>.</p>
+      <p><b>Fix:</b> check with <code>docker system df</code>, then <code>docker container prune</code> for routine cleanup. <code>docker system prune</code> is far more aggressive — read what it intends to delete before agreeing.</p>
+    </details>
+  </div>
+</section>
+
+<section class="sect" id="s-next" data-label="Next">
+  <div class="shead"><span class="n">09</span><h2>Where to go next</h2><span class="mins">2 min</span></div>
+  <div class="brief"><em>In brief</em><p>You have a running application. The next moves are packaging it, testing it, streaming it, and reading the two documents that will answer most of your future questions.</p></div>
+
+  <div class="mosaic">
+    <div class="t t--code"><h4><svg class="ic" aria-hidden="true"><use href="#i-package"/></svg> Ship what you built</h4><pre><code>.\repo.bat package</code></pre><pre><code>./repo.sh package</code></pre><p>Name it explicitly with <code>-n</code> / <code>--name</code>. Or produce a thin package — only your custom extensions plus the configuration to pull the rest from a registry — with <code>--thin</code>. The version comes from <code>tools/VERSION.md</code>, not your <code>.kit</code> file.</p></div>
+
+    <div class="t t--code"><h4>Test it</h4><pre><code>./repo.sh test</code></pre><p>Each application template ships a starter test suite. Build first — testing runs against the build directory.</p></div>
+
+    <div class="t t--text"><h4>Stream it to a browser</h4><p>Add a streaming layer with <code>template modify</code>, then pair it with the <a href="https://github.com/NVIDIA-Omniverse/web-viewer-sample">web-viewer-sample</a>. Launch with <code>-- --no-window</code> so the desktop window does not fight the streaming client.</p></div>
+
+    <div class="t t--code"><h4>Discover the tooling</h4><pre><code>./repo.sh -h
+./repo.sh template -h</code></pre><p>Every command self-documents.</p></div>
+  </div>
+
+  <figure class="offset offset--left">
+    <svg class="dgm" viewBox="0 0 760 260" role="img">
+      <title>What a full package contains compared with a thin package, and where the difference is fetched from</title>
+      <g style="font-family:var(--sans);font-size:11px;fill:var(--ink3)">
+        <text x="8" y="20">repo package</text>
+        <text x="392" y="20">repo package --thin</text>
+      </g>
+      <rect x="8" y="28" width="352" height="150" rx="4" style="fill:var(--card);stroke:var(--rule2);stroke-width:1"/>
+      <rect x="392" y="28" width="352" height="150" rx="4" style="fill:var(--card);stroke:var(--rule2);stroke-width:1"/>
+      <g style="fill:var(--wash);stroke:var(--acc);stroke-width:1.2">
+        <rect x="22" y="42" width="324" height="32" rx="4"/>
+        <rect x="406" y="42" width="324" height="32" rx="4"/>
+      </g>
+      <g style="font-family:var(--sans);font-size:11px;fill:var(--acctxt)">
+        <text x="34" y="63">your extensions and .kit file</text>
+        <text x="418" y="63">your extensions and .kit file</text>
+      </g>
+      <g style="fill:var(--sunk);stroke:var(--rule2);stroke-width:1">
+        <rect x="22" y="82" width="324" height="38" rx="4"/>
+        <rect x="22" y="128" width="324" height="38" rx="4"/>
+      </g>
+      <g style="font-family:var(--sans);font-size:11px;fill:var(--ink2)">
+        <text x="34" y="105">the Kit SDK runtime</text>
+        <text x="34" y="151">every extension it depends on</text>
+      </g>
+      <rect x="406" y="82" width="324" height="84" rx="4" style="fill:none;stroke:var(--rule2);stroke-width:1;stroke-dasharray:4 4"/>
+      <g style="font-family:var(--sans);font-size:11px;fill:var(--ink3)">
+        <text x="418" y="106">not included — only the configuration</text>
+        <text x="418" y="126">that says which registry to pull them</text>
+        <text x="418" y="146">from on first run</text>
+      </g>
+      <g style="font-family:var(--sans);font-size:11px;fill:var(--ink2)">
+        <text x="8" y="200">large, runs offline, ships once</text>
+        <text x="392" y="200">small, needs the network the first time it starts</text>
+      </g>
+      <g style="font-family:var(--sans);font-size:11px;fill:var(--ink3)">
+        <text x="8" y="228">Either way the version stamped on the archive comes from tools/VERSION.md, never from the .kit file —</text>
+        <text x="8" y="246">because one package may carry several applications.</text>
+      </g>
+    </svg>
+    <figcaption class="figc">The choice is where the download happens: once, when you build the archive, or on every machine the first time it runs.</figcaption>
+  </figure>
+
+  <h3 class="subhead">Canonical reading, in the order we would take it</h3>
+
+  <ul class="keys">
+    <li><b><a href="https://docs.omniverse.nvidia.com/kit/docs/kit-app-template/latest/docs/intro.html">Kit SDK Companion Tutorial</a></b> the guided walkthrough of what the template abstracts away</li>
+    <li><b><a href="https://github.com/NVIDIA-Omniverse/kit-app-template">kit-app-template repository</a></b> README and per-template READMEs; the authority when this page and it disagree</li>
+    <li><b><a href="https://github.com/NVIDIA-Omniverse/kit-app-template/blob/main/readme-assets/additional-docs/kit_app_template_tooling_guide.md">Kit SDK Tooling Guide</a></b> full options for every <code>repo</code> subcommand</li>
+    <li><b><a href="https://github.com/NVIDIA-Omniverse/kit-app-template/blob/main/readme-assets/additional-docs/usage_and_troubleshooting.md">Usage and Troubleshooting</a></b> the source for most of section 08</li>
+    <li><b><a href="https://docs.omniverse.nvidia.com/kit/docs/kit-manual/latest/index.html">Omniverse Kit SDK Manual</a></b> reference for the framework itself</li>
+    <li><b><a href="https://learn.nvidia.com/courses/course-detail?course_id=course-v1:DLI+S-OV-11+V1">Developing an Omniverse Kit-Based Application</a></b> NVIDIA's free DLI course; account required</li>
+    <li><b><a href="https://github.com/NVIDIA-Omniverse/kit-app-template/blob/main/CHANGELOG.md">CHANGELOG</a></b> read before upgrading; where breaking changes are announced</li>
+  </ul>
+
+  <p class="takeaway">When you next pull this repository, read the changelog first. The 110.1.0 entry silently relocated where templates live. The 110.1.2 entry dropped a prerequisite and deprecated a flag. Those are the changes that make an old tutorial — including this one — quietly wrong.</p>
+</section>

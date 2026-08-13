@@ -1,0 +1,467 @@
+<div class="abstract">
+  <p class="abstract__h">What is on this page</p>
+  <ol class="abstract__l">
+    <li><a href="#s-where-time-goes"><b>Where time goes</b><span>traversal, not triangles</span></a></li>
+    <li><a href="#s-nested-instancing"><b>Nested instancing</b><span>the key to massive scene scale</span></a></li>
+    <li><a href="#s-statistics"><b>Stage statistics</b><span>measuring whether instancing actually worked</span></a></li>
+    <li><a href="#s-payload-strategy"><b>Payload strategy</b><span>deciding what nobody has to load</span></a></li>
+    <li><a href="#s-scene-optimizer"><b>Scene Optimizer</b><span>stacked operators over a finished dataset</span></a></li>
+    <li><a href="#s-measuring"><b>Measuring</b><span>baseline, subtract, and watch the right number</span></a></li>
+  </ol>
+</div>
+
+<section class="sect" id="s-where-time-goes" data-label="Where time goes">
+  <div class="shead"><span class="n">01</span><h2>Where the time actually goes</h2><span class="mins">3 min</span></div>
+  <div class="brief"><em>In brief</em><p>The intuition from other 3D tools — that cost is proportional to geometry — is misleading in USD. A composed stage resolves where values live; it does not read every mesh into memory.</p></div>
+
+  <figure class="band band--wash">
+    <svg class="dgm" viewBox="0 0 760 230" role="img">
+      <title>Duplicated bytes are absorbed by de-duplication; duplicated prims survive every stage and must each be visited</title>
+      <g style="fill:var(--card);stroke:var(--rule2);stroke-width:1.2">
+        <rect x="14" y="52" width="164" height="46" rx="4"/>
+        <rect x="240" y="52" width="200" height="46" rx="4"/>
+        <rect x="502" y="52" width="244" height="46" rx="4" style="fill:var(--wash);stroke:var(--rule2);stroke-width:1.2"/>
+        <rect x="14" y="150" width="164" height="46" rx="4"/>
+        <rect x="240" y="150" width="200" height="46" rx="4"/>
+        <rect x="502" y="150" width="244" height="46" rx="4" style="fill:var(--wash);stroke:var(--acc);stroke-width:1.6"/>
+      </g>
+      <g style="stroke:var(--rule2);stroke-width:1.2;fill:none">
+        <path d="M178 75 h50 M440 75 h50"/>
+      </g>
+      <g style="stroke:var(--acc);stroke-width:1.5;fill:none">
+        <path d="M178 173 h50 M440 173 h50"/>
+      </g>
+      <g style="fill:var(--rule2)">
+        <polygon points="238,75 228,70 228,80"/>
+        <polygon points="500,75 490,70 490,80"/>
+      </g>
+      <g style="fill:var(--acc)">
+        <polygon points="238,173 228,168 228,178"/>
+        <polygon points="500,173 490,168 490,178"/>
+      </g>
+      <g style="font-family:var(--sans);font-size:11px;fill:var(--ink2)">
+        <text x="14" y="34" style="font-size:10px;fill:var(--ink3);letter-spacing:.08em">LANE 1 — BYTES</text>
+        <text x="14" y="132" style="font-size:10px;fill:var(--acctxt);letter-spacing:.08em">LANE 2 — PRIMS</text>
+        <text x="96" y="72" text-anchor="middle">the same array,</text>
+        <text x="96" y="87" text-anchor="middle">written a thousand times</text>
+        <text x="340" y="72" text-anchor="middle">crate hashes it and stores one</text>
+        <text x="340" y="87" text-anchor="middle" style="font-size:10px;fill:var(--ink3)">delegates and renderers do the same</text>
+        <text x="624" y="72" text-anchor="middle">cost largely absorbed</text>
+        <text x="624" y="87" text-anchor="middle" style="font-size:10px;fill:var(--ink3)">geometry duplication is a solved problem</text>
+        <text x="96" y="170" text-anchor="middle">one more prim</text>
+        <text x="96" y="185" text-anchor="middle" style="font-size:10px;fill:var(--ink3)">even an empty one</text>
+        <text x="340" y="170" text-anchor="middle">no format-level trick removes it</text>
+        <text x="340" y="185" text-anchor="middle" style="font-size:10px;fill:var(--ink3)">it is a node, not a payload of bytes</text>
+        <text x="624" y="170" text-anchor="middle" style="fill:var(--acctxt)">one more visit, on every traversal</text>
+        <text x="624" y="185" text-anchor="middle" style="font-size:10px;fill:var(--ink3)">load, render translation, your own scripts</text>
+        <text x="380" y="220" text-anchor="middle" style="font-size:10px;fill:var(--ink3)">both lanes start with "duplicated data" — only one of them ends up costing you</text>
+      </g>
+    </svg>
+    <figcaption class="figc">Composition cost is paid once per arc when the stage opens; traversal cost is paid again by every consumer, for ever. That asymmetry is why prim count, not byte count, is the number worth attacking.</figcaption>
+  </figure>
+
+  <figure class="inset inset--right">
+    <svg class="dgm" viewBox="0 0 340 160" role="img">
+      <title>De-duplication moves cost from file size to hashing time rather than removing it</title>
+      <rect x="14" y="30" width="120" height="40" rx="4" style="fill:var(--card);stroke:var(--rule2);stroke-width:1.2"/>
+      <rect x="196" y="30" width="130" height="40" rx="4" style="fill:var(--wash);stroke:var(--rule2);stroke-width:1.2"/>
+      <rect x="196" y="94" width="130" height="40" rx="4" style="fill:var(--wash);stroke:var(--acc);stroke-width:1.4"/>
+      <g style="stroke:var(--rule2);stroke-width:1.2;fill:none">
+        <path d="M134 50 h52"/>
+        <path d="M160 50 v64 h26"/>
+      </g>
+      <g style="fill:var(--rule2)"><polygon points="194,50 184,45 184,55"/></g>
+      <g style="fill:var(--acc)"><polygon points="194,114 184,109 184,119"/></g>
+      <g style="font-family:var(--sans);font-size:11px;fill:var(--ink2)">
+        <text x="74" y="46" text-anchor="middle">writing a crate file</text>
+        <text x="74" y="61" text-anchor="middle" style="font-size:10px;fill:var(--ink3)">with much repeated data</text>
+        <text x="261" y="47" text-anchor="middle" style="font-size:10px">smaller file</text>
+        <text x="261" y="61" text-anchor="middle" style="font-size:10px;fill:var(--ink3)">the benefit you wanted</text>
+        <text x="261" y="111" text-anchor="middle" style="font-size:10px;fill:var(--acctxt)">every array hashed first</text>
+        <text x="261" y="125" text-anchor="middle" style="font-size:10px;fill:var(--ink3)">and again during render translation</text>
+        <text x="170" y="152" text-anchor="middle" style="font-size:10px;fill:var(--ink3)">the saving is real; it is just not free</text>
+      </g>
+    </svg>
+    <figcaption class="figc">Worth knowing before you deliberately author redundant data on the assumption that de-duplication will clean it up at no charge.</figcaption>
+  </figure>
+
+  <div class="mosaic">
+    <div class="t t--quote t--w2">
+      <p>Scene graph instancing is usually sold as a memory optimisation. Its main effect is on traversal.</p>
+      <cite>the correction most people need</cite>
+    </div>
+
+    <div class="t t--text">
+      <h4>Composition cost</h4>
+      <p>Resolving a layer, opening the file format, applying the composition operator. Paid per arc, every time the stage opens.</p>
+    </div>
+
+    <div class="t t--text">
+      <h4>Traversal cost</h4>
+      <p>Paid by anything walking the scene graph — loading, translating for a renderer, or your own script counting things.</p>
+    </div>
+
+    <div class="t t--text">
+      <h4>What is already handled</h4>
+      <p>Crate files de-duplicate identical arrays. Render delegates de-duplicate primvars. Renderers de-duplicate compiled materials. Geometry duplication is largely a solved problem.</p>
+    </div>
+
+    <div class="t t--text">
+      <h4>What is not</h4>
+      <p>Prim count. Every prim is a thing to visit, and no format-level trick removes it. This is the number worth attacking.</p>
+    </div>
+  </div>
+
+  <p class="note note--warn">De-duplication is not free. Writing a crate file with much duplicated data requires USD to hash the data to detect duplicates, and similar costs appear during scene translation for rendering.</p>
+
+  <p class="takeaway">Optimise the number of things that must be visited, not the number of bytes they contain.</p>
+</section>
+
+<section class="sect sect--mid" id="s-nested-instancing" data-label="Nested instancing">
+  <div class="shead"><span class="n">02</span><h2>Nested instancing</h2><span class="mins">3 min</span></div>
+  <div class="brief"><em>In brief</em><p>Instanced assets built from smaller instanced assets. This is what makes a factory or a city tractable, and it compounds rather than adding up.</p></div>
+
+  <figure class="stack">
+    <svg class="dgm" viewBox="0 0 560 244" role="img">
+      <title>Four instanced bundles collapse to one prototype, whose own instanced barrels collapse to a second prototype</title>
+      <rect x="14" y="14" width="300" height="30" rx="4" style="fill:var(--card);stroke:var(--rule2);stroke-width:1.2"/>
+      <g style="fill:var(--wash);stroke:var(--rule2);stroke-width:1.2">
+        <rect x="14" y="76" width="66" height="30" rx="4"/>
+        <rect x="92" y="76" width="66" height="30" rx="4"/>
+        <rect x="170" y="76" width="66" height="30" rx="4"/>
+        <rect x="248" y="76" width="66" height="30" rx="4"/>
+      </g>
+      <g style="fill:var(--sunk);stroke:var(--rule2);stroke-width:1.1">
+        <rect x="26" y="150" width="18" height="26" rx="3"/>
+        <rect x="50" y="150" width="18" height="26" rx="3"/>
+        <rect x="104" y="150" width="18" height="26" rx="3"/>
+        <rect x="128" y="150" width="18" height="26" rx="3"/>
+        <rect x="182" y="150" width="18" height="26" rx="3"/>
+        <rect x="206" y="150" width="18" height="26" rx="3"/>
+        <rect x="260" y="150" width="18" height="26" rx="3"/>
+        <rect x="284" y="150" width="18" height="26" rx="3"/>
+      </g>
+      <g style="stroke:var(--rule2);stroke-width:1.1;fill:none">
+        <path d="M164 44 v14 M47 58 h234 M47 58 v18 M125 58 v18 M203 58 v18 M281 58 v18"/>
+        <path d="M47 106 v40 M125 106 v40 M203 106 v40 M281 106 v40"/>
+      </g>
+      <g style="fill:var(--card);stroke:var(--acc);stroke-width:1.5">
+        <rect x="386" y="66" width="160" height="40" rx="4"/>
+        <rect x="386" y="140" width="160" height="40" rx="4"/>
+      </g>
+      <g style="stroke:var(--acc);stroke-width:1.3;fill:none">
+        <path d="M314 90 h60"/>
+        <path d="M314 163 h60"/>
+      </g>
+      <g style="fill:var(--acc)">
+        <polygon points="384,90 374,85 374,95"/>
+        <polygon points="384,163 374,158 374,168"/>
+      </g>
+      <g style="font-family:var(--sans);font-size:11px;fill:var(--ink2)">
+        <text x="164" y="33" text-anchor="middle">/World/Factory  <tspan style="font-size:10px;fill:var(--ink3)">kind = assembly</tspan></text>
+        <text x="47" y="95" text-anchor="middle" style="font-size:10px">bundle 0</text>
+        <text x="125" y="95" text-anchor="middle" style="font-size:10px">bundle 1</text>
+        <text x="203" y="95" text-anchor="middle" style="font-size:10px">bundle 2</text>
+        <text x="281" y="95" text-anchor="middle" style="font-size:10px">bundle 3</text>
+        <text x="14" y="128" style="font-size:10px;fill:var(--ink3)">instanceable = True, all four</text>
+        <text x="14" y="200" style="font-size:10px;fill:var(--ink3)">each bundle is itself built from instanced barrels</text>
+        <text x="466" y="84" text-anchor="middle" style="fill:var(--acctxt)">prototype: BarrelBundle</text>
+        <text x="466" y="98" text-anchor="middle" style="font-size:10px;fill:var(--ink3)">stored once</text>
+        <text x="466" y="158" text-anchor="middle" style="fill:var(--acctxt)">prototype: Barrel</text>
+        <text x="466" y="172" text-anchor="middle" style="font-size:10px;fill:var(--ink3)">stored once, inside the one above</text>
+        <text x="280" y="228" text-anchor="middle" style="font-size:10px;fill:var(--ink3)">what you see grows by multiplication; what is stored grows by addition</text>
+      </g>
+    </svg>
+    <figcaption class="figc">The compounding is on the left, not the right: doubling the bundles doubles the barrels on screen and adds nothing on the right. Instancing a subgraph that is too granular reverses this — more prims to carry the instancing, no prototype worth sharing.</figcaption>
+  </figure>
+
+  <div class="duo">
+    <div>
+      <p>A well-organised hierarchy of large instanced assets, themselves made of smaller instanced assets, keeps total prim count to a minimum while still providing fine detail. Nested point instancing composes with this, reducing prim count further for objects with many instances that never need to be edited individually.</p>
+      <p class="note note--tip">Orient the structure around traversal cost. Instancing subgraphs that are too granular adds prims and complicates traversal while reaping none of the benefit — nesting a bad choice makes it worse, not better.</p>
+    </div>
+    <div class="t t--code">
+      <h4>What it looks like</h4>
+      <pre>def Scope "Factory" (kind = "assembly") {
+  def Scope "BarrelsFront" (kind = "group") {
+    def "BarrelBundle_0" (
+      instanceable = True
+      references = @./barrel_bundle.usda@
+    ) { ... }
+    def "BarrelBundle_1" (
+      instanceable = True
+      references = @./barrel_bundle.usda@
+    ) { ... }
+  }
+}</pre>
+      <p>Each bundle is instanceable and is itself made of instanced barrels.</p>
+    </div>
+  </div>
+
+  <p class="takeaway">Instance the asset, then instance the thing made of those assets. Two levels of nesting is usually where the numbers stop being frightening.</p>
+</section>
+
+<section class="sect sect--wide" id="s-statistics" data-label="Stage statistics">
+  <div class="shead"><span class="n">03</span><h2>Stage statistics</h2><span class="mins">3 min</span></div>
+  <div class="brief"><em>In brief</em><p>OpenUSD ships stat utilities that tell you whether your instancing did anything. Two prim counts matter, and the difference between them is the whole answer.</p></div>
+
+  <div class="figrow figrow--2">
+    <figure>
+      <svg class="dgm" viewBox="0 0 400 210" role="img">
+        <title>Thirty-one stored prims present 1,111 instance proxies, which are computed rather than stored</title>
+        <g style="stroke:var(--rule2);stroke-width:1.2">
+          <rect x="30" y="52" width="52" height="34" style="fill:var(--card)"/>
+          <rect x="82" y="52" width="96" height="34" style="fill:var(--wash)"/>
+        </g>
+        <rect x="30" y="126" width="330" height="34" rx="2" style="fill:var(--sunk);stroke:var(--acc);stroke-width:1.3;stroke-dasharray:5 4"/>
+        <g style="stroke:var(--rule2);stroke-width:1;fill:none">
+          <path d="M30 96 v10 M178 96 v10 M30 106 h148"/>
+        </g>
+        <g style="font-family:var(--sans);font-size:11px;fill:var(--ink2)">
+          <text x="30" y="42" style="font-size:10px;fill:var(--ink3);letter-spacing:.08em">WHAT THE STAGE STORES</text>
+          <text x="56" y="74" text-anchor="middle" style="font-size:10px">11</text>
+          <text x="130" y="74" text-anchor="middle" style="font-size:10px">20</text>
+          <text x="30" y="120" style="font-size:10px">primary (paid per copy)  +  prototypes (shared)  =  31 prims</text>
+          <text x="30" y="180" style="font-size:10px;fill:var(--acctxt)">1,111 instance proxies — computed on demand, never stored</text>
+          <text x="30" y="196" style="font-size:10px;fill:var(--ink3)">loads and translates at roughly the speed of a 30-prim stage</text>
+        </g>
+      </svg>
+      <figcaption class="figc">The dashed bar is what a naive prim count would report if proxies were real. Nothing walks it, which is exactly the property you were buying.</figcaption>
+    </figure>
+    <figure>
+      <svg class="dgm" viewBox="0 0 400 210" role="img">
+        <title>A 1,000-prim asset referenced three times: 3,001 prims without instancing, 1,004 with it</title>
+        <g style="stroke:var(--rule2);stroke-width:1.2">
+          <rect x="30" y="54" width="340" height="32" style="fill:var(--sunk)"/>
+          <rect x="30" y="126" width="113" height="32" style="fill:var(--wash)"/>
+          <rect x="143" y="126" width="4" height="32" style="fill:var(--card)"/>
+        </g>
+        <rect x="30" y="126" width="117" height="32" rx="2" style="fill:none;stroke:var(--acc);stroke-width:1.5"/>
+        <g style="font-family:var(--sans);font-size:11px;fill:var(--ink2)">
+          <text x="30" y="44" style="font-size:10px;fill:var(--ink3)">referenced three times, not instanceable</text>
+          <text x="200" y="75" text-anchor="middle">3,001 prims</text>
+          <text x="30" y="116" style="font-size:10px;fill:var(--acctxt)">the same three references, marked instanceable</text>
+          <text x="160" y="147">1,004 prims  <tspan style="font-size:10px;fill:var(--ink3)">= 1,000 in one prototype + 4 primary</tspan></text>
+          <text x="30" y="186" style="font-size:10px;fill:var(--ink3)">the asset did not shrink — it stopped being copied</text>
+        </g>
+      </svg>
+      <figcaption class="figc">Both bars describe the identical scene on screen. The only edit between them is the <code>instanceable</code> flag on three prims.</figcaption>
+    </figure>
+  </div>
+
+  <div class="t t--code">
+    <pre>from pxr import UsdUtils
+print(UsdUtils.ComputeUsdStageStats(stage))
+
+{'prototypeCount': 2,
+ 'primary':    {'primCounts': {'totalPrimCount': 11, 'instanceCount': 10}},
+ 'prototypes': {'primCounts': {'totalPrimCount': 20, 'instanceCount': 10}},
+ 'totalInstanceCount': 20,
+ 'totalPrimCount': 31,
+ 'usedLayerCount': 12}</pre>
+  </div>
+
+  <ul class="keys">
+    <li><b>Prototype prim counts</b> are prims encapsulated in prototypes — potentially shared many times over.</li>
+    <li><b>Primary prim counts</b> are prims not encapsulated in a prototype. These are the ones you genuinely pay for per copy.</li>
+    <li><b>A high primary count</b> with a low prototype count means your instancing is not taking effect.</li>
+  </ul>
+
+  <h3 class="subhead">Two worked numbers</h3>
+
+  <div class="mosaic">
+    <div class="t t--text">
+      <h4>1,000 prims, referenced three times</h4>
+      <p>An external asset of 1,000 prims, referenced onto instanceable prims under <code>/World</code> three times, gives four primary prims and 1,000 in prototypes — 1,004 total. Without instancing it would be 3,001.</p>
+    </div>
+
+    <div class="t t--text">
+      <h4>Ten meshes, instanced ten times, instanced ten times</h4>
+      <p>The stage contains <b>31 prims</b> but <b>1,111 instance proxy prims</b>. It loads and translates to the renderer at nearly the speed of a 30-prim stage.</p>
+    </div>
+  </div>
+
+  <p class="takeaway">Run the stats before and after. "It feels faster" is not a measurement, and the primary-versus-prototype split is a real one.</p>
+</section>
+
+<section class="sect sect--end" id="s-payload-strategy" data-label="Payload strategy">
+  <div class="shead"><span class="n">04</span><h2>Payload strategy</h2><span class="mins">2 min</span></div>
+  <div class="brief"><em>In brief</em><p>The cheapest data is data nobody loads. Payloads are the mechanism; the strategy is deciding where they go and who is expected to leave them closed.</p></div>
+
+  <figure class="offset offset--right">
+    <svg class="dgm" viewBox="0 0 620 220" role="img">
+      <title>Traversal stops at an unloaded payload, so contents must be advertised by relationships and assetInfo instead</title>
+      <g style="fill:var(--card);stroke:var(--rule2);stroke-width:1.2">
+        <rect x="24" y="16" width="180" height="28" rx="4"/>
+        <rect x="60" y="62" width="180" height="42" rx="4" style="fill:var(--wash);stroke:var(--acc);stroke-width:1.5"/>
+      </g>
+      <path d="M60 130 h300 v72 h-300 z" style="fill:var(--sunk);stroke:var(--rule);stroke-width:1.3;stroke-dasharray:5 4"/>
+      <g style="fill:none;stroke:var(--rule);stroke-width:1">
+        <rect x="80" y="150" width="70" height="22" rx="3"/>
+        <rect x="166" y="150" width="70" height="22" rx="3"/>
+        <rect x="252" y="150" width="70" height="22" rx="3"/>
+        <rect x="122" y="180" width="70" height="14" rx="3"/>
+        <rect x="210" y="180" width="70" height="14" rx="3"/>
+      </g>
+      <g style="stroke:var(--rule2);stroke-width:1.2;fill:none">
+        <path d="M114 44 v14"/>
+      </g>
+      <path d="M150 104 v18" style="stroke:var(--acc);stroke-width:1.5;fill:none"/>
+      <g style="stroke:var(--ink3);stroke-width:1.4;fill:none">
+        <path d="M138 118 l24 0"/>
+        <path d="M140 112 l20 12 M160 112 l-20 12"/>
+      </g>
+      <g style="stroke:var(--rule2);stroke-width:1.2;fill:none">
+        <path d="M240 83 h100"/>
+      </g>
+      <polygon points="342,83 332,78 332,88" style="fill:var(--rule2)"/>
+      <rect x="344" y="60" width="256" height="46" rx="4" style="fill:var(--wash);stroke:var(--rule2);stroke-width:1.2"/>
+      <g style="font-family:var(--sans);font-size:11px;fill:var(--ink2)">
+        <text x="114" y="34" text-anchor="middle">/World</text>
+        <text x="150" y="80" text-anchor="middle" style="fill:var(--ink)">Building_A</text>
+        <text x="150" y="95" text-anchor="middle" style="font-size:10px;fill:var(--acctxt)">payload arc — one level, at the component</text>
+        <text x="210" y="216" text-anchor="middle" style="font-size:10px;fill:var(--ink3)">unloaded: not composed, so traversal cannot see any of it</text>
+        <text x="472" y="78" text-anchor="middle" style="font-size:10px">rel contents · assetInfo dependencies</text>
+        <text x="472" y="94" text-anchor="middle" style="font-size:10px;fill:var(--ink3)">readable on the closed prim — the only way to know what is inside</text>
+      </g>
+    </svg>
+    <figcaption class="figc">The cross is the discovery cost people forget: a script that finds work by walking the stage will simply not find anything behind a closed payload, and will report success.</figcaption>
+  </figure>
+
+  <ul class="keys">
+    <li><b>Payload at the component level.</b> Prefer a single level of payloads in a hierarchy — tooling and several OpenUSD APIs presume it.</li>
+    <li><b>Advertise contents with relationships</b> so consumers can learn what is inside without loading it.</li>
+    <li><b>Use <code>assetInfo</code> for payload dependencies</b> so dependency analysis completes unloaded — accepting that it is hard to keep accurate.</li>
+    <li><b>Remember the discovery cost.</b> Unloaded payloads cannot be found by traversal, because they are not composed.</li>
+  </ul>
+
+  <p class="note note--warn">A payload only saves anything if consumers actually leave it unloaded. A pipeline that loads everything on open has paid the structural complexity and kept none of the benefit — measure whether yours does.</p>
+
+  <p class="takeaway">Payloads are a contract with your consumers, not a setting. If nobody honours the contract, remove the complexity.</p>
+</section>
+
+<section class="sect sect--mid" id="s-scene-optimizer" data-label="Scene Optimizer">
+  <div class="shead"><span class="n">05</span><h2>Scene Optimizer</h2><span class="mins">2 min</span></div>
+  <div class="brief"><em>In brief</em><p>An Omniverse extension providing optimisation operators that can be stacked and executed over a dataset. The tool for the pass after the structure is settled.</p></div>
+
+  <div class="split3">
+    <p>An operator stack is executed in order over the whole dataset, so each operator sees the output of the one above it. That ordering is the reason a preset is more useful than a checklist of individual operators: the sequence is part of the answer.</p>
+    <figure>
+      <svg class="dgm" viewBox="0 0 360 220" role="img">
+        <title>Operators execute in sequence over the dataset, each consuming the previous operator's output</title>
+        <rect x="90" y="10" width="180" height="30" rx="4" style="fill:var(--card);stroke:var(--rule2);stroke-width:1.2"/>
+        <g style="fill:var(--wash);stroke:var(--rule2);stroke-width:1.2">
+          <rect x="110" y="64" width="140" height="26" rx="4"/>
+          <rect x="110" y="102" width="140" height="26" rx="4"/>
+          <rect x="110" y="140" width="140" height="26" rx="4"/>
+        </g>
+        <g style="stroke:var(--rule2);stroke-width:1.2;fill:none">
+          <path d="M180 40 v18 M180 90 v6 M180 128 v6 M180 166 v18"/>
+        </g>
+        <g style="fill:var(--rule2)">
+          <polygon points="180,62 175,53 185,53"/>
+          <polygon points="180,100 175,91 185,91"/>
+          <polygon points="180,138 175,129 185,129"/>
+          <polygon points="180,188 175,179 185,179"/>
+        </g>
+        <rect x="90" y="188" width="180" height="26" rx="4" style="fill:var(--card);stroke:var(--acc);stroke-width:1.4"/>
+        <path d="M94 64 v102" style="stroke:var(--acc);stroke-width:1.4;fill:none"/>
+        <g style="font-family:var(--sans);font-size:11px;fill:var(--ink2)">
+          <text x="180" y="30" text-anchor="middle">the finished dataset</text>
+          <text x="180" y="81" text-anchor="middle" style="font-size:10px">operator 1</text>
+          <text x="180" y="119" text-anchor="middle" style="font-size:10px">operator 2</text>
+          <text x="180" y="157" text-anchor="middle" style="font-size:10px">operator 3</text>
+          <text x="180" y="205" text-anchor="middle" style="fill:var(--acctxt)">a faster copy of the same scene</text>
+          <text x="86" y="118" text-anchor="end" style="font-size:10px;fill:var(--acctxt)">a preset</text>
+          <text x="86" y="132" text-anchor="end" style="font-size:10px;fill:var(--ink3)">is this</text>
+          <text x="86" y="146" text-anchor="end" style="font-size:10px;fill:var(--ink3)">whole order</text>
+        </g>
+      </svg>
+      <figcaption class="figc">Nothing here changes what the scene contains, so the input has to be right first — the stack cannot recover a structure that was wrong when it went in.</figcaption>
+    </figure>
+    <p>It also explains the cost of running it too early: the output is a derived copy, so a slowdown found afterwards has two possible authors — your content, or the operator sequence — and no way to tell them apart without re-running from the source.</p>
+  </div>
+
+  <div class="duo">
+    <div>
+      <p>As with any large dataset, many individual objects raise both performance and navigability concerns. The Scene Optimizer applies operators — stacked into a sequence — to streamline what you already have, rather than asking you to rebuild it.</p>
+      <p>NVIDIA publishes optimisation presets; the useful first question is which preset matches your content, not which individual operators to enable.</p>
+    </div>
+    <div>
+      <p class="note note--tip">Optimisation is a pass over finished data. Doing it early, before the structure has stopped moving, means redoing it — and it obscures whether a later slowdown came from your content or from the optimiser.</p>
+      <p class="note note--unverified">The available operators and presets change between Omniverse releases. Check the current extension documentation rather than relying on a remembered list.</p>
+    </div>
+  </div>
+
+  <p class="takeaway">Structure first, optimise second. An optimiser run over a badly structured scene produces a fast scene nobody can maintain.</p>
+</section>
+
+<section class="sect" id="s-measuring" data-label="Measuring">
+  <div class="shead"><span class="n">06</span><h2>Measuring on the machine</h2><span class="mins">3 min</span></div>
+  <div class="brief"><em>In brief</em><p>Four numbers, one baseline, one subtraction. Skip the baseline and every reading you take includes your text editor.</p></div>
+
+  <figure class="inset inset--left">
+    <svg class="dgm" viewBox="0 0 400 210" role="img">
+      <title>Two readings taken either side of loading the project; the difference is the project's cost</title>
+      <path d="M30 176 h340" style="stroke:var(--rule2);stroke-width:1.2;fill:none"/>
+      <rect x="56" y="140" width="76" height="36" style="fill:var(--sunk);stroke:var(--rule2);stroke-width:1.1"/>
+      <rect x="238" y="140" width="76" height="36" style="fill:var(--sunk);stroke:var(--rule2);stroke-width:1.1"/>
+      <rect x="238" y="54" width="76" height="86" style="fill:var(--wash);stroke:var(--acc);stroke-width:1.4"/>
+      <path d="M30 140 h340" style="stroke:var(--rule);stroke-width:1;stroke-dasharray:4 4;fill:none"/>
+      <g style="stroke:var(--acc);stroke-width:1.3;fill:none">
+        <path d="M334 54 h14 M334 140 h14 M348 54 v86"/>
+      </g>
+      <g style="stroke:var(--rule2);stroke-width:1.2;fill:none">
+        <path d="M140 158 h84"/>
+      </g>
+      <polygon points="232,158 222,153 222,163" style="fill:var(--rule2)"/>
+      <g style="font-family:var(--sans);font-size:11px;fill:var(--ink2)">
+        <text x="94" y="192" text-anchor="middle" style="font-size:10px">reading 1</text>
+        <text x="276" y="192" text-anchor="middle" style="font-size:10px">reading 2</text>
+        <text x="94" y="130" text-anchor="middle" style="font-size:10px;fill:var(--ink3)">18%</text>
+        <text x="182" y="152" text-anchor="middle" style="font-size:10px;fill:var(--ink3)">load</text>
+        <text x="276" y="44" text-anchor="middle" style="font-size:10px;fill:var(--ink3)">43%</text>
+        <text x="356" y="94" style="font-size:10px;fill:var(--acctxt)">25% —</text>
+        <text x="356" y="108" style="font-size:10px;fill:var(--acctxt)">the answer</text>
+        <text x="30" y="26" style="fill:var(--ink)">the shaded block never goes away</text>
+        <text x="30" y="40" style="font-size:10px;fill:var(--ink3)">browser, editor, the app itself — present in both readings</text>
+        <text x="30" y="206" style="font-size:10px;fill:var(--ink3)">report reading 2 alone and you have charged your project for your text editor</text>
+      </g>
+    </svg>
+    <figcaption class="figc">The same shape holds for memory: 10.7 GB minus 7.9 GB is 2.8 GB. What makes the baseline worth the extra thirty seconds is that it is not constant between machines, so a colleague's absolute number is not comparable to yours.</figcaption>
+  </figure>
+
+  <div class="mosaic">
+    <div class="t t--fact"><b>GPU usage</b><span>watch first</span></div>
+    <div class="t t--fact"><b>GPU memory</b><span>the one that hits a hard wall</span></div>
+    <div class="t t--fact"><b>CPU usage</b><span>can be overrun too</span></div>
+    <div class="t t--fact"><b>System memory</b><span>the fourth limit</span></div>
+  </div>
+
+  <div class="duo">
+    <div>
+      <h3 class="subhead">The baseline method</h3>
+      <ol class="steps">
+        <li class="step"><h4>Read before loading</h4>
+          <p>Tools running, project not loaded. Note GPU and memory usage.</p></li>
+        <li class="step"><h4>Load the project and read again</h4>
+          <p class="expect">You should see: both numbers higher, by the cost of the project alone.</p></li>
+        <li class="step"><h4>Subtract</h4>
+          <pre>CPU:  43%    - 18%    = 25%
+Mem:  10.7Gb - 7.9Gb  = 2.8Gb</pre>
+          <p>That difference is your project's actual cost.</p></li>
+      </ol>
+    </div>
+    <div>
+      <ul class="keys">
+        <li><b>The Profiler extension</b> gives a filtered view across all related processes — start here.</li>
+        <li><b>Windows Task Manager</b>, Performance tab, gives clean graphs and peak usage.</li>
+        <li><b>Linux <code>nvidia-smi</code></b> reports the equivalent GPU data.</li>
+        <li><b>Leave it open while you work</b> so you can see which action cost what, rather than reconstructing it later.</li>
+      </ul>
+      <p class="note note--tip">This matters most when your target platform has less memory or GPU power than your development machine — which is the usual case, and the usual unpleasant surprise.</p>
+    </div>
+  </div>
+
+  <p class="takeaway">Measure, change one thing, measure again. Performance work done any other way is folklore.</p>
+</section>

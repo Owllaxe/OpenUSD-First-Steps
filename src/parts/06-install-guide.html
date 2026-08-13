@@ -1,0 +1,381 @@
+<section class="sect" data-label="Before you start">
+  <div class="shead"><span class="n">00</span><h2>Build your own USD Composer</h2><span class="mins">read first</span></div>
+  <div class="brief"><em>In brief</em><p>A standalone installation guide, separate from the chapters. At the end you will have compiled and launched your own OpenUSD authoring application from NVIDIA's Kit App Template.</p></div>
+
+  <p><b>This site is unofficial.</b> It is not affiliated with, endorsed by, or reviewed by NVIDIA. Everything below was written from the public repository and public documentation, both linked throughout. Where sources disagree, or where something could not be verified, this page says so rather than guessing.</p>
+
+  <p><b>Verified against <code>kit-app-template</code> at Kit <code>110.2.0</code></b>, changelog entry dated 2026-07-20. This repository changes roughly monthly. If a command here does not match what you see, the <a href="https://github.com/NVIDIA-Omniverse/kit-app-template/blob/main/README.md">README</a> is the authority, not this page.</p>
+</section>
+
+<section class="sect" data-label="What you're building">
+  <div class="shead"><span class="n">01</span><h2>What you are about to build</h2><span class="mins">4 min</span></div>
+  <div class="brief"><em>In brief</em><p>A desktop application of your own — viewport, stage tree, property panels, material tools, importers — carrying a name you chose, with source in a directory you control.</p></div>
+
+  <p>Three ideas make sense of what you are doing.</p>
+
+  <div class="grid3">
+    <div class="gc"><b>Kit is a framework</b><span>renderer, UI toolkit, OpenUSD integration, extension loader. Not a program you launch — the thing programs are made of</span></div>
+    <div class="gc"><b>Everything is an extension</b><span>the viewport, the stage tree, the file menu. No monolithic core with plugins bolted on; only a loader and a great many extensions</span></div>
+    <div class="gc"><b>An app is a list</b><span>a <code>.kit</code> file is TOML naming the extensions to load and the settings to apply. That is close to the whole story</span></div>
+  </div>
+
+  <h3>How this relates to USD Composer</h3>
+
+  <p>USD Composer is a scene-authoring application NVIDIA shipped as part of its launcher-era product line. The <code>kit-app-template</code> repository includes a template named <b>USD Composer</b>, described in the repo as a starting point for authoring complex OpenUSD scenes, aimed particularly at configurators (<a href="https://github.com/NVIDIA-Omniverse/kit-app-template/blob/main/templates/apps/usd_composer/README.md">template README</a>).</p>
+
+  <p>Be clear about what that means. You are not downloading NVIDIA's shipped USD Composer product. You are generating a <em>new application of your own</em> from a template that gives it a Composer-like feature set and layout. The template is deliberately a reduced, essential set of extensions rather than a byte-identical clone of the retail app. That is the point — it is a foundation you extend, not a product you run.</p>
+
+  <h3>Budget</h3>
+
+  <table>
+    <tr><td><b>Clone</b></td><td>seconds</td></tr>
+    <tr><td><b><code>template new</code></b></td><td>1–2 minutes answering prompts</td></tr>
+    <tr><td><b>First build</b></td><td>10–30 minutes, mostly downloading</td></tr>
+    <tr><td><b>First launch</b></td><td><b>5 to 8 minutes</b> — shaders compile. Documented and expected, not a hang</td></tr>
+    <tr><td><b>Later launches</b></td><td>tens of seconds</td></tr>
+    <tr><td><b>Disk</b></td><td><b>NVIDIA publishes no figure.</b> Plan for <b>50 GB free</b></td></tr>
+  </table>
+
+  <p><b>On disk space:</b> neither the README nor the companion tutorial states a requirement — I checked both. For scale, NVIDIA's NGC listings put the Kit SDK at roughly 1 GB compressed and the air-gapped bundle including all core and sample extensions at roughly 5.7 GB compressed. Uncompressed, plus a build tree, plus shader and extension caches, plus the packman cache — 50 GB is a safe working figure, but it is <b>my estimate, not NVIDIA's</b>. The caches also do not live in your project directory; see Troubleshooting for where they go.</p>
+
+  <p><b>One thing to know before you start.</b> The public <code>kit-app-template</code> repository tracks a <b>feature branch</b> of the Kit SDK — regularly updated, intended for prototyping and testing. For production work NVIDIA points to the Production Branch distributed through NGC, stated at the top of the README. For learning, the feature branch is exactly what you want. Just do not be surprised when it changes under you.</p>
+
+  <!-- VISUAL: layered diagram - Kit SDK runtime at the base, a horizontal band of extension tiles above it, a .kit file to the side with an arrow indicating it selects a subset of those tiles, and the resulting application window at the top. -->
+</section>
+
+<section class="sect" data-label="Prerequisites">
+  <div class="shead"><span class="n">02</span><h2>Prerequisites</h2><span class="mins">5 min</span></div>
+  <div class="brief"><em>In brief</em><p>Each item has a test. Run the test; do not assume. Checking your driver now costs a minute — discovering it is too old after a thirty-minute build costs your evening.</p></div>
+
+  <h3>An NVIDIA RTX GPU</h3>
+  <p>The README requires an RTX-capable NVIDIA GPU and recommends RTX 3070 or better. This is a hard requirement, not a suggestion — the RTX renderer is central to the application and there is no software fallback that will give you a usable experience.</p>
+  <pre><code>nvidia-smi</code></pre>
+  <p>If the command is not found, you have no NVIDIA driver installed. If it prints a table, read the GPU name and driver version from the header.</p>
+
+  <h3>A recent enough driver</h3>
+  <p>Minimums are <b>550.54.15 on Linux</b> and <b>551.78 on Windows</b>. The README notes newer drivers may work but are not equally validated. Check the <code>Driver Version</code> column in the <code>nvidia-smi</code> output above; update from <a href="https://www.nvidia.com/en-us/drivers/">nvidia.com/drivers</a> if you are below it. An out-of-date driver typically fails at first launch — after you have already spent half an hour building.</p>
+
+  <h3>A supported OS</h3>
+  <p>Windows 10 or 11, or Linux (Ubuntu 22.04 or newer). There is no macOS support and no path to it. On a Mac you need a Linux or Windows machine, or a cloud instance with an NVIDIA GPU.</p>
+  <pre><code>lsb_release -a</code></pre>
+
+  <h3>Git</h3>
+  <pre><code>git --version</code></pre>
+  <p>Install from <a href="https://git-scm.com/downloads">git-scm.com</a> if missing. Note that <b>Git LFS is no longer required</b> — the 110.1.2 changelog entry records its removal from the prerequisites. Older guides and blog posts still tell you to install it. Ignore them.</p>
+
+  <h3>Build tools — only if you write C++</h3>
+  <p>You do <b>not</b> need these for the USD Composer template as generated; its setup extension is Python. Add them only when you decide to write a C++ extension.</p>
+  <ul>
+    <li><b>Windows:</b> Visual Studio 2019 or 2022 with the <em>Desktop development with C++</em> workload, plus the Windows SDK.</li>
+    <li><b>Linux:</b> <code>build-essential</code>.</li>
+  </ul>
+  <pre><code>sudo apt-get install build-essential</code></pre>
+
+  <h3>Python — you do not need to install it</h3>
+  <p>This trips people up, so it is worth stating plainly. <b>Do not install Python for this.</b> The repository ships its own through packman — <code>repo.sh</code> execs <code>tools/packman/python.sh</code>. Your system Python is not used and its version does not matter. There is no virtualenv to create and no <code>pip install</code> step.</p>
+
+  <h3>Internet access, and a warning about restricted networks</h3>
+  <p>The build downloads the Kit SDK, the repo tooling, and every extension package from NVIDIA-hosted registries. This is neither optional nor small. Behind a corporate proxy, a strict firewall, or aggressive endpoint protection, expect trouble at the build step. NVIDIA does publish an air-gapped SDK bundle on NGC for genuinely disconnected environments, but that is a different workflow from this guide.</p>
+
+  <h3>Where you put the repository matters</h3>
+  <p>Two filesystem constraints, both documented:</p>
+  <ol>
+    <li><b>Windows path length.</b> Keep the repo near the root of a drive — <code>C:\kit\</code> is a good choice. A deep path under your user profile can blow the Windows path limit during build or package, and the resulting errors are confusing.</li>
+    <li><b>exFAT will not work.</b> The tooling relies on junctions and symlinks, which exFAT does not support. Use NTFS or ext4. This bites people working from external drives.</li>
+  </ol>
+</section>
+
+<section class="sect" data-label="Clone">
+  <div class="shead"><span class="n">03</span><h2>Clone the repository</h2><span class="mins">1 min</span></div>
+  <div class="brief"><em>In brief</em><p>A small clone. The tooling, the SDK, and the template packages all arrive later, on first use.</p></div>
+
+  <p><b>Windows (PowerShell):</b></p>
+  <pre><code>cd C:\
+git clone https://github.com/NVIDIA-Omniverse/kit-app-template.git
+cd kit-app-template</code></pre>
+
+  <p><b>Linux:</b></p>
+  <pre><code>git clone https://github.com/NVIDIA-Omniverse/kit-app-template.git
+cd kit-app-template</code></pre>
+
+  <p><b>What should happen:</b> a clone of a few tens of megabytes. This is scaffolding only.</p>
+
+  <p><b>How to check it worked:</b> listing the directory shows <code>repo.bat</code>, <code>repo.sh</code>, <code>repo.toml</code>, <code>premake5.lua</code>, <code>templates/</code>, and <code>tools/</code>. There is no <code>source/</code> yet and no <code>_build/</code>. You create the first in the next step; the tooling creates the second.</p>
+
+  <p>Every command from here on runs from inside this directory.</p>
+</section>
+
+<section class="sect" data-label="Generate">
+  <div class="shead"><span class="n">04</span><h2>Generate the application</h2><span class="mins">6 min</span></div>
+  <div class="brief"><em>In brief</em><p><code>repo</code> is this repository's task runner — <code>repo.bat</code> on Windows, <code>repo.sh</code> on Linux. Same tool, same subcommands; the prefix is the only difference in every command below.</p></div>
+
+  <p>Before creating anything, see what is available.</p>
+
+  <p><b>Windows:</b></p>
+  <pre><code>.\repo.bat template list</code></pre>
+  <p><b>Linux:</b></p>
+  <pre><code>./repo.sh template list</code></pre>
+
+  <p><b>What should happen:</b> the first <code>repo</code> command you ever run bootstraps the tooling, downloading packman and the <code>repo_*</code> packages into <code>_repo/</code>. A minute or two of download progress. Subsequent commands start instantly.</p>
+
+  <p><b>You will be asked to accept the Omniverse licensing terms</b> on first use of the template tool. Acceptance is recorded as a breadcrumb file, <code>.omniverse_eula_accepted.txt</code>, at the repo root. Accepting binds you to the <a href="https://www.nvidia.com/en-us/agreements/enterprise-software/nvidia-software-license-agreement/">NVIDIA Software License Agreement</a> and the <a href="https://www.nvidia.com/en-us/agreements/enterprise-software/product-specific-terms-for-omniverse/">Product-Specific Terms for NVIDIA Omniverse</a>. No NVIDIA developer account or login is required for any step in this guide.</p>
+
+  <h3>The five application templates</h3>
+
+  <table>
+    <tr><td><b>Kit Service</b></td><td>Headless, no UI. For services built on Kit functionality.</td></tr>
+    <tr><td><b>Kit Base Editor</b></td><td>The minimal graphical app — loads, manipulates and renders USD through a GUI.</td></tr>
+    <tr><td><b>USD Composer</b></td><td><b>The one you want.</b> Scene authoring for complex USD, aimed at configurators.</td></tr>
+    <tr><td><b>USD Explorer</b></td><td>Exploring and collaborating on large scenes. Review-oriented rather than authoring-oriented.</td></tr>
+    <tr><td><b>USD Viewer</b></td><td>Viewport only, built to be streamed to a web page.</td></tr>
+  </table>
+
+  <p><b>The exact name is <code>USD Composer</code></b> — that is the display string you select in the wizard. Its internal template key is <code>omni_usd_composer</code>, rendering from <code>apps/usd_composer/omni.usd_composer.kit</code>, both visible in <a href="https://github.com/NVIDIA-Omniverse/kit-app-template/blob/main/templates/sample_templates.toml"><code>templates/sample_templates.toml</code></a>. You will not type either in the wizard, but you need the key if you later script this with <code>template replay</code>.</p>
+
+  <p>If you want the lightest possible thing to poke at rather than a Composer-like app, take <b>Kit Base Editor</b> instead. Everything here applies unchanged except that it has no setup extension prompt.</p>
+
+  <h3>Run the wizard</h3>
+
+  <p><b>Windows:</b></p>
+  <pre><code>.\repo.bat template new</code></pre>
+  <p><b>Linux:</b></p>
+  <pre><code>./repo.sh template new</code></pre>
+
+  <p><b>What should happen:</b> an interactive prompt sequence navigated with arrow keys and Enter. Answer as follows.</p>
+
+  <ol>
+    <li><b>What do you want to create?</b> → <code>Application</code></li>
+    <li><b>Which template?</b> → <code>USD Composer</code></li>
+    <li><b>Name of the application <code>.kit</code> file</b> — namespaced, lowercase, alphanumeric. The template default is <code>my_company.my_usd_composer</code>. Use your own namespace: <code>mystudio.composer</code>. This becomes a real filename, so the naming rules are not decorative.</li>
+    <li><b>Application display name</b> — free text, shown in the title bar. Default <code>My USD Composer</code>.</li>
+    <li><b>Version</b> — semantic versioning recommended. Default <code>0.1.0</code>.</li>
+  </ol>
+
+  <p>Then, because USD Composer requires one, you are prompted for a <b>setup extension</b>. The wizard names it: <code>omni_usd_composer_setup</code>. This extension holds the application's layout, window arrangement, and extension configuration. It is generated as editable source in your project — it is the file you will edit first when you want to change how your app looks.</p>
+
+  <ol start="6">
+    <li><b>Extension name</b> — default <code>my_company.my_usd_composer_setup_extension</code>. Match your namespace: <code>mystudio.composer.setup</code>.</li>
+    <li><b>Extension display name</b> and <b>version</b> — as above.</li>
+  </ol>
+
+  <p>Defaults are fine everywhere if you are only testing.</p>
+
+  <p>You may also be asked whether to <b>add application layers</b>. Say <b>No</b>. Layers add optional capability — notably streaming to a browser — and you do not need them to run locally. You can add them later without regenerating anything:</p>
+
+  <pre><code>.\repo.bat template modify</code></pre>
+  <pre><code>./repo.sh template modify</code></pre>
+
+  <h3>How to check the wizard worked</h3>
+
+  <p>The tool reports the path it created and, more usefully, edits several things on your behalf:</p>
+
+  <ul>
+    <li><code>source/apps/&lt;your-app&gt;.kit</code> — your application definition, now on disk</li>
+    <li><code>premake5.lua</code> — gains a <code>define_app("&lt;your-app&gt;.kit")</code> line so the build system finds it</li>
+    <li><code>repo.toml</code> — your app path is added to <code>repo_precache_exts.apps</code></li>
+    <li><code>source/rendered_template_metadata.json</code> — records what was rendered, which is what makes <code>template modify</code> and <code>template list</code> work later</li>
+  </ul>
+
+  <p>If <code>git status</code> shows changes to <code>premake5.lua</code> and <code>repo.toml</code> plus a new <code>source/</code> directory, the wizard did its job.</p>
+
+  <h3>Scripting it (optional)</h3>
+
+  <p>To make this reproducible in CI, record the answers and replay them:</p>
+  <pre><code>.\repo.bat template new --generate-playback my_playback.toml
+.\repo.bat template replay my_playback.toml</code></pre>
+  <pre><code>./repo.sh template new --generate-playback my_playback.toml
+./repo.sh template replay my_playback.toml</code></pre>
+
+  <!-- VISUAL: annotated terminal screenshot of the template new wizard mid-flow, with the USD Composer entry highlighted in the template selection list. -->
+</section>
+
+<section class="sect" data-label="Build">
+  <div class="shead"><span class="n">05</span><h2>Build</h2><span class="mins">3 min + waiting</span></div>
+  <div class="brief"><em>In brief</em><p>Ten to thirty minutes, almost all of it network rather than CPU. You are downloading the Kit SDK and every extension your <code>.kit</code> file depends on.</p></div>
+
+  <p><b>Windows:</b></p>
+  <pre><code>.\repo.bat build</code></pre>
+  <p><b>Linux:</b></p>
+  <pre><code>./repo.sh build</code></pre>
+
+  <p><b>How to know it worked.</b> The README states the success message verbatim:</p>
+
+  <pre><code>BUILD (RELEASE) SUCCEEDED (Took XX.XX seconds)</code></pre>
+
+  <p>You will also now have a <code>_build/</code> directory that was not there before. It is large. It is also disposable — regenerated from <code>source/</code>, and correctly gitignored.</p>
+
+  <p>Two useful flags:</p>
+
+  <pre><code>./repo.sh build -c   # clean the build directory first
+./repo.sh build -x   # rebuild from scratch</code></pre>
+
+  <p>Reach for <code>-c</code> whenever a build starts behaving oddly after you have hand-edited configuration. It is the first thing to try and it costs nothing but time.</p>
+
+  <p><b>A note on what gets built.</b> Build compiles everything in <code>source/</code>. Every time you run <code>template new</code>, another app lands there and joins the build. For experimenting that is fine. Once a project is real, the repo's own guidance is to split projects apart so you are not rebuilding four applications to test one.</p>
+</section>
+
+<section class="sect" data-label="First launch">
+  <div class="shead"><span class="n">06</span><h2>First launch</h2><span class="mins">4 min + waiting</span></div>
+  <div class="brief"><em>In brief</em><p>The first run takes 5 to 8 minutes while shaders compile. NVIDIA states this twice in its own docs because everyone assumes it has hung. It has not. Leave it alone.</p></div>
+
+  <p><b>Windows:</b></p>
+  <pre><code>.\repo.bat launch</code></pre>
+  <p><b>Linux:</b></p>
+  <pre><code>./repo.sh launch</code></pre>
+
+  <p>You are prompted to pick which <code>.kit</code> file to run. Choose your Composer app.</p>
+
+  <p><b>Now wait.</b> A window may appear early and sit there looking frozen. Go make coffee. Subsequent launches take seconds, because the compiled shaders are cached. If you kill it during compilation you will simply pay the same cost again next time.</p>
+
+  <p><b>What you should see:</b> a full authoring environment — viewport in the centre, stage tree listing the prims in your scene, a property panel for the selected prim, a content browser, menus across the top. The title bar shows the display name you chose. This is your application, running your <code>.kit</code> file.</p>
+
+  <!-- VISUAL: screenshot of the freshly launched app with the four main regions labelled - viewport, stage tree, property panel, content browser - and an arrow to the custom display name in the title bar. -->
+
+  <h3>Do one real thing</h3>
+
+  <p>Reading a viewport does not make it feel like yours. Try this, straight from the template's own README:</p>
+
+  <p><b>Window → Browsers → Configurator Samples</b></p>
+
+  <p>That opens a browser of configurator sample content. Load one, orbit around it, select something in the stage tree, change a value in the property panel. Now you have driven the thing you built.</p>
+
+  <p>Then, to see the extension model directly:</p>
+
+  <p><b>Developer → Extensions</b></p>
+
+  <p>That is the Extension Manager. Every entry is a component; toggling one on loads it into the running application immediately, no restart. Turn something on and watch a new panel appear.</p>
+
+  <p>The critical detail: <b>enabling an extension here is temporary.</b> It lasts for this session only. To make it a permanent part of your application, add it to the <code>[dependencies]</code> section of your <code>.kit</code> file and rebuild — for example, adding the layer view means adding <code>omni.kit.widget.layers</code>:</p>
+
+  <pre><code>[dependencies]
+"omni.kit.widget.layers" = {}</code></pre>
+
+  <p>The Extension Manager is where you shop. The <code>.kit</code> file is where you commit. That loop — browse, try, then write it into the <code>.kit</code> file and rebuild — is the core development cycle for a Kit application.</p>
+</section>
+
+<section class="sect" data-label="File map">
+  <div class="shead"><span class="n">07</span><h2>Where the interesting files are</h2><span class="mins">3 min</span></div>
+  <div class="brief"><em>In brief</em><p>Two directories you own, two the tooling owns. Editing the wrong ones wastes an afternoon.</p></div>
+
+  <h3>Files you edit</h3>
+  <ul>
+    <li><b><code>source/apps/&lt;your-app&gt;.kit</code></b> — <em>the most important file in the project.</em> TOML. Its <code>[dependencies]</code> table is the extension list that defines your application; the rest is settings. Adding a feature usually means adding a line here.</li>
+    <li><b><code>source/extensions/&lt;your-setup-extension&gt;/</code></b> — your Composer setup extension. Layout, window arrangement, startup configuration. Changing how the app looks starts here.</li>
+    <li><b><code>premake5.lua</code></b> — build configuration, one <code>define_app()</code> call per application. <code>template new</code> maintains it; you touch it only if you create a <code>.kit</code> file by hand.</li>
+    <li><b><code>repo.toml</code></b> — repository-level tooling configuration, including the <code>repo_precache_exts.apps</code> list and the package name used by <code>repo package</code>.</li>
+    <li><b><code>tools/VERSION.md</code></b> — the version stamped on packages by <code>repo package</code>. Deliberately separate from any <code>.kit</code> file version, because a package can contain several apps.</li>
+  </ul>
+
+  <h3>Directories the tooling owns — do not edit, do not commit</h3>
+  <ul>
+    <li><b><code>_build/</code></b> — build output. The runnable application sits at roughly <code>_build/{platform}/{config}/</code>. Disposable.</li>
+    <li><b><code>_repo/</code></b> — downloaded tooling packages <em>and</em>, since 110.1.0, the template packages themselves. Disposable.</li>
+    <li>Anything else beginning with <code>_</code> — <code>.gitignore</code> excludes <code>_*/</code> wholesale.</li>
+  </ul>
+
+  <h3>One structural change worth knowing about</h3>
+
+  <p>As of the 110.1.0 release, templates are no longer plain files inside the repository. They are versioned packages (<code>kit_core_templates</code>, <code>kit_sample_templates</code>) declared in <code>tools/deps/repo-deps.packman.xml</code> and resolved into <code>_repo/deps/</code>. At the time of writing both are pinned to <code>110.2.0+feature.11994.96415c1d.gl</code>. Three practical consequences:</p>
+
+  <ul>
+    <li>Your project directory contains only your own code and configuration. Template boilerplate stays out of it.</li>
+    <li>The <code>templates/</code> directory still visible at the repo root is a reference copy. The wizard reads from <code>_repo/deps/</code>.</li>
+    <li>Older tutorials that tell you to edit files under <code>templates/</code> to change what gets generated are describing a model that no longer applies.</li>
+  </ul>
+</section>
+
+<section class="sect" data-label="Troubleshooting">
+  <div class="shead"><span class="n">08</span><h2>Troubleshooting</h2><span class="mins">6 min</span></div>
+  <div class="brief"><em>In brief</em><p>Ordered roughly by how often people hit them. Most of these are documented failure modes, not folklore — the sources are in the Markdown version of this guide.</p></div>
+
+  <h3>The app seems to hang on first launch</h3>
+  <p>It is compiling shaders, and it will take 5 to 8 minutes. Documented behaviour. Do not kill it — you will only pay the cost again. If it is still unresponsive after fifteen minutes, then start suspecting the driver.</p>
+
+  <h3>Build fails, or the app builds but does not appear in the launch list</h3>
+  <p>Almost always a desynchronisation between the three places an application must be registered. NVIDIA's troubleshooting doc is explicit that a build is determined by:</p>
+  <ol>
+    <li>the <code>apps</code> array under <code>[[repo_precache_exts]]</code> in <code>repo.toml</code></li>
+    <li>the <code>define_app()</code> calls in <code>premake5.lua</code></li>
+    <li>the <code>.kit</code> files actually present in <code>source/apps/</code></li>
+  </ol>
+  <p><b>All three must list the same <code>.kit</code> files.</b> <code>template new</code> keeps them in sync; hand-editing breaks them. Open all three, compare, fix, then rebuild clean.</p>
+  <pre><code>./repo.sh build -c</code></pre>
+
+  <h3>Build fails on Windows with path or file-not-found errors</h3>
+  <p>Windows path length. Move the repository closer to the drive root — <code>C:\kit\kit-app-template</code> rather than something nested under your user profile — and rebuild clean. A documented recommendation, not folklore.</p>
+
+  <h3>Build fails with symlink or junction errors</h3>
+  <p>You are on an exFAT volume. The tooling requires a filesystem supporting junctions and symlinks. Move to NTFS or ext4. Common when working from an external or removable drive.</p>
+
+  <h3>Stale, wrong, or missing dependencies</h3>
+  <p>Clear the application's own caches at launch time. The <code>--</code> separator matters: everything after it is passed straight through to Kit rather than consumed by <code>repo</code>.</p>
+  <pre><code>.\repo.bat launch -- --clear-cache --clear-data --reset-user</code></pre>
+  <pre><code>./repo.sh launch -- --clear-cache --clear-data --reset-user</code></pre>
+
+  <p>If that is not enough, there are global caches outside your project. <b>Clearing these forces a full rebuild of everything on your machine</b> — last resort only.</p>
+
+  <table>
+    <tr><td><b>Cache</b></td><td><b>Windows</b></td><td><b>Linux</b></td></tr>
+    <tr><td>Extension and application data</td><td><code>%LOCALAPPDATA%\ov</code></td><td><code>$HOME/.local/share/ov</code></td></tr>
+    <tr><td>packman packages</td><td><code>%PM_PACKAGES_ROOT%</code>, defaulting to <code>{drive}\packman-repo</code></td><td><code>$PM_PACKAGES_ROOT</code>, defaulting to <code>$HOME/.cache/packman</code></td></tr>
+    <tr><td>uv</td><td><code>%LOCALAPPDATA%\uv\cache</code></td><td><code>$HOME/.cache/uv</code></td></tr>
+  </table>
+
+  <p>This table is also the answer to "why is my C: drive full when the project is on D:" — the caches do not live with your project.</p>
+
+  <h3>The application crashes at startup, or the renderer will not initialise</h3>
+  <p>Check your driver version against the minimums (550.54.15 Linux / 551.78 Windows). This is the single most common cause. On Linux, also confirm you are on the NVIDIA proprietary driver and not Nouveau, and that you are not running inside a remote session with no GPU access.</p>
+
+  <h3>A custom extension will not import, or breaks other extensions</h3>
+  <p>Do not use a top-level namespace that collides with a Python standard library module — <code>random</code>, <code>sys</code>, <code>xml</code> and friends. Kit may try to load extensions out of those modules and the resulting failures are baffling. Namespace properly: <code>mystudio.composer.myfeature</code>, not <code>random.myfeature</code>.</p>
+
+  <h3>An extension I enabled disappeared after restart</h3>
+  <p>Working as designed. The Extension Manager enables things for the current session only. Persist it by adding the extension to <code>[dependencies]</code> in your <code>.kit</code> file and rebuilding.</p>
+
+  <h3><code>./repo.sh: Permission denied</code> on Linux</h3>
+  <p>Not documented in the repo, but it comes up with any shell-script entry point:</p>
+  <pre><code>chmod +x repo.sh</code></pre>
+  <p>If you cloned on Windows and copied the tree to Linux you may also have CRLF line endings, producing a <code>bad interpreter</code> error; <code>dos2unix repo.sh</code> fixes that. <em>Inferred from general practice, not from NVIDIA docs.</em></p>
+
+  <h3>Downloads fail or hang at the build step</h3>
+  <p>Corporate proxy, firewall, or endpoint protection interfering with packman's downloads from NVIDIA's registries. Try from an unrestricted network to confirm the diagnosis. For genuinely air-gapped environments NVIDIA publishes an air-gapped SDK bundle on NGC, but that is a separate workflow. <em>Cause inferred; the air-gap bundle is real.</em></p>
+
+  <h3><code>launch --package</code> no longer works the way a tutorial said</h3>
+  <p>It is deprecated as of 110.1.2 and slated for removal. Decompress the package archive and run the extracted application's <code>.bat</code> or <code>.sh</code> directly instead. Note that when running from an extracted package the <code>repo</code> tool is not available — pass arguments straight to the script:</p>
+  <pre><code>my.app.kit.sh --/app/auto_load_usd=/absolute/path/to/asset.usd</code></pre>
+
+  <h3>Docker is eating my disk (Linux)</h3>
+  <p>Only relevant if you have been using <code>repo package_container</code>. Check with <code>docker system df</code>, then <code>docker container prune</code> for routine cleanup. <code>docker system prune</code> is far more aggressive — read what it intends to delete before agreeing.</p>
+</section>
+
+<section class="sect" data-label="Next">
+  <div class="shead"><span class="n">09</span><h2>Where to go next</h2><span class="mins">2 min</span></div>
+  <div class="brief"><em>In brief</em><p>You have a running application. The next moves are packaging it, testing it, streaming it, and reading the two documents that will answer most of your future questions.</p></div>
+
+  <p><b>Ship what you built.</b> Package it for distribution:</p>
+  <pre><code>.\repo.bat package</code></pre>
+  <pre><code>./repo.sh package</code></pre>
+  <p>Name it explicitly with <code>-n</code> / <code>--name</code>, or produce a thin package containing only your custom extensions and the configuration needed to pull the rest from a registry with <code>--thin</code>. Remember the version comes from <code>tools/VERSION.md</code>, not from your <code>.kit</code> file.</p>
+
+  <p><b>Test it.</b> Each application template ships a starter test suite. Build first — testing runs against the build directory.</p>
+  <pre><code>./repo.sh test</code></pre>
+
+  <p><b>Stream it to a browser.</b> Add a streaming layer with <code>template modify</code>, then pair it with the <a href="https://github.com/NVIDIA-Omniverse/web-viewer-sample">web-viewer-sample</a>. Launch with <code>-- --no-window</code> so the desktop window does not fight the streaming client.</p>
+
+  <p><b>Discover the tooling.</b> Every command self-documents:</p>
+  <pre><code>./repo.sh -h
+./repo.sh template -h</code></pre>
+
+  <h3>Canonical reading, in the order I would take it</h3>
+  <ul>
+    <li><a href="https://docs.omniverse.nvidia.com/kit/docs/kit-app-template/latest/docs/intro.html">Kit SDK Companion Tutorial</a> — the guided walkthrough of what the template abstracts away</li>
+    <li><a href="https://github.com/NVIDIA-Omniverse/kit-app-template">kit-app-template repository</a> — README and per-template READMEs; the authority when this page and it disagree</li>
+    <li><a href="https://github.com/NVIDIA-Omniverse/kit-app-template/blob/main/readme-assets/additional-docs/kit_app_template_tooling_guide.md">Kit SDK Tooling Guide</a> — full options for every <code>repo</code> subcommand</li>
+    <li><a href="https://github.com/NVIDIA-Omniverse/kit-app-template/blob/main/readme-assets/additional-docs/usage_and_troubleshooting.md">Usage and Troubleshooting</a> — the source for most of section 08</li>
+    <li><a href="https://docs.omniverse.nvidia.com/kit/docs/kit-manual/latest/index.html">Omniverse Kit SDK Manual</a> — reference for the framework itself</li>
+    <li><a href="https://learn.nvidia.com/courses/course-detail?course_id=course-v1:DLI+S-OV-11+V1">Developing an Omniverse Kit-Based Application</a> — NVIDIA's free DLI course; account required</li>
+    <li><a href="https://github.com/NVIDIA-Omniverse/kit-app-template/blob/main/CHANGELOG.md">CHANGELOG</a> — read before upgrading; where breaking changes are announced</li>
+  </ul>
+
+  <p><b>The one habit worth forming:</b> when you next pull this repository, read the changelog first. The 110.1.0 entry silently relocated where templates live. The 110.1.2 entry dropped a prerequisite and deprecated a flag. Those are the kinds of changes that make an old tutorial — including this one — quietly wrong.</p>
+</section>

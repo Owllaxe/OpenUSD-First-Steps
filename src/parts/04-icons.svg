@@ -1,0 +1,306 @@
+<svg xmlns="http://www.w3.org/2000/svg" style="display:none" aria-hidden="true">
+<!--
+  First Steps in OpenUSD — icon sprite, part 04.
+  36 icons, one family. Every symbol: 24x24 viewBox, stroke="currentColor",
+  stroke-width="1.6", fill="none", round caps and joins, no text, legible at 20px.
+  Colour comes from the surrounding text (bronze #8A6E2A or ink #1E1B16 on
+  warm paper #F6F3EC) — never set a fill or stroke colour on a <use>.
+
+  Usage:
+    <svg class="ico" width="20" height="20" aria-hidden="true"><use href="files/img/04-icons.svg#i-stage"/></svg>
+  If the icon carries meaning on its own (not paired with adjacent text),
+  drop aria-hidden and give the <svg> a role="img" and a <title>.
+-->
+<defs>
+  <style>
+    symbol { fill: none; stroke: currentColor; stroke-width: 1.6;
+             stroke-linecap: round; stroke-linejoin: round; }
+  </style>
+</defs>
+
+<!-- ===== §01 The five nouns ===== -->
+
+<!-- i-stage — the composed scene you have open: a frame holding objects -->
+<symbol id="i-stage" viewBox="0 0 24 24">
+  <rect x="2.6" y="4.6" width="18.8" height="14.8" rx="2"/>
+  <path d="M5.6 16.1h12.8"/>
+  <circle cx="9" cy="13.2" r="2.4"/>
+  <rect x="13.4" y="10.7" width="4.8" height="4.8" rx=".7"/>
+</symbol>
+
+<!-- i-prim — one object in the scene -->
+<symbol id="i-prim" viewBox="0 0 24 24">
+  <path d="M4 7.6 12 3.6l8 4v8.8l-8 4-8-4z"/>
+  <path d="M4 7.6 12 11.6l8-4"/>
+  <path d="M12 11.6v8.8"/>
+</symbol>
+
+<!-- i-property — a named value attached to a prim -->
+<symbol id="i-property" viewBox="0 0 24 24">
+  <path d="M3.6 10.4 10.7 3.7a2 2 0 0 1 1.4-.6h6.3a2 2 0 0 1 2 2v6.3a2 2 0 0 1-.6 1.4l-6.7 7.1a2 2 0 0 1-2.9 0l-6.6-6.6a2 2 0 0 1 0-2.9z"/>
+  <circle cx="16.4" cy="7.4" r="1.3"/>
+</symbol>
+
+<!-- i-layer — one USD file among a stack of files -->
+<symbol id="i-layer" viewBox="0 0 24 24">
+  <path d="M12 3.4 21 7.6l-9 4.2-9-4.2z"/>
+  <path d="M3 12.1 12 16.3l9-4.2"/>
+  <path d="M3 16.6 12 20.8l9-4.2"/>
+</symbol>
+
+<!-- i-opinion — a single statement a layer makes -->
+<symbol id="i-opinion" viewBox="0 0 24 24">
+  <path d="M20.4 13.6a2 2 0 0 1-2 2H9.2l-4.6 3.6V6.6a2 2 0 0 1 2-2h11.8a2 2 0 0 1 2 2z"/>
+  <path d="M8.6 8.7h7.2"/>
+  <path d="M8.6 11.6h4.2"/>
+</symbol>
+
+<!-- ===== §02 Stage — the four capabilities ===== -->
+
+<!-- i-open-save — loading and saving a stage -->
+<symbol id="i-open-save" viewBox="0 0 24 24">
+  <path d="M3.4 6.6a2 2 0 0 1 2-2h3.5l2 2.4h7.7a2 2 0 0 1 2 2v8.4a2 2 0 0 1-2 2h-13.2a2 2 0 0 1-2-2z"/>
+  <path d="M12 9.8v5.2"/>
+  <path d="m14.2 12.8-2.2 2.2-2.2-2.2"/>
+</symbol>
+
+<!-- i-get-prim — reaching one prim by its path -->
+<symbol id="i-get-prim" viewBox="0 0 24 24">
+  <circle cx="12" cy="12" r="4.1"/>
+  <path d="M12 2.6v3.3M12 18.1v3.3M2.6 12h3.3M18.1 12h3.3"/>
+</symbol>
+
+<!-- i-traverse — walking the scene graph depth-first -->
+<symbol id="i-traverse" viewBox="0 0 24 24">
+  <path d="M8.6 5.2h11.6M11.4 10.6h8.8M14.2 16h6"/>
+  <path d="M4.4 4.6v14.2"/>
+  <path d="m6.6 16.6-2.2 2.2-2.2-2.2"/>
+</symbol>
+
+<!-- i-edit-target — choosing which layer receives your edit -->
+<symbol id="i-edit-target" viewBox="0 0 24 24">
+  <path d="M2.6 7.6 9 4.6l6.4 3-6.4 3z"/>
+  <path d="m2.6 11.6 6.4 3 2.6-1.2"/>
+  <path d="m2.6 15.6 6.4 3 1.6-.8"/>
+  <path d="M20.5 8.3a1.6 1.6 0 0 0-2.3 0l-5.1 5.1v2.3h2.3l5.1-5.1a1.6 1.6 0 0 0 0-2.3z"/>
+</symbol>
+
+<!-- ===== §04 Pseudo-root ===== -->
+
+<!-- i-hidden-root — a top node that is present but not displayed -->
+<symbol id="i-hidden-root" viewBox="0 0 24 24">
+  <circle cx="12" cy="5.2" r="2.3"/>
+  <path d="M10.2 7 13.8 3.4"/>
+  <path d="M12 7.5v3.2"/>
+  <path d="M6 14.6v-1.9a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v1.9"/>
+  <circle cx="6" cy="17.6" r="1.9"/>
+  <circle cx="18" cy="17.6" r="1.9"/>
+</symbol>
+
+<!-- ===== §05 Composition ===== -->
+
+<!-- i-gap-flag — this passage was written to fill a hole in the source docs -->
+<symbol id="i-gap-flag" viewBox="0 0 24 24">
+  <path d="M5.4 3v18"/>
+  <path d="M5.4 4.8h13.2l-2.6 3.6 2.6 3.6H5.4"/>
+  <path d="M9.2 8.4h2.2M14.6 8.4h1.6"/>
+</symbol>
+
+<!-- i-arc-local — an opinion authored right here, in this layer -->
+<symbol id="i-arc-local" viewBox="0 0 24 24">
+  <path d="M2.8 12 12 7.8l9.2 4.2-9.2 4.2z"/>
+  <circle cx="12" cy="12" r="1.7"/>
+</symbol>
+
+<!-- i-arc-inherits — one class broadcasting to everything that inherits it -->
+<symbol id="i-arc-inherits" viewBox="0 0 24 24">
+  <circle cx="12" cy="4.8" r="2.2"/>
+  <path d="M12 7v2.5"/>
+  <path d="M4.6 15.6v-3.1a2 2 0 0 1 2-2h10.8a2 2 0 0 1 2 2v3.1"/>
+  <path d="M12 10.5v5.1"/>
+  <circle cx="4.6" cy="18" r="1.7"/>
+  <circle cx="12" cy="18" r="1.7"/>
+  <circle cx="19.4" cy="18" r="1.7"/>
+</symbol>
+
+<!-- i-arc-variant — a named switch with named positions -->
+<symbol id="i-arc-variant" viewBox="0 0 24 24">
+  <circle cx="12" cy="13.2" r="6"/>
+  <path d="M12 13.2V8.4"/>
+  <path d="m6.7 7.6 1.9 1.9M17.3 7.6l-1.9 1.9"/>
+</symbol>
+
+<!-- i-arc-reference — pulling another asset in from outside -->
+<symbol id="i-arc-reference" viewBox="0 0 24 24">
+  <path d="M14.2 4.4h5.4v5.4"/>
+  <path d="M19.6 4.4 12.4 11.6"/>
+  <path d="M18 13.8v4.6a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V8.4a2 2 0 0 1 2-2h4.6"/>
+</symbol>
+
+<!-- i-arc-payload — a reference whose contents can be left unloaded -->
+<symbol id="i-arc-payload" viewBox="0 0 24 24">
+  <rect x="3.6" y="9.2" width="16.8" height="11.2" rx="2"/>
+  <path d="M7.2 14.8h9.6" stroke-dasharray="2 2.4"/>
+  <path d="M12 2.8v5.4"/>
+  <path d="m14.2 6-2.2 2.2L9.8 6"/>
+</symbol>
+
+<!-- i-arc-specializes — a defeatable base: always the weakest voice -->
+<symbol id="i-arc-specializes" viewBox="0 0 24 24">
+  <rect x="4.8" y="3.4" width="14.4" height="4.8" rx="1.5"/>
+  <rect x="4.8" y="15.8" width="14.4" height="4.8" rx="1.5" stroke-dasharray="2.6 2.2"/>
+  <path d="M12 8.8v5.2"/>
+  <path d="m14 12-2 2-2-2"/>
+</symbol>
+
+<!-- i-blocked-edit — your edit was authored but something stronger overrode it -->
+<symbol id="i-blocked-edit" viewBox="0 0 24 24">
+  <path d="M17.4 4.8a1.9 1.9 0 0 1 2.7 2.7l-9 9-3.6.9.9-3.6z"/>
+  <path d="M3.6 20.4 20.4 3.6"/>
+</symbol>
+
+<!-- i-later-chapters — this idea returns further along the route -->
+<symbol id="i-later-chapters" viewBox="0 0 24 24">
+  <path d="M4 5.6a2 2 0 0 1 2-2h6l4 4v2.6"/>
+  <path d="M12 3.6v4h4"/>
+  <path d="M4 5.6v12.8a2 2 0 0 0 2 2h4.2"/>
+  <path d="M13.4 17.6h7"/>
+  <path d="m18 15.2 2.4 2.4-2.4 2.4"/>
+</symbol>
+
+<!-- ===== §06 Model kind ===== -->
+
+<!-- i-kind-component — a leaf model, one self-contained thing -->
+<symbol id="i-kind-component" viewBox="0 0 24 24">
+  <rect x="5.4" y="5.4" width="13.2" height="13.2" rx="2"/>
+  <circle cx="12" cy="12" r="2.1"/>
+</symbol>
+
+<!-- i-kind-assembly — a model built out of other models -->
+<symbol id="i-kind-assembly" viewBox="0 0 24 24">
+  <rect x="2.8" y="4.4" width="18.4" height="15.2" rx="2"/>
+  <rect x="5.6" y="7.8" width="4.4" height="4.4" rx=".8"/>
+  <rect x="11.6" y="7.8" width="4.4" height="4.4" rx=".8"/>
+  <rect x="8.6" y="13.8" width="4.4" height="4.4" rx=".8"/>
+</symbol>
+
+<!-- i-kind-group — an organising container, not a model itself -->
+<symbol id="i-kind-group" viewBox="0 0 24 24">
+  <path d="M3 6.6a2 2 0 0 1 2-2h3.7l2 2.4h8.3a2 2 0 0 1 2 2v8.4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>
+</symbol>
+
+<!-- i-kind-subcomponent — a named part inside a component -->
+<symbol id="i-kind-subcomponent" viewBox="0 0 24 24">
+  <path d="M8 3.6H4.6a1 1 0 0 0-1 1v14.8a1 1 0 0 0 1 1H8"/>
+  <path d="M16 3.6h3.4a1 1 0 0 1 1 1v14.8a1 1 0 0 1-1 1H16"/>
+  <rect x="9.4" y="9.4" width="5.2" height="5.2" rx="1"/>
+</symbol>
+
+<!-- ===== §08 Units ===== -->
+
+<!-- i-up-axis — which direction the file calls up -->
+<symbol id="i-up-axis" viewBox="0 0 24 24">
+  <path d="M5 19.4V5"/>
+  <path d="m2.8 7.2 2.2-2.2 2.2 2.2"/>
+  <path d="M5 19.4h14.4"/>
+  <path d="m17.2 17.2 2.2 2.2-2.2 2.2"/>
+</symbol>
+
+<!-- ===== §09 wrap-up ===== -->
+
+<!-- i-next-chapter — continue to the next chapter -->
+<symbol id="i-next-chapter" viewBox="0 0 24 24">
+  <circle cx="12" cy="12" r="8.6"/>
+  <path d="m10.6 8.2 3.8 3.8-3.8 3.8"/>
+</symbol>
+
+<!-- ===== Introduction — who uses OpenUSD ===== -->
+
+<!-- i-domain-media — film, television and games -->
+<symbol id="i-domain-media" viewBox="0 0 24 24">
+  <rect x="3" y="5" width="18" height="14" rx="2"/>
+  <path d="M7.6 5v14M16.4 5v14"/>
+  <path d="M3 12h4.6M16.4 12h4.6"/>
+</symbol>
+
+<!-- i-domain-robotics — robotics and simulation -->
+<symbol id="i-domain-robotics" viewBox="0 0 24 24">
+  <path d="M4.4 20.6h6.6"/>
+  <path d="M7.7 20.6v-3.5l4.4-4.4"/>
+  <circle cx="7.7" cy="17.1" r="1.5"/>
+  <circle cx="12.1" cy="12.7" r="1.5"/>
+  <path d="m13.2 11.6 4.4-4.4"/>
+  <path d="M17.6 7.2 17.8 4M17.6 7.2l3.2.2"/>
+</symbol>
+
+<!-- i-domain-manufacturing — industrial and product design -->
+<symbol id="i-domain-manufacturing" viewBox="0 0 24 24">
+  <circle cx="12" cy="9.4" r="3.2"/>
+  <path d="M12 3.2v2M12 13.6v2M18.2 9.4h-2M7.8 9.4h-2"/>
+  <path d="M3.4 19.6h17.2"/>
+</symbol>
+
+<!-- i-domain-architecture — architecture and the built environment -->
+<symbol id="i-domain-architecture" viewBox="0 0 24 24">
+  <path d="M3.4 10.6 12 3.8l8.6 6.8"/>
+  <path d="M5.6 12.3v8.3h12.8v-8.3"/>
+  <path d="M4.4 20.6h15.2"/>
+  <path d="M10 20.6V16h4v4.6"/>
+</symbol>
+
+<!-- ===== Installation guide ===== -->
+
+<!-- i-gpu — an RTX-class graphics card -->
+<symbol id="i-gpu" viewBox="0 0 24 24">
+  <rect x="2.6" y="6" width="18.8" height="10.8" rx="1.8"/>
+  <circle cx="8.6" cy="11.4" r="2.6"/>
+  <path d="M14.2 9.4h4.4M14.2 11.8h4.4M14.2 14.2h2.6"/>
+  <path d="M6 16.8v3.2M18 16.8v3.2"/>
+</symbol>
+
+<!-- i-driver — a supported driver branch installed onto the hardware -->
+<symbol id="i-driver" viewBox="0 0 24 24">
+  <rect x="6" y="6" width="12" height="12" rx="2"/>
+  <path d="M10 3v3M14 3v3M10 18v3M14 18v3M3 10h3M3 14h3M18 10h3M18 14h3"/>
+  <path d="M12 9.2v4.4"/>
+  <path d="m13.8 11.8-1.8 1.8-1.8-1.8"/>
+</symbol>
+
+<!-- i-disk — disk space the build needs -->
+<symbol id="i-disk" viewBox="0 0 24 24">
+  <ellipse cx="12" cy="6.2" rx="7.8" ry="3.1"/>
+  <path d="M4.2 6.2v11.6c0 1.7 3.5 3.1 7.8 3.1s7.8-1.4 7.8-3.1V6.2"/>
+  <path d="M4.2 12c0 1.7 3.5 3.1 7.8 3.1s7.8-1.4 7.8-3.1"/>
+</symbol>
+
+<!-- i-clone-repo — clone the template repository -->
+<symbol id="i-clone-repo" viewBox="0 0 24 24">
+  <circle cx="6.5" cy="5.4" r="2.2"/>
+  <circle cx="6.5" cy="18.6" r="2.2"/>
+  <circle cx="17.5" cy="9" r="2.2"/>
+  <path d="M6.5 7.6v8.8"/>
+  <path d="M17.5 11.2v1.4a4 4 0 0 1-4 4H8.9"/>
+</symbol>
+
+<!-- i-build — run the setup and build tooling -->
+<symbol id="i-build" viewBox="0 0 24 24">
+  <path d="M19.8 3.6a4.9 4.9 0 0 0-6.4 6.4l-9.4 9.4 2.6 2.6 9.4-9.4a4.9 4.9 0 0 0 6.4-6.4l-3.1 3.1-2.9-2.9z"/>
+</symbol>
+
+<!-- i-launch — start the app you just built -->
+<symbol id="i-launch" viewBox="0 0 24 24">
+  <rect x="2.8" y="4" width="18.4" height="16" rx="2"/>
+  <path d="M2.8 8.2h18.4"/>
+  <path d="M5.4 6.1h1M7.8 6.1h1"/>
+  <path d="m10.2 11.2 5.4 3-5.4 3z"/>
+</symbol>
+
+<!-- i-package — package the app for someone else to run -->
+<symbol id="i-package" viewBox="0 0 24 24">
+  <path d="M12 2.9 20.8 7v10L12 21.1 3.2 17V7z"/>
+  <path d="M3.2 7 12 11.3 20.8 7"/>
+  <path d="M12 11.3v9.8"/>
+  <path d="M7.6 4.9 16.4 9.2"/>
+</symbol>
+
+</svg>

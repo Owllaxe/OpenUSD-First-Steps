@@ -1,0 +1,836 @@
+<div class="abstract">
+  <p class="abstract__h">What is on this page</p>
+  <ol class="abstract__l">
+    <li><a href="#s-why-reuse"><b>Why reuse</b><span>the four things you get by not copying data</span></a></li>
+    <li><a href="#s-references"><b>References</b><span>pull one prim hierarchy onto another, internally or externally</span></a></li>
+    <li><a href="#s-payloads"><b>Payloads</b><span>a reference you are allowed to leave unloaded</span></a></li>
+    <li><a href="#s-live-arcs"><b>Inherits &amp; specializes</b><span>the two arcs that stay live after composition</span></a></li>
+    <li><a href="#s-aggregation"><b>Aggregation</b><span>building a facility out of parts, bottom up</span></a></li>
+    <li><a href="#s-instancing"><b>Instancing</b><span>one prototype behind a thousand identical prims</span></a></li>
+    <li><a href="#s-point-instancers"><b>Point instancers</b><span>arrays instead of prims, for very large counts</span></a></li>
+    <li><a href="#s-asset-interface"><b>The asset interface</b><span>the part of an asset you promise not to break</span></a></li>
+  </ol>
+</div>
+
+<section class="sect" id="s-why-reuse" data-label="Why reuse">
+  <div class="shead"><span class="n">01</span><h2>Why reuse instead of copy</h2><span class="mins">3 min</span></div>
+  <div class="brief"><em>In brief</em><p>Every mechanism in this chapter exists to say the same thing once and use it in many places. Copying is easier on the day you do it and worse on every day after.</p></div>
+
+  <figure class="stack">
+    <svg class="dgm" viewBox="0 0 660 216" role="img" style="font-family:var(--sans)">
+      <title>A copied asset needs one edit per copy; a referenced asset needs one edit at the source</title>
+      <defs>
+        <marker id="c3a-p" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0 L10 5 L0 10 z" style="fill:var(--ink3)"/></marker>
+        <marker id="c3a-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0 L10 5 L0 10 z" style="fill:var(--acc)"/></marker>
+      </defs>
+      <line x1="330" y1="8" x2="330" y2="208" style="stroke:var(--rule);stroke-width:1.2"/>
+
+      <text x="8" y="16" style="font-size:12px;fill:var(--ink);font-weight:600">copied</text>
+      <rect x="8" y="28" width="118" height="26" rx="4" style="fill:var(--wash);stroke:var(--rule2);stroke-width:1.2"/>
+      <text x="67" y="45" text-anchor="middle" style="font-size:11px;fill:var(--ink2)">chair.usd</text>
+      <path d="M67 54 L67 78 L52 78 L52 92" style="stroke:var(--ink3);stroke-width:1.2;fill:none" marker-end="url(#c3a-p)"/>
+      <path d="M67 54 L67 78 L150 78 L150 92" style="stroke:var(--ink3);stroke-width:1.2;fill:none" marker-end="url(#c3a-p)"/>
+      <path d="M67 54 L67 78 L248 78 L248 92" style="stroke:var(--ink3);stroke-width:1.2;fill:none" marker-end="url(#c3a-p)"/>
+      <rect x="6" y="96" width="92" height="26" rx="4" style="fill:var(--sunk);stroke:var(--rule2);stroke-width:1.2"/>
+      <text x="52" y="113" text-anchor="middle" style="font-size:11px;fill:var(--ink2)">copy in A</text>
+      <rect x="104" y="96" width="92" height="26" rx="4" style="fill:var(--sunk);stroke:var(--rule2);stroke-width:1.2"/>
+      <text x="150" y="113" text-anchor="middle" style="font-size:11px;fill:var(--ink2)">copy in B</text>
+      <rect x="202" y="96" width="92" height="26" rx="4" style="fill:var(--sunk);stroke:var(--rule2);stroke-width:1.2"/>
+      <text x="248" y="113" text-anchor="middle" style="font-size:11px;fill:var(--ink2)">copy in C</text>
+      <path d="M52 160 L52 126" style="stroke:var(--acc);stroke-width:1.5;fill:none" marker-end="url(#c3a-a)"/>
+      <path d="M150 160 L150 126" style="stroke:var(--acc);stroke-width:1.5;fill:none" marker-end="url(#c3a-a)"/>
+      <path d="M248 160 L248 126" style="stroke:var(--acc);stroke-width:1.5;fill:none" marker-end="url(#c3a-a)"/>
+      <circle cx="52" cy="172" r="10" style="fill:var(--card);stroke:var(--acc);stroke-width:1.5"/>
+      <text x="52" y="176" text-anchor="middle" style="font-size:11px;fill:var(--acctxt)">fix</text>
+      <circle cx="150" cy="172" r="10" style="fill:var(--card);stroke:var(--acc);stroke-width:1.5"/>
+      <text x="150" y="176" text-anchor="middle" style="font-size:11px;fill:var(--acctxt)">fix</text>
+      <circle cx="248" cy="172" r="10" style="fill:var(--card);stroke:var(--acc);stroke-width:1.5"/>
+      <text x="248" y="176" text-anchor="middle" style="font-size:11px;fill:var(--acctxt)">fix</text>
+      <text x="150" y="203" text-anchor="middle" style="font-size:10px;fill:var(--ink3)">three edits — three chances to get one wrong</text>
+
+      <text x="356" y="16" style="font-size:12px;fill:var(--ink);font-weight:600">referenced</text>
+      <rect x="356" y="28" width="92" height="26" rx="4" style="fill:var(--wash);stroke:var(--rule2);stroke-width:1.2"/>
+      <text x="402" y="45" text-anchor="middle" style="font-size:11px;fill:var(--ink2)">scene A</text>
+      <rect x="454" y="28" width="92" height="26" rx="4" style="fill:var(--wash);stroke:var(--rule2);stroke-width:1.2"/>
+      <text x="500" y="45" text-anchor="middle" style="font-size:11px;fill:var(--ink2)">scene B</text>
+      <rect x="552" y="28" width="92" height="26" rx="4" style="fill:var(--wash);stroke:var(--rule2);stroke-width:1.2"/>
+      <text x="598" y="45" text-anchor="middle" style="font-size:11px;fill:var(--ink2)">scene C</text>
+      <path d="M500 96 L500 74 L402 74 L402 58" style="stroke:var(--ink3);stroke-width:1.2;fill:none" marker-end="url(#c3a-p)"/>
+      <path d="M500 96 L500 74 L500 58" style="stroke:var(--ink3);stroke-width:1.2;fill:none" marker-end="url(#c3a-p)"/>
+      <path d="M500 96 L500 74 L598 74 L598 58" style="stroke:var(--ink3);stroke-width:1.2;fill:none" marker-end="url(#c3a-p)"/>
+      <rect x="441" y="96" width="118" height="26" rx="4" style="fill:var(--card);stroke:var(--acc);stroke-width:1.5"/>
+      <text x="500" y="113" text-anchor="middle" style="font-size:11px;fill:var(--acctxt)">chair.usd</text>
+      <path d="M500 160 L500 126" style="stroke:var(--acc);stroke-width:1.5;fill:none" marker-end="url(#c3a-a)"/>
+      <circle cx="500" cy="172" r="10" style="fill:var(--card);stroke:var(--acc);stroke-width:1.5"/>
+      <text x="500" y="176" text-anchor="middle" style="font-size:11px;fill:var(--acctxt)">fix</text>
+      <text x="500" y="203" text-anchor="middle" style="font-size:10px;fill:var(--ink3)">one edit — the three scenes read it on next load</text>
+    </svg>
+    <figcaption class="figc">The arrows point the same way in both halves. What changes is how many places a correction has to be entered, and therefore how many places it can be forgotten.</figcaption>
+  </figure>
+
+  <div class="mosaic">
+    <div class="t t--quote t--w2">
+      <p>Reuse is not a file-size optimisation. It is the thing that lets one fix reach every place the asset is used, without anyone hunting for copies.</p>
+      <cite>why this chapter exists</cite>
+    </div>
+
+    <div class="t t--text">
+      <h4>Centralised editing</h4>
+      <p>One canonical description, edited once. The alternative is the same change made by hand in forty scenes, thirty-nine of them correctly.</p>
+    </div>
+
+    <div class="t t--text">
+      <h4>Catalogues and libraries</h4>
+      <p>Reuse enforces that an object <em>is</em> the library's version of that object, rather than a drifting descendant of it.</p>
+    </div>
+
+    <div class="t t--text">
+      <h4>Broadcasting changes</h4>
+      <p>A change at the source propagates to every consumer on their next load. Nobody is sent a mail asking them to re-import.</p>
+    </div>
+
+    <div class="t t--text">
+      <h4>Shared memory and traversal</h4>
+      <p>De-duplicated transforms, geometry, materials and textures cost less RAM and VRAM. Shared scene-graph data makes loading and render translation faster.</p>
+    </div>
+  </div>
+
+  <h3 class="subhead">Two words you will keep meeting</h3>
+
+  <div class="ledger">
+    <div class="lrow"><span class="term">Asset</span><span class="def">An encapsulated OpenUSD structure whose root prim has a <code>kind</code> of <b>component</b> or <b>assembly</b>. Named, versioned, structured, and expected to persist.</span></div>
+    <div class="lrow"><span class="term">Session artifact</span><span class="def">Scene description generated for one process or session, with no expectation of reuse. Not everything USD describes is an asset.</span></div>
+  </div>
+
+  <p class="note note--tip">These concepts feel familiar from other systems, and that is the trap. In OpenUSD a "reference" and an "instance" have specific behaviours that do not match the words as most DCC applications use them.</p>
+
+  <p class="takeaway">Modularity and content reuse are the defining benefits of OpenUSD. Everything else in this chapter is machinery for delivering them.</p>
+</section>
+
+<section class="sect sect--mid" id="s-references" data-label="References">
+  <div class="shead"><span class="n">02</span><h2>References</h2><span class="mins">4 min</span></div>
+  <div class="brief"><em>In brief</em><p>A reference composes one prim and everything under it onto another prim. It is the workhorse arc — the only one that works both within a stage and across files.</p></div>
+
+  <figure class="band band--wash">
+    <svg class="dgm" viewBox="0 0 900 268" role="img" style="font-family:var(--sans)">
+      <title>A reference composes a source prim hierarchy onto a target prim without modifying the source layer</title>
+      <defs>
+        <marker id="c3b-p" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0 L10 5 L0 10 z" style="fill:var(--ink3)"/></marker>
+        <marker id="c3b-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 L10 5 L0 10 z" style="fill:var(--acc)"/></marker>
+      </defs>
+
+      <rect x="12" y="26" width="240" height="196" rx="4" style="fill:var(--sunk);stroke:var(--rule);stroke-width:1.2;stroke-dasharray:4 3"/>
+      <text x="12" y="18" style="font-size:11px;fill:var(--ink3)">source layer — chair.usd</text>
+      <rect x="28" y="42" width="208" height="26" rx="4" style="fill:var(--wash);stroke:var(--rule2);stroke-width:1.2"/>
+      <text x="38" y="59" style="font-size:11px;fill:var(--ink2)">Chair</text>
+      <path d="M40 68 L40 96 L54 96" style="stroke:var(--rule2);stroke-width:1.2;fill:none"/>
+      <path d="M40 68 L40 130 L54 130" style="stroke:var(--rule2);stroke-width:1.2;fill:none"/>
+      <rect x="54" y="84" width="182" height="24" rx="4" style="fill:var(--wash);stroke:var(--rule2);stroke-width:1.2"/>
+      <text x="64" y="100" style="font-size:11px;fill:var(--ink2)">Geometry</text>
+      <rect x="54" y="118" width="182" height="24" rx="4" style="fill:var(--wash);stroke:var(--rule2);stroke-width:1.2"/>
+      <text x="64" y="134" style="font-size:11px;fill:var(--ink2)">Materials</text>
+      <text x="28" y="176" style="font-size:10px;fill:var(--ink3)">not opened for writing,</text>
+      <text x="28" y="190" style="font-size:10px;fill:var(--ink3)">not touched, not aware</text>
+      <text x="28" y="204" style="font-size:10px;fill:var(--ink3)">of who references it</text>
+
+      <path d="M256 100 L392 100" style="stroke:var(--acc);stroke-width:1.5;fill:none" marker-end="url(#c3b-a)"/>
+      <text x="324" y="86" text-anchor="middle" style="font-size:11px;fill:var(--acctxt)">references</text>
+      <text x="324" y="118" text-anchor="middle" style="font-size:10px;fill:var(--ink3)">@chair.usd@&lt;/Chair&gt;</text>
+
+      <rect x="400" y="26" width="488" height="196" rx="4" style="fill:var(--sunk);stroke:var(--rule);stroke-width:1.2;stroke-dasharray:4 3"/>
+      <text x="400" y="18" style="font-size:11px;fill:var(--ink3)">this layer — scene.usd</text>
+      <rect x="416" y="42" width="248" height="26" rx="4" style="fill:var(--card);stroke:var(--acc);stroke-width:1.5"/>
+      <text x="426" y="59" style="font-size:11px;fill:var(--acctxt)">World/Chair_1</text>
+      <text x="676" y="59" style="font-size:10px;fill:var(--ink3)">the only prim you author</text>
+      <path d="M428 68 L428 96 L442 96" style="stroke:var(--rule2);stroke-width:1.2;fill:none"/>
+      <path d="M428 68 L428 130 L442 130" style="stroke:var(--rule2);stroke-width:1.2;fill:none"/>
+      <rect x="442" y="84" width="222" height="24" rx="4" style="fill:var(--sunk);stroke:var(--rule);stroke-width:1.2;stroke-dasharray:4 3"/>
+      <text x="452" y="100" style="font-size:11px;fill:var(--ink2)">Geometry</text>
+      <rect x="442" y="118" width="222" height="24" rx="4" style="fill:var(--sunk);stroke:var(--rule);stroke-width:1.2;stroke-dasharray:4 3"/>
+      <text x="452" y="134" style="font-size:11px;fill:var(--ink2)">Materials</text>
+      <text x="676" y="107" style="font-size:10px;fill:var(--ink3)">present in the composed</text>
+      <text x="676" y="121" style="font-size:10px;fill:var(--ink3)">stage, stored nowhere here</text>
+      <rect x="416" y="164" width="248" height="26" rx="4" style="fill:var(--wash);stroke:var(--acc);stroke-width:1.2"/>
+      <text x="426" y="181" style="font-size:11px;fill:var(--acctxt)">over Chair_1 — your overrides</text>
+      <path d="M540 164 L540 146" style="stroke:var(--acc);stroke-width:1.5;fill:none" marker-end="url(#c3b-a)"/>
+      <text x="676" y="181" style="font-size:10px;fill:var(--ink3)">stronger than what came in</text>
+
+      <path d="M400 244 L264 244" style="stroke:var(--ink3);stroke-width:1.2;fill:none;stroke-dasharray:5 4" marker-end="url(#c3b-p)"/>
+      <path d="M326 236 L342 252 M342 236 L326 252" style="stroke:var(--ink);stroke-width:1.6"/>
+      <text x="412" y="248" style="font-size:10px;fill:var(--ink3)">nothing is ever written back to the source</text>
+    </svg>
+    <figcaption class="figc">The two dashed subtrees on the right exist on the stage but in no file on the right-hand side. Deleting <code>scene.usd</code> costs you the override; deleting <code>chair.usd</code> costs you the chair.</figcaption>
+  </figure>
+
+  <ul class="keys">
+    <li><b>External references</b> pull a prim hierarchy from another layer into this one.</li>
+    <li><b>Internal references</b> pull from a prim elsewhere in the same stage — the target is a prim path with no layer.</li>
+    <li><b>References are the only arc that does both.</b> Payloads are external only; inherits and specializes are internal.</li>
+    <li><b>The source is never modified.</b> Overrides you author sit on top of what the reference brought in.</li>
+  </ul>
+
+  <h3 class="subhead">Composition encapsulation</h3>
+
+  <figure class="inset inset--right">
+    <svg class="dgm" viewBox="0 0 380 232" role="img" style="font-family:var(--sans)">
+      <title>A reference arc evaluates only in the local layer stack, so later opinions from elsewhere in the stage cannot reach inside it</title>
+      <defs><marker id="c3c-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 L10 5 L0 10 z" style="fill:var(--acc)"/></marker></defs>
+      <rect x="86" y="40" width="240" height="132" rx="4" style="fill:var(--wash);stroke:var(--acc);stroke-width:1.5"/>
+      <text x="96" y="58" style="font-size:11px;fill:var(--acctxt)">local layer stack of Chair_1</text>
+      <rect x="102" y="70" width="208" height="24" rx="4" style="fill:var(--card);stroke:var(--rule2);stroke-width:1.2"/>
+      <text x="112" y="86" style="font-size:11px;fill:var(--ink2)">the reference arc, resolved once</text>
+      <rect x="102" y="102" width="208" height="24" rx="4" style="fill:var(--card);stroke:var(--rule2);stroke-width:1.2"/>
+      <text x="112" y="118" style="font-size:11px;fill:var(--ink2)">Geometry, Materials</text>
+      <rect x="102" y="134" width="208" height="24" rx="4" style="fill:var(--card);stroke:var(--rule2);stroke-width:1.2"/>
+      <text x="112" y="150" style="font-size:11px;fill:var(--ink2)">sublayers of this layer</text>
+
+      <text x="10" y="18" style="font-size:11px;fill:var(--ink);font-weight:600">from outside</text>
+      <path d="M14 100 L80 100" style="stroke:var(--acc);stroke-width:1.5;fill:none" marker-end="url(#c3c-a)"/>
+      <path d="M64 92 L80 108 M80 92 L64 108" style="stroke:var(--ink);stroke-width:1.6"/>
+      <text x="10" y="86" style="font-size:10px;fill:var(--ink3)">an opinion authored</text>
+      <text x="10" y="132" style="font-size:10px;fill:var(--ink3)">later, elsewhere</text>
+      <text x="10" y="146" style="font-size:10px;fill:var(--ink3)">in the stage</text>
+
+      <path d="M206 210 L206 178" style="stroke:var(--acc);stroke-width:1.5;fill:none" marker-end="url(#c3c-a)"/>
+      <text x="206" y="226" text-anchor="middle" style="font-size:10px;fill:var(--ink3)">the only way in: author on Chair_1 itself</text>
+    </svg>
+    <figcaption class="figc">The boundary is drawn at the prim that introduces the arc, not at the file. That is why a referenced asset behaves the same in every scene that pulls it in.</figcaption>
+  </figure>
+
+  <div class="mosaic">
+    <div class="t t--text">
+      <h4>References do not stay live</h4>
+      <p>A reference arc only evaluates in the local layer stack of the prim that introduces it. Once composed it does not keep watching its target and does not update when something later authors opinions there.</p>
+    </div>
+
+    <div class="t t--fact"><b>bakes</b><span>reference and payload — resolved at composition</span></div>
+    <div class="t t--fact"><b>stays live</b><span>inherit and specialize — see the next section</span></div>
+  </div>
+
+  <p class="note note--tip">"Not live" is a feature, not a limitation. Encapsulation is what makes a referenced asset predictable: what you composed is what you get, regardless of what the rest of the stage does afterwards.</p>
+
+  <p class="takeaway">Reach for a reference first. Only move to another arc when you can name the thing a reference will not do for you.</p>
+</section>
+
+<section class="sect sect--end" id="s-payloads" data-label="Payloads">
+  <div class="shead"><span class="n">03</span><h2>Payloads</h2><span class="mins">3 min</span></div>
+  <div class="brief"><em>In brief</em><p>A payload behaves like an external reference with one addition: it can be left unloaded. That single difference is what makes very large scenes openable.</p></div>
+
+  <div class="figrow figrow--2">
+    <figure>
+      <svg class="dgm" viewBox="0 0 360 236" role="img" style="font-family:var(--sans)">
+        <title>An unloaded payload leaves the prim on the stage but composes none of its contents</title>
+        <defs><marker id="c3d-p" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0 L10 5 L0 10 z" style="fill:var(--ink3)"/></marker></defs>
+        <text x="10" y="16" style="font-size:12px;fill:var(--ink);font-weight:600">payload not loaded</text>
+        <rect x="10" y="28" width="212" height="26" rx="4" style="fill:var(--card);stroke:var(--acc);stroke-width:1.5"/>
+        <text x="20" y="45" style="font-size:11px;fill:var(--acctxt)">World/Building</text>
+        <text x="232" y="45" style="font-size:10px;fill:var(--ink3)">on the stage</text>
+        <path d="M22 54 L22 84 L36 84" style="stroke:var(--rule);stroke-width:1.2;fill:none;stroke-dasharray:4 3"/>
+        <rect x="36" y="72" width="186" height="76" rx="4" style="fill:var(--sunk);stroke:var(--rule);stroke-width:1.2;stroke-dasharray:4 3"/>
+        <text x="129" y="106" text-anchor="middle" style="font-size:11px;fill:var(--ink3)">contents of building.usd</text>
+        <text x="129" y="124" text-anchor="middle" style="font-size:11px;fill:var(--ink3)">not composed</text>
+        <path d="M14 176 L60 176" style="stroke:var(--ink3);stroke-width:1.2;fill:none" marker-end="url(#c3d-p)"/>
+        <text x="66" y="180" style="font-size:11px;fill:var(--ink2)">traversal stops at the prim</text>
+        <path d="M14 202 L60 202" style="stroke:var(--ink3);stroke-width:1.2;fill:none" marker-end="url(#c3d-p)"/>
+        <text x="66" y="206" style="font-size:11px;fill:var(--ink2)">descendants undiscoverable</text>
+      </svg>
+      <figcaption class="figc">The prim, its <code>kind</code> and its metadata are all still there — which is why an interface has to advertise what the payload holds.</figcaption>
+    </figure>
+    <figure>
+      <svg class="dgm" viewBox="0 0 360 236" role="img" style="font-family:var(--sans)">
+        <title>Loading the payload composes the same contents a reference would have brought in unconditionally</title>
+        <defs><marker id="c3e-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0 L10 5 L0 10 z" style="fill:var(--acc)"/></marker></defs>
+        <text x="10" y="16" style="font-size:12px;fill:var(--ink);font-weight:600">payload loaded</text>
+        <rect x="10" y="28" width="212" height="26" rx="4" style="fill:var(--card);stroke:var(--acc);stroke-width:1.5"/>
+        <text x="20" y="45" style="font-size:11px;fill:var(--acctxt)">World/Building</text>
+        <text x="232" y="45" style="font-size:10px;fill:var(--ink3)">on the stage</text>
+        <path d="M22 54 L22 84 L36 84" style="stroke:var(--rule2);stroke-width:1.2;fill:none"/>
+        <path d="M22 54 L22 116 L36 116" style="stroke:var(--rule2);stroke-width:1.2;fill:none"/>
+        <path d="M22 54 L22 148 L36 148" style="stroke:var(--rule2);stroke-width:1.2;fill:none"/>
+        <rect x="36" y="72" width="186" height="24" rx="4" style="fill:var(--wash);stroke:var(--rule2);stroke-width:1.2"/>
+        <text x="46" y="88" style="font-size:11px;fill:var(--ink2)">Floors</text>
+        <rect x="36" y="104" width="186" height="24" rx="4" style="fill:var(--wash);stroke:var(--rule2);stroke-width:1.2"/>
+        <text x="46" y="120" style="font-size:11px;fill:var(--ink2)">Interior</text>
+        <rect x="36" y="136" width="186" height="24" rx="4" style="fill:var(--wash);stroke:var(--rule2);stroke-width:1.2"/>
+        <text x="46" y="152" style="font-size:11px;fill:var(--ink2)">Lights</text>
+        <path d="M14 190 L36 190 L36 84" style="stroke:var(--acc);stroke-width:1.5;fill:none" marker-end="url(#c3e-a)"/>
+        <text x="66" y="194" style="font-size:11px;fill:var(--ink2)">traversal descends</text>
+        <text x="66" y="212" style="font-size:11px;fill:var(--ink2)">you pay full composition cost</text>
+      </svg>
+      <figcaption class="figc">Load state is a runtime decision, not a file edit. The same stage can be opened unloaded, worked in loaded, and closed without either choice being persisted into the scene description.</figcaption>
+    </figure>
+  </div>
+
+  <div class="versus">
+    <div class="pane">
+      <h4>Reference</h4>
+      <ul>
+        <li>Composes when the stage composes.</li>
+        <li>You always pay for the contents.</li>
+        <li>Right for things you always need.</li>
+      </ul>
+    </div>
+    <div class="pane good">
+      <h4>Payload</h4>
+      <ul>
+        <li>Composes only when loaded.</li>
+        <li>Load and unload during a working session.</li>
+        <li>Right for heavy contents you sometimes need.</li>
+      </ul>
+    </div>
+  </div>
+
+  <h3 class="subhead">Where to put one</h3>
+
+  <ul class="keys">
+    <li><b>At the component level</b> is the common convention — payload the contents of a model, not every prim inside it.</li>
+    <li><b>Prefer a single level of payloads</b> in a hierarchy. Some tooling and some OpenUSD APIs are designed around that presumption.</li>
+    <li><b>Payloads complicate descendant discovery</b> — anything unloaded cannot be found by traversal, because it is not composed.</li>
+    <li><b>Use relationships to advertise contents</b> so a consumer can learn that a payload contains, say, practical lights without loading it first.</li>
+  </ul>
+
+  <p class="note note--warn">A payload's saving is only real if consumers actually leave it unloaded. A pipeline that loads everything on open has paid the complexity and kept none of the benefit.</p>
+
+  <p class="takeaway">References are about structure. Payloads are about when you pay for it.</p>
+</section>
+
+<section class="sect" id="s-live-arcs" data-label="Inherits &amp; specializes">
+  <div class="shead"><span class="n">04</span><h2>Inherits and specializes</h2><span class="mins">3 min</span></div>
+  <div class="brief"><em>In brief</em><p>These two arcs also compose one prim onto another, but they stay live. Later edits to the target reach everything pointing at it — which costs performance and buys refinement workflows.</p></div>
+
+  <figure class="offset offset--left">
+    <svg class="dgm" viewBox="0 0 780 240" role="img" style="font-family:var(--sans)">
+      <title>A reference resolves once at composition time; an inherit keeps a live link so later edits to the class reach every inheritor</title>
+      <defs>
+        <marker id="c3f-p" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0 L10 5 L0 10 z" style="fill:var(--ink3)"/></marker>
+        <marker id="c3f-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0 L10 5 L0 10 z" style="fill:var(--acc)"/></marker>
+      </defs>
+      <line x1="390" y1="30" x2="390" y2="228" style="stroke:var(--rule);stroke-width:1.2"/>
+      <text x="12" y="18" style="font-size:10px;fill:var(--ink3)">t0 — the stage composes · t1 — someone edits the target afterwards</text>
+      <line x1="12" y1="26" x2="768" y2="26" style="stroke:var(--rule);stroke-width:1.2"/>
+
+      <text x="12" y="48" style="font-size:12px;fill:var(--ink);font-weight:600">reference — baked</text>
+      <rect x="12" y="60" width="150" height="26" rx="4" style="fill:var(--wash);stroke:var(--rule2);stroke-width:1.2"/>
+      <text x="22" y="77" style="font-size:11px;fill:var(--ink2)">source prim</text>
+      <path d="M162 73 L232 73" style="stroke:var(--ink3);stroke-width:1.2;fill:none" marker-end="url(#c3f-p)"/>
+      <text x="197" y="60" text-anchor="middle" style="font-size:10px;fill:var(--ink3)">t0</text>
+      <rect x="238" y="60" width="132" height="26" rx="4" style="fill:var(--card);stroke:var(--rule2);stroke-width:1.2"/>
+      <text x="248" y="77" style="font-size:11px;fill:var(--ink2)">composed result</text>
+      <rect x="12" y="128" width="150" height="26" rx="4" style="fill:var(--card);stroke:var(--acc);stroke-width:1.5"/>
+      <text x="22" y="145" style="font-size:11px;fill:var(--acctxt)">later edit at t1</text>
+      <path d="M162 141 L232 141" style="stroke:var(--acc);stroke-width:1.5;fill:none;stroke-dasharray:5 4" marker-end="url(#c3f-a)"/>
+      <path d="M190 133 L206 149 M206 133 L190 149" style="stroke:var(--ink);stroke-width:1.6"/>
+      <text x="12" y="180" style="font-size:10px;fill:var(--ink3)">the arc is no longer consulted; the</text>
+      <text x="12" y="194" style="font-size:10px;fill:var(--ink3)">composed result is a snapshot of t0</text>
+
+      <text x="404" y="48" style="font-size:12px;fill:var(--ink);font-weight:600">inherit — live</text>
+      <rect x="404" y="60" width="150" height="26" rx="4" style="fill:var(--wash);stroke:var(--rule2);stroke-width:1.2"/>
+      <text x="414" y="77" style="font-size:11px;fill:var(--ink2)">class _Bolt</text>
+      <path d="M554 73 L620 73 L620 60" style="stroke:var(--ink3);stroke-width:1.2;fill:none" marker-end="url(#c3f-p)"/>
+      <path d="M554 73 L620 73 L620 100" style="stroke:var(--ink3);stroke-width:1.2;fill:none" marker-end="url(#c3f-p)"/>
+      <rect x="626" y="46" width="142" height="24" rx="4" style="fill:var(--card);stroke:var(--rule2);stroke-width:1.2"/>
+      <text x="636" y="62" style="font-size:11px;fill:var(--ink2)">Bolt_01</text>
+      <rect x="626" y="90" width="142" height="24" rx="4" style="fill:var(--card);stroke:var(--rule2);stroke-width:1.2"/>
+      <text x="636" y="106" style="font-size:11px;fill:var(--ink2)">Bolt_02</text>
+      <rect x="404" y="128" width="150" height="26" rx="4" style="fill:var(--card);stroke:var(--acc);stroke-width:1.5"/>
+      <text x="414" y="145" style="font-size:11px;fill:var(--acctxt)">later edit at t1</text>
+      <path d="M554 141 L590 141 L590 73" style="stroke:var(--acc);stroke-width:1.5;fill:none" marker-end="url(#c3f-a)"/>
+      <text x="404" y="180" style="font-size:10px;fill:var(--ink3)">the arc is still consulted, so the edit</text>
+      <text x="404" y="194" style="font-size:10px;fill:var(--ink3)">reaches Bolt_01 and Bolt_02 at t1</text>
+    </svg>
+    <figcaption class="figc">Both arcs cost the same at <code>t0</code>. The price of the live arc is paid afterwards, every time something changes and the dependency has to be re-evaluated.</figcaption>
+  </figure>
+
+  <figure class="inset inset--left">
+    <svg class="dgm" viewBox="0 0 360 250" role="img" style="font-family:var(--sans)">
+      <title>Strength ordering: a specialize target supplies a value only where nothing stronger was authored</title>
+      <defs><marker id="c3g-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0 L10 5 L0 10 z" style="fill:var(--acc)"/></marker></defs>
+      <text x="10" y="16" style="font-size:11px;fill:var(--ink3)">strongest</text>
+      <rect x="10" y="24" width="180" height="26" rx="4" style="fill:var(--card);stroke:var(--acc);stroke-width:1.5"/>
+      <text x="20" y="41" style="font-size:11px;fill:var(--acctxt)">local opinions</text>
+      <rect x="10" y="58" width="180" height="26" rx="4" style="fill:var(--wash);stroke:var(--rule2);stroke-width:1.2"/>
+      <text x="20" y="75" style="font-size:11px;fill:var(--ink2)">inherits</text>
+      <rect x="10" y="92" width="180" height="26" rx="4" style="fill:var(--wash);stroke:var(--rule2);stroke-width:1.2"/>
+      <text x="20" y="109" style="font-size:11px;fill:var(--ink2)">references / payload</text>
+      <rect x="10" y="126" width="180" height="26" rx="4" style="fill:var(--sunk);stroke:var(--rule2);stroke-width:1.2"/>
+      <text x="20" y="143" style="font-size:11px;fill:var(--ink2)">specializes</text>
+      <text x="10" y="168" style="font-size:11px;fill:var(--ink3)">weakest</text>
+
+      <text x="212" y="16" style="font-size:11px;fill:var(--ink);font-weight:600">resolving two values</text>
+      <path d="M200 37 L266 37" style="stroke:var(--acc);stroke-width:1.5;fill:none" marker-end="url(#c3g-a)"/>
+      <text x="272" y="41" style="font-size:11px;fill:var(--acctxt)">roughness</text>
+      <text x="212" y="60" style="font-size:10px;fill:var(--ink3)">set here, so it wins</text>
+      <path d="M200 139 L240 139 L240 96 L266 96" style="stroke:var(--acc);stroke-width:1.5;fill:none" marker-end="url(#c3g-a)"/>
+      <text x="272" y="100" style="font-size:11px;fill:var(--acctxt)">ior</text>
+      <text x="212" y="120" style="font-size:10px;fill:var(--ink3)">nothing said above,</text>
+      <text x="212" y="134" style="font-size:10px;fill:var(--ink3)">so the fallback fills in</text>
+
+      <text x="10" y="200" style="font-size:10px;fill:var(--ink3)">An inherit sits above the reference, so it broadcasts over</text>
+      <text x="10" y="214" style="font-size:10px;fill:var(--ink3)">what was brought in. A specialize sits below it, so it can</text>
+      <text x="10" y="228" style="font-size:10px;fill:var(--ink3)">only supply what nobody else has an opinion about.</text>
+    </svg>
+    <figcaption class="figc">The two arcs are the same machinery pointed in opposite directions: one is placed to override, the other is placed to be overridden.</figcaption>
+  </figure>
+
+  <div class="mosaic">
+    <div class="t t--text">
+      <h4>What "live" means</h4>
+      <p>A reference resolves once. An inherit or specialize keeps watching its target, so an application can refine data at runtime by authoring opinions onto the target and having every user of that target pick them up.</p>
+    </div>
+
+    <div class="t t--text">
+      <h4>Inherit</h4>
+      <p>The broadcast arc. Author onto a class prim and every prim inheriting it responds. The usual vehicle for "change all of these at once".</p>
+    </div>
+
+    <div class="t t--text">
+      <h4>Specialize</h4>
+      <p>The fallback arc. The specialized prim's own opinions always win; the target supplies values only where nothing more specific was said.</p>
+    </div>
+
+    <div class="t t--fact"><b>class</b><span>a prim specifier for arc targets that contribute no opinions of their own</span></div>
+  </div>
+
+  <p class="note note--tip">A lofted class does not contribute any opinions. It just provides a target for the arc — somewhere downstream edits can land.</p>
+
+  <p class="takeaway">Liveness is the whole trade. Pay for it when you need edits to keep reaching, and avoid it when you need encapsulation.</p>
+</section>
+
+<section class="sect sect--mid" id="s-aggregation" data-label="Aggregation">
+  <div class="shead"><span class="n">05</span><h2>Aggregation</h2><span class="mins">4 min</span></div>
+  <div class="brief"><em>In brief</em><p>Aggregation is combining separate assets into one larger scene: a rack from parts, a workcell from racks, a facility from workcells. Referencing is how you do it, and it goes bottom up.</p></div>
+
+  <figure class="stack">
+    <svg class="dgm" viewBox="0 0 640 268" role="img" style="font-family:var(--sans)">
+      <title>Each tier of an aggregate references the tier below it many times, while each tier exists as exactly one file</title>
+      <defs><marker id="c3h-p" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0 L10 5 L0 10 z" style="fill:var(--ink3)"/></marker></defs>
+      <text x="12" y="16" style="font-size:10px;fill:var(--ink3)">what a reader opens</text>
+      <rect x="230" y="24" width="180" height="28" rx="4" style="fill:var(--card);stroke:var(--acc);stroke-width:1.5"/>
+      <text x="320" y="42" text-anchor="middle" style="font-size:11px;fill:var(--acctxt)">facility.usd</text>
+      <path d="M300 52 L300 74 L250 74 L250 90" style="stroke:var(--ink3);stroke-width:1.2;fill:none" marker-end="url(#c3h-p)"/>
+      <path d="M340 52 L340 74 L390 74 L390 90" style="stroke:var(--ink3);stroke-width:1.2;fill:none" marker-end="url(#c3h-p)"/>
+      <text x="430" y="42" style="font-size:10px;fill:var(--ink3)">×1 file, ×2 arcs</text>
+
+      <rect x="176" y="94" width="288" height="28" rx="4" style="fill:var(--wash);stroke:var(--rule2);stroke-width:1.2"/>
+      <text x="320" y="112" text-anchor="middle" style="font-size:11px;fill:var(--ink2)">workcell.usd</text>
+      <path d="M250 122 L250 142 L200 142 L200 158" style="stroke:var(--ink3);stroke-width:1.2;fill:none" marker-end="url(#c3h-p)"/>
+      <path d="M320 122 L320 142 L320 158" style="stroke:var(--ink3);stroke-width:1.2;fill:none" marker-end="url(#c3h-p)"/>
+      <path d="M390 122 L390 142 L440 142 L440 158" style="stroke:var(--ink3);stroke-width:1.2;fill:none" marker-end="url(#c3h-p)"/>
+      <text x="480" y="112" style="font-size:10px;fill:var(--ink3)">×1 file, ×3 arcs</text>
+
+      <rect x="140" y="162" width="360" height="28" rx="4" style="fill:var(--wash);stroke:var(--rule2);stroke-width:1.2"/>
+      <text x="320" y="180" text-anchor="middle" style="font-size:11px;fill:var(--ink2)">rack.usd</text>
+      <path d="M180 190 L180 210 L150 210 L150 226" style="stroke:var(--ink3);stroke-width:1.2;fill:none" marker-end="url(#c3h-p)"/>
+      <path d="M260 190 L260 210 L240 210 L240 226" style="stroke:var(--ink3);stroke-width:1.2;fill:none" marker-end="url(#c3h-p)"/>
+      <path d="M380 190 L380 210 L400 210 L400 226" style="stroke:var(--ink3);stroke-width:1.2;fill:none" marker-end="url(#c3h-p)"/>
+      <path d="M460 190 L460 210 L490 210 L490 226" style="stroke:var(--ink3);stroke-width:1.2;fill:none" marker-end="url(#c3h-p)"/>
+      <text x="516" y="180" style="font-size:10px;fill:var(--ink3)">×1 file, ×6 arcs</text>
+
+      <rect x="100" y="230" width="440" height="28" rx="4" style="fill:var(--card);stroke:var(--acc);stroke-width:1.5"/>
+      <text x="320" y="248" text-anchor="middle" style="font-size:11px;fill:var(--acctxt)">part.usd — authored first, edited once, present 36 times</text>
+      <text x="12" y="248" style="font-size:10px;fill:var(--ink3)">what an author</text>
+      <text x="12" y="262" style="font-size:10px;fill:var(--ink3)">builds first</text>
+    </svg>
+    <figcaption class="figc">Read downwards it is a bill of materials; read upwards it is the build order. The multiplication only happens on the stage — on disk each tier stays one file.</figcaption>
+  </figure>
+
+  <h3 class="subhead">The pyramid</h3>
+
+  <ul class="keys">
+    <li><b>A part</b> is a component asset with its own USD.</li>
+    <li><b>A rack</b> references the same part many times.</li>
+    <li><b>A workcell</b> references racks, fences and storage.</li>
+    <li><b>A facility</b> references workcells — and is itself referenceable.</li>
+  </ul>
+
+  <p>Assemblies are USD layers holding aggregate prim hierarchies meant for reuse in larger aggregates. The concept is similar to, but not identical to, assemblies in CAD.</p>
+
+  <h3 class="subhead">Non-destructive editing, concretely</h3>
+
+  <figure class="inset inset--right">
+    <svg class="dgm" viewBox="0 0 380 244" role="img" style="font-family:var(--sans)">
+      <title>A sparse override contributes one value; every other value still resolves from the referenced source</title>
+      <defs><marker id="c3i-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0 L10 5 L0 10 z" style="fill:var(--acc)"/></marker>
+      <marker id="c3i-p" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0 L10 5 L0 10 z" style="fill:var(--ink3)"/></marker></defs>
+      <text x="10" y="16" style="font-size:10px;fill:var(--acctxt)">facility.usd — stronger</text>
+      <rect x="10" y="24" width="130" height="26" rx="4" style="fill:var(--card);stroke:var(--acc);stroke-width:1.5"/>
+      <text x="20" y="41" style="font-size:11px;fill:var(--acctxt)">displayColor</text>
+
+      <text x="10" y="82" style="font-size:10px;fill:var(--ink3)">robot.usd — weaker</text>
+      <rect x="10" y="90" width="130" height="122" rx="4" style="fill:var(--wash);stroke:var(--rule2);stroke-width:1.2"/>
+      <text x="20" y="108" style="font-size:11px;fill:var(--ink2)">displayColor</text>
+      <text x="20" y="130" style="font-size:11px;fill:var(--ink2)">points</text>
+      <text x="20" y="152" style="font-size:11px;fill:var(--ink2)">normals</text>
+      <text x="20" y="174" style="font-size:11px;fill:var(--ink2)">xformOp</text>
+      <text x="20" y="196" style="font-size:11px;fill:var(--ink2)">material:binding</text>
+      <path d="M28 100 L44 116 M44 100 L28 116" style="stroke:var(--ink);stroke-width:1.5"/>
+
+      <text x="230" y="16" style="font-size:10px;fill:var(--ink3)">resolved on the stage</text>
+      <rect x="230" y="24" width="140" height="188" rx="4" style="fill:var(--card);stroke:var(--rule2);stroke-width:1.2"/>
+      <text x="240" y="108" style="font-size:11px;fill:var(--acctxt)">displayColor</text>
+      <text x="240" y="130" style="font-size:11px;fill:var(--ink2)">points</text>
+      <text x="240" y="152" style="font-size:11px;fill:var(--ink2)">normals</text>
+      <text x="240" y="174" style="font-size:11px;fill:var(--ink2)">xformOp</text>
+      <text x="240" y="196" style="font-size:11px;fill:var(--ink2)">material:binding</text>
+      <path d="M144 37 L200 37 L200 104 L226 104" style="stroke:var(--acc);stroke-width:1.5;fill:none" marker-end="url(#c3i-a)"/>
+      <path d="M144 126 L226 126" style="stroke:var(--ink3);stroke-width:1.2;fill:none" marker-end="url(#c3i-p)"/>
+      <path d="M144 148 L226 148" style="stroke:var(--ink3);stroke-width:1.2;fill:none" marker-end="url(#c3i-p)"/>
+      <path d="M144 170 L226 170" style="stroke:var(--ink3);stroke-width:1.2;fill:none" marker-end="url(#c3i-p)"/>
+      <path d="M144 192 L226 192" style="stroke:var(--ink3);stroke-width:1.2;fill:none" marker-end="url(#c3i-p)"/>
+      <text x="10" y="236" style="font-size:10px;fill:var(--ink3)">one line authored, four lines still inherited from the source</text>
+    </svg>
+    <figcaption class="figc">The override is one line long, so a later change to the robot's geometry still arrives. Copy the whole prim instead and every one of those four arrows is severed.</figcaption>
+  </figure>
+
+  <div class="mosaic">
+    <div class="t t--text">
+      <h4>Edit the source</h4>
+      <p>Open the robot's USD, change its material colour, save. Every USD referencing that robot picks the change up — unless it overrides that value itself.</p>
+    </div>
+
+    <div class="t t--text">
+      <h4>Edit the aggregate</h4>
+      <p>Change the material colour on one referenced robot inside the facility. The robot's source USD is untouched; only this aggregate says otherwise.</p>
+    </div>
+
+    <div class="t t--text">
+      <h4>Sparse override</h4>
+      <p>Author only the one value you are changing. Everything else keeps coming from the weaker layer — geometry intact, one colour different.</p>
+    </div>
+
+    <div class="t t--text">
+      <h4>Sublayer strength</h4>
+      <p>A layer's sublayers are ordered, and that order is their strength. The layer holding the list is stronger than all of them.</p>
+    </div>
+  </div>
+
+  <p class="takeaway">Aggregate by reference and edit sparsely, and the source of truth stays exactly one file deep.</p>
+</section>
+
+<section class="sect sect--end" id="s-instancing" data-label="Instancing">
+  <div class="shead"><span class="n">06</span><h2>Instancing</h2><span class="mins">5 min</span></div>
+  <div class="brief"><em>In brief</em><p>Mark a prim <code>instanceable</code> and OpenUSD shares a single hidden <b>prototype</b> behind every prim composed the same way. Thousands of identical bolts cost roughly one bolt.</p></div>
+
+  <figure class="band band--wash">
+    <svg class="dgm" viewBox="0 0 920 264" role="img" style="font-family:var(--sans)">
+      <title>Instanceable prims are keyed by a hash of their composition arcs, and prims with equal keys share one prototype</title>
+      <defs>
+        <marker id="c3j-p" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0 L10 5 L0 10 z" style="fill:var(--ink3)"/></marker>
+        <marker id="c3j-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0 L10 5 L0 10 z" style="fill:var(--acc)"/></marker>
+      </defs>
+      <text x="12" y="16" style="font-size:11px;fill:var(--ink3)">prims you author — each keeps its own transform</text>
+      <rect x="12" y="26" width="228" height="26" rx="4" style="fill:var(--wash);stroke:var(--rule2);stroke-width:1.2"/>
+      <text x="22" y="43" style="font-size:11px;fill:var(--ink2)">Bolt_01 — ref bolt.usd, plain</text>
+      <rect x="12" y="60" width="228" height="26" rx="4" style="fill:var(--wash);stroke:var(--rule2);stroke-width:1.2"/>
+      <text x="22" y="77" style="font-size:11px;fill:var(--ink2)">Bolt_02 — ref bolt.usd, plain</text>
+      <rect x="12" y="94" width="228" height="26" rx="4" style="fill:var(--wash);stroke:var(--rule2);stroke-width:1.2"/>
+      <text x="22" y="111" style="font-size:11px;fill:var(--ink2)">Bolt_03 — ref bolt.usd, plain</text>
+      <rect x="12" y="150" width="228" height="26" rx="4" style="fill:var(--card);stroke:var(--acc);stroke-width:1.5"/>
+      <text x="22" y="167" style="font-size:11px;fill:var(--acctxt)">Bolt_04 — ref bolt.usd, variant=long</text>
+      <text x="12" y="196" style="font-size:10px;fill:var(--ink3)">all four carry instanceable = true</text>
+
+      <path d="M244 73 L316 73" style="stroke:var(--ink3);stroke-width:1.2;fill:none" marker-end="url(#c3j-p)"/>
+      <path d="M244 163 L316 163" style="stroke:var(--acc);stroke-width:1.5;fill:none" marker-end="url(#c3j-a)"/>
+      <rect x="322" y="46" width="176" height="54" rx="4" style="fill:var(--card);stroke:var(--rule2);stroke-width:1.2"/>
+      <text x="410" y="68" text-anchor="middle" style="font-size:11px;fill:var(--ink2)">hash of arcs +</text>
+      <text x="410" y="86" text-anchor="middle" style="font-size:11px;fill:var(--ink2)">variant selections</text>
+      <rect x="322" y="136" width="176" height="54" rx="4" style="fill:var(--card);stroke:var(--acc);stroke-width:1.2"/>
+      <text x="410" y="158" text-anchor="middle" style="font-size:11px;fill:var(--acctxt)">hash of arcs +</text>
+      <text x="410" y="176" text-anchor="middle" style="font-size:11px;fill:var(--acctxt)">variant selections</text>
+      <text x="410" y="116" text-anchor="middle" style="font-size:10px;fill:var(--ink3)">different selection ⇒ different key</text>
+
+      <path d="M502 73 L586 73" style="stroke:var(--ink3);stroke-width:1.2;fill:none" marker-end="url(#c3j-p)"/>
+      <path d="M502 163 L586 163" style="stroke:var(--acc);stroke-width:1.5;fill:none" marker-end="url(#c3j-a)"/>
+      <rect x="580" y="20" width="326" height="212" rx="4" style="fill:var(--sunk);stroke:var(--rule);stroke-width:1.2;stroke-dasharray:4 3"/>
+      <text x="592" y="14" style="font-size:11px;fill:var(--ink3)">private namespace — you never name these</text>
+      <rect x="592" y="46" width="300" height="54" rx="4" style="fill:var(--card);stroke:var(--rule2);stroke-width:1.2"/>
+      <text x="602" y="66" style="font-size:11px;fill:var(--ink2)">__Prototype_1 — Geometry, Materials</text>
+      <text x="602" y="88" style="font-size:10px;fill:var(--ink3)">composed once, shared by three prims, read-only</text>
+      <rect x="592" y="136" width="300" height="54" rx="4" style="fill:var(--card);stroke:var(--acc);stroke-width:1.2"/>
+      <text x="602" y="156" style="font-size:11px;fill:var(--acctxt)">__Prototype_2 — Geometry, Materials</text>
+      <text x="602" y="178" style="font-size:10px;fill:var(--ink3)">a second copy in memory, for one prim</text>
+      <text x="592" y="216" style="font-size:10px;fill:var(--ink3)">One divergent selection is what turns a shared prototype into two.</text>
+    </svg>
+    <figcaption class="figc">Nothing here is named or requested by you. The only thing you author is the flag and the arcs; the key, the prototype and its address are all derived, and that is why an accidental variant selection silently doubles the cost.</figcaption>
+  </figure>
+
+  <h3 class="subhead">How it actually works</h3>
+
+  <figure class="inset inset--right">
+    <svg class="dgm" viewBox="0 0 380 232" role="img" style="font-family:var(--sans)">
+      <title>A path inside an instance is redirected to the prototype and answered with a read-only instance proxy</title>
+      <defs><marker id="c3k-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0 L10 5 L0 10 z" style="fill:var(--acc)"/></marker></defs>
+      <rect x="10" y="24" width="360" height="30" rx="4" style="fill:var(--card);stroke:var(--acc);stroke-width:1.5"/>
+      <text x="20" y="44" style="font-size:11px;fill:var(--acctxt)">GetPrimAtPath("/World/Bolt_01/Geometry")</text>
+      <text x="10" y="16" style="font-size:10px;fill:var(--ink3)">you ask for a path that looks ordinary</text>
+      <path d="M190 54 L190 82" style="stroke:var(--acc);stroke-width:1.5;fill:none" marker-end="url(#c3k-a)"/>
+      <text x="200" y="74" style="font-size:10px;fill:var(--ink3)">the prefix names an instance</text>
+      <rect x="10" y="88" width="360" height="30" rx="4" style="fill:var(--wash);stroke:var(--rule2);stroke-width:1.2"/>
+      <text x="20" y="108" style="font-size:11px;fill:var(--ink2)">redirected to /__Prototype_1/Geometry</text>
+      <path d="M190 118 L190 146" style="stroke:var(--acc);stroke-width:1.5;fill:none" marker-end="url(#c3k-a)"/>
+      <rect x="10" y="152" width="360" height="30" rx="4" style="fill:var(--card);stroke:var(--rule2);stroke-width:1.2"/>
+      <text x="20" y="172" style="font-size:11px;fill:var(--ink2)">an instance proxy, reporting the path you asked for</text>
+      <path d="M60 196 L100 196" style="stroke:var(--acc);stroke-width:1.5;fill:none" marker-end="url(#c3k-a)"/>
+      <path d="M74 188 L90 204 M90 188 L74 204" style="stroke:var(--ink);stroke-width:1.6"/>
+      <text x="108" y="200" style="font-size:11px;fill:var(--ink2)">writing to it is refused</text>
+      <text x="10" y="222" style="font-size:10px;fill:var(--ink3)">The address is real, the storage behind it is shared.</text>
+    </svg>
+    <figcaption class="figc">This is why a scene-graph panel can list the contents of ten thousand instances without any of them existing as scene description.</figcaption>
+  </figure>
+
+  <div class="mosaic">
+    <div class="t t--text">
+      <h4>Implicit prototypes, explicit instances</h4>
+      <p>You choose, by authoring the <code>instanceable</code> metadata. OpenUSD creates the prototype — capturing the fully composed subhierarchy in a private namespace, keyed by hashing the prim's composition operators. You never name a prototype.</p>
+    </div>
+
+    <div class="t t--text">
+      <h4>Both halves are required</h4>
+      <p><code>instanceable</code> set to true <em>and</em> composition arcs authored directly on that prim. With no arcs, the flag does nothing at all.</p>
+    </div>
+
+    <div class="t t--text">
+      <h4>Instance proxy prims</h4>
+      <p>Paths inside an instance stay addressable even though the data lives in the prototype. Those read-only stand-ins let a UI show instance contents without a prototype lookup.</p>
+    </div>
+
+    <div class="t t--fact"><b>2</b><span>minimum prims in an instance — an editable root plus its immutable contents</span></div>
+    <div class="t t--fact"><b>read-only</b><span>opinions authored on descendants of an instanceable prim are ignored</span></div>
+  </div>
+
+  <p class="note note--tip">In usdview you can see prototypes by enabling <b>Prototype Prims</b> in the <b>Show</b> menu above the Scene Graph panel.</p>
+
+  <h3 class="subhead">What breaks sharing</h3>
+
+  <ul class="keys">
+    <li><b>Different variant selections</b> — only instances with the same selections share a prototype.</li>
+    <li><b>Different animation layers or offsets</b> — same rule; scattered animation splits prototypes.</li>
+    <li><b>The same asset redefined in several layers</b> — OpenUSD cannot tell the copies are identical and builds duplicate prototypes.</li>
+    <li><b>Needing a downstream edit</b> — set <code>instanceable=False</code> to de-instance, and you are back to sparse overrides.</li>
+  </ul>
+
+  <h3 class="subhead">Why it is faster than you expect</h3>
+
+  <div class="split3">
+    <div>
+      <p>Instancing is usually described as a memory optimisation, but a composed stage only resolves where values live — it never reads the whole geometric representation into memory. The primary win is <b>traversal</b>.</p>
+      <p>Count the screws in a warehouse of instanced shelves: the naive script walks the entire scene. The instancing-aware script counts one shelf prototype and reuses that number at every instance — hundreds of subgraph traversals collapse to a cache lookup. Nesting compounds it, and that is how you get to city scale.</p>
+    </div>
+    <figure>
+      <svg class="dgm" viewBox="0 0 340 260" role="img" style="font-family:var(--sans)">
+        <title>Instancing-aware traversal walks the prototype once and reuses the result at every instance</title>
+        <defs>
+          <marker id="c3l-p" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0 L10 5 L0 10 z" style="fill:var(--ink3)"/></marker>
+          <marker id="c3l-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0 L10 5 L0 10 z" style="fill:var(--acc)"/></marker>
+        </defs>
+        <text x="10" y="16" style="font-size:11px;fill:var(--ink);font-weight:600">naive walk</text>
+        <rect x="10" y="26" width="70" height="24" rx="4" style="fill:var(--wash);stroke:var(--rule2);stroke-width:1.2"/>
+        <rect x="90" y="26" width="70" height="24" rx="4" style="fill:var(--wash);stroke:var(--rule2);stroke-width:1.2"/>
+        <rect x="170" y="26" width="70" height="24" rx="4" style="fill:var(--wash);stroke:var(--rule2);stroke-width:1.2"/>
+        <rect x="250" y="26" width="70" height="24" rx="4" style="fill:var(--wash);stroke:var(--rule2);stroke-width:1.2"/>
+        <path d="M45 50 L45 70" style="stroke:var(--ink3);stroke-width:1.2;fill:none" marker-end="url(#c3l-p)"/>
+        <path d="M125 50 L125 70" style="stroke:var(--ink3);stroke-width:1.2;fill:none" marker-end="url(#c3l-p)"/>
+        <path d="M205 50 L205 70" style="stroke:var(--ink3);stroke-width:1.2;fill:none" marker-end="url(#c3l-p)"/>
+        <path d="M285 50 L285 70" style="stroke:var(--ink3);stroke-width:1.2;fill:none" marker-end="url(#c3l-p)"/>
+        <rect x="10" y="76" width="70" height="30" rx="4" style="fill:var(--sunk);stroke:var(--rule);stroke-width:1.2"/>
+        <rect x="90" y="76" width="70" height="30" rx="4" style="fill:var(--sunk);stroke:var(--rule);stroke-width:1.2"/>
+        <rect x="170" y="76" width="70" height="30" rx="4" style="fill:var(--sunk);stroke:var(--rule);stroke-width:1.2"/>
+        <rect x="250" y="76" width="70" height="30" rx="4" style="fill:var(--sunk);stroke:var(--rule);stroke-width:1.2"/>
+        <text x="165" y="126" text-anchor="middle" style="font-size:11px;fill:var(--ink2)">4 subgraphs entered</text>
+
+        <line x1="10" y1="146" x2="330" y2="146" style="stroke:var(--rule);stroke-width:1.2"/>
+        <text x="10" y="172" style="font-size:11px;fill:var(--ink);font-weight:600">instancing-aware walk</text>
+        <rect x="10" y="182" width="70" height="24" rx="4" style="fill:var(--wash);stroke:var(--rule2);stroke-width:1.2"/>
+        <rect x="90" y="182" width="70" height="24" rx="4" style="fill:var(--wash);stroke:var(--rule2);stroke-width:1.2"/>
+        <rect x="170" y="182" width="70" height="24" rx="4" style="fill:var(--wash);stroke:var(--rule2);stroke-width:1.2"/>
+        <rect x="250" y="182" width="70" height="24" rx="4" style="fill:var(--wash);stroke:var(--rule2);stroke-width:1.2"/>
+        <path d="M45 206 L45 220 L285 220" style="stroke:var(--ink3);stroke-width:1.2;fill:none;stroke-dasharray:4 3"/>
+        <path d="M125 206 L125 220" style="stroke:var(--ink3);stroke-width:1.2;fill:none;stroke-dasharray:4 3"/>
+        <path d="M205 206 L205 220" style="stroke:var(--ink3);stroke-width:1.2;fill:none;stroke-dasharray:4 3"/>
+        <path d="M285 220 L285 232" style="stroke:var(--acc);stroke-width:1.5;fill:none" marker-end="url(#c3l-a)"/>
+        <rect x="215" y="234" width="105" height="22" rx="4" style="fill:var(--card);stroke:var(--acc);stroke-width:1.5"/>
+        <text x="267" y="249" text-anchor="middle" style="font-size:11px;fill:var(--acctxt)">1 prototype</text>
+        <text x="10" y="249" style="font-size:11px;fill:var(--ink2)">3 cache hits</text>
+      </svg>
+      <figcaption class="figc">Nesting multiplies the saving, because the prototype's own children are instanced too.</figcaption>
+    </figure>
+    <div>
+      <p class="note note--warn">Orient instancing around traversal cost. Instancing subgraphs that are too granular adds prims and complicates traversal while reaping none of the benefit.</p>
+      <p class="note note--tip">Materials are fully encapsulated shader nodegraphs and often dominate prim count. Instancing material networks can beat instancing geometry, which file-format and renderer de-duplication already handle.</p>
+    </div>
+  </div>
+
+  <p class="takeaway">Instancing trades the right to edit individual instances for the ability to have hundreds of thousands of them.</p>
+</section>
+
+<section class="sect" id="s-point-instancers" data-label="Point instancers">
+  <div class="shead"><span class="n">07</span><h2>Point instancers</h2><span class="mins">2 min</span></div>
+  <div class="brief"><em>In brief</em><p>A second, very different instancing mechanism. Instead of a prim per instance, a single prim holds arrays of prototype paths, positions and orientations.</p></div>
+
+  <figure class="offset offset--right">
+    <svg class="dgm" viewBox="0 0 800 250" role="img" style="font-family:var(--sans)">
+      <title>Scene-graph instancing stores one addressable prim per instance; a point instancer stores the same instances as parallel arrays on one prim</title>
+      <defs>
+        <marker id="c3m-p" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0 L10 5 L0 10 z" style="fill:var(--ink3)"/></marker>
+        <marker id="c3m-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0 L10 5 L0 10 z" style="fill:var(--acc)"/></marker>
+      </defs>
+      <line x1="330" y1="10" x2="330" y2="240" style="stroke:var(--rule);stroke-width:1.2"/>
+
+      <text x="10" y="16" style="font-size:12px;fill:var(--ink);font-weight:600">one prim per instance</text>
+      <rect x="10" y="28" width="290" height="24" rx="4" style="fill:var(--wash);stroke:var(--rule2);stroke-width:1.2"/>
+      <text x="20" y="44" style="font-size:11px;fill:var(--ink2)">World/Tree_01 — xform, instanceable</text>
+      <rect x="10" y="58" width="290" height="24" rx="4" style="fill:var(--wash);stroke:var(--rule2);stroke-width:1.2"/>
+      <text x="20" y="74" style="font-size:11px;fill:var(--ink2)">World/Tree_02 — xform, instanceable</text>
+      <rect x="10" y="88" width="290" height="24" rx="4" style="fill:var(--wash);stroke:var(--rule2);stroke-width:1.2"/>
+      <text x="20" y="104" style="font-size:11px;fill:var(--ink2)">World/Tree_03 — xform, instanceable</text>
+      <rect x="10" y="118" width="290" height="24" rx="4" style="fill:var(--wash);stroke:var(--rule2);stroke-width:1.2"/>
+      <text x="20" y="134" style="font-size:11px;fill:var(--ink2)">World/Tree_04 — xform, instanceable</text>
+      <text x="10" y="170" style="font-size:10px;fill:var(--ink3)">every instance has a path, so it can be selected,</text>
+      <text x="10" y="184" style="font-size:10px;fill:var(--ink3)">overridden, deactivated and pointed at by a relationship</text>
+      <text x="10" y="212" style="font-size:11px;fill:var(--acctxt)">4 instances = 4 prims</text>
+
+      <text x="352" y="16" style="font-size:12px;fill:var(--ink);font-weight:600">one prim, four arrays</text>
+      <rect x="352" y="28" width="436" height="24" rx="4" style="fill:var(--card);stroke:var(--acc);stroke-width:1.5"/>
+      <text x="362" y="44" style="font-size:11px;fill:var(--acctxt)">World/Scatter — a single PointInstancer prim</text>
+      <text x="362" y="74" style="font-size:11px;fill:var(--ink2)">prototypes</text>
+      <rect x="470" y="60" width="120" height="20" rx="4" style="fill:var(--wash);stroke:var(--rule2);stroke-width:1.2"/>
+      <text x="530" y="74" text-anchor="middle" style="font-size:10px;fill:var(--ink2)">Prototypes/Pine</text>
+      <rect x="598" y="60" width="120" height="20" rx="4" style="fill:var(--wash);stroke:var(--rule2);stroke-width:1.2"/>
+      <text x="658" y="74" text-anchor="middle" style="font-size:10px;fill:var(--ink2)">Prototypes/Oak</text>
+      <text x="362" y="110" style="font-size:11px;fill:var(--ink2)">protoIndices</text>
+      <rect x="470" y="96" width="52" height="20" rx="4" style="fill:var(--card);stroke:var(--acc);stroke-width:1.2"/>
+      <text x="496" y="110" text-anchor="middle" style="font-size:10px;fill:var(--acctxt)">0</text>
+      <rect x="528" y="96" width="52" height="20" rx="4" style="fill:var(--card);stroke:var(--acc);stroke-width:1.2"/>
+      <text x="554" y="110" text-anchor="middle" style="font-size:10px;fill:var(--acctxt)">1</text>
+      <rect x="586" y="96" width="52" height="20" rx="4" style="fill:var(--card);stroke:var(--acc);stroke-width:1.2"/>
+      <text x="612" y="110" text-anchor="middle" style="font-size:10px;fill:var(--acctxt)">0</text>
+      <rect x="644" y="96" width="52" height="20" rx="4" style="fill:var(--card);stroke:var(--acc);stroke-width:1.2"/>
+      <text x="670" y="110" text-anchor="middle" style="font-size:10px;fill:var(--acctxt)">0</text>
+      <path d="M496 96 L496 88 L530 88 L530 82" style="stroke:var(--acc);stroke-width:1.5;fill:none" marker-end="url(#c3m-a)"/>
+      <path d="M554 96 L554 88 L658 88 L658 82" style="stroke:var(--acc);stroke-width:1.5;fill:none" marker-end="url(#c3m-a)"/>
+      <text x="362" y="142" style="font-size:11px;fill:var(--ink2)">positions</text>
+      <rect x="470" y="128" width="226" height="20" rx="4" style="fill:var(--wash);stroke:var(--rule2);stroke-width:1.2"/>
+      <text x="583" y="142" text-anchor="middle" style="font-size:10px;fill:var(--ink2)">4 vectors</text>
+      <text x="362" y="172" style="font-size:11px;fill:var(--ink2)">orientations</text>
+      <rect x="470" y="158" width="226" height="20" rx="4" style="fill:var(--wash);stroke:var(--rule2);stroke-width:1.2"/>
+      <text x="583" y="172" text-anchor="middle" style="font-size:10px;fill:var(--ink2)">4 quaternions</text>
+      <text x="362" y="200" style="font-size:10px;fill:var(--ink3)">the index is the instance; there is no path to select,</text>
+      <text x="362" y="214" style="font-size:10px;fill:var(--ink3)">no prim to override, and no row in a scene tree</text>
+      <text x="362" y="238" style="font-size:11px;fill:var(--acctxt)">4 instances = 1 prim + 4 array slots</text>
+    </svg>
+    <figcaption class="figc">Adding a millionth instance on the left adds a prim to the scene graph. On the right it appends one integer, one vector and one quaternion — which is exactly why you lose the ability to address it.</figcaption>
+  </figure>
+
+  <div class="versus">
+    <div class="pane">
+      <h4>Scene-graph instancing</h4>
+      <ul>
+        <li>One prim per instance, individually addressable.</li>
+        <li>Legible in a scene tree.</li>
+        <li>Scales to thousands.</li>
+      </ul>
+    </div>
+    <div class="pane good">
+      <h4>Point instancing</h4>
+      <ul>
+        <li>Instances compressed into array attributes.</li>
+        <li>Far more compact, scales far higher.</li>
+        <li>Costs flexibility, addressability and legibility.</li>
+      </ul>
+    </div>
+  </div>
+
+  <p>Point instancers resemble internal references without needing a separate anchor prim for each reuse. The instances, their properties and their placement all live in arrays on one prim.</p>
+
+  <h3 class="subhead">De-duplication you get for free</h3>
+
+  <ul class="keys">
+    <li><b>Crate files</b> detect duplicate arrays automatically — a file with a thousand identical meshes can be barely larger than one with a single copy.</li>
+    <li><b>Render delegates</b> may de-duplicate too; Storm de-duplicates primvar data by default.</li>
+    <li><b>Renderers</b> may de-duplicate compiled materials after translation.</li>
+    <li><b>It is not free of cost</b> — detecting duplicates means hashing the data, which takes time on write and on scene translation.</li>
+  </ul>
+
+  <p class="takeaway">Reach for point instancers when the count is large enough that a prim per instance is the problem.</p>
+</section>
+
+<section class="sect sect--mid" id="s-asset-interface" data-label="The asset interface">
+  <div class="shead"><span class="n">08</span><h2>The asset interface</h2><span class="mins">2 min</span></div>
+  <div class="brief"><em>In brief</em><p>An asset's interface is the part consumers are allowed to depend on. Everything else is internal, and you keep the right to change it.</p></div>
+
+  <figure class="stack">
+    <svg class="dgm" viewBox="0 0 660 264" role="img" style="font-family:var(--sans)">
+      <title>An asset interface exposes a root prim, its kind, its promoted parameters and an edit class, and hides everything behind the payload</title>
+      <defs>
+        <marker id="c3n-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0 L10 5 L0 10 z" style="fill:var(--acc)"/></marker>
+        <marker id="c3n-p" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0 L10 5 L0 10 z" style="fill:var(--ink3)"/></marker>
+      </defs>
+      <text x="10" y="16" style="font-size:11px;fill:var(--ink3)">a consumer</text>
+      <rect x="10" y="26" width="96" height="112" rx="4" style="fill:var(--wash);stroke:var(--rule2);stroke-width:1.2"/>
+      <text x="58" y="88" text-anchor="middle" style="font-size:11px;fill:var(--ink2)">scene.usd</text>
+
+      <line x1="380" y1="10" x2="380" y2="254" style="stroke:var(--acc);stroke-width:1.5;stroke-dasharray:6 4"/>
+      <text x="388" y="16" style="font-size:11px;fill:var(--acctxt)">the promise</text>
+
+      <text x="130" y="16" style="font-size:12px;fill:var(--ink);font-weight:600">entrypoint layer — public</text>
+      <rect x="130" y="26" width="236" height="24" rx="4" style="fill:var(--card);stroke:var(--acc);stroke-width:1.5"/>
+      <text x="140" y="42" style="font-size:11px;fill:var(--acctxt)">Robot — kind = component</text>
+      <rect x="130" y="56" width="236" height="24" rx="4" style="fill:var(--card);stroke:var(--acc);stroke-width:1.5"/>
+      <text x="140" y="72" style="font-size:11px;fill:var(--acctxt)">promoted shader parameters</text>
+      <rect x="130" y="86" width="236" height="24" rx="4" style="fill:var(--card);stroke:var(--acc);stroke-width:1.5"/>
+      <text x="140" y="102" style="font-size:11px;fill:var(--acctxt)">class _RobotEdits</text>
+      <rect x="130" y="116" width="236" height="24" rx="4" style="fill:var(--card);stroke:var(--acc);stroke-width:1.5"/>
+      <text x="140" y="132" style="font-size:11px;fill:var(--acctxt)">variantSet — pose</text>
+      <path d="M110 82 L124 82" style="stroke:var(--ink3);stroke-width:1.2;fill:none" marker-end="url(#c3n-p)"/>
+
+      <text x="400" y="16" style="font-size:12px;fill:var(--ink);font-weight:600">internal — private</text>
+      <rect x="400" y="26" width="250" height="140" rx="4" style="fill:var(--sunk);stroke:var(--rule);stroke-width:1.2;stroke-dasharray:4 3"/>
+      <text x="412" y="46" style="font-size:11px;fill:var(--ink2)">contents behind the payload</text>
+      <rect x="412" y="56" width="226" height="22" rx="4" style="fill:var(--card);stroke:var(--rule2);stroke-width:1.2"/>
+      <text x="422" y="71" style="font-size:11px;fill:var(--ink2)">Geometry</text>
+      <rect x="412" y="84" width="226" height="22" rx="4" style="fill:var(--card);stroke:var(--rule2);stroke-width:1.2"/>
+      <text x="422" y="99" style="font-size:11px;fill:var(--ink2)">Materials — the full network</text>
+      <rect x="412" y="112" width="226" height="22" rx="4" style="fill:var(--card);stroke:var(--rule2);stroke-width:1.2"/>
+      <text x="422" y="127" style="font-size:11px;fill:var(--ink2)">Rig, Physics, LOD layers</text>
+      <text x="412" y="154" style="font-size:10px;fill:var(--ink3)">free to be restructured next version</text>
+
+      <path d="M366 200 L400 200" style="stroke:var(--acc);stroke-width:1.5;fill:none" marker-end="url(#c3n-a)"/>
+      <path d="M376 192 L392 208 M392 192 L376 208" style="stroke:var(--ink);stroke-width:1.6"/>
+      <text x="10" y="204" style="font-size:11px;fill:var(--ink2)">a consumer reaching past the boundary</text>
+      <text x="10" y="232" style="font-size:10px;fill:var(--ink3)">Everything left of the dashed line is a commitment: rename it and you break someone.</text>
+      <text x="10" y="248" style="font-size:10px;fill:var(--ink3)">Everything right of it is yours, and stays yours only if nobody was allowed to depend on it.</text>
+    </svg>
+    <figcaption class="figc">The line is not enforced by OpenUSD — a consumer can always author a path into your internals. It is enforced by giving them somewhere better to author instead, which is what the edit class is for.</figcaption>
+  </figure>
+
+  <div class="mosaic">
+    <div class="t t--quote t--w2">
+      <p>Structure is the balance between openness and resilience to change. An interface is where you draw that line explicitly instead of by accident.</p>
+      <cite>the point of the whole exercise</cite>
+    </div>
+
+    <div class="t t--text">
+      <h4>What an interface holds</h4>
+      <p>The entrypoint layer: the model root prim, its <code>kind</code>, its name, and the parameters a consumer is meant to set. Contents may sit behind a payload.</p>
+    </div>
+
+    <div class="t t--text">
+      <h4>Why instancing needs one</h4>
+      <p>Instanced assets are immutable. An explicit editing namespace gives downstream edits a legal target without de-instancing the asset.</p>
+    </div>
+
+    <div class="t t--text">
+      <h4>Promote what should be set</h4>
+      <p>Shader parameters intended for downstream control — texture asset paths, for instance — belong exposed on the material root, not buried in the network.</p>
+    </div>
+
+    <div class="t t--text">
+      <h4>Provide a class</h4>
+      <p>A class prim for asset-level edits gives instance-compatible overrides somewhere to land, so consumers do not have to reach inside.</p>
+    </div>
+  </div>
+
+  <p class="note note--unverified">Interface conventions vary considerably between studios and vendors. The principles here are from NVIDIA's asset-structure guidance; the specific layer names your pipeline uses will be local.</p>
+
+  <p class="takeaway">Decide what is public before anyone depends on what is not. Asset structures are never finished, only abandoned.</p>
+</section>

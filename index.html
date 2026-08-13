@@ -123,25 +123,50 @@ body[data-view=home] .wrap{margin-right:0;padding-bottom:0}
 .herofig img{display:block;width:100%;height:auto}
 .herofig figcaption{padding:.5rem .7rem;font-family:var(--sans);font-size:.7rem;color:var(--ink2);
                     border-top:1px solid var(--rule)}
-.guideban{max-width:1560px;margin:0 auto;padding:.4rem 2rem 0}
+.guideban{max-width:1560px;margin:0 auto;padding:.4rem 2rem 3rem}
 .guideban button,.guideban a{width:100%;display:flex;align-items:center;gap:.7rem;text-align:left;cursor:pointer;
      background:var(--wash);border:1px solid var(--acc);border-radius:6px;padding:.7rem .9rem;color:var(--ink);
      text-decoration:none;font:inherit}
-/* .sandban overrides follow the .guideban rules it has to beat — same
-   specificity, so source order is what decides. */
 .guideban b{font-family:var(--sans);font-size:.9rem}
 .guideban span{font-family:var(--sans);font-size:.76rem;color:var(--ink2)}
 .guideban s{text-decoration:none;margin-left:auto;font-family:var(--sans);font-size:.72rem;color:var(--acctxt);white-space:nowrap}
-/* The sandbox is a tool, not a chapter: a dark plate, so it does not read as
-   one more thing to read. */
-.sandban a{background:var(--ink);border-color:var(--ink)}
-.sandban a:hover{background:#2A2620;border-color:#2A2620}
-.sandban b{color:var(--paper)}
-.sandban span{color:#CFC7B6}
-.sandban s{color:#D2AE55}
-.sandban code{background:rgba(255,255,255,.09);color:#E4D6B0}
-.sandban .ic{color:#D2AE55}
-.chapwall{max-width:1560px;margin:0 auto;padding:1.1rem 2rem 3rem}
+
+/* ---------- sandbox feature ----------
+   The one thing on this page you can DO rather than read, so it gets a plate
+   of its own rather than a third banner in a row of banners. It sits below the
+   chapter wall on purpose: the reader is the product, the sandbox is what
+   makes the reader stick. --acc is tuned for ink on paper and falls to about
+   3.5:1 here, so everything on the dark ground takes the lighter gold. */
+.sandfeat{max-width:1560px;margin:0 auto;padding:.5rem 2rem 1.5rem}
+.sandfeat .plate{background:var(--ink);border-radius:8px;padding:1.6rem 1.8rem;display:grid;
+     grid-template-columns:minmax(0,1fr) minmax(0,.88fr);gap:2.1rem;align-items:center}
+@media(max-width:900px){.sandfeat .plate{grid-template-columns:1fr;gap:1.3rem;padding:1.2rem}}
+.sandfeat .eyebrow{display:flex;align-items:center;gap:.45rem;margin:0 0 .55rem;font-family:var(--sans);
+     font-size:.64rem;letter-spacing:.12em;text-transform:uppercase;color:#D2AE55}
+.sandfeat .eyebrow .ic{width:15px;height:15px;flex:none;color:#D2AE55}
+.sandfeat h2{margin:0 0 .5rem;font-size:clamp(1.3rem,2.2vw,1.8rem);line-height:1.12;
+     letter-spacing:-.02em;font-weight:600;color:var(--paper)}
+/* No measure cap: the grid column is already narrower than a comfortable
+   measure, and a second cap only makes this paragraph rag against the list
+   below it. */
+.sandfeat .say{margin:0 0 .9rem;font-size:.9rem;line-height:1.6;color:#CFC7B6;max-width:none}
+.sandfeat ul{list-style:none;margin:0 0 1.15rem;padding:0;display:grid;gap:.36rem}
+.sandfeat li{position:relative;max-width:none;padding-left:1.05rem;font-family:var(--sans);
+     font-size:.79rem;line-height:1.5;color:#CFC7B6}
+.sandfeat li::before{content:"";position:absolute;left:.1rem;top:.55em;width:5px;height:5px;
+     border-radius:1px;background:#D2AE55}
+.sandfeat li b{color:var(--paper);font-weight:600}
+.sandfeat code{background:rgba(255,255,255,.09);color:#E4D6B0;border-radius:3px;padding:.05em .3em}
+.sandfeat .go{display:inline-flex;align-items:center;gap:.6rem;background:#D2AE55;color:#241F19;
+     border-radius:5px;padding:.6rem 1.05rem;font-family:var(--sans);font-size:.87rem;
+     font-weight:600;text-decoration:none}
+.sandfeat .go:hover{background:#E7CD82}
+.sandfeat .go s{text-decoration:none;font-weight:400;color:#5E4F33}
+.sandfeat figure{margin:0}
+.sandfeat figure svg{display:block;width:100%;height:auto;border-radius:6px}
+@media(max-width:900px){.sandfeat figure{display:none}}
+
+.chapwall{max-width:1560px;margin:0 auto;padding:1.1rem 2rem 1.2rem}
 .band{display:flex;align-items:baseline;gap:.8rem;font-family:var(--sans);font-size:.66rem;letter-spacing:.1em;
       text-transform:uppercase;color:var(--ink3);border-bottom:1px solid var(--rule);padding-bottom:.4rem;margin-bottom:.9rem}
 .band span:last-child{margin-left:auto}
@@ -574,31 +599,102 @@ body[data-view=home] .wrap{margin-right:0;padding-bottom:0}
     </figure>
   </section>
 
-  <section class="guideban">
-    <button data-goto-chapter="0">
-      <svg class="ic" aria-hidden="true"><use href="#i-build"/></svg>
-      <span><b>Build your own USD Composer</b><br>
-        <span>A standalone guide — not part of the chapter path. Clone NVIDIA's Kit App Template and build a running authoring app.</span></span>
-      <s>~1 h →</s>
-    </button>
+  <!-- Order on this page is the order a newcomer should meet the three things:
+       read the chapters, then play in the sandbox, then — only if they want to
+       build the real tool — install Composer. -->
+  <section class="chapwall">
+    <div class="band"><span>Twelve chapters</span><span id="wallCount"></span></div>
+    <div class="chaps" id="chaps"></div>
   </section>
 
   <!-- The sandbox is a separate document, so this is a real link rather than
        a view switch — the reader's engine never has to know about it. -->
-  <section class="guideban sandban">
-    <a href="sandbox.html">
-      <svg class="ic" aria-hidden="true"><use href="#i-stage"/></svg>
-      <span><b>Open the USD Sandbox</b><br>
-        <span>A small authoring surface in your browser. Add prims, move and rotate them,
-          then mute a layer and watch the stage recompose — with the <code>.usda</code>
-          text updating as you work.</span></span>
-      <s>no install →</s>
-    </a>
+  <section class="sandfeat">
+    <div class="plate">
+      <div>
+        <p class="eyebrow">
+          <svg class="ic" aria-hidden="true"><use href="#i-stage"/></svg>
+          Interactive · nothing to install
+        </p>
+        <h2>Author a USD stage in your browser.</h2>
+        <p class="say">The USD Sandbox is a small authoring surface built for this site — a
+          viewport, a layer stack and a live <code>.usda</code> view, side by side. Read a
+          chapter, then come here and watch the thing it described actually happen.</p>
+        <ul>
+          <li><b>Build a scene.</b> Add cubes, spheres, cones and meshes, then move,
+            rotate and scale them with USD Composer's own gizmos and keys.</li>
+          <li><b>Break composition on purpose.</b> Author into one layer, mute another,
+            reorder strength — and see which opinion won, and which lost.</li>
+          <li><b>Read what you made.</b> The <code>.usda</code> text updates as you work,
+            close enough to <code>usdcat</code> output to paste into a real file.</li>
+        </ul>
+        <a class="go" href="sandbox.html">Open the USD Sandbox <s>→</s></a>
+      </div>
+
+      <figure aria-hidden="true">
+        <svg viewBox="0 0 372 236" role="presentation">
+          <rect width="372" height="236" rx="6" fill="#1B1712"/>
+          <!-- viewport -->
+          <rect x="9" y="9" width="248" height="150" rx="4" fill="#221D17"/>
+          <g stroke="#3A342A" stroke-width="1">
+            <path d="M9 121h248M9 137h248M9 105h248M43 159V96M89 159V96M135 159V96M181 159V96M227 159V96"/>
+          </g>
+          <!-- a cube on the ground -->
+          <path d="M112 74l30-15 30 15-30 15z" fill="#8A8072"/>
+          <path d="M112 74v33l30 15V89z" fill="#655C50"/>
+          <path d="M172 74v33l-30 15V89z" fill="#4E463C"/>
+          <!-- move gizmo -->
+          <g stroke-width="2.4" fill="none">
+            <path d="M142 89h44" stroke="#D06A5E"/><path d="M186 89l-6-3.6v7.2z" fill="#D06A5E" stroke="none"/>
+            <path d="M142 89V47" stroke="#8FBE74"/><path d="M142 47l-3.6 6h7.2z" fill="#8FBE74" stroke="none"/>
+            <path d="M142 89l-30 15" stroke="#6FA3D6"/><path d="M112 104l6.8-1.4-3.2-6.4z" fill="#6FA3D6" stroke="none"/>
+          </g>
+          <!-- usda pane -->
+          <rect x="9" y="165" width="248" height="62" rx="4" fill="#221D17"/>
+          <g fill="#6E6455">
+            <rect x="18" y="174" width="60" height="4" rx="2" fill="#D2AE55"/>
+            <rect x="82" y="174" width="34" height="4" rx="2" fill="#9FB8C9"/>
+            <rect x="26" y="187" width="96" height="4" rx="2"/>
+            <rect x="26" y="200" width="128" height="4" rx="2"/>
+            <rect x="26" y="213" width="74" height="4" rx="2"/>
+          </g>
+          <!-- layer stack -->
+          <rect x="265" y="9" width="98" height="218" rx="4" fill="#221D17"/>
+          <rect x="273" y="18" width="46" height="4" rx="2" fill="#6E6455"/>
+          <g>
+            <rect x="273" y="32" width="82" height="26" rx="3" fill="#2F2921" stroke="#D2AE55"/>
+            <rect x="281" y="41" width="40" height="4" rx="2" fill="#E4D6B0"/>
+            <rect x="281" y="49" width="26" height="3" rx="1.5" fill="#7A6F5C"/>
+            <circle cx="347" cy="45" r="3.4" fill="#D2AE55"/>
+          </g>
+          <g>
+            <rect x="273" y="64" width="82" height="26" rx="3" fill="#282219"/>
+            <rect x="281" y="73" width="46" height="4" rx="2" fill="#8A8072"/>
+            <rect x="281" y="81" width="22" height="3" rx="1.5" fill="#5E5546"/>
+          </g>
+          <g opacity=".42">
+            <rect x="273" y="96" width="82" height="26" rx="3" fill="#282219"/>
+            <rect x="281" y="105" width="38" height="4" rx="2" fill="#8A8072"/>
+            <rect x="281" y="113" width="30" height="3" rx="1.5" fill="#5E5546"/>
+            <path d="M341 104l12 12M353 104l-12 12" stroke="#B4685E" stroke-width="1.6"/>
+          </g>
+          <g>
+            <rect x="273" y="128" width="82" height="26" rx="3" fill="#282219"/>
+            <rect x="281" y="137" width="52" height="4" rx="2" fill="#8A8072"/>
+            <rect x="281" y="145" width="18" height="3" rx="1.5" fill="#5E5546"/>
+          </g>
+        </svg>
+      </figure>
+    </div>
   </section>
 
-  <section class="chapwall">
-    <div class="band"><span>Twelve chapters</span><span id="wallCount"></span></div>
-    <div class="chaps" id="chaps"></div>
+  <section class="guideban">
+    <button data-goto-chapter="0">
+      <svg class="ic" aria-hidden="true"><use href="#i-build"/></svg>
+      <span><b>Ready for the real thing? Build your own USD Composer</b><br>
+        <span>A standalone guide — not part of the chapter path. Clone NVIDIA's Kit App Template and build a running authoring app.</span></span>
+      <s>~1 h →</s>
+    </button>
   </section>
  </div>
 </div>

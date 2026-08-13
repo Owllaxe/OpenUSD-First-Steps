@@ -1,0 +1,597 @@
+<div class="abstract">
+  <p class="abstract__h">What is on this page</p>
+  <ol class="abstract__l">
+    <li><a href="#s-interchange"><b>The interchange promise</b><span>what "converts to USD" actually means</span></a></li>
+    <li><a href="#s-formats-in"><b>Formats in</b><span>FBX, OBJ, glTF and CAD, via the Asset Importer</span></a></li>
+    <li><a href="#s-textures"><b>Texture formats</b><span>the eleven MDL accepts</span></a></li>
+    <li><a href="#s-mdl"><b>MDL and materials</b><span>NVIDIA's material schema, and where MaterialX fits</span></a></li>
+    <li><a href="#s-data-types"><b>Data types</b><span>the token in the file, the constructor in Python</span></a></li>
+    <li><a href="#s-attributes"><b>Working with attributes</b><span>create, set, get — and the one that catches everyone</span></a></li>
+    <li><a href="#s-cpp-python"><b>C++ and Python</b><span>one library, two front ends, one renaming rule</span></a></li>
+    <li><a href="#s-data-mapping"><b>Conceptual data mapping</b><span>agreeing what translates before anyone writes code</span></a></li>
+    <li><a href="#s-gltf-obj"><b>glTF and OBJ</b><span>the two worked mappings, and what they teach</span></a></li>
+  </ol>
+</div>
+
+<section class="sect" id="s-interchange" data-label="The interchange promise">
+  <div class="shead"><span class="n">01</span><h2>The interchange promise</h2><span class="mins">2 min</span></div>
+  <div class="brief"><em>In brief</em><p>USD is the scene format and MDL is the material format. Content from other applications usually needs converting, and converting is never quite lossless.</p></div>
+
+  <div class="mosaic">
+    <div class="t t--quote t--w2">
+      <p>Interoperability is not the absence of translation. It is translation done once, into something everyone downstream can read.</p>
+      <cite>what chapter 1 promised, made concrete</cite>
+    </div>
+
+    <div class="t t--text">
+      <h4>Four ways content arrives</h4>
+      <p>Importers, exporters, converters, and USD file-format plug-ins. The last is the interesting one — it makes a foreign file readable as USD without a conversion step.</p>
+    </div>
+
+    <div class="t t--text">
+      <h4>Why fidelity is a design choice</h4>
+      <p>Every mapping decides what to preserve and what to drop. Writing that decision down is the subject of the last two sections of this chapter.</p>
+    </div>
+  </div>
+
+  <figure class="stack">
+    <svg class="dgm" viewBox="0 0 680 250" role="img" style="font-family:var(--sans);font-size:12px">
+      <title>Two places a conversion can happen: ahead of time into a .usd file, or at open time via a file-format plug-in</title>
+      <rect x="510" y="36" width="150" height="180" rx="4" fill="var(--wash)" stroke="var(--rule2)" stroke-width="1.2"/>
+      <text x="585" y="116" text-anchor="middle" fill="var(--ink)" font-size="13" font-weight="600">USD Stage</text>
+      <text x="585" y="134" text-anchor="middle" fill="var(--ink3)" font-size="11">composed on open</text>
+
+      <rect x="20" y="40" width="112" height="44" rx="4" fill="var(--card)" stroke="var(--rule2)" stroke-width="1.2"/>
+      <text x="76" y="67" text-anchor="middle" fill="var(--ink2)" font-size="12" style="font-family:var(--mono)">model.fbx</text>
+      <line x1="132" y1="62" x2="169" y2="62" stroke="var(--rule2)" stroke-width="1.2"/>
+      <path d="M176,62 L167,57.5 L167,66.5 Z" fill="var(--rule2)"/>
+      <rect x="180" y="40" width="150" height="44" rx="4" fill="var(--sunk)" stroke="var(--rule2)" stroke-width="1.2"/>
+      <text x="255" y="67" text-anchor="middle" fill="var(--ink)" font-size="12" font-weight="600">Asset Importer</text>
+      <line x1="330" y1="62" x2="367" y2="62" stroke="var(--rule2)" stroke-width="1.2"/>
+      <path d="M374,62 L365,57.5 L365,66.5 Z" fill="var(--rule2)"/>
+      <rect x="378" y="40" width="112" height="44" rx="4" fill="var(--card)" stroke="var(--rule2)" stroke-width="1.2"/>
+      <text x="434" y="67" text-anchor="middle" fill="var(--acctxt)" font-size="12" style="font-family:var(--mono)">asset.usd</text>
+      <line x1="490" y1="62" x2="503" y2="62" stroke="var(--rule2)" stroke-width="1.2"/>
+      <path d="M510,62 L501,57.5 L501,66.5 Z" fill="var(--rule2)"/>
+
+      <line x1="510" y1="128" x2="191" y2="128" stroke="var(--rule2)" stroke-width="1.2" stroke-dasharray="4 3"/>
+      <path d="M182,128 L191,123.5 L191,132.5 Z" fill="var(--rule2)"/>
+      <text x="352" y="120" text-anchor="middle" fill="var(--ink3)" font-size="11">Exporter — the same trip, backwards</text>
+
+      <rect x="20" y="170" width="112" height="44" rx="4" fill="var(--card)" stroke="var(--rule2)" stroke-width="1.2"/>
+      <text x="76" y="197" text-anchor="middle" fill="var(--ink2)" font-size="12" style="font-family:var(--mono)">model.gltf</text>
+      <line x1="132" y1="192" x2="169" y2="192" stroke="var(--rule2)" stroke-width="1.2"/>
+      <path d="M176,192 L167,187.5 L167,196.5 Z" fill="var(--rule2)"/>
+      <rect x="180" y="170" width="150" height="44" rx="4" fill="var(--sunk)" stroke="var(--acc)" stroke-width="1.4"/>
+      <text x="255" y="196" text-anchor="middle" fill="var(--acctxt)" font-size="11.5" font-weight="600">file-format plug-in</text>
+      <line x1="330" y1="192" x2="503" y2="192" stroke="var(--acc)" stroke-width="1.4"/>
+      <path d="M510,192 L501,187.5 L501,196.5 Z" fill="var(--acc)"/>
+      <text x="420" y="184" text-anchor="middle" fill="var(--ink3)" font-size="11">no file written to disk</text>
+    </svg>
+    <figcaption class="figc">The top lane leaves an artefact you can inspect, version and hand to someone else. The bottom lane leaves nothing — which is convenient until you need to know what the plug-in decided.</figcaption>
+  </figure>
+
+  <p class="takeaway">"It converts to USD" is a claim about a specific mapping, not a property of the format. Ask which mapping.</p>
+</section>
+
+<section class="sect sect--mid" id="s-formats-in" data-label="Formats in">
+  <div class="shead"><span class="n">02</span><h2>Formats in</h2><span class="mins">3 min</span></div>
+  <div class="brief"><em>In brief</em><p>Omniverse apps ship an Asset Importer extension that converts common 3D formats to USD. A separate CAD Converter handles engineering formats.</p></div>
+
+  <div class="ledger">
+    <div class="lrow"><span class="term">.fbx</span><span class="def">Autodesk FBX Interchange File — a common 3D model saved in the Autodesk Filmbox format.</span></div>
+    <div class="lrow"><span class="term">.obj</span><span class="def">Object File Format — a common, very old, very widely supported 3D model format.</span></div>
+    <div class="lrow"><span class="term">.gltf</span><span class="def">GL Transmission Format File — a common 3D scene description, designed for delivery to runtimes.</span></div>
+  </div>
+
+  <ul class="keys">
+    <li><b>The Asset Importer is an extension</b> — a unit of functionality an Omniverse app loads. It is present in the apps by default rather than installed separately.</li>
+    <li><b>CAD is a separate converter.</b> Engineering and product-design formats go through the CAD Converter, not the Asset Importer.</li>
+    <li><b>The wider ecosystem is catalogued.</b> NVIDIA publishes a catalogue of applications and formats supporting USD data exchange, split by importer, exporter, converter and file-format plug-in.</li>
+  </ul>
+
+  <div class="figrow figrow--2">
+    <figure>
+      <svg class="dgm" viewBox="0 0 580 230" role="img" style="font-family:var(--sans);font-size:12px">
+        <title>File extension selects the tool: art formats go through the Asset Importer, engineering formats through the CAD Converter</title>
+        <rect x="14" y="26" width="152" height="58" rx="4" fill="var(--card)" stroke="var(--rule2)" stroke-width="1.2"/>
+        <text x="90" y="49" text-anchor="middle" fill="var(--ink2)" font-size="12" style="font-family:var(--mono)">.fbx .obj .gltf</text>
+        <text x="90" y="68" text-anchor="middle" fill="var(--ink3)" font-size="11">art and DCC formats</text>
+
+        <rect x="14" y="142" width="152" height="58" rx="4" fill="var(--card)" stroke="var(--rule2)" stroke-width="1.2"/>
+        <text x="90" y="165" text-anchor="middle" fill="var(--ink2)" font-size="12" style="font-family:var(--mono)">.step .jt .iges</text>
+        <text x="90" y="184" text-anchor="middle" fill="var(--ink3)" font-size="11">engineering formats</text>
+
+        <line x1="166" y1="55" x2="203" y2="55" stroke="var(--rule2)" stroke-width="1.2"/>
+        <path d="M210,55 L201,50.5 L201,59.5 Z" fill="var(--rule2)"/>
+        <line x1="166" y1="171" x2="203" y2="171" stroke="var(--rule2)" stroke-width="1.2"/>
+        <path d="M210,171 L201,166.5 L201,175.5 Z" fill="var(--rule2)"/>
+
+        <rect x="214" y="26" width="176" height="58" rx="4" fill="var(--sunk)" stroke="var(--rule2)" stroke-width="1.2"/>
+        <text x="302" y="49" text-anchor="middle" fill="var(--ink)" font-size="12" font-weight="600">Asset Importer</text>
+        <text x="302" y="68" text-anchor="middle" fill="var(--ink3)" font-size="11">an extension, already loaded</text>
+
+        <rect x="214" y="142" width="176" height="58" rx="4" fill="var(--sunk)" stroke="var(--rule2)" stroke-width="1.2"/>
+        <text x="302" y="165" text-anchor="middle" fill="var(--ink)" font-size="12" font-weight="600">CAD Converter</text>
+        <text x="302" y="184" text-anchor="middle" fill="var(--ink3)" font-size="11">a separate tool</text>
+
+        <path d="M390,55 L440,55 L440,92" fill="none" stroke="var(--rule2)" stroke-width="1.2"/>
+        <path d="M390,171 L440,171 L440,138" fill="none" stroke="var(--rule2)" stroke-width="1.2"/>
+        <path d="M440,99 L435.5,90 L444.5,90 Z" fill="var(--rule2)"/>
+        <path d="M440,131 L435.5,140 L444.5,140 Z" fill="var(--rule2)"/>
+        <rect x="452" y="84" width="112" height="62" rx="4" fill="var(--wash)" stroke="var(--acc)" stroke-width="1.4"/>
+        <text x="508" y="112" text-anchor="middle" fill="var(--acctxt)" font-size="13" font-weight="600">USD</text>
+        <text x="508" y="130" text-anchor="middle" fill="var(--ink3)" font-size="11">one destination</text>
+      </svg>
+      <figcaption class="figc">Two tools, no overlap. If an import silently does nothing, the first question is whether the extension belongs to the other tool.</figcaption>
+    </figure>
+    <figure>
+      <img src="files/format-to-usd-mapping-flow.svg" alt="How a foreign format maps to USD: vertices become points on a UsdGeomMesh, texture coordinates become primvars:st, and materials become a UsdShadeMaterial with a UsdPreviewSurface." loading="lazy" style="width:100%;height:auto">
+      <figcaption class="figc">Whichever tool runs, it is doing this underneath: deciding which concept in the source becomes which concept in USD.</figcaption>
+    </figure>
+  </div>
+
+  <p class="takeaway">Getting geometry across is the easy half. Materials are where formats disagree.</p>
+</section>
+
+<section class="sect sect--end" id="s-textures" data-label="Texture formats">
+  <div class="shead"><span class="n">03</span><h2>Texture formats MDL accepts</h2><span class="mins">2 min</span></div>
+  <div class="brief"><em>In brief</em><p>A flat lookup. If your texture is not on this list, convert it before you need it at three in the morning.</p></div>
+
+  <div class="ledger">
+    <div class="lrow"><span class="term">.png</span><span class="def">Portable Network Graphics — common lossless compressed format. The safe default.</span></div>
+    <div class="lrow"><span class="term">.exr</span><span class="def">OpenEXR — high dynamic range, developed by Industrial Light and Magic. For lighting and HDR data.</span></div>
+    <div class="lrow"><span class="term">.hdr</span><span class="def">High Dynamic Range Image File — also from ILM. Common for environment maps.</span></div>
+    <div class="lrow"><span class="term">.dds</span><span class="def">DirectDraw Surface — Microsoft's DirectX format for textures and environments, with GPU-ready compression.</span></div>
+    <div class="lrow"><span class="term">.tga</span><span class="def">Truevision Advanced Raster Graphics Adapter — high quality raster format from Avid Technology.</span></div>
+    <div class="lrow"><span class="term">.tif</span><span class="def">Tagged Image File Format — common, supports both lossless and lossy.</span></div>
+    <div class="lrow"><span class="term">.jpg / .jpeg</span><span class="def">Joint Photographic Experts Group — common lossy compressed format.</span></div>
+    <div class="lrow"><span class="term">.bmp</span><span class="def">Bitmap Image File — common image format developed by Microsoft.</span></div>
+    <div class="lrow"><span class="term">.gif</span><span class="def">Graphical Interchange Format — colour-constrained lossless web format from CompuServe.</span></div>
+    <div class="lrow"><span class="term">.psd</span><span class="def">Adobe Photoshop Document — the native Photoshop format, accepted directly.</span></div>
+  </div>
+
+  <p>The list is flat, but the formats are not interchangeable. What separates them is the ceiling on the values a pixel can hold.</p>
+
+  <figure class="offset offset--right">
+    <svg class="dgm" viewBox="0 0 700 220" role="img" style="font-family:var(--sans);font-size:12px">
+      <title>Why an 8-bit format cannot store an environment map: the value ceiling at 1.0</title>
+      <text x="40" y="34" fill="var(--ink3)" font-size="11">value a pixel can store</text>
+
+      <rect x="40" y="52" width="330" height="38" rx="4" fill="var(--card)" stroke="var(--rule2)" stroke-width="1.2"/>
+      <text x="205" y="70" text-anchor="middle" fill="var(--ink2)" font-size="12" style="font-family:var(--mono)">.png .jpg .bmp .gif .tga</text>
+      <text x="205" y="85" text-anchor="middle" fill="var(--ink3)" font-size="11">8 bits per channel — 0 to 1, and no further</text>
+
+      <rect x="40" y="102" width="620" height="38" rx="4" fill="var(--wash)" stroke="var(--acc)" stroke-width="1.4"/>
+      <text x="205" y="120" text-anchor="middle" fill="var(--acctxt)" font-size="12" style="font-family:var(--mono)">.exr .hdr</text>
+      <text x="205" y="135" text-anchor="middle" fill="var(--ink3)" font-size="11">floating point — no ceiling</text>
+
+      <line x1="370" y1="44" x2="370" y2="196" stroke="var(--rule2)" stroke-width="1.2" stroke-dasharray="5 4"/>
+      <text x="378" y="44" fill="var(--ink3)" font-size="11">1.0 — white</text>
+      <text x="362" y="176" text-anchor="end" fill="var(--ink3)" font-size="11">everything below is displayable colour</text>
+      <text x="378" y="176" fill="var(--acctxt)" font-size="11">above it: sun, sky, specular highlights</text>
+
+      <line x1="40" y1="196" x2="649" y2="196" stroke="var(--rule2)" stroke-width="1.2"/>
+      <path d="M658,196 L649,191.5 L649,200.5 Z" fill="var(--rule2)"/>
+    </svg>
+    <figcaption class="figc">This is why a lighting or environment map has to be <code>.exr</code> or <code>.hdr</code>: saving one as <code>.png</code> clips every value above 1.0, and the clip is not recoverable. <code>.dds</code> and <code>.tif</code> can sit on either row depending on how the file was written; <code>.psd</code> is a working file, not a delivery format.</figcaption>
+  </figure>
+
+  <p class="note note--tip">Accepted is not the same as advisable. <code>.psd</code> loading works, but a layered working file is a strange thing to ship inside a delivered asset.</p>
+
+  <p class="takeaway">Eleven extensions, one rule: pick the format for what the texture is, not for what you happened to save.</p>
+</section>
+
+<section class="sect" id="s-mdl" data-label="MDL and materials">
+  <div class="shead"><span class="n">04</span><h2>MDL and materials</h2><span class="mins">3 min</span></div>
+  <div class="brief"><em>In brief</em><p>NVIDIA developed a custom USD schema to represent material assignments and parameters. In Omniverse these specialised USD files take an <code>.MDL</code> extension, signifying NVIDIA's open-source Material Definition Language.</p></div>
+
+  <figure class="inset inset--left">
+    <svg class="dgm" viewBox="0 0 460 300" role="img" style="font-family:var(--sans);font-size:12px">
+      <title>Where MDL sits relative to the USD material graph, and which inputs get promoted to the material root</title>
+      <rect x="14" y="30" width="330" height="230" rx="4" fill="var(--wash)" stroke="var(--rule2)" stroke-width="1.2"/>
+      <text x="26" y="50" fill="var(--ink)" font-size="12" font-weight="600">UsdShadeMaterial</text>
+      <text x="26" y="66" fill="var(--ink3)" font-size="11" style="font-family:var(--mono)">/World/Looks/Wood</text>
+
+      <rect x="28" y="80" width="150" height="30" rx="4" fill="var(--card)" stroke="var(--acc)" stroke-width="1.4"/>
+      <text x="103" y="99" text-anchor="middle" fill="var(--acctxt)" font-size="11" style="font-family:var(--mono)">inputs:diffuse_tex</text>
+      <rect x="28" y="118" width="150" height="30" rx="4" fill="var(--card)" stroke="var(--acc)" stroke-width="1.4"/>
+      <text x="103" y="137" text-anchor="middle" fill="var(--acctxt)" font-size="11" style="font-family:var(--mono)">inputs:roughness</text>
+
+      <text x="28" y="172" fill="var(--ink3)" font-size="11">promoted to the root —</text>
+      <text x="28" y="187" fill="var(--ink3)" font-size="11">the interface consumers set</text>
+
+      <rect x="196" y="80" width="134" height="120" rx="4" fill="var(--card)" stroke="var(--rule2)" stroke-width="1.2"/>
+      <text x="263" y="102" text-anchor="middle" fill="var(--ink)" font-size="12" font-weight="600">Shader prim</text>
+      <text x="263" y="122" text-anchor="middle" fill="var(--ink2)" font-size="10.5" style="font-family:var(--mono)">info:mdl:sourceAsset</text>
+      <text x="263" y="140" text-anchor="middle" fill="var(--acctxt)" font-size="10.5" style="font-family:var(--mono)">= wood.mdl</text>
+      <text x="263" y="164" text-anchor="middle" fill="var(--ink3)" font-size="11">plus the rest of</text>
+      <text x="263" y="179" text-anchor="middle" fill="var(--ink3)" font-size="11">the shading network</text>
+
+      <path d="M178,95 L188,95" stroke="var(--acc)" stroke-width="1.4" fill="none"/>
+      <path d="M196,95 L187,90.5 L187,99.5 Z" fill="var(--acc)"/>
+      <path d="M178,133 L188,133" stroke="var(--acc)" stroke-width="1.4" fill="none"/>
+      <path d="M196,133 L187,128.5 L187,137.5 Z" fill="var(--acc)"/>
+      <text x="187" y="222" text-anchor="middle" fill="var(--ink3)" font-size="11">connections carry the promoted values inward</text>
+
+      <line x1="344" y1="140" x2="371" y2="140" stroke="var(--rule2)" stroke-width="1.2"/>
+      <path d="M378,140 L369,135.5 L369,144.5 Z" fill="var(--rule2)"/>
+      <rect x="382" y="112" width="66" height="56" rx="4" fill="var(--sunk)" stroke="var(--rule2)" stroke-width="1.2"/>
+      <text x="415" y="136" text-anchor="middle" fill="var(--ink)" font-size="11.5" font-weight="600">Renderer</text>
+      <text x="415" y="152" text-anchor="middle" fill="var(--ink3)" font-size="10.5">compiles it</text>
+    </svg>
+    <figcaption class="figc">USD owns the boxes and the wires. MDL is what is inside the shader box — which is why the renderer compiles the MDL rather than recognising a shader it already knows.</figcaption>
+  </figure>
+
+  <h3 class="subhead">Why a separate language at all</h3>
+  <p>A material is a network of shader prims wired together, and what a shader <em>means</em> is renderer-specific in a way geometry never is. MDL describes materials in a way a renderer can compile, rather than in a way one particular renderer already understands.</p>
+  <p>Shader parameters that downstream consumers are expected to set — texture asset paths above all — should be promoted onto the material root prim, so the material has one obvious interface instead of a network to spelunk.</p>
+
+  <p class="note note--unverified">MDL and MaterialX solve overlapping problems and the boundary between them continues to move. Treat any specific claim about which one a given tool prefers as worth re-checking against current documentation.</p>
+
+  <p class="takeaway">USD carries the material graph. MDL says what the graph means to a renderer.</p>
+</section>
+
+<section class="sect sect--mid" id="s-data-types" data-label="Data types">
+  <div class="shead"><span class="n">05</span><h2>Data types</h2><span class="mins">3 min</span></div>
+  <div class="brief"><em>In brief</em><p>Every USD attribute has a type with two faces: a token as it appears in a <code>.usda</code> file, and a constructor as you build it in Python.</p></div>
+
+  <div class="split3">
+    <p>One type has three written forms, and they differ in case and in shape. <code>Color3f</code> is the name of the type. Lowercase <code>color3f</code> is what appears in the file. <code>Gf.Vec3f(r, g, b)</code> is what you hand to <code>Set()</code>. Getting one of the three wrong is the ordinary way to lose an afternoon.</p>
+
+    <figure>
+      <svg class="dgm" viewBox="0 0 400 320" role="img" style="font-family:var(--sans);font-size:12px">
+        <title>One USD type in three written forms: file token, type object, and Python value constructor</title>
+        <rect x="105" y="16" width="190" height="42" rx="4" fill="var(--wash)" stroke="var(--acc)" stroke-width="1.4"/>
+        <text x="200" y="42" text-anchor="middle" fill="var(--acctxt)" font-size="14" font-weight="600" style="font-family:var(--mono)">Color3f</text>
+        <text x="200" y="72" text-anchor="middle" fill="var(--ink3)" font-size="11">the type, as the table names it</text>
+
+        <path d="M200,80 L200,96" stroke="var(--rule2)" stroke-width="1.2"/>
+        <path d="M60,96 L340,96" stroke="var(--rule2)" stroke-width="1.2"/>
+        <path d="M60,96 L60,110 M200,96 L200,110 M340,96 L340,110" stroke="var(--rule2)" stroke-width="1.2"/>
+        <path d="M60,117 L55.5,108 L64.5,108 Z" fill="var(--rule2)"/>
+        <path d="M200,117 L195.5,108 L204.5,108 Z" fill="var(--rule2)"/>
+        <path d="M340,117 L335.5,108 L344.5,108 Z" fill="var(--rule2)"/>
+
+        <rect x="14" y="122" width="120" height="76" rx="4" fill="var(--card)" stroke="var(--rule2)" stroke-width="1.2"/>
+        <text x="74" y="146" text-anchor="middle" fill="var(--ink2)" font-size="12" style="font-family:var(--mono)">color3f</text>
+        <text x="74" y="168" text-anchor="middle" fill="var(--ink3)" font-size="10.5">in the .usda file</text>
+        <text x="74" y="184" text-anchor="middle" fill="var(--ink3)" font-size="10.5">— lowercase</text>
+
+        <rect x="142" y="122" width="116" height="76" rx="4" fill="var(--card)" stroke="var(--rule2)" stroke-width="1.2"/>
+        <text x="200" y="144" text-anchor="middle" fill="var(--ink2)" font-size="10.5" style="font-family:var(--mono)">Sdf.ValueType</text>
+        <text x="200" y="158" text-anchor="middle" fill="var(--ink2)" font-size="10.5" style="font-family:var(--mono)">Names.Color3f</text>
+        <text x="200" y="180" text-anchor="middle" fill="var(--ink3)" font-size="10.5">passed to Create&#8203;Attribute</text>
+
+        <rect x="266" y="122" width="120" height="76" rx="4" fill="var(--card)" stroke="var(--rule2)" stroke-width="1.2"/>
+        <text x="326" y="146" text-anchor="middle" fill="var(--ink2)" font-size="11" style="font-family:var(--mono)">Gf.Vec3f(...)</text>
+        <text x="326" y="168" text-anchor="middle" fill="var(--ink3)" font-size="10.5">passed to Set()</text>
+
+        <rect x="14" y="224" width="372" height="76" rx="4" fill="var(--sunk)" stroke="var(--rule2)" stroke-width="1.2"/>
+        <text x="200" y="246" text-anchor="middle" fill="var(--ink)" font-size="11.5" font-weight="600">the array rule</text>
+        <text x="200" y="266" text-anchor="middle" fill="var(--ink2)" font-size="10.5" style="font-family:var(--mono)">color3f[] · Color3fArray · [Gf.Vec3f(...), ...]</text>
+        <text x="200" y="286" text-anchor="middle" fill="var(--ink3)" font-size="10.5">token gains brackets, constructor gains a list</text>
+      </svg>
+      <figcaption class="figc">The three forms never travel together in one place, which is why they get confused.</figcaption>
+    </figure>
+
+    <p>Because the forms differ, the string you pass to <code>Find()</code> is the type <em>name</em> and not the file token: <code>Find("Color3f")</code>, never <code>Find("color3f")</code>. The array rule is mechanical in all three columns, so once you know the scalar form you know the array form.</p>
+  </div>
+
+  <div class="mosaic">
+    <div class="t t--fact"><b>~100</b><span>types in the table — it is a lookup, not a thing to learn</span></div>
+
+    <div class="t t--code t--w2">
+      <h4>Three ways to reach a type</h4>
+      <pre>from pxr import Sdf
+
+# 1 — attribute of the module
+Sdf.ValueTypeNames.Color3h
+
+# 2 — look one up from a string
+Sdf.ValueTypeNames.Find("Color3f")
+
+# 3 — see what exists
+print(dir(Sdf.ValueTypeNames))</pre>
+    </div>
+  </div>
+
+  <p class="note note--tip">The valid strings for <code>Find()</code> are exactly the type names — <code>Color3f</code>, <code>TexCoord3d</code>, <code>Matrix4d</code> — not the lowercase file tokens.</p>
+
+  <p class="takeaway">Look the type up; do not guess it. The token and the constructor differ in case and shape, and both matter.</p>
+</section>
+
+<section class="sect sect--end" id="s-attributes" data-label="Working with attributes">
+  <div class="shead"><span class="n">06</span><h2>Working with attributes</h2><span class="mins">3 min</span></div>
+  <div class="brief"><em>In brief</em><p>Create an attribute with a name and a type, set it with a constructed value, read it back. Three calls, one surprise.</p></div>
+
+  <figure class="inset inset--right">
+    <svg class="dgm" viewBox="0 0 420 300" role="img" style="font-family:var(--sans);font-size:12px">
+      <title>Three states of one Float attribute, and which test can tell them apart</title>
+      <text x="14" y="22" fill="var(--ink3)" font-size="11">the attribute exists in all three states</text>
+
+      <rect x="14" y="34" width="392" height="72" rx="4" fill="var(--card)" stroke="var(--rule2)" stroke-width="1.2"/>
+      <text x="26" y="54" fill="var(--ink)" font-size="11.5" font-weight="600">created, never Set</text>
+      <text x="26" y="74" fill="var(--ink2)" font-size="11" style="font-family:var(--mono)">Get() &#8594; None</text>
+      <text x="26" y="94" fill="var(--ink2)" font-size="10.5" style="font-family:var(--mono)">== None: True &#183; == 0: False</text>
+      <text x="292" y="94" fill="var(--acctxt)" font-size="10.5" style="font-family:var(--mono)">not Get(): True</text>
+
+      <rect x="14" y="118" width="392" height="72" rx="4" fill="var(--card)" stroke="var(--rule2)" stroke-width="1.2"/>
+      <text x="26" y="138" fill="var(--ink)" font-size="11.5" font-weight="600">Set(42.3)</text>
+      <text x="26" y="158" fill="var(--ink2)" font-size="11" style="font-family:var(--mono)">Get() &#8594; 42.3</text>
+      <text x="26" y="178" fill="var(--ink2)" font-size="10.5" style="font-family:var(--mono)">== None: False &#183; == 0: False</text>
+      <text x="292" y="178" fill="var(--ink2)" font-size="10.5" style="font-family:var(--mono)">not Get(): False</text>
+
+      <rect x="14" y="202" width="392" height="72" rx="4" fill="var(--wash)" stroke="var(--acc)" stroke-width="1.4"/>
+      <text x="26" y="222" fill="var(--acctxt)" font-size="11.5" font-weight="600">Set(0.0) — a real, authored zero</text>
+      <text x="26" y="242" fill="var(--ink2)" font-size="11" style="font-family:var(--mono)">Get() &#8594; 0.0</text>
+      <text x="26" y="262" fill="var(--ink2)" font-size="10.5" style="font-family:var(--mono)">== None: False &#183; == 0: True</text>
+      <text x="292" y="262" fill="var(--acctxt)" font-size="10.5" style="font-family:var(--mono)">not Get(): True</text>
+
+      <line x1="286" y1="86" x2="286" y2="270" stroke="var(--acc)" stroke-width="1.4" stroke-dasharray="4 3"/>
+    </svg>
+    <figcaption class="figc">Read the right-hand column downwards: <code>not Get()</code> gives the same answer for "nobody has an opinion" and for "the opinion is zero". Only the comparison against <code>None</code> separates rows one and three.</figcaption>
+  </figure>
+
+  <div class="t t--code">
+    <pre>from pxr import Usd, UsdGeom, Sdf
+
+stage_ref = Usd.Stage.Open('stage.usda')
+
+# an Xform is also a Usd.Prim, so this works fine
+xform_ref = UsdGeom.Xform.Define(stage, '/XformPrim')
+
+# create, naming the type explicitly
+weight_attr = xform_ref.CreateAttribute('weight', Sdf.ValueTypeNames.Float)
+
+print(weight_attr.Get())         # empty — NOT 0
+print(weight_attr.Get() == None) # True
+print(weight_attr.Get() == 0)    # False
+
+weight_attr.Set(42.3)
+print(weight_attr.Get())         # 42.3
+
+# calls chain
+print(xform_ref.GetPrim().GetAttribute('weight').Get())  # 42.3</pre>
+  </div>
+
+  <p class="note note--warn">An unset <code>Float</code> attribute reads as <code>None</code>, not as <code>0</code>. Code that tests <code>if attr.Get() == 0</code> to mean "unset" is wrong, and code that tests <code>if not attr.Get()</code> conflates unset with a legitimate zero. Compare against <code>None</code>.</p>
+
+  <ul class="keys">
+    <li><b><code>CreateAttribute(name, type)</code></b> returns a reference to the attribute it created.</li>
+    <li><b><code>Set(value)</code></b> takes a value built with the constructor for that type.</li>
+    <li><b><code>Get()</code></b> returns the resolved value, or <code>None</code> where nothing has been authored.</li>
+  </ul>
+
+  <p class="takeaway">"No opinion" and "the value zero" are different states in USD, and the API tells them apart even when your <code>if</code> statement does not.</p>
+</section>
+
+<section class="sect" id="s-cpp-python" data-label="C++ and Python">
+  <div class="shead"><span class="n">07</span><h2>C++ and Python</h2><span class="mins">3 min</span></div>
+  <div class="brief"><em>In brief</em><p>OpenUSD is one library with two front ends. Pixar's API documentation is written in C++, so working in Python means translating names as you read — and there is a rule.</p></div>
+
+  <figure class="band band--wash">
+    <svg class="dgm" viewBox="0 0 900 230" role="img" style="font-family:var(--sans);font-size:12px">
+      <title>The C++ to Python renaming rule applied: strip the longest prefix that is a module name</title>
+
+      <text x="40" y="34" fill="var(--ink3)" font-size="11">scan the C++ class name left to right; keep the longest prefix that is a module</text>
+
+      <text x="40" y="82" fill="var(--ink)" font-size="24" style="font-family:var(--mono)">UsdGeomImageable</text>
+      <path d="M40,94 L40,104 L83,104 L83,94" fill="none" stroke="var(--rule2)" stroke-width="1.2"/>
+      <text x="92" y="108" fill="var(--ink3)" font-size="11">Usd — a module, but only 3 characters</text>
+      <path d="M40,118 L40,132 L179,132 L179,118" fill="none" stroke="var(--acc)" stroke-width="1.4"/>
+      <text x="188" y="136" fill="var(--acctxt)" font-size="11">UsdGeom — also a module, and longer, so it wins</text>
+      <text x="40" y="160" fill="var(--ink3)" font-size="11">UsdGeomImageable itself is not a module, so the scan stops</text>
+
+      <path d="M40,176 L40,190" stroke="var(--acc)" stroke-width="1.4"/>
+      <path d="M40,197 L35.5,188 L44.5,188 Z" fill="var(--acc)"/>
+      <text x="56" y="198" fill="var(--acctxt)" font-size="18" style="font-family:var(--mono)">UsdGeom.Imageable</text>
+
+      <line x1="520" y1="24" x2="520" y2="210" stroke="var(--rule)" stroke-width="1.2"/>
+
+      <text x="556" y="82" fill="var(--ink)" font-size="24" style="font-family:var(--mono)">UsdPrim</text>
+      <path d="M556,94 L556,108 L599,108 L599,94" fill="none" stroke="var(--acc)" stroke-width="1.4"/>
+      <text x="608" y="112" fill="var(--acctxt)" font-size="11">Usd — the longest prefix that is a module here</text>
+      <path d="M556,176 L556,190" stroke="var(--acc)" stroke-width="1.4"/>
+      <path d="M556,197 L551.5,188 L560.5,188 Z" fill="var(--acc)"/>
+      <text x="572" y="198" fill="var(--acctxt)" font-size="18" style="font-family:var(--mono)">Usd.Prim</text>
+      <text x="556" y="160" fill="var(--ink3)" font-size="11">same rule, different answer — the prefix, not the class, decides</text>
+    </svg>
+    <figcaption class="figc">Both names begin <code>Usd</code>, and they land in different modules. That is the whole trap: the rule is greedy, so it never stops at <code>Usd</code> when <code>UsdGeom</code> also exists.</figcaption>
+  </figure>
+
+  <div class="mosaic">
+    <div class="t t--quote t--w2">
+      <p>Find the longest prefix that is a module name, remove it, and refer to the rest inside that module.</p>
+      <cite>the whole translation rule</cite>
+    </div>
+
+    <div class="t t--fact"><b>UsdPrim</b><span>becomes <code>Usd.Prim</code></span></div>
+    <div class="t t--fact"><b>UsdGeomSphere</b><span>becomes <code>UsdGeom.Sphere</code></span></div>
+    <div class="t t--fact"><b>UsdGeomImageable</b><span>becomes <code>UsdGeom.Imageable</code></span></div>
+  </div>
+
+  <div class="duo">
+    <div>
+      <p>In C++, class names always carry their high-level prefix — <code>Usd</code>, <code>Sdf</code>, <code>Tf</code> and others. In Python the classes are grouped into a hierarchy that is not always based on a common prefix, which is exactly what makes correlating them fiddly.</p>
+      <p>The trap: <code>UsdGeomImageable</code> is not under <code>Usd</code>, and it is not <code>GeomImageable</code>. It is <code>UsdGeom.Imageable</code>. Meanwhile <code>UsdPrim</code> genuinely is <code>Usd.Prim</code>. Both follow the rule; they just have different longest prefixes.</p>
+    </div>
+    <div class="t t--code">
+      <pre># analog to UsdPrim() in C++
+from pxr import Usd
+prim = Usd.Prim()
+
+# analog to UsdGeomSphere() in C++
+from pxr import Usd, UsdGeom
+invalid_prim = Usd.Prim()
+sphere = UsdGeom.Sphere(invalid_prim)</pre>
+    </div>
+  </div>
+
+  <p class="note note--tip">All of the USD API lives under the root <code>pxr</code> package — short for Pixar. <code>Ar</code>, <code>Sdf</code>, <code>Usd</code>, <code>UsdGeom</code>, <code>UsdShade</code> and the rest are modules inside it.</p>
+
+  <p class="takeaway">You can read the C++ reference all day and write only Python. Learn the one renaming rule and the documentation stops being a foreign language.</p>
+</section>
+
+<section class="sect sect--mid" id="s-data-mapping" data-label="Conceptual data mapping">
+  <div class="shead"><span class="n">08</span><h2>Conceptual data mapping</h2><span class="mins">3 min</span></div>
+  <div class="brief"><em>In brief</em><p>A specification of how another format's concepts translate into USD's. It is written before the importer is, and it is the artefact that makes disagreement visible early.</p></div>
+
+  <ul class="keys">
+    <li><b>It enables discourse</b> — a concrete document to put in front of the OpenUSD community when asking for feedback.</li>
+    <li><b>It quantifies support</b> — which features can actually cross, rather than which ones someone hopes will.</li>
+    <li><b>It surfaces gaps</b> — a concept with nowhere to land is a candidate for a new schema.</li>
+    <li><b>It is a design document</b> — used early, it settles import and export expectations before any code exists.</li>
+  </ul>
+
+  <figure class="offset offset--left">
+    <svg class="dgm" viewBox="0 0 700 270" role="img" style="font-family:var(--sans);font-size:12px">
+      <title>The mapping document as the reference point: three moving inputs on the left, two consequences on the right</title>
+
+      <rect x="14" y="26" width="164" height="46" rx="4" fill="var(--card)" stroke="var(--rule2)" stroke-width="1.2"/>
+      <text x="96" y="54" text-anchor="middle" fill="var(--ink2)" font-size="11.5">source format spec 2.0.1</text>
+      <rect x="14" y="106" width="164" height="46" rx="4" fill="var(--card)" stroke="var(--rule2)" stroke-width="1.2"/>
+      <text x="96" y="134" text-anchor="middle" fill="var(--ink2)" font-size="11.5">OpenUSD 24.08</text>
+      <rect x="14" y="186" width="164" height="46" rx="4" fill="var(--card)" stroke="var(--rule2)" stroke-width="1.2"/>
+      <text x="96" y="214" text-anchor="middle" fill="var(--ink2)" font-size="11.5">reference implementation</text>
+
+      <path d="M178,49 L226,49 L226,110" fill="none" stroke="var(--rule2)" stroke-width="1.2"/>
+      <path d="M178,129 L226,129" fill="none" stroke="var(--rule2)" stroke-width="1.2"/>
+      <path d="M178,209 L226,209 L226,148" fill="none" stroke="var(--rule2)" stroke-width="1.2"/>
+      <path d="M240,129 L231,124.5 L231,133.5 Z" fill="var(--rule2)"/>
+      <line x1="226" y1="129" x2="233" y2="129" stroke="var(--rule2)" stroke-width="1.2"/>
+
+      <rect x="256" y="92" width="180" height="74" rx="4" fill="var(--wash)" stroke="var(--acc)" stroke-width="1.4"/>
+      <text x="346" y="122" text-anchor="middle" fill="var(--acctxt)" font-size="12.5" font-weight="600">the mapping document</text>
+      <text x="346" y="142" text-anchor="middle" fill="var(--ink3)" font-size="11">exactly one current revision</text>
+      <path d="M264,166 L428,166 M270,174 L422,174" stroke="var(--rule2)" stroke-width="1.2"/>
+      <text x="346" y="192" text-anchor="middle" fill="var(--ink3)" font-size="11">dated, versioned, older revisions archived</text>
+
+      <line x1="436" y1="112" x2="497" y2="112" stroke="var(--rule2)" stroke-width="1.2"/>
+      <path d="M504,112 L495,107.5 L495,116.5 Z" fill="var(--rule2)"/>
+      <line x1="436" y1="146" x2="497" y2="146" stroke="var(--acc)" stroke-width="1.4"/>
+      <path d="M504,146 L495,141.5 L495,150.5 Z" fill="var(--acc)"/>
+
+      <rect x="508" y="80" width="178" height="60" rx="4" fill="var(--card)" stroke="var(--rule2)" stroke-width="1.2"/>
+      <text x="597" y="105" text-anchor="middle" fill="var(--ink2)" font-size="11.5">importer and exporter</text>
+      <text x="597" y="123" text-anchor="middle" fill="var(--ink3)" font-size="11">deviations recorded against it</text>
+
+      <rect x="508" y="152" width="178" height="60" rx="4" fill="var(--wash)" stroke="var(--acc)" stroke-width="1.4"/>
+      <text x="597" y="177" text-anchor="middle" fill="var(--acctxt)" font-size="11.5">a blank USD cell</text>
+      <text x="597" y="195" text-anchor="middle" fill="var(--ink3)" font-size="11">&#8594; candidate for a new schema</text>
+    </svg>
+    <figcaption class="figc">The arrows point outward, not inward: the document does not describe the importer, the importer is answerable to the document. That is what makes a deviation reportable instead of invisible.</figcaption>
+  </figure>
+
+  <div class="mosaic">
+    <div class="t t--text">
+      <h4>A living document</h4>
+      <p>Keep it current with three moving things: the source format, OpenUSD itself, and the official mapping implementation. Version it, date it, archive old revisions, and keep exactly one current.</p>
+    </div>
+
+    <div class="t t--text">
+      <h4>List the misses too</h4>
+      <p>Include every concept from the source format, even where USD has no mapping — leave the USD cell blank and explain why in the description. The blanks are the useful part.</p>
+    </div>
+
+    <div class="t t--text">
+      <h4>Prioritise legibility</h4>
+      <p>For vendors, NVIDIA recommends a direct mapping favouring legibility and navigability. Leave the last mile — restructuring to house style — to a post-process.</p>
+    </div>
+  </div>
+
+  <p class="note note--tip">Implementations may deviate from the document. That is fine, and expected — what matters is that the deviations are documented <em>in reference to it</em>, so everyone is still describing one shared thing.</p>
+
+  <p class="takeaway">Agreement before implementation saves costly iteration. The document is cheap; the second rewrite of an importer is not.</p>
+</section>
+
+<section class="sect sect--end" id="s-gltf-obj" data-label="glTF and OBJ">
+  <div class="shead"><span class="n">09</span><h2>glTF and OBJ in practice</h2><span class="mins">2 min</span></div>
+  <div class="brief"><em>In brief</em><p>Two worked mappings ship as examples. Both illustrate the same lesson: the source format's unit of structure rarely matches USD's.</p></div>
+
+  <div class="figrow figrow--2">
+    <figure>
+      <svg class="dgm" viewBox="0 0 460 250" role="img" style="font-family:var(--sans);font-size:12px">
+        <title>A group of glTF nodes collapsing into a single USD prim</title>
+        <text x="14" y="22" fill="var(--ink3)" font-size="11">glTF: several nodes, one job</text>
+
+        <rect x="14" y="34" width="190" height="176" rx="4" fill="var(--sunk)" stroke="var(--rule2)" stroke-width="1.2" stroke-dasharray="5 4"/>
+        <rect x="28" y="48" width="160" height="34" rx="4" fill="var(--card)" stroke="var(--rule2)" stroke-width="1.2"/>
+        <text x="108" y="70" text-anchor="middle" fill="var(--ink2)" font-size="11" style="font-family:var(--mono)">Wheel_pivot</text>
+        <path d="M48,82 L48,104 L60,104" fill="none" stroke="var(--rule2)" stroke-width="1.2"/>
+        <rect x="60" y="90" width="128" height="34" rx="4" fill="var(--card)" stroke="var(--rule2)" stroke-width="1.2"/>
+        <text x="124" y="112" text-anchor="middle" fill="var(--ink2)" font-size="11" style="font-family:var(--mono)">Wheel_xform</text>
+        <path d="M80,124 L80,146 L92,146" fill="none" stroke="var(--rule2)" stroke-width="1.2"/>
+        <rect x="92" y="132" width="96" height="34" rx="4" fill="var(--card)" stroke="var(--rule2)" stroke-width="1.2"/>
+        <text x="140" y="154" text-anchor="middle" fill="var(--ink2)" font-size="11" style="font-family:var(--mono)">Wheel_mesh</text>
+        <text x="108" y="192" text-anchor="middle" fill="var(--ink3)" font-size="11">one prim's worth of functionality</text>
+
+        <line x1="204" y1="122" x2="245" y2="122" stroke="var(--acc)" stroke-width="1.4"/>
+        <path d="M252,122 L243,117.5 L243,126.5 Z" fill="var(--acc)"/>
+        <text x="228" y="112" text-anchor="middle" fill="var(--acctxt)" font-size="10.5">collapse</text>
+
+        <rect x="258" y="86" width="188" height="72" rx="4" fill="var(--wash)" stroke="var(--acc)" stroke-width="1.4"/>
+        <text x="352" y="112" text-anchor="middle" fill="var(--acctxt)" font-size="11.5" style="font-family:var(--mono)">/Car/Wheel</text>
+        <text x="352" y="132" text-anchor="middle" fill="var(--ink3)" font-size="11">Xform + Mesh on one prim</text>
+        <text x="352" y="180" text-anchor="middle" fill="var(--ink3)" font-size="11">the mapping must say which</text>
+        <text x="352" y="196" text-anchor="middle" fill="var(--ink3)" font-size="11">node name the prim keeps</text>
+      </svg>
+      <figcaption class="figc">The collapse is lossy in one specific way: two of the three names disappear. A mapping that does not state which name survives produces different prim paths in different implementations.</figcaption>
+    </figure>
+
+    <figure>
+      <svg class="dgm" viewBox="0 0 460 250" role="img" style="font-family:var(--sans);font-size:12px">
+        <title>Source concepts landing on USD concepts, including one with nowhere to land</title>
+        <text x="14" y="22" fill="var(--ink3)" font-size="11">source concept</text>
+        <text x="446" y="22" text-anchor="end" fill="var(--ink3)" font-size="11">USD concept</text>
+
+        <text x="14" y="56" fill="var(--ink2)" font-size="11.5">vertex positions</text>
+        <line x1="176" y1="52" x2="255" y2="52" stroke="var(--rule2)" stroke-width="1.2"/>
+        <path d="M262,52 L253,47.5 L253,56.5 Z" fill="var(--rule2)"/>
+        <text x="272" y="56" fill="var(--acctxt)" font-size="11" style="font-family:var(--mono)">UsdGeomMesh.points</text>
+
+        <text x="14" y="96" fill="var(--ink2)" font-size="11.5">texture coordinates</text>
+        <line x1="176" y1="92" x2="255" y2="92" stroke="var(--rule2)" stroke-width="1.2"/>
+        <path d="M262,92 L253,87.5 L253,96.5 Z" fill="var(--rule2)"/>
+        <text x="272" y="96" fill="var(--acctxt)" font-size="11" style="font-family:var(--mono)">primvars:st</text>
+
+        <text x="14" y="136" fill="var(--ink2)" font-size="11.5">material</text>
+        <line x1="176" y1="132" x2="255" y2="132" stroke="var(--rule2)" stroke-width="1.2"/>
+        <path d="M262,132 L253,127.5 L253,136.5 Z" fill="var(--rule2)"/>
+        <text x="272" y="136" fill="var(--acctxt)" font-size="11" style="font-family:var(--mono)">UsdShadeMaterial</text>
+
+        <text x="14" y="176" fill="var(--ink2)" font-size="11.5">a name containing "/"</text>
+        <line x1="176" y1="172" x2="255" y2="172" stroke="var(--rule2)" stroke-width="1.2"/>
+        <path d="M262,172 L253,167.5 L253,176.5 Z" fill="var(--rule2)"/>
+        <text x="272" y="176" fill="var(--ink2)" font-size="11">encoded — see the appendix</text>
+
+        <text x="14" y="216" fill="var(--ink2)" font-size="11.5">a vendor extension</text>
+        <line x1="176" y1="212" x2="255" y2="212" stroke="var(--acc)" stroke-width="1.4" stroke-dasharray="4 3"/>
+        <rect x="266" y="196" width="180" height="32" rx="4" fill="var(--wash)" stroke="var(--acc)" stroke-width="1.4" stroke-dasharray="4 3"/>
+        <text x="356" y="216" text-anchor="middle" fill="var(--acctxt)" font-size="11">blank — and say why</text>
+      </svg>
+      <figcaption class="figc">The first four rows are what an importer implements. The fifth is what the document exists for: a concept with no destination still gets a row, because a silent omission cannot be argued with.</figcaption>
+    </figure>
+  </div>
+
+  <div class="mosaic">
+    <div class="t t--text">
+      <h4>Node collapsing</h4>
+      <p>A glTF node resembles a USD prim, but one prim's functionality often maps to several glTF nodes working together. The recommendation is to collapse the group into a single prim and pick one of the node names for it.</p>
+    </div>
+
+    <div class="t t--text">
+      <h4>Path encoding</h4>
+      <p>Names legal in the source are not always legal in a prim path. Every mapping needs an encoding rule, and it belongs in an appendix where implementers will find it.</p>
+    </div>
+
+    <div class="t t--text">
+      <h4>Pin the versions</h4>
+      <p>The glTF example maps specification 2.0.1 against OpenUSD 24.08. A mapping without both version numbers is not reproducible.</p>
+    </div>
+  </div>
+
+  <p>Beyond glTF and OBJ, the community has published mappings for MaterialX, MTConnect, and URDF to USD — the last of which matters if you are heading for the robotics chapters.</p>
+
+  <p class="takeaway">Read an existing mapping before writing your own. The interesting decisions are the same every time, and someone has already made most of them.</p>
+</section>

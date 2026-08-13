@@ -1,0 +1,722 @@
+<div class="abstract">
+  <p class="abstract__h">What is on this page</p>
+  <ol class="abstract__l">
+    <li><a href="#s-what-usdview"><b>What usdview is</b><span>Pixar's viewer, and why it is the debugger</span></a></li>
+    <li><a href="#s-get"><b>Getting it</b><span>it ships with the pre-built OpenUSD binaries</span></a></li>
+    <li><a href="#s-launch"><b>Launching it</b><span>one script per platform, plus two traps</span></a></li>
+    <li><a href="#s-interface"><b>The interface</b><span>nine regions, and what each one answers</span></a></li>
+    <li><a href="#s-tree-view"><b>Tree view</b><span>the prim hierarchy, its legend, and its menu</span></a></li>
+    <li><a href="#s-viewport"><b>Hydra viewport</b><span>the 3D render, drawn by a pluggable renderer</span></a></li>
+    <li><a href="#s-navigation"><b>Navigation</b><span>focus, orbit, pan, dolly</span></a></li>
+    <li><a href="#s-viewport-menus"><b>Viewport menus</b><span>renderer, display, select, camera, lights</span></a></li>
+    <li><a href="#s-timeline"><b>Timeline</b><span>frames, playback range, and scrub redraw</span></a></li>
+    <li><a href="#s-composition-panel"><b>Composition details</b><span>the panel that answers "why is it that value?"</span></a></li>
+    <li><a href="#s-properties-panel"><b>Properties panel</b><span>attributes and relationships on the selected prim</span></a></li>
+  </ol>
+</div>
+
+<section class="sect" id="s-what-usdview" data-label="What usdview is">
+  <div class="shead"><span class="n">01</span><h2>What usdview is</h2><span class="mins">1 min</span></div>
+  <div class="brief"><em>In brief</em><p>A lightweight application from Pixar for viewing, navigating and introspecting USD stages. Its introspection is the point — it shows how each value was resolved across layers.</p></div>
+
+  <div class="mosaic">
+    <div class="t t--quote t--w2">
+      <p>Every other tool shows you the scene. usdview shows you why the scene is the way it is.</p>
+      <cite>why this chapter comes before the authoring one</cite>
+    </div>
+
+    <div class="t t--text">
+      <h4>It is a debugger</h4>
+      <p>When a value is not what you authored, usdview tells you which layer won and through which arc. Nothing else in the toolset answers that as directly.</p>
+    </div>
+
+    <div class="t t--text">
+      <h4>It is not an editor</h4>
+      <p>You can toggle visibility, activation and payload loading for a session, but usdview is for reading a stage, not authoring one.</p>
+    </div>
+  </div>
+
+  <figure class="stack">
+    <svg class="dgm" viewBox="0 0 660 250" role="img" style="font-family:var(--sans);font-size:12px">
+      <title>usdview shows both ends of value resolution: the opinions in each layer and the value that won</title>
+      <text x="46" y="26" fill="var(--ink3)" font-size="11">opinions, strongest first</text>
+
+      <rect x="46" y="38" width="230" height="42" rx="4" fill="var(--wash)" stroke="var(--acc)" stroke-width="1.4"/>
+      <text x="60" y="64" fill="var(--acctxt)" font-size="11.5" style="font-family:var(--mono)">shot.usda &#183; radius = 3</text>
+      <rect x="46" y="92" width="230" height="42" rx="4" fill="var(--card)" stroke="var(--rule2)" stroke-width="1.2"/>
+      <text x="60" y="118" fill="var(--ink2)" font-size="11.5" style="font-family:var(--mono)">asset.usda &#183; radius = 2</text>
+      <rect x="46" y="146" width="230" height="42" rx="4" fill="var(--card)" stroke="var(--rule2)" stroke-width="1.2"/>
+      <text x="60" y="172" fill="var(--ink2)" font-size="11.5" style="font-family:var(--mono)">base.usda &#183; radius = 1</text>
+
+      <path d="M38,38 L30,38 L30,188 L38,188" fill="none" stroke="var(--rule2)" stroke-width="1.2"/>
+      <text x="24" y="118" text-anchor="end" fill="var(--ink3)" font-size="11" transform="rotate(-90 24 118)">Layer Stack tab</text>
+
+      <path d="M276,59 L400,59 L400,104" fill="none" stroke="var(--acc)" stroke-width="1.6"/>
+      <path d="M400,111 L395.5,102 L404.5,102 Z" fill="var(--acc)"/>
+      <path d="M276,113 L340,113 L340,140" fill="none" stroke="var(--rule)" stroke-width="1.2" stroke-dasharray="4 3"/>
+      <path d="M276,167 L340,167 L340,150" fill="none" stroke="var(--rule)" stroke-width="1.2" stroke-dasharray="4 3"/>
+      <text x="340" y="166" text-anchor="middle" fill="var(--ink3)" font-size="10.5">weaker</text>
+
+      <rect x="440" y="92" width="186" height="60" rx="4" fill="var(--card)" stroke="var(--rule2)" stroke-width="1.2"/>
+      <text x="533" y="118" text-anchor="middle" fill="var(--acctxt)" font-size="13" style="font-family:var(--mono)">radius = 3</text>
+      <text x="533" y="138" text-anchor="middle" fill="var(--ink3)" font-size="11">Properties panel</text>
+      <text x="533" y="176" text-anchor="middle" fill="var(--ink3)" font-size="11">every other viewer</text>
+      <text x="533" y="192" text-anchor="middle" fill="var(--ink3)" font-size="11">shows only this box</text>
+    </svg>
+    <figcaption class="figc">The value on the right is not in dispute — any tool can show it. What usdview adds is the left-hand column and the arrow between them.</figcaption>
+  </figure>
+
+  <a class="tryit" href="sandbox.html">
+    <svg class="ic" aria-hidden="true"><use href="#i-opinion"/></svg>
+    <span><b>The same three panels, without the install</b>
+      The sandbox has a stage tree, a viewport and a property panel, and every property names the
+      layer that won it. It is not usdview — but the reading habit it builds is the same one, and
+      it runs in this tab.</span>
+    <s>USD Sandbox →</s>
+  </a>
+
+  <p class="takeaway">Learn to read a stage before you learn to write one. This chapter is the reading tool.</p>
+</section>
+
+<section class="sect sect--mid" id="s-get" data-label="Getting it">
+  <div class="shead"><span class="n">02</span><h2>Getting it</h2><span class="mins">2 min</span></div>
+  <div class="brief"><em>In brief</em><p>You do not install usdview separately. It ships with the pre-built OpenUSD binaries, along with the rest of the USD Toolset.</p></div>
+
+  <ol class="steps">
+    <li class="step"><h4>Open the OpenUSD Developer Resources page</h4>
+      <p>NVIDIA hosts the pre-built binaries. An <em>Archive</em> link browses older versions if you need to match a specific release.</p></li>
+    <li class="step"><h4>Download for your platform</h4>
+      <p>There are separate <em>For Windows</em> and <em>For Linux</em> downloads of the latest OpenUSD version.</p></li>
+    <li class="step"><h4>Extract the archive</h4>
+      <p class="expect">You should see: a folder containing <code>scripts/</code>, <code>python/</code>, and <code>share/usd/tutorials/</code>.</p></li>
+  </ol>
+
+  <div class="figrow figrow--2">
+    <figure>
+      <svg class="dgm" viewBox="0 0 460 250" role="img" style="font-family:var(--sans);font-size:12px">
+        <title>What is inside the extracted OpenUSD archive, and which folder answers which need</title>
+        <rect x="14" y="20" width="200" height="34" rx="4" fill="var(--wash)" stroke="var(--acc)" stroke-width="1.4"/>
+        <text x="114" y="42" text-anchor="middle" fill="var(--acctxt)" font-size="11.5" style="font-family:var(--mono)">openusd-&lt;version&gt;/</text>
+
+        <path d="M40,54 L40,80 L58,80 M40,80 L40,140 L58,140 M40,140 L40,200 L58,200" fill="none" stroke="var(--rule2)" stroke-width="1.2"/>
+
+        <rect x="58" y="64" width="132" height="32" rx="4" fill="var(--card)" stroke="var(--rule2)" stroke-width="1.2"/>
+        <text x="124" y="85" text-anchor="middle" fill="var(--ink2)" font-size="11" style="font-family:var(--mono)">scripts/</text>
+        <text x="202" y="80" fill="var(--ink3)" font-size="10.5">usdview_gui, usdcat</text>
+        <text x="202" y="95" fill="var(--ink3)" font-size="10.5">— the whole toolset</text>
+
+        <rect x="58" y="124" width="132" height="32" rx="4" fill="var(--card)" stroke="var(--acc)" stroke-width="1.4"/>
+        <text x="124" y="145" text-anchor="middle" fill="var(--acctxt)" font-size="11" style="font-family:var(--mono)">python/</text>
+        <text x="202" y="140" fill="var(--acctxt)" font-size="10.5">python.exe — the process</text>
+        <text x="202" y="155" fill="var(--acctxt)" font-size="10.5">that actually runs usdview</text>
+
+        <rect x="58" y="184" width="132" height="32" rx="4" fill="var(--card)" stroke="var(--rule2)" stroke-width="1.2"/>
+        <text x="124" y="205" text-anchor="middle" fill="var(--ink2)" font-size="11" style="font-family:var(--mono)">share/usd/</text>
+        <text x="202" y="200" fill="var(--ink3)" font-size="10.5">tutorials/ — stages to</text>
+        <text x="202" y="215" fill="var(--ink3)" font-size="10.5">open on the first run</text>
+      </svg>
+      <figcaption class="figc">Three folders, three different questions. The middle one is the surprise, and it is the reason the next section is about a graphics setting.</figcaption>
+    </figure>
+    <figure>
+      <img src="files/usdview-quickstart-flow.svg" alt="The usdview quickstart flow: get the pre-built binaries, launch on a .usd file, add usdview to PATH, then set up a Python USD environment." loading="lazy" style="width:100%;height:auto">
+      <figcaption class="figc">Four steps, and only the first two are needed to see a stage.</figcaption>
+    </figure>
+  </div>
+
+  <p class="note note--tip">On Ubuntu you may need X11 dependencies first: <code>libxkbcommon-x11-0</code>, <code>libxcb-xinerama0</code>, <code>libxcb-image0</code>, <code>libxcb-shape0</code>, <code>libxcb-render-util0</code>, <code>libxcb-icccm4</code> and <code>libxcb-keysyms1</code>. Adjust for other distributions.</p>
+
+  <p class="takeaway">If you have OpenUSD, you already have usdview. It is in <code>scripts/</code>.</p>
+</section>
+
+<section class="sect sect--end" id="s-launch" data-label="Launching it">
+  <div class="shead"><span class="n">03</span><h2>Launching it</h2><span class="mins">2 min</span></div>
+  <div class="brief"><em>In brief</em><p>One script per platform. It opens with a default stage, and you use File ‣ Open from there.</p></div>
+
+  <div class="versus">
+    <div class="pane">
+      <h4>Windows</h4>
+      <pre>.\scripts\usdview_gui.bat</pre>
+      <p>Shift + right-click in the extracted folder and choose <em>Open PowerShell window here</em> to get a prompt in the right place.</p>
+    </div>
+    <div class="pane">
+      <h4>Linux</h4>
+      <pre>./scripts/usdview_gui.sh</pre>
+      <p><code>cd</code> to the extracted directory first. Same result: usdview opens on a default stage.</p>
+    </div>
+  </div>
+
+  <p class="note note--warn">If the pre-built binaries folder has an <code>@</code> in its name, rename it. Qt fails to load its stylesheet resources from a path containing <code>@</code>, and the failure does not announce itself clearly.</p>
+
+  <h3 class="subhead">Discrete GPU on Windows laptops</h3>
+
+  <figure class="offset offset--right">
+    <svg class="dgm" viewBox="0 0 700 230" role="img" style="font-family:var(--sans);font-size:12px">
+      <title>Why the GPU preference has to be set on python.exe: the launch chain has no usdview executable in it</title>
+      <text x="16" y="24" fill="var(--ink3)" font-size="11">what actually runs when you double-click the script</text>
+
+      <rect x="16" y="40" width="132" height="52" rx="4" fill="var(--card)" stroke="var(--rule2)" stroke-width="1.2"/>
+      <text x="82" y="63" text-anchor="middle" fill="var(--ink2)" font-size="11" style="font-family:var(--mono)">usdview_gui.bat</text>
+      <text x="82" y="80" text-anchor="middle" fill="var(--ink3)" font-size="10.5">a batch script</text>
+
+      <line x1="148" y1="66" x2="177" y2="66" stroke="var(--rule2)" stroke-width="1.2"/>
+      <path d="M184,66 L175,61.5 L175,70.5 Z" fill="var(--rule2)"/>
+
+      <rect x="188" y="40" width="132" height="52" rx="4" fill="var(--wash)" stroke="var(--acc)" stroke-width="1.4"/>
+      <text x="254" y="63" text-anchor="middle" fill="var(--acctxt)" font-size="11" style="font-family:var(--mono)">python.exe</text>
+      <text x="254" y="80" text-anchor="middle" fill="var(--acctxt)" font-size="10.5">the process Windows sees</text>
+
+      <line x1="320" y1="66" x2="349" y2="66" stroke="var(--rule2)" stroke-width="1.2"/>
+      <path d="M356,66 L347,61.5 L347,70.5 Z" fill="var(--rule2)"/>
+
+      <rect x="360" y="40" width="132" height="52" rx="4" fill="var(--card)" stroke="var(--rule2)" stroke-width="1.2"/>
+      <text x="426" y="63" text-anchor="middle" fill="var(--ink2)" font-size="11">Qt window + Hydra</text>
+      <text x="426" y="80" text-anchor="middle" fill="var(--ink3)" font-size="10.5">asks for a GPU</text>
+
+      <line x1="492" y1="66" x2="521" y2="66" stroke="var(--rule2)" stroke-width="1.2"/>
+      <path d="M528,66 L519,61.5 L519,70.5 Z" fill="var(--rule2)"/>
+
+      <rect x="532" y="40" width="152" height="52" rx="4" fill="var(--card)" stroke="var(--rule2)" stroke-width="1.2"/>
+      <text x="608" y="63" text-anchor="middle" fill="var(--ink2)" font-size="11">integrated GPU</text>
+      <text x="608" y="80" text-anchor="middle" fill="var(--ink3)" font-size="10.5">the default choice</text>
+
+      <rect x="150" y="140" width="330" height="66" rx="4" fill="var(--sunk)" stroke="var(--rule2)" stroke-width="1.2"/>
+      <text x="315" y="164" text-anchor="middle" fill="var(--ink)" font-size="11" font-weight="600">UserGpuPreferences</text>
+      <text x="315" y="182" text-anchor="middle" fill="var(--ink2)" font-size="10.5" style="font-family:var(--mono)">value name = full path to python.exe</text>
+      <text x="315" y="198" text-anchor="middle" fill="var(--ink3)" font-size="10.5">set to High Performance</text>
+
+      <path d="M254,140 L254,101" fill="none" stroke="var(--acc)" stroke-width="1.4"/>
+      <path d="M254,94 L249.5,103 L258.5,103 Z" fill="var(--acc)"/>
+      <text x="266" y="122" fill="var(--acctxt)" font-size="10.5">the preference binds here, not to the .bat</text>
+    </svg>
+    <figcaption class="figc">There is no <code>usdview.exe</code> to point Windows at. The graphics preference is keyed by executable path, and the executable in this chain is the interpreter.</figcaption>
+  </figure>
+
+  <div class="duo">
+    <div>
+      <p>On a laptop with both integrated and discrete GPUs, Windows may assign usdview to the integrated one, giving rendering artefacts or no render at all. usdview runs through Python, so the preference must be set on <b>the Python executable</b>, not on any <code>.exe</code> named usdview.</p>
+      <p>Settings ‣ System ‣ Display ‣ Graphics ‣ <em>Add desktop app</em>, then browse to <code>python.exe</code> in the <code>python</code> subfolder of your OpenUSD binaries and set it to <b>High Performance</b>.</p>
+    </div>
+    <div class="t t--code">
+      <h4>Or from PowerShell</h4>
+      <pre>Set-ItemProperty `
+  -Path "HKCU:\Software\Microsoft\DirectX\UserGpuPreferences" `
+  -Name "&lt;PATH_TO_PYTHON_EXE&gt;" `
+  -Value "GpuPreference=2;"</pre>
+      <p>Confirm in Task Manager's Performance tab that the discrete GPU is active while usdview runs.</p>
+    </div>
+  </div>
+
+  <p class="note note--tip">The other scripts in <code>scripts/</code> are the rest of the toolset. <code>usdcat</code> prints a USD file as text — try it on <code>share/usd/tutorials/traversingStage/HelloWorld.usda</code>.</p>
+
+  <p class="takeaway">Two commands to remember, and one folder-naming rule that will otherwise cost you an afternoon.</p>
+</section>
+
+<section class="sect sect--wide" id="s-interface" data-label="The interface">
+  <div class="shead"><span class="n">04</span><h2>The interface</h2><span class="mins">2 min</span></div>
+  <div class="brief"><em>In brief</em><p>Nine regions. Learn which question each one answers and the tool stops being intimidating.</p></div>
+
+  <figure class="band band--wash">
+    <svg class="dgm" viewBox="0 0 900 420" role="img" style="font-family:var(--sans);font-size:12px">
+      <title>Schematic of the usdview window, each region labelled with the question it answers</title>
+      <rect x="20" y="20" width="860" height="380" rx="4" fill="var(--card)" stroke="var(--rule2)" stroke-width="1.2"/>
+
+      <rect x="34" y="34" width="832" height="30" rx="4" fill="var(--sunk)" stroke="var(--rule2)" stroke-width="1.2"/>
+      <text x="48" y="54" fill="var(--ink2)" font-size="11.5">File &#183; Edit &#183; Window</text>
+      <text x="852" y="54" text-anchor="end" fill="var(--ink3)" font-size="11">open, undo, show or hide panels</text>
+
+      <rect x="34" y="72" width="832" height="30" rx="4" fill="var(--wash)" stroke="var(--acc)" stroke-width="1.4"/>
+      <text x="48" y="92" fill="var(--acctxt)" font-size="11.5" style="font-family:var(--mono)">Prim Path Field</text>
+      <text x="852" y="92" text-anchor="end" fill="var(--acctxt)" font-size="11">what have I actually got selected?</text>
+
+      <rect x="34" y="112" width="228" height="196" rx="4" fill="var(--card)" stroke="var(--rule2)" stroke-width="1.2"/>
+      <text x="148" y="140" text-anchor="middle" fill="var(--ink)" font-size="12.5" font-weight="600">Tree View</text>
+      <text x="148" y="162" text-anchor="middle" fill="var(--ink3)" font-size="11">what is in this stage,</text>
+      <text x="148" y="178" text-anchor="middle" fill="var(--ink3)" font-size="11">and how is it nested?</text>
+
+      <rect x="272" y="112" width="356" height="196" rx="4" fill="var(--sunk)" stroke="var(--rule2)" stroke-width="1.2"/>
+      <text x="450" y="140" text-anchor="middle" fill="var(--ink)" font-size="12.5" font-weight="600">Viewport</text>
+      <text x="450" y="162" text-anchor="middle" fill="var(--ink3)" font-size="11">what does it look like,</text>
+      <text x="450" y="178" text-anchor="middle" fill="var(--ink3)" font-size="11">drawn by Hydra?</text>
+
+      <rect x="638" y="112" width="228" height="196" rx="4" fill="var(--card)" stroke="var(--rule2)" stroke-width="1.2"/>
+      <text x="752" y="140" text-anchor="middle" fill="var(--ink)" font-size="12.5" font-weight="600">Properties Panel</text>
+      <text x="752" y="162" text-anchor="middle" fill="var(--ink3)" font-size="11">what does this prim have</text>
+      <text x="752" y="178" text-anchor="middle" fill="var(--ink3)" font-size="11">on it, roughly?</text>
+
+      <rect x="34" y="318" width="594" height="68" rx="4" fill="var(--wash)" stroke="var(--acc)" stroke-width="1.4"/>
+      <text x="331" y="344" text-anchor="middle" fill="var(--acctxt)" font-size="12.5" font-weight="600">Composition Details &#8212; Value &#183; Meta Data &#183; Layer Stack &#183; Composition</text>
+      <text x="331" y="368" text-anchor="middle" fill="var(--acctxt)" font-size="11">why is it that value, and which layer won?</text>
+
+      <rect x="638" y="318" width="228" height="68" rx="4" fill="var(--card)" stroke="var(--rule2)" stroke-width="1.2"/>
+      <text x="752" y="344" text-anchor="middle" fill="var(--ink)" font-size="12.5" font-weight="600">Timeline</text>
+      <text x="752" y="368" text-anchor="middle" fill="var(--ink3)" font-size="11">at which frame am I asking?</text>
+    </svg>
+    <figcaption class="figc">A schematic, not a screenshot — the proportions are indicative. Read it as a dependency map: the top strip names the selection, the middle row describes it three ways, and the bottom row supplies the two things every answer is conditional on — the frame, and the layer that won.</figcaption>
+  </figure>
+
+  <div class="ledger">
+    <div class="lrow"><span class="term">Prim Path Field</span><span class="def">The path of the currently selected prim. The fastest way to confirm what you actually have selected.</span></div>
+    <div class="lrow"><span class="term">Tree View</span><span class="def">The stage's prim hierarchy, with type and visibility columns.</span></div>
+    <div class="lrow"><span class="term">Viewport</span><span class="def">The 3D render, drawn by Hydra.</span></div>
+    <div class="lrow"><span class="term">Properties Panel</span><span class="def">The selected prim's attributes and relationships, with truncated values.</span></div>
+    <div class="lrow"><span class="term">Composition Details</span><span class="def">Four tabs — Value, Meta Data, Layer Stack, Composition. Where debugging happens.</span></div>
+    <div class="lrow"><span class="term">Timeline</span><span class="def">Playback and the current frame, which many property values depend on.</span></div>
+    <div class="lrow"><span class="term">File · Edit · Window</span><span class="def">The three menus, across the top.</span></div>
+  </div>
+
+  <p class="takeaway">Tree on the left, render in the middle, and the truth about values along the bottom.</p>
+</section>
+
+<section class="sect sect--mid" id="s-tree-view" data-label="Tree view">
+  <div class="shead"><span class="n">05</span><h2>Tree view</h2><span class="mins">2 min</span></div>
+  <div class="brief"><em>In brief</em><p>The prim hierarchy of the stage. Click a row to select. Three columns, a search field, and two menus that decide what is shown.</p></div>
+
+  <div class="mosaic">
+    <div class="t t--text">
+      <h4>Prim Name</h4>
+      <p>The hierarchy of prim names, indented as a tree.</p>
+    </div>
+    <div class="t t--text">
+      <h4>Type</h4>
+      <p>Each prim's type — <code>Xform</code>, <code>Mesh</code>, <code>Scope</code> and so on.</p>
+    </div>
+    <div class="t t--text">
+      <h4>Vis</h4>
+      <p>Current visibility, and clicking in the column toggles it.</p>
+    </div>
+    <div class="t t--text">
+      <h4>Prim Legend</h4>
+      <p>Explains the font colours and formatting — an at-a-glance read of which arcs and instancing are in play.</p>
+    </div>
+    <div class="t t--text">
+      <h4>Search</h4>
+      <p>Find a prim by name; Enter jumps to the next match.</p>
+    </div>
+    <div class="t t--text">
+      <h4>Navigation &amp; Show</h4>
+      <p>Selection shortcuts, and control over which kinds of prims appear at all — including prototypes.</p>
+    </div>
+  </div>
+
+  <p>The last of those six is the one that changes what you believe about the stage: the tree is a filtered view, not the stage itself.</p>
+
+  <figure class="offset offset--left">
+    <svg class="dgm" viewBox="0 0 700 250" role="img" style="font-family:var(--sans);font-size:12px">
+      <title>The Show menu as a filter between the composed stage and the tree you are shown</title>
+      <text x="16" y="24" fill="var(--ink3)" font-size="11">composed stage</text>
+
+      <rect x="16" y="36" width="176" height="130" rx="4" fill="var(--card)" stroke="var(--rule2)" stroke-width="1.2"/>
+      <text x="30" y="60" fill="var(--ink2)" font-size="11" style="font-family:var(--mono)">/World</text>
+      <text x="44" y="80" fill="var(--ink2)" font-size="11" style="font-family:var(--mono)">/Trees (instanced)</text>
+      <text x="30" y="112" fill="var(--acctxt)" font-size="11" style="font-family:var(--mono)">/__Prototype_1</text>
+      <text x="44" y="132" fill="var(--acctxt)" font-size="11" style="font-family:var(--mono)">/Tree/Mesh</text>
+      <text x="30" y="152" fill="var(--ink3)" font-size="10.5">the prototype is really there</text>
+
+      <line x1="192" y1="100" x2="229" y2="100" stroke="var(--rule2)" stroke-width="1.2"/>
+      <path d="M236,100 L227,95.5 L227,104.5 Z" fill="var(--rule2)"/>
+
+      <rect x="240" y="60" width="152" height="82" rx="4" fill="var(--sunk)" stroke="var(--acc)" stroke-width="1.4"/>
+      <text x="316" y="86" text-anchor="middle" fill="var(--acctxt)" font-size="11.5" font-weight="600">Show menu</text>
+      <text x="316" y="106" text-anchor="middle" fill="var(--ink2)" font-size="10.5">Prototype Prims</text>
+      <text x="316" y="124" text-anchor="middle" fill="var(--ink3)" font-size="10.5">off by default</text>
+
+      <path d="M392,86 L440,86 L440,60" fill="none" stroke="var(--rule2)" stroke-width="1.2"/>
+      <path d="M440,52 L435.5,61 L444.5,61 Z" fill="var(--rule2)"/>
+      <path d="M392,120 L440,120 L440,158" fill="none" stroke="var(--acc)" stroke-width="1.4"/>
+      <path d="M440,166 L435.5,157 L444.5,157 Z" fill="var(--acc)"/>
+
+      <rect x="460" y="20" width="224" height="82" rx="4" fill="var(--card)" stroke="var(--rule2)" stroke-width="1.2"/>
+      <text x="474" y="42" fill="var(--ink3)" font-size="10.5">unchecked &#8212; what you see</text>
+      <text x="474" y="64" fill="var(--ink2)" font-size="11" style="font-family:var(--mono)">/World/Trees</text>
+      <text x="488" y="84" fill="var(--ink3)" font-size="10.5">(no children &#8212; looks empty)</text>
+
+      <rect x="460" y="132" width="224" height="98" rx="4" fill="var(--wash)" stroke="var(--acc)" stroke-width="1.4"/>
+      <text x="474" y="154" fill="var(--acctxt)" font-size="10.5">checked &#8212; what you see</text>
+      <text x="474" y="176" fill="var(--ink2)" font-size="11" style="font-family:var(--mono)">/World/Trees</text>
+      <text x="474" y="196" fill="var(--ink2)" font-size="11" style="font-family:var(--mono)">/__Prototype_1</text>
+      <text x="488" y="216" fill="var(--ink2)" font-size="11" style="font-family:var(--mono)">/Tree/Mesh</text>
+    </svg>
+    <figcaption class="figc">Nothing about the stage changed between the two right-hand boxes. Instanced content that "has no contents" is almost always this filter and not a broken reference.</figcaption>
+  </figure>
+
+  <p class="note note--tip">The <b>Show</b> menu is where you enable <b>Prototype Prims</b> to see the hidden prototypes behind instanced hierarchies. Without it, instanced content looks like it has no contents.</p>
+
+  <p class="takeaway">The legend is worth opening once, properly. It encodes composition state you would otherwise have to go and look up.</p>
+</section>
+
+<section class="sect sect--end" id="s-viewport" data-label="Hydra viewport">
+  <div class="shead"><span class="n">06</span><h2>Hydra viewport</h2><span class="mins">2 min</span></div>
+  <div class="brief"><em>In brief</em><p>A 3D render of the stage, drawn by Hydra — USD's rendering framework, which can drive several pluggable render backends.</p></div>
+
+  <ul class="keys">
+    <li><b>The selected prim</b> is highlighted yellow with a bounding-box wireframe by default.</li>
+    <li><b>The heads-up display</b> reports what is being drawn and at what cost.</li>
+    <li><b>Five menus</b> sit along the viewport: Renderer, Display, Select, Camera and Lights.</li>
+    <li><b>usdview can be configured</b> to start with a different Hydra renderer, which is how you compare backends on the same stage.</li>
+  </ul>
+
+  <div class="figrow figrow--2">
+    <figure>
+      <svg class="dgm" viewBox="0 0 460 240" role="img" style="font-family:var(--sans);font-size:12px">
+        <title>Hydra between one stage and several interchangeable render backends</title>
+        <rect x="14" y="92" width="104" height="56" rx="4" fill="var(--card)" stroke="var(--rule2)" stroke-width="1.2"/>
+        <text x="66" y="125" text-anchor="middle" fill="var(--ink2)" font-size="11.5">one stage</text>
+
+        <line x1="118" y1="120" x2="147" y2="120" stroke="var(--rule2)" stroke-width="1.2"/>
+        <path d="M154,120 L145,115.5 L145,124.5 Z" fill="var(--rule2)"/>
+
+        <rect x="158" y="80" width="98" height="80" rx="4" fill="var(--wash)" stroke="var(--acc)" stroke-width="1.4"/>
+        <text x="207" y="116" text-anchor="middle" fill="var(--acctxt)" font-size="12.5" font-weight="600">Hydra</text>
+        <text x="207" y="136" text-anchor="middle" fill="var(--ink3)" font-size="10.5">one scene, any backend</text>
+
+        <path d="M256,100 L300,100 L300,52 L318,52" fill="none" stroke="var(--rule2)" stroke-width="1.2"/>
+        <path d="M256,120 L318,120" fill="none" stroke="var(--rule2)" stroke-width="1.2"/>
+        <path d="M256,140 L300,140 L300,188 L318,188" fill="none" stroke="var(--rule2)" stroke-width="1.2"/>
+        <path d="M326,52 L317,47.5 L317,56.5 Z" fill="var(--rule2)"/>
+        <path d="M326,120 L317,115.5 L317,124.5 Z" fill="var(--rule2)"/>
+        <path d="M326,188 L317,183.5 L317,192.5 Z" fill="var(--rule2)"/>
+
+        <rect x="330" y="32" width="116" height="40" rx="4" fill="var(--card)" stroke="var(--rule2)" stroke-width="1.2"/>
+        <text x="388" y="57" text-anchor="middle" fill="var(--ink2)" font-size="11">Storm (rasterised)</text>
+        <rect x="330" y="100" width="116" height="40" rx="4" fill="var(--card)" stroke="var(--rule2)" stroke-width="1.2"/>
+        <text x="388" y="125" text-anchor="middle" fill="var(--ink2)" font-size="11">another delegate</text>
+        <rect x="330" y="168" width="116" height="40" rx="4" fill="var(--card)" stroke="var(--rule2)" stroke-width="1.2"/>
+        <text x="388" y="193" text-anchor="middle" fill="var(--ink2)" font-size="11">another delegate</text>
+
+        <text x="230" y="222" text-anchor="middle" fill="var(--ink3)" font-size="10.5">the stage is identical down every branch</text>
+      </svg>
+      <figcaption class="figc">This is the logic behind switching renderers to debug: the input is provably the same on all three branches, so a difference in the image cannot be a difference in the data.</figcaption>
+    </figure>
+
+    <figure>
+      <svg class="dgm" viewBox="0 0 460 240" role="img" style="font-family:var(--sans);font-size:12px">
+        <title>Jump to Enclosing Model walks up the path until a prim has kind authored</title>
+        <text x="16" y="24" fill="var(--ink3)" font-size="11">walk up from the selection until kind is set</text>
+
+        <rect x="16" y="164" width="290" height="38" rx="4" fill="var(--card)" stroke="var(--rule2)" stroke-width="1.2"/>
+        <text x="30" y="188" fill="var(--ink2)" font-size="11" style="font-family:var(--mono)">/World/Car/Body/Mesh</text>
+        <text x="316" y="188" fill="var(--ink3)" font-size="10.5">selected &#8212; no kind</text>
+
+        <rect x="16" y="116" width="290" height="38" rx="4" fill="var(--card)" stroke="var(--rule2)" stroke-width="1.2"/>
+        <text x="30" y="140" fill="var(--ink2)" font-size="11" style="font-family:var(--mono)">/World/Car/Body</text>
+        <text x="316" y="140" fill="var(--ink3)" font-size="10.5">no kind</text>
+
+        <rect x="16" y="68" width="290" height="38" rx="4" fill="var(--wash)" stroke="var(--acc)" stroke-width="1.4"/>
+        <text x="30" y="92" fill="var(--acctxt)" font-size="11" style="font-family:var(--mono)">/World/Car</text>
+        <text x="316" y="92" fill="var(--acctxt)" font-size="10.5">kind = component &#8212; stop</text>
+
+        <rect x="16" y="20" width="290" height="38" rx="4" fill="var(--card)" stroke="var(--rule)" stroke-width="1.2"/>
+        <text x="30" y="44" fill="var(--ink3)" font-size="11" style="font-family:var(--mono)">/World</text>
+        <text x="316" y="44" fill="var(--ink3)" font-size="10.5">never reached</text>
+
+        <path d="M8,164 L8,96" fill="none" stroke="var(--acc)" stroke-width="1.6"/>
+        <path d="M8,88 L3.5,97 L12.5,97 Z" fill="var(--acc)"/>
+        <text x="230" y="228" text-anchor="middle" fill="var(--ink3)" font-size="10.5">"usdview asset" then opens that prim alone</text>
+      </svg>
+      <figcaption class="figc">The stop condition is authored metadata, not depth. A hierarchy with no <code>kind</code> anywhere gives you nothing to jump to — which is itself a useful diagnosis.</figcaption>
+    </figure>
+  </div>
+
+  <h3 class="subhead">The right-click menu is the useful one</h3>
+
+  <div class="ledger">
+    <div class="lrow"><span class="term">Jump to Enclosing Model</span><span class="def">Selects the first ancestor with <code>kind</code> set — the fastest way to get from a stray mesh to the asset it belongs to.</span></div>
+    <div class="lrow"><span class="term">Select Bound Preview / Full Material</span><span class="def">Selects the material prim bound to the selection, without hunting for it in the tree.</span></div>
+    <div class="lrow"><span class="term">Vis Only</span><span class="def">Makes the selection visible and everything else invisible. The isolation button.</span></div>
+    <div class="lrow"><span class="term">Load / Unload</span><span class="def">Loads or unloads payloads for the prim and all its descendants.</span></div>
+    <div class="lrow"><span class="term">Activate / Deactivate</span><span class="def">Toggles the prim's active state — a different mechanism from visibility.</span></div>
+    <div class="lrow"><span class="term">usdview asset</span><span class="def">Opens the selected asset in a fresh usdview instance, in isolation from this stage.</span></div>
+  </div>
+
+  <p class="takeaway">"Jump to Enclosing Model" and "usdview asset" between them turn a confusing aggregate into one asset you can study alone.</p>
+</section>
+
+<section class="sect" id="s-navigation" data-label="Navigation">
+  <div class="shead"><span class="n">07</span><h2>Navigation</h2><span class="mins">2 min</span></div>
+  <div class="brief"><em>In brief</em><p>Four controls. Focus first — orbit is defined around whatever you focused on.</p></div>
+
+  <div class="split3">
+    <p>Orbit is not a rotation of the scene. It moves the camera along a sphere whose centre is the pivot, and the pivot is a stored point that only <b>F</b> changes. Everything that feels wrong about orbiting comes from the pivot being somewhere you did not intend.</p>
+
+    <figure>
+      <svg class="dgm" viewBox="0 0 400 320" role="img" style="font-family:var(--sans);font-size:12px">
+        <title>Focus moves the orbit pivot from the world origin to the selection, changing what orbit does</title>
+
+        <text x="14" y="22" fill="var(--ink3)" font-size="11">before F &#8212; pivot at the world origin</text>
+        <circle cx="120" cy="86" r="46" fill="none" stroke="var(--rule2)" stroke-width="1.2" stroke-dasharray="4 3"/>
+        <circle cx="120" cy="86" r="3.5" fill="var(--ink3)"/>
+        <text x="120" y="146" text-anchor="middle" fill="var(--ink3)" font-size="10.5">origin</text>
+        <rect x="268" y="72" width="34" height="28" rx="4" fill="var(--card)" stroke="var(--rule2)" stroke-width="1.2"/>
+        <text x="285" y="118" text-anchor="middle" fill="var(--ink3)" font-size="10.5">selection</text>
+        <path d="M120,40 A46,46 0 0 1 166,86" fill="none" stroke="var(--ink3)" stroke-width="1.4"/>
+        <path d="M166,86 L157,81.5 L157,90.5 Z" fill="var(--ink3)"/>
+        <text x="14" y="170" fill="var(--ink3)" font-size="10.5">the camera swings; the selection leaves the frame</text>
+
+        <line x1="14" y1="184" x2="386" y2="184" stroke="var(--rule)" stroke-width="1.2"/>
+        <text x="200" y="204" text-anchor="middle" fill="var(--acctxt)" font-size="11.5" font-weight="600">press F &#8212; pivot &#8592; centre of the selection's bounds</text>
+
+        <text x="14" y="232" fill="var(--acctxt)" font-size="11">after F</text>
+        <circle cx="285" cy="262" r="46" fill="none" stroke="var(--acc)" stroke-width="1.4" stroke-dasharray="4 3"/>
+        <rect x="268" y="248" width="34" height="28" rx="4" fill="var(--wash)" stroke="var(--acc)" stroke-width="1.4"/>
+        <circle cx="285" cy="262" r="3.5" fill="var(--acc)"/>
+        <path d="M285,216 A46,46 0 0 1 331,262" fill="none" stroke="var(--acc)" stroke-width="1.6"/>
+        <path d="M331,262 L322,257.5 L322,266.5 Z" fill="var(--acc)"/>
+        <text x="14" y="262" fill="var(--ink3)" font-size="10.5">the camera swings</text>
+        <text x="14" y="278" fill="var(--ink3)" font-size="10.5">around the thing</text>
+        <text x="14" y="294" fill="var(--ink3)" font-size="10.5">you are looking at</text>
+      </svg>
+      <figcaption class="figc">Pan and dolly move the camera without touching the pivot, so a pivot set badly stays badly set until you press F again.</figcaption>
+    </figure>
+
+    <p>That is also why the order matters and not just the fact: focusing after you have orbited into a bad position still works, but you will have to re-frame. Select, focus, then orbit costs one keystroke and saves the re-framing.</p>
+  </div>
+
+  <div class="mosaic">
+    <div class="t t--fact"><b>F</b><span>focus — click a prim, press F, and the camera zooms to it</span></div>
+    <div class="t t--fact"><b>Alt + LMB</b><span>orbit — rotate around the focused point</span></div>
+    <div class="t t--fact"><b>Alt + MMB</b><span>pan — move parallel to the viewpoint</span></div>
+    <div class="t t--fact"><b>Alt + RMB</b><span>dolly — move forward and back; the scroll wheel does the same</span></div>
+  </div>
+
+  <p class="note note--tip">If orbit feels like it is rotating around the wrong place, you did not focus first. Focus sets the point orbit rotates about.</p>
+
+  <p class="takeaway">Focus, then orbit. In that order, every time.</p>
+</section>
+
+<section class="sect sect--mid" id="s-viewport-menus" data-label="Viewport menus">
+  <div class="shead"><span class="n">08</span><h2>Viewport menus</h2><span class="mins">2 min</span></div>
+  <div class="brief"><em>In brief</em><p>Five menus control what is drawn and how. The Renderer menu is the one that changes the answer rather than the appearance.</p></div>
+
+  <figure class="inset inset--right">
+    <svg class="dgm" viewBox="0 0 420 320" role="img" style="font-family:var(--sans);font-size:12px">
+      <title>Where each viewport menu intervenes in the path from stage to image</title>
+
+      <rect x="140" y="16" width="140" height="34" rx="4" fill="var(--card)" stroke="var(--rule2)" stroke-width="1.2"/>
+      <text x="210" y="38" text-anchor="middle" fill="var(--ink2)" font-size="11.5">the stage</text>
+
+      <path d="M210,50 L210,74" stroke="var(--rule2)" stroke-width="1.2"/>
+      <path d="M210,81 L205.5,72 L214.5,72 Z" fill="var(--rule2)"/>
+
+      <rect x="96" y="86" width="228" height="72" rx="4" fill="var(--sunk)" stroke="var(--rule2)" stroke-width="1.2"/>
+      <text x="210" y="108" text-anchor="middle" fill="var(--ink3)" font-size="10.5">what goes into the render</text>
+      <text x="210" y="130" text-anchor="middle" fill="var(--ink2)" font-size="11">Camera &#183; Lights &#183; Display</text>
+      <text x="210" y="148" text-anchor="middle" fill="var(--ink3)" font-size="10.5">view, lighting, shading mode</text>
+
+      <path d="M210,158 L210,182" stroke="var(--acc)" stroke-width="1.4"/>
+      <path d="M210,189 L205.5,180 L214.5,180 Z" fill="var(--acc)"/>
+
+      <rect x="96" y="194" width="228" height="56" rx="4" fill="var(--wash)" stroke="var(--acc)" stroke-width="1.4"/>
+      <text x="210" y="216" text-anchor="middle" fill="var(--acctxt)" font-size="12" font-weight="600">Renderer</text>
+      <text x="210" y="236" text-anchor="middle" fill="var(--acctxt)" font-size="10.5">which backend answers &#183; AOVs</text>
+
+      <path d="M324,222 L360,222 L360,150" fill="none" stroke="var(--rule2)" stroke-width="1.2" stroke-dasharray="4 3"/>
+      <text x="368" y="196" fill="var(--ink3)" font-size="10.5" transform="rotate(-90 368 196)">Hydra AOVs tap here</text>
+
+      <path d="M210,250 L210,272" stroke="var(--rule2)" stroke-width="1.2"/>
+      <path d="M210,279 L205.5,270 L214.5,270 Z" fill="var(--rule2)"/>
+      <rect x="140" y="284" width="140" height="34" rx="4" fill="var(--card)" stroke="var(--rule2)" stroke-width="1.2"/>
+      <text x="210" y="306" text-anchor="middle" fill="var(--ink2)" font-size="11.5">the image</text>
+
+      <path d="M140,301 L48,301 L48,33 L140,33" fill="none" stroke="var(--rule2)" stroke-width="1.2"/>
+      <path d="M140,33 L131,28.5 L131,37.5 Z" fill="var(--rule2)"/>
+      <text x="40" y="170" text-anchor="middle" fill="var(--ink3)" font-size="10.5" transform="rotate(-90 40 170)">Select &#8212; click maps back to a prim</text>
+    </svg>
+    <figcaption class="figc">Four of the five menus change the input or the read-back. Only Renderer swaps the thing doing the work, which is why it is the one that can tell a data fault from a rendering fault.</figcaption>
+  </figure>
+
+  <div class="ledger">
+    <div class="lrow"><span class="term">Renderer</span><span class="def">Lists the available Hydra renderers — check one to enable it. Also holds Hydra Settings (per renderer), Hydra AOVs, Hydra Commands, and Pause / Stop Render.</span></div>
+    <div class="lrow"><span class="term">Display</span><span class="def">What is drawn — shading modes, guides, and overlays.</span></div>
+    <div class="lrow"><span class="term">Select</span><span class="def">How picking behaves in the viewport.</span></div>
+    <div class="lrow"><span class="term">Camera</span><span class="def">Which camera is active, and camera-specific display.</span></div>
+    <div class="lrow"><span class="term">Lights</span><span class="def">Lighting used for the viewport render, including default lighting when the stage has none.</span></div>
+  </div>
+
+  <p class="note note--tip">AOVs — arbitrary output variables — are the individual render outputs such as depth or normals. Displaying one in the viewport is often faster than reasoning about why a shaded render looks wrong.</p>
+
+  <p class="note note--unverified">Pause Render, Stop Render and Hydra Commands are only implemented by some renderers. A greyed-out or inert entry usually means the current backend does not support it, not that something is broken.</p>
+
+  <p class="takeaway">Switching renderer on the same stage is the cheapest way to tell a data problem from a rendering problem.</p>
+</section>
+
+<section class="sect sect--end" id="s-timeline" data-label="Timeline">
+  <div class="shead"><span class="n">09</span><h2>Timeline</h2><span class="mins">1 min</span></div>
+  <div class="brief"><em>In brief</em><p>Controls playback and the current frame. Property values are resolved <em>at</em> a frame, so the timeline changes what the other panels report.</p></div>
+
+  <ul class="keys">
+    <li><b>Stage start and end</b> are the frame range authored on the stage itself.</li>
+    <li><b>Playback start and end</b> are yours to set, and can be narrower than the stage range.</li>
+    <li><b>Step Size</b> plays every <em>N</em>th frame — useful on heavy stages.</li>
+    <li><b>Redraw On Frame Scrub</b>, unchecked, defers the viewport update until you finish scrubbing.</li>
+  </ul>
+
+  <figure class="stack">
+    <svg class="dgm" viewBox="0 0 660 220" role="img" style="font-family:var(--sans);font-size:12px">
+      <title>Two nested frame ranges, a step size that skips frames, and the redraw gate</title>
+
+      <rect x="40" y="34" width="580" height="26" rx="4" fill="var(--card)" stroke="var(--rule2)" stroke-width="1.2"/>
+      <text x="330" y="52" text-anchor="middle" fill="var(--ink2)" font-size="11">stage start &#8594; stage end &#183; authored on the stage</text>
+
+      <rect x="190" y="70" width="290" height="26" rx="4" fill="var(--wash)" stroke="var(--acc)" stroke-width="1.4"/>
+      <text x="335" y="88" text-anchor="middle" fill="var(--acctxt)" font-size="11">playback start &#8594; end &#183; yours, and can be narrower</text>
+
+      <line x1="40" y1="118" x2="620" y2="118" stroke="var(--rule2)" stroke-width="1.2"/>
+      <g fill="var(--rule2)">
+        <rect x="190" y="112" width="1.6" height="12"/><rect x="215" y="112" width="1.6" height="12"/>
+        <rect x="240" y="112" width="1.6" height="12"/><rect x="265" y="112" width="1.6" height="12"/>
+        <rect x="290" y="112" width="1.6" height="12"/><rect x="315" y="112" width="1.6" height="12"/>
+        <rect x="340" y="112" width="1.6" height="12"/><rect x="365" y="112" width="1.6" height="12"/>
+        <rect x="390" y="112" width="1.6" height="12"/><rect x="415" y="112" width="1.6" height="12"/>
+        <rect x="440" y="112" width="1.6" height="12"/><rect x="465" y="112" width="1.6" height="12"/>
+      </g>
+      <g fill="var(--acc)">
+        <rect x="189" y="106" width="3" height="24"/><rect x="264" y="106" width="3" height="24"/>
+        <rect x="339" y="106" width="3" height="24"/><rect x="414" y="106" width="3" height="24"/>
+      </g>
+      <text x="335" y="150" text-anchor="middle" fill="var(--acctxt)" font-size="11">Step Size 3 &#8212; only the marked frames are played</text>
+
+      <rect x="40" y="170" width="132" height="34" rx="4" fill="var(--card)" stroke="var(--rule2)" stroke-width="1.2"/>
+      <text x="106" y="192" text-anchor="middle" fill="var(--ink2)" font-size="11">you drag the playhead</text>
+      <line x1="172" y1="187" x2="209" y2="187" stroke="var(--rule2)" stroke-width="1.2"/>
+      <path d="M216,187 L207,182.5 L207,191.5 Z" fill="var(--rule2)"/>
+      <rect x="220" y="170" width="180" height="34" rx="4" fill="var(--sunk)" stroke="var(--rule2)" stroke-width="1.2"/>
+      <text x="310" y="192" text-anchor="middle" fill="var(--ink2)" font-size="11">Redraw On Frame Scrub</text>
+      <line x1="400" y1="187" x2="437" y2="187" stroke="var(--rule2)" stroke-width="1.2" stroke-dasharray="4 3"/>
+      <path d="M444,187 L435,182.5 L435,191.5 Z" fill="var(--rule2)"/>
+      <rect x="448" y="170" width="172" height="34" rx="4" fill="var(--card)" stroke="var(--rule2)" stroke-width="1.2"/>
+      <text x="534" y="192" text-anchor="middle" fill="var(--ink3)" font-size="11">viewport redraw, or not yet</text>
+    </svg>
+    <figcaption class="figc">The two ranges are independent: narrowing playback does not change what the stage claims, so a value outside the playback range is still authored and still resolvable.</figcaption>
+  </figure>
+
+  <p class="takeaway">If a value looks wrong, check the frame before you check the layers.</p>
+</section>
+
+<section class="sect" id="s-composition-panel" data-label="Composition details">
+  <div class="shead"><span class="n">10</span><h2>Composition details</h2><span class="mins">2 min</span></div>
+  <div class="brief"><em>In brief</em><p>Four tabs that between them answer one question: what is this value, and which layer won?</p></div>
+
+  <figure class="band band--wash">
+    <svg class="dgm" viewBox="0 0 900 330" role="img" style="font-family:var(--sans);font-size:12px">
+      <title>Layer Stack and Composition as two projections of the same prim: opinion order versus arc provenance</title>
+
+      <rect x="330" y="18" width="240" height="42" rx="4" fill="var(--wash)" stroke="var(--acc)" stroke-width="1.4"/>
+      <text x="450" y="45" text-anchor="middle" fill="var(--acctxt)" font-size="12" style="font-family:var(--mono)">/World/Car/Body.displayColor</text>
+
+      <path d="M330,39 L240,39 L240,84" fill="none" stroke="var(--rule2)" stroke-width="1.2"/>
+      <path d="M240,91 L235.5,82 L244.5,82 Z" fill="var(--rule2)"/>
+      <path d="M570,39 L660,39 L660,84" fill="none" stroke="var(--rule2)" stroke-width="1.2"/>
+      <path d="M660,91 L655.5,82 L664.5,82 Z" fill="var(--rule2)"/>
+
+      <rect x="40" y="96" width="400" height="212" rx="4" fill="var(--card)" stroke="var(--rule2)" stroke-width="1.2"/>
+      <text x="60" y="122" fill="var(--ink)" font-size="12.5" font-weight="600">Layer Stack tab</text>
+      <text x="420" y="122" text-anchor="end" fill="var(--acctxt)" font-size="11">who said this?</text>
+      <text x="60" y="144" fill="var(--ink3)" font-size="10.5">ordered, strongest at the top</text>
+
+      <rect x="60" y="156" width="360" height="34" rx="4" fill="var(--wash)" stroke="var(--acc)" stroke-width="1.4"/>
+      <text x="74" y="178" fill="var(--acctxt)" font-size="11" style="font-family:var(--mono)">shot.usda &#8212; wins</text>
+      <rect x="60" y="198" width="360" height="34" rx="4" fill="var(--card)" stroke="var(--rule2)" stroke-width="1.2"/>
+      <text x="74" y="220" fill="var(--ink2)" font-size="11" style="font-family:var(--mono)">car_look.usda</text>
+      <rect x="60" y="240" width="360" height="34" rx="4" fill="var(--card)" stroke="var(--rule2)" stroke-width="1.2"/>
+      <text x="74" y="262" fill="var(--ink2)" font-size="11" style="font-family:var(--mono)">car_geom.usda</text>
+      <text x="60" y="296" fill="var(--ink3)" font-size="10.5">layers with no opinion for this prim are not listed at all</text>
+
+      <rect x="460" y="96" width="400" height="212" rx="4" fill="var(--card)" stroke="var(--rule2)" stroke-width="1.2"/>
+      <text x="480" y="122" fill="var(--ink)" font-size="12.5" font-weight="600">Composition tab</text>
+      <text x="840" y="122" text-anchor="end" fill="var(--acctxt)" font-size="11">how did that layer get here?</text>
+      <text x="480" y="144" fill="var(--ink3)" font-size="10.5">a tree of arcs, with path and hasSpec per node</text>
+
+      <rect x="480" y="156" width="360" height="30" rx="4" fill="var(--card)" stroke="var(--rule2)" stroke-width="1.2"/>
+      <text x="494" y="176" fill="var(--ink2)" font-size="10.5" style="font-family:var(--mono)">root &#183; shot.usda &#183; hasSpec</text>
+      <path d="M500,186 L500,204 L512,204" fill="none" stroke="var(--rule2)" stroke-width="1.2"/>
+      <rect x="512" y="190" width="328" height="30" rx="4" fill="var(--card)" stroke="var(--rule2)" stroke-width="1.2"/>
+      <text x="526" y="210" fill="var(--ink2)" font-size="10.5" style="font-family:var(--mono)">reference &#183; car.usda &#183; hasSpec</text>
+      <path d="M532,220 L532,238 L544,238" fill="none" stroke="var(--rule2)" stroke-width="1.2"/>
+      <rect x="544" y="224" width="296" height="30" rx="4" fill="var(--card)" stroke="var(--rule2)" stroke-width="1.2"/>
+      <text x="558" y="244" fill="var(--ink2)" font-size="10.5" style="font-family:var(--mono)">variant{paint=red} &#183; car_look.usda</text>
+      <text x="480" y="296" fill="var(--ink3)" font-size="10.5">same layers, arranged by the arc that pulled them in</text>
+    </svg>
+    <figcaption class="figc">Both panels list the same three layers. The left orders them by strength and tells you nothing about provenance; the right nests them by arc and tells you nothing about who won. Neither answers a debugging question on its own.</figcaption>
+  </figure>
+
+  <div class="mosaic">
+    <div class="t t--text">
+      <h4>Value</h4>
+      <p>The full value of the property selected in the Properties panel, which itself truncates. A Slice field takes Python list-slicing notation for arrays.</p>
+    </div>
+
+    <div class="t t--text">
+      <h4>Meta Data</h4>
+      <p>Metadata fields and values for the selected prim or property.</p>
+    </div>
+
+    <div class="t t--text">
+      <h4>Layer Stack</h4>
+      <p>The layers composing the selection, strongest at the top. Layers authoring nothing for it are not listed at all.</p>
+    </div>
+
+    <div class="t t--text">
+      <h4>Composition</h4>
+      <p>The layers composing the prim, with the <b>arc type</b> each came in through, its path in that layer, and whether it has a spec.</p>
+    </div>
+  </div>
+
+  <p class="note note--tip">Layer Stack answers "who said this?". Composition answers "how did that layer get here?". Debugging usually needs both, in that order.</p>
+
+  <p class="note note--warn">Values here are <em>resolved</em> values and depend on the current frame. A value that changes when you scrub is not a bug in the panel.</p>
+
+  <p class="takeaway">This panel is the reason usdview exists. Everything else is a viewer; this is the explanation.</p>
+</section>
+
+<section class="sect sect--mid" id="s-properties-panel" data-label="Properties panel">
+  <div class="shead"><span class="n">11</span><h2>Properties panel</h2><span class="mins">1 min</span></div>
+  <div class="brief"><em>In brief</em><p>Lists the selected prim's properties — both attributes and relationships — with values, and a legend marking what each one is.</p></div>
+
+  <figure class="inset inset--left">
+    <svg class="dgm" viewBox="0 0 420 290" role="img" style="font-family:var(--sans);font-size:12px">
+      <title>The hand-off between the Properties panel and the Value tab when an array is too long to show</title>
+
+      <rect x="14" y="20" width="392" height="96" rx="4" fill="var(--card)" stroke="var(--rule2)" stroke-width="1.2"/>
+      <text x="28" y="42" fill="var(--ink)" font-size="11.5" font-weight="600">Properties panel</text>
+      <text x="28" y="66" fill="var(--ink2)" font-size="10.5" style="font-family:var(--mono)">points  [(0,0,0), (1,0,0), &#8230;</text>
+      <text x="340" y="66" fill="var(--acctxt)" font-size="10.5">cut here</text>
+      <line x1="332" y1="56" x2="332" y2="76" stroke="var(--acc)" stroke-width="1.4" stroke-dasharray="3 3"/>
+      <text x="28" y="90" fill="var(--ink2)" font-size="10.5" style="font-family:var(--mono)">material:binding  &#8594; /Looks/Wood</text>
+      <text x="28" y="108" fill="var(--ink3)" font-size="10.5">the legend marks which rows are relationships</text>
+
+      <path d="M120,116 L120,142" stroke="var(--acc)" stroke-width="1.4"/>
+      <path d="M120,149 L115.5,140 L124.5,140 Z" fill="var(--acc)"/>
+      <text x="134" y="138" fill="var(--acctxt)" font-size="10.5">select the property</text>
+
+      <rect x="14" y="154" width="392" height="72" rx="4" fill="var(--wash)" stroke="var(--acc)" stroke-width="1.4"/>
+      <text x="28" y="176" fill="var(--acctxt)" font-size="11.5" font-weight="600">Composition Details &#8594; Value tab</text>
+      <text x="28" y="198" fill="var(--ink2)" font-size="10.5" style="font-family:var(--mono)">the whole array, untruncated</text>
+      <text x="28" y="216" fill="var(--ink2)" font-size="10.5" style="font-family:var(--mono)">Slice: [0:5]  &#8212; Python slice notation</text>
+
+      <path d="M300,116 L300,242" stroke="var(--rule2)" stroke-width="1.2" stroke-dasharray="4 3"/>
+      <path d="M300,249 L295.5,240 L304.5,240 Z" fill="var(--rule2)"/>
+      <rect x="180" y="254" width="226" height="30" rx="4" fill="var(--card)" stroke="var(--rule2)" stroke-width="1.2"/>
+      <text x="293" y="274" text-anchor="middle" fill="var(--ink2)" font-size="10.5">right-click &#8594; jump to the target prim</text>
+    </svg>
+    <figcaption class="figc">The two panels split the job deliberately: one row per property so the list stays scannable, one property at full length when you ask for it.</figcaption>
+  </figure>
+
+  <div class="mosaic">
+    <div class="t t--text">
+      <h4>Values are truncated here</h4>
+      <p>Long arrays are cut short in this panel by design. Select the property and read it in the Value tab of the Composition Details panel when you need all of it.</p>
+    </div>
+
+    <div class="t t--text">
+      <h4>The legend</h4>
+      <p>Colour and formatting mark each property's kind — attribute versus relationship, authored versus fallback.</p>
+    </div>
+
+    <div class="t t--text">
+      <h4>Right-click</h4>
+      <p>Inspect a property or follow a relationship to its target, without hunting for the target in the tree.</p>
+    </div>
+  </div>
+
+  <p class="takeaway">Attributes hold values; relationships point at other prims. The legend is what tells them apart at a glance.</p>
+</section>

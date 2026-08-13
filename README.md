@@ -33,8 +33,27 @@ only uses words an earlier one introduced.
 index.html          the whole site — all 12 chapters in one document
 sandbox.html        the USD Sandbox (below) — a separate document
 files/              stylesheets, scripts and diagram assets for both
+src/                the sources the two pages are built from
 .nojekyll           serve the tree verbatim, no Jekyll processing
 ```
+
+### Building
+
+`index.html` and `sandbox.html` are generated, not hand-edited. Edit the part
+files under `src/parts/` and rebuild:
+
+```
+python -X utf8 src/build-v4.py --deploy
+```
+
+That writes `index.html`, `sandbox.html` and `files/` in place — the same tree
+Pages serves, so there is no copy step to forget. Without `--deploy` it writes
+a flat preview tree into `src/content/` instead, with assets beside the pages
+rather than under `files/`.
+
+The build fails loudly rather than shipping a broken page: it checks that every
+`files/` asset resolves, that no icon reference dangles, that no two chapters
+share a section id, and that every abstract link has a target.
 
 ---
 

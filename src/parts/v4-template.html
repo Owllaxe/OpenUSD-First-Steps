@@ -1,0 +1,491 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>First Steps in OpenUSD — spine v4</title>
+<link rel="stylesheet" href="files/02-layout.css">
+<link rel="stylesheet" href="files/07-tiles.css">
+<link rel="stylesheet" href="files/03-motion.css">
+<link rel="stylesheet" href="files/11-scan.css">
+<link rel="stylesheet" href="files/22-variation.css">
+<link rel="stylesheet" href="files/23-intro.css">
+<style>
+/* ==========================================================================
+   Shell: masthead, menu, rail, home. Layout patterns live in 02-layout.css;
+   motion lives in 03-motion.css. This sheet loads last and owns only chrome.
+   ========================================================================== */
+:root{
+  --paper:#F6F3EC; --card:#FDFBF6; --chrome:#F0ECE2; --sunk:#EFEAE0;
+  --ink:#1E1B16; --ink2:#5E574B; --ink3:#8B8474;
+  --rule:#E0D8C8; --rule2:#C7BCA6;
+  --acc:#8A6E2A; --acctxt:#634E18; --wash:#F2EBDA;
+  --flag:#7A4128; --flagrule:#9A5A3C; --flagwash:#F6E9E2;
+  --sans:'Libre Franklin',system-ui,-apple-system,'Segoe UI',sans-serif;
+  --serif:'Source Serif 4',Georgia,'Times New Roman',serif;
+  --mono:'Courier Prime',ui-monospace,Consolas,monospace;
+  --rail:74px; --top:52px;
+}
+*,*::before,*::after{box-sizing:border-box}
+html.lenis,html.lenis body{height:auto}
+.lenis.lenis-smooth{scroll-behavior:auto !important}
+.lenis.lenis-stopped{overflow:hidden}
+body{margin:0;background:var(--paper);color:var(--ink);font:400 17px/1.68 var(--serif)}
+button{font:inherit}
+.sprite{position:absolute;width:0;height:0;overflow:hidden}
+.ic{width:1.05em;height:1.05em;vertical-align:-.15em;color:var(--acc);flex:none}
+
+/* the dot mapping is exactly 1:1 only if the document can scroll 0.65vh past
+   the last section — see 01-scroll-notes §Risks. This is that room. */
+.wrap{padding-bottom:66vh}
+
+/* ---------- masthead ---------- */
+.mast{position:fixed;top:0;left:0;right:0;height:var(--top);z-index:60;background:var(--chrome);
+      border-bottom:1px solid var(--rule);display:flex;align-items:center;gap:.85rem;padding:0 1rem;
+      font-family:var(--sans)}
+.burger{width:32px;height:28px;border:1px solid var(--rule2);border-radius:4px;background:var(--card);
+        cursor:pointer;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:3px;padding:0}
+.burger i{display:block;width:15px;height:1.6px;background:var(--ink)}
+.burger:hover{border-color:var(--acc)}
+.plate{display:flex;align-items:center;gap:.5rem;cursor:pointer;background:none;border:0;padding:0;text-align:left}
+.plate b{font-size:.88rem;font-weight:650;letter-spacing:-.012em;display:block;line-height:1.15}
+.plate i{font-style:normal;font-size:.61rem;color:var(--ink2);letter-spacing:.09em;text-transform:uppercase;display:block}
+.crumb{margin-left:auto;font-size:.72rem;color:var(--ink2);display:flex;align-items:center;gap:.6rem;
+       min-width:0;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.pct{font-variant-numeric:tabular-nums;color:var(--acctxt);font-weight:650;min-width:2.8em;text-align:right}
+.topbar{position:absolute;left:0;bottom:-1px;height:2px;background:var(--acc);width:0}
+@media(max-width:700px){.crumb span:not(.pct){display:none}}
+
+/* ---------- menu ---------- */
+.scrim{position:fixed;inset:0;z-index:70;background:rgba(30,27,22,.34);opacity:0;pointer-events:none}
+.scrim.open{opacity:1;pointer-events:auto}
+.menu{position:fixed;top:0;left:0;bottom:0;width:340px;max-width:88vw;z-index:80;background:var(--card);
+      border-right:1px solid var(--rule2);transform:translateX(-101%);display:flex;flex-direction:column;
+      font-family:var(--sans);box-shadow:2px 0 22px rgba(60,50,30,.14)}
+.menu.open{transform:none}
+.menu header{padding:.85rem 1rem .6rem;border-bottom:1px solid var(--rule)}
+.menu header p{margin:0;font-size:.63rem;letter-spacing:.1em;text-transform:uppercase;color:var(--ink3)}
+.menu .q{margin:.5rem 0 0;width:100%;padding:.4rem .55rem;border:1px solid var(--rule2);border-radius:4px;
+         background:var(--paper);font-size:.8rem;color:var(--ink);font-family:var(--sans)}
+.menu nav{overflow-y:auto;padding:.45rem .5rem 1rem;flex:1}
+.mrow{display:flex;align-items:baseline;gap:.55rem;width:100%;text-align:left;background:none;border:0;
+      padding:.42rem .55rem;border-radius:4px;cursor:pointer;color:var(--ink);
+      text-decoration:none;font:inherit}
+.mrow:hover{background:var(--sunk)}
+.mrow.cur{background:var(--wash);box-shadow:inset 2px 0 0 var(--acc)}
+.mrow em{font-style:normal;font-family:var(--mono);font-size:.7rem;color:var(--ink3);width:1.9em;flex:none}
+.mrow b{font-weight:550;font-size:.83rem}
+.mrow s{text-decoration:none;margin-left:auto;font-size:.63rem;color:var(--ink3);white-space:nowrap;padding-left:.4rem}
+.mrow.cur b{font-weight:700;color:var(--acctxt)}
+.msec{padding:.7rem .55rem .2rem;font-size:.6rem;letter-spacing:.1em;text-transform:uppercase;color:var(--ink3)}
+.menu footer{border-top:1px solid var(--rule);padding:.6rem 1rem;font-size:.64rem;color:var(--ink2);line-height:1.5}
+
+/* ---------- rail ---------- */
+.rail{position:fixed;top:var(--top);right:0;bottom:0;width:var(--rail);z-index:50;background:var(--chrome);
+      border-left:1px solid var(--rule);display:flex;flex-direction:column}
+.seg{position:relative;display:flex;align-items:center;justify-content:center;border:0;border-top:1px solid var(--rule2);
+     background:none;cursor:pointer;color:var(--ink3);padding:0;min-height:38px;overflow:hidden}
+.seg:first-child{border-top:0}
+.seg span{writing-mode:vertical-rl;text-orientation:mixed;font-family:var(--sans);font-size:.7rem;
+          white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-height:90%;padding:.3rem 0}
+.seg:hover{background:var(--sunk);color:var(--acctxt)}
+.seg.done{color:var(--ink2)}
+.seg.on{background:var(--wash);color:var(--acctxt)}
+.seg.on span{font-weight:650}
+.seg::after{content:"";position:absolute;left:0;top:0;bottom:0;width:3px;background:transparent}
+.seg.done::after{background:var(--rule2)}
+.seg.on::after{background:var(--acc)}
+.seg:focus-visible{outline:2px solid var(--acc);outline-offset:-3px}
+.dot{position:fixed;right:calc(var(--rail) - 5px);width:10px;height:10px;border-radius:50%;background:var(--acc);
+     box-shadow:0 0 0 3px var(--paper);z-index:51}
+
+/* ---------- views ---------- */
+.view{display:none}
+body[data-view=home] #home{display:block}
+body[data-view=chapter] #chapter{display:block}
+body[data-view=chapter] .rail{display:flex}
+body[data-view=chapter] .dot{display:block}
+body[data-view=home] .rail,body[data-view=home] .dot{display:none}
+body[data-view=home] .wrap{margin-right:0;padding-bottom:0}
+
+/* ---------- home ---------- */
+.hero{max-width:1560px;margin:0 auto;padding:3rem 2rem 1.6rem;display:grid;
+      grid-template-columns:minmax(0,1.1fr) minmax(0,.78fr);gap:2.6rem;align-items:start}
+@media(max-width:900px){.hero{grid-template-columns:1fr;gap:1.4rem}}
+.hero h1{margin:0 0 .7rem;font-size:clamp(2rem,4.4vw,3rem);line-height:1.08;letter-spacing:-.03em;font-weight:600}
+.lede{font-size:1.06rem;color:var(--ink2);max-width:48ch}
+.cta{display:inline-flex;align-items:center;gap:.5rem;margin-top:1.1rem;background:var(--acc);color:#FDFBF6;
+     border:0;border-radius:5px;padding:.6rem 1rem;font-family:var(--sans);font-size:.9rem;font-weight:600;cursor:pointer}
+.cta:hover{background:var(--acctxt)}
+.resume{display:block;margin-top:.6rem;font-family:var(--sans);font-size:.78rem;color:var(--acctxt);
+        background:none;border:0;padding:0;cursor:pointer;text-align:left}
+.herofig{margin:0;border:1px solid var(--rule);border-radius:6px;overflow:hidden;background:var(--card)}
+.herofig img{display:block;width:100%;height:auto}
+.herofig figcaption{padding:.5rem .7rem;font-family:var(--sans);font-size:.7rem;color:var(--ink2);
+                    border-top:1px solid var(--rule)}
+.guideban{max-width:1560px;margin:0 auto;padding:.4rem 2rem 3rem}
+.guideban button,.guideban a{width:100%;display:flex;align-items:center;gap:.7rem;text-align:left;cursor:pointer;
+     background:var(--wash);border:1px solid var(--acc);border-radius:6px;padding:.7rem .9rem;color:var(--ink);
+     text-decoration:none;font:inherit}
+.guideban b{font-family:var(--sans);font-size:.9rem}
+.guideban span{font-family:var(--sans);font-size:.76rem;color:var(--ink2)}
+.guideban s{text-decoration:none;margin-left:auto;font-family:var(--sans);font-size:.72rem;color:var(--acctxt);white-space:nowrap}
+
+/* ---------- sandbox feature ----------
+   The one thing on this page you can DO rather than read, so it gets a plate
+   of its own rather than a third banner in a row of banners. It sits below the
+   chapter wall on purpose: the reader is the product, the sandbox is what
+   makes the reader stick. --acc is tuned for ink on paper and falls to about
+   3.5:1 here, so everything on the dark ground takes the lighter gold. */
+.sandfeat{max-width:1560px;margin:0 auto;padding:.5rem 2rem 1.5rem}
+.sandfeat .plate{background:var(--ink);border-radius:8px;padding:1.6rem 1.8rem;display:grid;
+     grid-template-columns:minmax(0,1fr) minmax(0,.88fr);gap:2.1rem;align-items:center}
+@media(max-width:900px){.sandfeat .plate{grid-template-columns:1fr;gap:1.3rem;padding:1.2rem}}
+.sandfeat .eyebrow{display:flex;align-items:center;gap:.45rem;margin:0 0 .55rem;font-family:var(--sans);
+     font-size:.64rem;letter-spacing:.12em;text-transform:uppercase;color:#D2AE55}
+.sandfeat .eyebrow .ic{width:15px;height:15px;flex:none;color:#D2AE55}
+.sandfeat h2{margin:0 0 .5rem;font-size:clamp(1.3rem,2.2vw,1.8rem);line-height:1.12;
+     letter-spacing:-.02em;font-weight:600;color:var(--paper)}
+/* No measure cap: the grid column is already narrower than a comfortable
+   measure, and a second cap only makes this paragraph rag against the list
+   below it. */
+.sandfeat .say{margin:0 0 .9rem;font-size:.9rem;line-height:1.6;color:#CFC7B6;max-width:none}
+.sandfeat ul{list-style:none;margin:0 0 1.15rem;padding:0;display:grid;gap:.36rem}
+.sandfeat li{position:relative;max-width:none;padding-left:1.05rem;font-family:var(--sans);
+     font-size:.79rem;line-height:1.5;color:#CFC7B6}
+.sandfeat li::before{content:"";position:absolute;left:.1rem;top:.55em;width:5px;height:5px;
+     border-radius:1px;background:#D2AE55}
+.sandfeat li b{color:var(--paper);font-weight:600}
+.sandfeat code{background:rgba(255,255,255,.09);color:#E4D6B0;border-radius:3px;padding:.05em .3em}
+.sandfeat .go{display:inline-flex;align-items:center;gap:.6rem;background:#D2AE55;color:#241F19;
+     border-radius:5px;padding:.6rem 1.05rem;font-family:var(--sans);font-size:.87rem;
+     font-weight:600;text-decoration:none}
+.sandfeat .go:hover{background:#E7CD82}
+.sandfeat .go s{text-decoration:none;font-weight:400;color:#5E4F33}
+.sandfeat figure{margin:0}
+.sandfeat figure svg{display:block;width:100%;height:auto;border-radius:6px}
+@media(max-width:900px){.sandfeat figure{display:none}}
+
+.chapwall{max-width:1560px;margin:0 auto;padding:1.1rem 2rem 1.2rem}
+.band{display:flex;align-items:baseline;gap:.8rem;font-family:var(--sans);font-size:.66rem;letter-spacing:.1em;
+      text-transform:uppercase;color:var(--ink3);border-bottom:1px solid var(--rule);padding-bottom:.4rem;margin-bottom:.9rem}
+.band span:last-child{margin-left:auto}
+.chaps{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,286px),1fr));gap:.7rem}
+.chapcard{background:var(--card);border:1px solid var(--rule);border-radius:6px;padding:.7rem .85rem;
+          text-align:left;cursor:pointer;display:flex;flex-direction:column;gap:.3rem;color:var(--ink)}
+.chapcard:hover{border-color:var(--acc)}
+.chapcard .r1{display:flex;align-items:baseline;gap:.5rem;min-width:0}
+.chapcard em{font-style:normal;font-family:var(--mono);font-size:.72rem;color:var(--ink3)}
+.chapcard b{font-size:.97rem;font-weight:600;letter-spacing:-.01em}
+.chapcard p{margin:0;font-size:.8rem;color:var(--ink2);line-height:1.5;max-width:none}
+.chapcard .meter{height:3px;background:var(--rule);border-radius:99px;overflow:hidden;margin-top:.25rem}
+.chapcard .meter i{display:block;height:100%;background:var(--acc)}
+.chapcard s{text-decoration:none;font-family:var(--sans);font-size:.66rem;color:var(--ink3)}
+
+/* ---------- shared content chrome the fragments rely on ---------- */
+.brief{background:var(--card);border:1px solid var(--rule);border-top:3px solid var(--acc);padding:.8rem 1rem;
+       max-width:66ch;margin:0 0 1.1rem}
+/* DIRECT child only. As a descendant selector this also captured any <em> used
+   for emphasis inside the brief's paragraph, turning a stressed word into a
+   block-level uppercase label mid-sentence. */
+.brief > em{font-style:normal;font-family:var(--sans);font-weight:700;font-size:.62rem;letter-spacing:.1em;
+          text-transform:uppercase;color:var(--acctxt);display:block;margin-bottom:.25rem}
+.brief p{margin:0;font-size:.97rem}
+.flagbox{background:var(--flagwash);border-left:3px solid var(--flagrule);padding:.55rem .8rem;
+         max-width:66ch;margin:0 0 1rem;font-size:.9rem;color:var(--ink2);display:flex;gap:.6rem;align-items:flex-start}
+.flagbox b{display:block;font-family:var(--sans);color:var(--flag);font-size:.62rem;letter-spacing:.08em;
+           text-transform:uppercase;margin-bottom:.15rem}
+.flagbox .ic{color:var(--flagrule);margin-top:.15rem}
+.endcap{max-width:66ch;margin:1.6rem 0 0;padding:.8rem .95rem;background:var(--sunk);
+        border:1px dashed var(--rule2);border-radius:5px;font-family:var(--sans);font-size:.84rem;color:var(--ink2)}
+.endcap b{color:var(--ink);display:block;margin-bottom:.15rem}
+.endcap button{margin-top:.6rem;background:var(--acc);color:#FDFBF6;border:0;border-radius:4px;
+               padding:.45rem .75rem;font-size:.82rem;font-weight:600;cursor:pointer;
+               display:inline-flex;align-items:center;gap:.4rem}
+.endcap button .ic{color:#FDFBF6}
+/* the install guide uses h3 and tables; no other fragment does */
+.sect h3{font-family:var(--sans);font-size:.95rem;font-weight:650;letter-spacing:-.005em;margin:1.4rem 0 .5rem;max-width:66ch}
+.sect > table{border-collapse:collapse;width:100%;max-width:1100px;font-size:.86rem;margin:0 0 1.1rem}
+.sect > table th,.sect > table td{text-align:left;padding:.4rem .6rem;border-bottom:1px solid var(--rule);vertical-align:top}
+.sect > table th{font-family:var(--sans);font-size:.68rem;letter-spacing:.06em;text-transform:uppercase;color:var(--ink3)}
+.sect pre{background:var(--card);border:1px solid var(--rule);border-radius:5px;padding:.6rem .75rem;
+          overflow-x:auto;font-family:var(--mono);font-size:.8rem;line-height:1.6;max-width:1100px}
+/* the intro fragment was written against v2's .grid3/.gc; keep them working
+   rather than rewriting an agent's markup by hand */
+.grid3{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,190px),1fr));gap:.6rem;margin:0 0 1.1rem;max-width:1100px}
+.gc{background:var(--card);border:1px solid var(--rule);border-radius:5px;padding:.6rem .75rem;min-width:0}
+.gc b{display:block;font-family:var(--sans);font-size:.88rem;color:var(--acctxt);margin-bottom:.1rem;
+      display:flex;align-items:center;gap:.4rem}
+.gc span{font-family:var(--sans);font-size:.76rem;color:var(--ink2);line-height:1.45}
+.unverified{background:var(--flagwash);border-left:3px solid var(--flagrule);padding:.5rem .75rem;
+            font-size:.85rem;color:var(--ink2);max-width:66ch;margin:0 0 1rem}
+.unverified b{font-family:var(--sans);color:var(--flag);font-size:.62rem;letter-spacing:.08em;text-transform:uppercase;display:block}
+</style>
+</head>
+<body data-view="home">
+
+<!-- ============================ OPENING SEQUENCE ============================
+     First node in the body so it is painted before anything under it can be.
+     Appearance: 23-intro.css. Behaviour (raw WebGL, once per tab, skip on any
+     interaction): 23-intro.js, which deletes this whole element when it ends.
+     The shader canvas is NOT here — the script creates and removes it, so a
+     browser with no WebGL never gets one. If the script never runs at all, the
+     CSS failsafe in 23-intro.css clears the overlay on its own; under
+     prefers-reduced-motion it is display:none from the start. -->
+<div class="intro" id="intro" role="presentation" aria-hidden="true">
+  <div class="intro-stage">
+    <svg class="intro-mark" viewBox="0 0 32 32" aria-hidden="true">
+      <rect class="intro-frame" x="2" y="4" width="28" height="24" fill="none" stroke="#F6F3EC" stroke-width="2"/>
+      <rect class="intro-fill" x="6" y="8" width="20" height="7" fill="#D2AE55"/>
+      <rect class="intro-base" x="11" y="21" width="10" height="3" rx="1.5" fill="#F6F3EC"/>
+    </svg>
+    <b class="intro-name">First Steps in OpenUSD</b>
+    <i class="intro-sub">A community learning project</i>
+  </div>
+</div>
+
+{{ICONS}}
+
+<header class="mast">
+  <button class="burger" id="burger" aria-expanded="false" aria-controls="menu" aria-label="Open navigation menu">
+    <i></i><i></i><i></i>
+  </button>
+  <button class="plate" data-goto-home>
+    <svg width="22" height="22" viewBox="0 0 32 32" aria-hidden="true"><rect x="2" y="4" width="28" height="24" fill="none" stroke="#1E1B16" stroke-width="2"/><rect x="6" y="8" width="20" height="7" fill="#8A6E2A"/><rect x="11" y="21" width="10" height="3" rx="1.5" fill="#1E1B16"/></svg>
+    <span><b>First Steps in OpenUSD</b><i>a community learning project</i></span>
+  </button>
+  <span class="crumb">
+    <span id="crumbTxt">12 chapters · ~4 h</span>
+    <span class="pct" id="pct"></span>
+  </span>
+  <span class="topbar" id="topbar"></span>
+</header>
+
+<div class="scrim" id="scrim"></div>
+<aside class="menu" id="menu" aria-label="Quick navigation" aria-hidden="true">
+  <header>
+    <p>Go to</p>
+    <input class="q" id="q" type="search" placeholder="Search — metersPerUnit, LIVRPS, variant set…">
+  </header>
+  <nav id="menuNav"></nav>
+  <footer>A community learning project — not affiliated with, endorsed by, or sponsored by NVIDIA.
+    NVIDIA, Omniverse and Isaac Sim are trademarks of NVIDIA Corporation. Content sourced 2026-06-11.</footer>
+</aside>
+
+<nav class="rail" id="rail" aria-label="Sections in this chapter"></nav>
+<span class="dot" id="dot" aria-hidden="true"></span>
+
+<!-- ================================ HOME ================================ -->
+<div class="view" id="home">
+ <div class="wrap" style="margin-right:0;padding-top:var(--top)">
+  <section class="hero">
+    <div>
+      <h1>Your first steps<br>into OpenUSD.</h1>
+      <p class="lede">Twelve chapters in the order they actually make sense — each one only uses words
+        the last one gave you. Start at the beginning, or jump straight to a fact if you already know
+        what you are after.</p>
+      <button class="cta" data-goto-chapter="1">Start at Chapter 1 →</button>
+      <button class="resume" data-goto-chapter="2">or resume Chapter 2 · Core concepts — 64% through</button>
+    </div>
+    <figure class="herofig">
+      <img src="files/learning-path-tiers.svg" alt="Five tiers left to right — orientation, core concepts, working with data, tools — then two branches, Composer authoring and robotics, with a reference layer running underneath all of them." loading="lazy">
+      <figcaption>Everyone walks the same four tiers, then the path forks into authoring or robotics.</figcaption>
+    </figure>
+  </section>
+
+  <!-- Order on this page is the order a newcomer should meet the three things:
+       read the chapters, then play in the sandbox, then — only if they want to
+       build the real tool — install Composer. -->
+  <section class="chapwall">
+    <div class="band"><span>Twelve chapters</span><span id="wallCount"></span></div>
+    <div class="chaps" id="chaps"></div>
+  </section>
+
+  <!-- The sandbox is a separate document, so this is a real link rather than
+       a view switch — the reader's engine never has to know about it. -->
+  <section class="sandfeat">
+    <div class="plate">
+      <div>
+        <p class="eyebrow">
+          <svg class="ic" aria-hidden="true"><use href="#i-stage"/></svg>
+          Interactive · nothing to install
+        </p>
+        <h2>Author a USD stage in your browser.</h2>
+        <p class="say">The USD Sandbox is a small authoring surface built for this site — a
+          viewport, a layer stack and a live <code>.usda</code> view, side by side. Read a
+          chapter, then come here and watch the thing it described actually happen.</p>
+        <ul>
+          <li><b>Build a scene.</b> Add cubes, spheres, cones and meshes, then move,
+            rotate and scale them with USD Composer's own gizmos and keys.</li>
+          <li><b>Break composition on purpose.</b> Author into one layer, mute another,
+            reorder strength — and see which opinion won, and which lost.</li>
+          <li><b>Read what you made.</b> The <code>.usda</code> text updates as you work,
+            close enough to <code>usdcat</code> output to paste into a real file.</li>
+        </ul>
+        <a class="go" href="sandbox.html">Open the USD Sandbox <s>→</s></a>
+      </div>
+
+      <figure aria-hidden="true">
+        <svg viewBox="0 0 372 236" role="presentation">
+          <rect width="372" height="236" rx="6" fill="#1B1712"/>
+          <!-- viewport -->
+          <rect x="9" y="9" width="248" height="150" rx="4" fill="#221D17"/>
+          <g stroke="#3A342A" stroke-width="1">
+            <path d="M9 121h248M9 137h248M9 105h248M43 159V96M89 159V96M135 159V96M181 159V96M227 159V96"/>
+          </g>
+          <!-- a cube on the ground -->
+          <path d="M112 74l30-15 30 15-30 15z" fill="#8A8072"/>
+          <path d="M112 74v33l30 15V89z" fill="#655C50"/>
+          <path d="M172 74v33l-30 15V89z" fill="#4E463C"/>
+          <!-- move gizmo -->
+          <g stroke-width="2.4" fill="none">
+            <path d="M142 89h44" stroke="#D06A5E"/><path d="M186 89l-6-3.6v7.2z" fill="#D06A5E" stroke="none"/>
+            <path d="M142 89V47" stroke="#8FBE74"/><path d="M142 47l-3.6 6h7.2z" fill="#8FBE74" stroke="none"/>
+            <path d="M142 89l-30 15" stroke="#6FA3D6"/><path d="M112 104l6.8-1.4-3.2-6.4z" fill="#6FA3D6" stroke="none"/>
+          </g>
+          <!-- usda pane -->
+          <rect x="9" y="165" width="248" height="62" rx="4" fill="#221D17"/>
+          <g fill="#6E6455">
+            <rect x="18" y="174" width="60" height="4" rx="2" fill="#D2AE55"/>
+            <rect x="82" y="174" width="34" height="4" rx="2" fill="#9FB8C9"/>
+            <rect x="26" y="187" width="96" height="4" rx="2"/>
+            <rect x="26" y="200" width="128" height="4" rx="2"/>
+            <rect x="26" y="213" width="74" height="4" rx="2"/>
+          </g>
+          <!-- layer stack -->
+          <rect x="265" y="9" width="98" height="218" rx="4" fill="#221D17"/>
+          <rect x="273" y="18" width="46" height="4" rx="2" fill="#6E6455"/>
+          <g>
+            <rect x="273" y="32" width="82" height="26" rx="3" fill="#2F2921" stroke="#D2AE55"/>
+            <rect x="281" y="41" width="40" height="4" rx="2" fill="#E4D6B0"/>
+            <rect x="281" y="49" width="26" height="3" rx="1.5" fill="#7A6F5C"/>
+            <circle cx="347" cy="45" r="3.4" fill="#D2AE55"/>
+          </g>
+          <g>
+            <rect x="273" y="64" width="82" height="26" rx="3" fill="#282219"/>
+            <rect x="281" y="73" width="46" height="4" rx="2" fill="#8A8072"/>
+            <rect x="281" y="81" width="22" height="3" rx="1.5" fill="#5E5546"/>
+          </g>
+          <g opacity=".42">
+            <rect x="273" y="96" width="82" height="26" rx="3" fill="#282219"/>
+            <rect x="281" y="105" width="38" height="4" rx="2" fill="#8A8072"/>
+            <rect x="281" y="113" width="30" height="3" rx="1.5" fill="#5E5546"/>
+            <path d="M341 104l12 12M353 104l-12 12" stroke="#B4685E" stroke-width="1.6"/>
+          </g>
+          <g>
+            <rect x="273" y="128" width="82" height="26" rx="3" fill="#282219"/>
+            <rect x="281" y="137" width="52" height="4" rx="2" fill="#8A8072"/>
+            <rect x="281" y="145" width="18" height="3" rx="1.5" fill="#5E5546"/>
+          </g>
+        </svg>
+      </figure>
+    </div>
+  </section>
+
+  <section class="guideban">
+    <button data-goto-chapter="0">
+      <svg class="ic" aria-hidden="true"><use href="#i-build"/></svg>
+      <span><b>Ready for the real thing? Build your own USD Composer</b><br>
+        <span>A standalone guide — not part of the chapter path. Clone NVIDIA's Kit App Template and build a running authoring app.</span></span>
+      <s>~1 h →</s>
+    </button>
+  </section>
+ </div>
+</div>
+
+<!-- =============================== CHAPTER =============================== -->
+<div class="view" id="chapter">
+ <div class="wrap">
+
+  <template id="chapPlaceholder">
+    <section class="sect" data-label="Not written yet">
+      <div class="shead"><span class="n">—</span><h2>This chapter is not written yet</h2></div>
+      <div class="brief"><em>Honest gap</em><p>The learning path is planned in full, but only some
+        chapters have been written. This one has not. Nothing is being hidden from you — there is
+        simply nothing here yet.</p></div>
+      <p>Chapter 1 (what OpenUSD is) and Chapter 2 (core concepts) are written, and the
+        installation guide is complete. Use the menu to reach them.</p>
+    </section>
+  </template>
+
+  <!-- ---------------- chapter bodies, emitted by build-v4.py in CHAPTERS order.
+       n=0 is the guide, deliberately outside the chapter path. -->
+{{BODIES}}
+ </div>
+</div>
+
+<script src="files/lenis.min.js"></script>
+<script src="files/01-scroll-engine.js"></script>
+<script src="files/03-motion.js"></script>
+<script src="files/11-scan.js"></script>
+<script src="files/23-intro.js"></script>
+<script>
+/* ---------------------------------------------------------------- data --- */
+var GUIDE = {n:0,t:"Build your own USD Composer",d:"A standalone guide: clone NVIDIA's Kit App Template and build a running authoring app.",s:9,m:60,p:0};
+var CHAPTERS=[
+ GUIDE,
+ {n:1,t:"What OpenUSD is",d:"What it is, the problem it solves, and the two ideas that matter.",s:8,m:17,p:0},
+ {n:2,t:"Core concepts",d:"Stage, prim, composition, kinds, variants, units, schemas.",s:9,m:18,p:64},
+ {n:3,t:"Structuring & reusing data",d:"References, payloads, instancing, asset interfaces.",s:8,m:26,p:0},
+ {n:4,t:"Asset structure in practice",d:"Model hierarchy, naming, versioning, aggregation.",s:7,m:22,p:0},
+ {n:5,t:"Interoperability",d:"Formats, data types, glTF and OBJ mapping, MDL.",s:9,m:24,p:0},
+ {n:6,t:"Inspecting with usdview",d:"Tree view, Hydra viewport, panels, menus.",s:11,m:19,p:0},
+ {n:7,t:"Authoring in USD Composer",d:"Interface, tools, materials, lighting, preferences.",s:17,m:28,p:0},
+ {n:8,t:"Performance & optimisation",d:"Draw calls, instancing, payload strategy, statistics.",s:6,m:16,p:0},
+ {n:9,t:"Robotics primer",d:"ROS 2 and Isaac Sim, enough to start the tracks.",s:6,m:20,p:0},
+ {n:10,t:"Robot assets & simulation",d:"URDF import, joints, grippers, IK, sensors.",s:12,m:34,p:0},
+ {n:11,t:"Samples & datasets",d:"Da Vinci's workshop, residential lobby, asset packs.",s:8,m:15,p:0},
+ {n:12,t:"Setup, requirements & legal",d:"GPU and driver support, telemetry, licensing.",s:6,m:12,p:0}
+];
+var BOOK = CHAPTERS.filter(function(c){return c.n>0;});   // the 12; the guide is not one
+
+/* ---------------------------------------------------------------- home --- */
+document.getElementById('chaps').innerHTML=BOOK.map(function(c){
+ return '<button class="chapcard" data-goto-chapter="'+c.n+'">'
+   +'<span class="r1"><em>'+String(c.n).padStart(2,'0')+'</em><b>'+c.t+'</b></span>'
+   +'<p>'+c.d+'</p>'
+   +'<span class="meter"><i style="width:'+c.p+'%"></i></span>'
+   +'<s>'+c.s+' sections · ~'+c.m+' min'+(c.p?' · '+c.p+'% read':'')+'</s></button>';
+}).join('');
+document.getElementById('wallCount').textContent=
+ BOOK.reduce(function(a,c){return a+c.s;},0)+" sections · ~"
+ +Math.round(BOOK.reduce(function(a,c){return a+c.m;},0)/60*10)/10+" h";
+
+/* ---------------------------------------------------------------- menu --- */
+document.getElementById('menuNav').innerHTML=
+ '<div class="msec">This site</div>'
+ +'<button class="mrow" data-goto-home><em>⌂</em><b>Home</b><s>the route</s></button>'
+ +'<button class="mrow"><em>?</em><b>Reference &amp; search</b><s>116 topics</s></button>'
+ +'<button class="mrow"><em>i</em><b>About &amp; provenance</b><s></s></button>'
+ +'<div class="msec">Tools</div>'
+ +'<a class="mrow" href="sandbox.html"><em>◆</em><b>USD Sandbox</b><s>opens a tool</s></a>'
+ +'<div class="msec">Guides</div>'
+ +'<button class="mrow" data-goto-chapter="0"><em>▶</em><b>'+GUIDE.t+'</b><s>~'+GUIDE.m+' min</s></button>'
+ +'<div class="msec">Chapters</div>'
+ +BOOK.map(function(c){
+   return '<button class="mrow" data-goto-chapter="'+c.n+'">'
+     +'<em>'+String(c.n).padStart(2,'0')+'</em><b>'+c.t+'</b>'
+     +'<s>'+(c.p?c.p+'%':c.m+' min')+'</s></button>';
+ }).join('');
+
+var menu=document.getElementById('menu'),scrim=document.getElementById('scrim'),burger=document.getElementById('burger');
+function openMenu(){menu.classList.add('open');scrim.classList.add('open');burger.setAttribute('aria-expanded','true');
+  menu.setAttribute('aria-hidden','false');document.getElementById('q').focus();}
+function closeMenu(){menu.classList.remove('open');scrim.classList.remove('open');burger.setAttribute('aria-expanded','false');
+  menu.setAttribute('aria-hidden','true');}
+burger.onclick=function(){menu.classList.contains('open')?closeMenu():openMenu();};
+scrim.onclick=closeMenu;
+addEventListener('keydown',function(e){if(e.key==='Escape'&&menu.classList.contains('open')){closeMenu();burger.focus();}});
+
+/* ---------------------------------------------------------------- boot --- */
+Motion.enhance(document);
+Spine.init({
+  chapters: CHAPTERS,
+  onNavigate: function(){ closeMenu(); }
+});
+/* the rail must re-measure only once a disclosure has SETTLED — `toggle`
+   fires at the start of an open, when the height is still changing. */
+document.addEventListener('motion:disclosure-settled', function(){ Spine.remeasure(); });
+</script>
+</body>
+</html>
