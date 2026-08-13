@@ -10,6 +10,7 @@
 <link rel="stylesheet" href="files/11-scan.css">
 <link rel="stylesheet" href="files/22-variation.css">
 <link rel="stylesheet" href="files/23-intro.css">
+<link rel="stylesheet" href="files/25-tutorial.css">
 <style>
 /* ==========================================================================
    Shell: masthead, menu, rail, home. Layout patterns live in 02-layout.css;
@@ -1649,19 +1650,16 @@ cd kit-app-template</code></pre>
 <div class="abstract">
   <p class="abstract__h">What is on this page</p>
   <ol class="abstract__l">
-    <li><a href="#s-1-what-it-is"><b>What it is</b><span>the one-sentence definition, in two halves</span></a></li>
+    <li><a href="#s-1-what-it-is"><b>What it is</b><span>the definition, and the two ideas underneath it</span></a></li>
     <li><a href="#s-1-the-problem"><b>The problem</b><span>why exporting a scene from tool to tool breaks</span></a></li>
-    <li><a href="#s-1-description"><b>Description</b><span>a USD file says what exists, never how to draw it</span></a></li>
-    <li><a href="#s-1-composition"><b>Composition</b><span>many files merged into one scene, none of them edited</span></a></li>
-    <li><a href="#s-1-what-it-is-not"><b>What it is not</b><span>four wrong assumptions, cleared early</span></a></li>
     <li><a href="#s-1-four-names"><b>Four names</b><span>USD, OpenUSD, AOUSD, Omniverse — not interchangeable</span></a></li>
     <li><a href="#s-1-who-uses-it"><b>Who uses it</b><span>film, games, robotics, industrial twins</span></a></li>
-    <li><a href="#s-1-whats-next"><b>What's next</b><span>what you will be able to do, and where to go</span></a></li>
+    <li><a href="#s-1-try-it"><b>Try it</b><span>build a tiny scene here, one button at a time</span></a></li>
   </ol>
 </div>
 
 <section class="sect" id="s-1-what-it-is" data-label="What it is">
-  <div class="shead"><span class="n">01</span><h2>What OpenUSD is</h2><span class="mins">2 min</span></div>
+  <div class="shead"><span class="n">01</span><h2>What OpenUSD is</h2><span class="mins">4 min</span></div>
   <div class="brief"><em>In brief</em><p>Two halves. A way to write down what is in a 3D scene, and a set of rules for merging many of those written-down scenes into one.</p></div>
 
   <div class="mosaic">
@@ -1753,6 +1751,25 @@ cd kit-app-template</code></pre>
     <figcaption class="figc">The arrows run one way only. Composition reads the four files and builds the stage; there is no return path, which is why an override never damages the thing it overrides.</figcaption>
   </figure>
 
+  <h3 class="subhead">The two ideas underneath</h3>
+
+  <!-- These two ideas used to be consecutive sections. They are not sequential
+       steps, though — they are the two halves of the definition above, and a
+       reader gets them faster seeing one answer the other. Hence .duo--even:
+       equal columns, no figure, collapsing to one column on narrow screens. -->
+  <div class="duo duo--even">
+    <div>
+      <h3 class="subhead">One — it describes, it does not draw</h3>
+      <p>A USD file is a list of statements. A mesh with these points and faces. A transform positioned here. A material whose roughness is <code>0.4</code>.</p>
+      <p>What it never holds is pixels. A path tracer, a game engine and a physics simulator can all read the same file, each interpreting it its own way. USD describes the scene and draws none of it.</p>
+    </div>
+    <div>
+      <h3 class="subhead">Two — many files, one scene</h3>
+      <p>A USD file can point at other USD files. Opening it gives you the combined result, and none of the sources were modified to make that happen. That merging is <b>composition</b>.</p>
+      <p>Two words carry it. A <b>layer</b> is one USD file. A <b>stage</b> is the merged scene composition builds from a layer and everything it points at. You open a layer; you work with a stage, and a stage is never a file on disk.</p>
+    </div>
+  </div>
+
   <p class="takeaway">The second half — the merging — is what separates USD from every 3D format you have used before.</p>
 </section>
 
@@ -1808,289 +1825,8 @@ cd kit-app-template</code></pre>
   <p class="takeaway">The problem is not moving a scene once. It is keeping one scene alive while many people change it.</p>
 </section>
 
-<section class="sect sect--end" id="s-1-description" data-label="Description">
-  <div class="shead"><span class="n">03</span><h2>Idea one: it describes, it does not draw</h2><span class="mins">2 min</span></div>
-  <div class="brief"><em>In brief</em><p>A USD file says what is in a scene. It says nothing about how to put it on screen. That separation is deliberate.</p></div>
-
-  <div class="mosaic">
-    <div class="t t--text">
-      <h4>What is actually in the file</h4>
-      <p>Statements. A mesh with these points and faces. A transform positioned here. A material whose roughness is <code>0.4</code>. A camera, a light, a value that moves between frame 1 and frame 120.</p>
-    </div>
-
-    <div class="t t--text">
-      <h4>What is not in the file</h4>
-      <p>No pixels. No draw calls. No assumption about which renderer will read it.</p>
-    </div>
-
-    <div class="t t--text t--w2">
-      <h4>So one file feeds very different machinery</h4>
-      <ul class="keys">
-        <li><b>A path tracer</b> reads it for a marketing render.</li>
-        <li><b>A game engine</b> reads it for a realtime walkthrough.</li>
-        <li><b>A physics simulator</b> reads it to run the car into a wall.</li>
-      </ul>
-      <p>Each brings its own interpretation. The description stays neutral.</p>
-    </div>
-
-    <div class="t t--text t--w2">
-      <h4>It is also how USD grows</h4>
-      <p>New kinds of data arrive as <b>schemas</b> — named bundles of properties you attach to an object. That is how physics added mass and joints, and how robotics describes sensors. You extend the vocabulary instead of inventing a format.</p>
-    </div>
-  </div>
-
-  <figure class="offset offset--right">
-    <svg class="dgm" viewBox="0 0 760 300" role="img">
-      <title>One neutral scene description read by three different engines, each producing a different kind of output</title>
-      <rect x="8" y="46" width="196" height="196" rx="4" style="fill:var(--card);stroke:var(--rule2);stroke-width:1"/>
-      <g style="font-family:var(--sans);font-size:12px;fill:var(--ink2)">
-        <text x="24" y="76">mesh — points, faces</text>
-        <text x="24" y="102">xform — sits here</text>
-        <text x="24" y="128">material — roughness 0.4</text>
-        <text x="24" y="154">camera, light</text>
-        <text x="24" y="180">value at frame 1 … 120</text>
-      </g>
-      <g style="font-family:var(--sans);font-size:11px;fill:var(--ink3)">
-        <text x="8" y="36">scene.usd — statements only</text>
-        <text x="24" y="212">no pixels · no draw calls</text>
-      </g>
-      <path d="M24 196 h164" style="stroke:var(--rule);stroke-width:1"/>
-      <g style="fill:none;stroke:var(--rule2);stroke-width:1.2">
-        <path d="M204 144 C246 144 250 62 288 62"/>
-        <path d="M204 144 H288"/>
-        <path d="M204 144 C246 144 250 226 288 226"/>
-        <path d="M492 62 H556"/>
-        <path d="M492 144 H556"/>
-        <path d="M492 226 H556"/>
-      </g>
-      <g style="fill:var(--rule2)">
-        <path d="M290 62 l-8 -4 v8 z"/><path d="M290 144 l-8 -4 v8 z"/><path d="M290 226 l-8 -4 v8 z"/>
-        <path d="M560 62 l-8 -4 v8 z"/><path d="M560 144 l-8 -4 v8 z"/><path d="M560 226 l-8 -4 v8 z"/>
-      </g>
-      <g style="fill:var(--wash);stroke:var(--acc);stroke-width:1.2">
-        <rect x="292" y="38" width="200" height="48" rx="4"/>
-        <rect x="292" y="120" width="200" height="48" rx="4"/>
-        <rect x="292" y="202" width="200" height="48" rx="4"/>
-      </g>
-      <g style="font-family:var(--sans);font-size:12px;fill:var(--acctxt)">
-        <text x="306" y="60">path tracer</text>
-        <text x="306" y="142">game engine</text>
-        <text x="306" y="224">physics simulator</text>
-      </g>
-      <g style="font-family:var(--sans);font-size:10px;fill:var(--ink3)">
-        <text x="306" y="76">brings its own shading model</text>
-        <text x="306" y="158">brings its own frame budget</text>
-        <text x="306" y="240">brings its own solver</text>
-        <text x="562" y="80">a still image</text>
-        <text x="562" y="162">a walkable frame</text>
-        <text x="562" y="244">a crash trajectory</text>
-      </g>
-      <g style="font-family:var(--sans);font-size:12px;fill:var(--ink2)">
-        <text x="562" y="62">render</text>
-        <text x="562" y="144">realtime view</text>
-        <text x="562" y="226">simulation result</text>
-      </g>
-    </svg>
-    <figcaption class="figc">The three outputs disagree because the interpretation lives in the engine, not in the file — which is also why a wrong-looking image has two separate places to go wrong.</figcaption>
-  </figure>
-
-  <p class="takeaway">Nothing in a USD file tells anyone how to render it. That is why so many different things can read it.</p>
-</section>
-
-<section class="sect" id="s-1-composition" data-label="Composition">
-  <div class="shead"><span class="n">04</span><h2>Idea two: many files, one scene</h2><span class="mins">3 min</span></div>
-  <div class="brief"><em>In brief</em><p>A USD file can point at other USD files. Opening it gives you the combined result, and none of the source files were modified to make that happen. The merging is called <b>composition</b>.</p></div>
-
-  <h3 class="subhead">Two words of vocabulary</h3>
-
-  <div class="ledger">
-    <div class="lrow"><span class="term">layer</span><span class="def">One USD file.</span></div>
-    <div class="lrow"><span class="term">stage</span><span class="def">The merged scene you get once USD has followed a layer's pointers and gathered everything they say.</span></div>
-  </div>
-
-  <p class="note note--tip">You open a layer; you work with a stage. A stage is not a file on disk — it is the <em>result</em> of assembling files.</p>
-
-  <h3 class="subhead">What that buys you</h3>
-
-  <div class="figrow figrow--2">
-    <figure>
-      <img src="files/hero-01-core-concepts.png" alt="Four stacked flat planes; the second from the top is filled solid and a line drops from it to a sphere below, whose outline matches it. Lines from the other planes fade out before arriving." loading="lazy">
-      <figcaption class="figc">Four layers sit one above another; only the highlighted layer's statement reaches the objects on the ground.</figcaption>
-    </figure>
-    <figure>
-      <svg class="dgm" viewBox="0 0 460 280" role="img">
-        <title>Deleting an override layer restores the referenced asset's own value, because the asset file was never edited</title>
-        <g style="font-family:var(--sans);font-size:11px;fill:var(--ink3)">
-          <text x="8" y="18">with your layer</text>
-          <text x="248" y="18">layer deleted</text>
-        </g>
-        <g style="fill:var(--wash);stroke:var(--acc);stroke-width:1.2">
-          <rect x="8" y="30" width="190" height="44" rx="4"/>
-        </g>
-        <rect x="248" y="30" width="190" height="44" rx="4" style="fill:none;stroke:var(--rule2);stroke-width:1;stroke-dasharray:4 4"/>
-        <g style="font-family:var(--sans);font-size:12px;fill:var(--acctxt)">
-          <text x="22" y="50">mine.usd</text>
-        </g>
-        <g style="font-family:var(--sans);font-size:11px;fill:var(--ink3)">
-          <text x="22" y="66">colour = red</text>
-          <text x="262" y="58">gone — and so is the red</text>
-        </g>
-        <g style="fill:var(--card);stroke:var(--rule2);stroke-width:1">
-          <rect x="8" y="96" width="190" height="44" rx="4"/>
-          <rect x="248" y="96" width="190" height="44" rx="4"/>
-        </g>
-        <g style="font-family:var(--sans);font-size:12px;fill:var(--ink2)">
-          <text x="22" y="116">chair.usd</text>
-          <text x="262" y="116">chair.usd</text>
-        </g>
-        <g style="font-family:var(--sans);font-size:11px;fill:var(--ink3)">
-          <text x="22" y="132">colour = oak</text>
-          <text x="262" y="132">colour = oak — byte for byte the same file</text>
-        </g>
-        <g style="fill:none;stroke:var(--rule2);stroke-width:1.2">
-          <path d="M103 140 V178"/>
-          <path d="M343 140 V178"/>
-        </g>
-        <g style="fill:var(--rule2)">
-          <path d="M103 182 l-4 -8 h8 z"/>
-          <path d="M343 182 l-4 -8 h8 z"/>
-        </g>
-        <rect x="60" y="186" width="86" height="56" rx="4" style="fill:var(--wash);stroke:var(--acc);stroke-width:1.2"/>
-        <rect x="300" y="186" width="86" height="56" rx="4" style="fill:var(--sunk);stroke:var(--rule2);stroke-width:1"/>
-        <g style="font-family:var(--sans);font-size:11px;text-anchor:middle">
-          <text x="103" y="218" style="fill:var(--acctxt)">red chair</text>
-          <text x="343" y="218" style="fill:var(--ink2)">oak chair</text>
-          <text x="230" y="266" style="fill:var(--ink3)">the change is subtractive, so it is always reversible</text>
-        </g>
-      </svg>
-      <figcaption class="figc">The right-hand column is what makes composition non-destructive: removing the top layer is enough, because nothing was ever written into <code>chair.usd</code>.</figcaption>
-    </figure>
-  </div>
-
-  <div class="mosaic">
-    <div class="t t--text">
-      <h4>Reuse</h4>
-      <p>One chair file referenced two hundred times. Fix the chair once and every seat updates.</p>
-    </div>
-
-    <div class="t t--text">
-      <h4>Override</h4>
-      <p>Your layer says this chair is red. The chair file is untouched, and deleting your layer removes the red.</p>
-    </div>
-
-    <div class="t t--text">
-      <h4>Parallel work</h4>
-      <p>Lighting, animation and layout in separate files, combined into one shot. Nobody waits to check a file out.</p>
-    </div>
-
-    <div class="t t--text">
-      <h4>When two layers disagree</h4>
-      <p>A single statement in a layer is an <b>opinion</b> — one claim about one value, such as "the ball's radius is 2". USD does not average and does not complain. It applies a fixed priority order and the strongest wins outright.</p>
-    </div>
-  </div>
-
-  <p class="note note--tip">That priority order has a well-known acronym and a chapter of its own later. You do not need it yet.</p>
-
-  <p class="takeaway">Composition is <b>non-destructive</b>: the files you compose are never rewritten, so an override is always something you can take back.</p>
-</section>
-
-<section class="sect sect--mid" id="s-1-what-it-is-not" data-label="What it is not">
-  <div class="shead"><span class="n">05</span><h2>What OpenUSD is not</h2><span class="mins">2 min</span></div>
-  <div class="brief"><em>In brief</em><p>Four things newcomers reasonably assume USD is, and isn't. Clearing them up early saves a lot of confused searching.</p></div>
-
-  <div class="mosaic">
-    <div class="t t--text">
-      <h4>Not a renderer</h4>
-      <p>USD stores cameras, lights and materials and draws none of them. Pixels come from a renderer that reads the scene — RenderMan, a game engine's renderer, or Storm, the basic viewport renderer that ships with USD.</p>
-    </div>
-
-    <div class="t t--text">
-      <h4>Not a modelling application</h4>
-      <p>There is no USD program you launch to build a car. You author USD from Python or C++, or through an application that speaks it: Houdini, Maya, Blender, Omniverse apps, Isaac Sim.</p>
-    </div>
-
-    <div class="t t--text">
-      <h4>Not merely a file format</h4>
-      <p>The format is the visible part. The substance is the library and the composition engine — the code that resolves references, layers opinions, and hands you a stage. A format specification alone could not do that.</p>
-    </div>
-
-    <div class="t t--text">
-      <h4>Not an NVIDIA product</h4>
-      <p>Pixar wrote it and develops it in the open on <a href="https://github.com/PixarAnimationStudios/OpenUSD">GitHub</a>. NVIDIA contributes heavily and builds a platform on top, which is why so much beginner material is theirs.</p>
-    </div>
-
-    <div class="t t--fact"><b>usdview</b><span>ships with USD — but it inspects a scene rather than building one</span></div>
-    <div class="t t--fact"><b>Tomorrow Open Source Technology License 1.0</b><span>OpenUSD's licence: Apache 2.0 with a more restrictive Section 6 on trademarks</span></div>
-  </div>
-
-  <figure class="stack">
-    <svg class="dgm" viewBox="0 0 620 330" role="img">
-      <title>What sits inside OpenUSD and what sits outside it, with the stage as the only crossing point</title>
-      <rect x="8" y="26" width="252" height="222" rx="4" style="fill:var(--wash);stroke:var(--acc);stroke-width:1.4"/>
-      <g style="font-family:var(--sans);font-size:11px;fill:var(--acctxt)">
-        <text x="20" y="46">inside OpenUSD</text>
-      </g>
-      <g style="fill:var(--card);stroke:var(--rule2);stroke-width:1">
-        <rect x="22" y="58" width="224" height="42" rx="4"/>
-        <rect x="22" y="110" width="224" height="42" rx="4"/>
-        <rect x="22" y="162" width="224" height="42" rx="4"/>
-      </g>
-      <g style="font-family:var(--sans);font-size:12px;fill:var(--ink2)">
-        <text x="34" y="76">the file format</text>
-        <text x="34" y="128">the composition engine</text>
-        <text x="34" y="180">the C++ / Python library</text>
-      </g>
-      <g style="font-family:var(--sans);font-size:10px;fill:var(--ink3)">
-        <text x="34" y="92">.usda · .usdc · .usdz</text>
-        <text x="34" y="144">resolves references, ranks opinions</text>
-        <text x="34" y="196">hands you a stage</text>
-        <text x="34" y="228">none of this produces an image</text>
-      </g>
-      <g style="fill:none;stroke:var(--rule2);stroke-width:1.2">
-        <path d="M260 74 C296 74 300 64 330 64"/>
-        <path d="M260 137 H330"/>
-        <path d="M260 200 C296 200 300 210 330 210"/>
-        <path d="M478 64 H520"/>
-      </g>
-      <g style="fill:var(--rule2)">
-        <path d="M332 64 l-8 -4 v8 z"/><path d="M332 137 l-8 -4 v8 z"/><path d="M332 210 l-8 -4 v8 z"/>
-        <path d="M524 64 l-8 -4 v8 z"/>
-      </g>
-      <g style="font-family:var(--sans);font-size:10px;fill:var(--ink3);text-anchor:middle">
-        <text x="295" y="126">reads the stage</text>
-      </g>
-      <g style="fill:var(--card);stroke:var(--rule2);stroke-width:1">
-        <rect x="334" y="40" width="144" height="48" rx="4"/>
-        <rect x="334" y="113" width="144" height="48" rx="4"/>
-        <rect x="334" y="186" width="144" height="48" rx="4"/>
-      </g>
-      <g style="font-family:var(--sans);font-size:12px;fill:var(--ink2)">
-        <text x="346" y="60">a renderer</text>
-        <text x="346" y="133">an application</text>
-        <text x="346" y="206">a vendor platform</text>
-      </g>
-      <g style="font-family:var(--sans);font-size:10px;fill:var(--ink3)">
-        <text x="346" y="76">Storm, RenderMan</text>
-        <text x="346" y="149">Houdini, Maya, Blender</text>
-        <text x="346" y="222">Omniverse, Isaac Sim</text>
-        <text x="528" y="80">pixels arrive here, not upstream</text>
-      </g>
-      <g style="font-family:var(--sans);font-size:12px;fill:var(--acctxt)">
-        <text x="528" y="64">an image</text>
-      </g>
-      <g style="font-family:var(--sans);font-size:11px;fill:var(--ink3)">
-        <text x="8" y="278">Everything in the right-hand column is replaceable, and none of it is required to author USD.</text>
-        <text x="8" y="300">So &#8220;it looks wrong&#8221; splits into two questions: is the description wrong, or is the reader of it?</text>
-      </g>
-    </svg>
-    <figcaption class="figc">The boundary, not the list, is the point: swap any box on the right and the same scene still opens.</figcaption>
-  </figure>
-
-  <p class="takeaway">You can use OpenUSD without installing anything of NVIDIA's. If an image looks wrong, the description and the renderer are two separate places to look.</p>
-</section>
-
 <section class="sect sect--end" id="s-1-four-names" data-label="Four names">
-  <div class="shead"><span class="n">06</span><h2>USD, OpenUSD, AOUSD, Omniverse</h2><span class="mins">2 min</span></div>
+  <div class="shead"><span class="n">03</span><h2>USD, OpenUSD, AOUSD, Omniverse</h2><span class="mins">2 min</span></div>
   <div class="brief"><em>In brief</em><p>You will meet all four names in your first week. They are related, and they are not interchangeable.</p></div>
 
   <div class="mosaic">
@@ -2125,7 +1861,7 @@ cd kit-app-template</code></pre>
 </section>
 
 <section class="sect" id="s-1-who-uses-it" data-label="Who uses it">
-  <div class="shead"><span class="n">07</span><h2>Who uses it, and for what</h2><span class="mins">2 min</span></div>
+  <div class="shead"><span class="n">04</span><h2>Who uses it, and for what</h2><span class="mins">2 min</span></div>
   <div class="brief"><em>In brief</em><p>Four industries, four reasons, one underlying need: many contributors, many tools, one scene.</p></div>
 
   <div class="mosaic">
@@ -2215,38 +1951,20 @@ cd kit-app-template</code></pre>
   <p class="takeaway">Different industries, same shape of problem: too many contributors and too many tools for any one file to own the scene.</p>
 </section>
 
-<section class="sect sect--mid" id="s-1-whats-next" data-label="What's next">
-  <div class="shead"><span class="n">08</span><h2>What you can do with it today</h2><span class="mins">1 min</span></div>
-  <div class="brief"><em>In brief</em><p>The shape of what the rest of this site gets you to, so you know what you are working towards.</p></div>
+<section class="sect sect--mid" id="s-1-try-it" data-label="Try it">
+  <div class="shead"><span class="n">05</span><h2>Try it yourself</h2><span class="mins">3 min</span></div>
+  <div class="brief"><em>In brief</em><p>Everything above is a claim about a text file. Here is the text file, live: press a button, and read what changes.</p></div>
 
-  <h3 class="subhead">By the end of the core chapters</h3>
+  <p>There is no USD application you launch to build a scene — you author USD from Python or C++, or through an application that speaks it, such as Houdini, Maya, Blender or the Omniverse apps. What follows stands in for that: the same authoring, reduced to five buttons.</p>
 
-  <ul class="keys">
-    <li><b>Read</b> a USD file as text and understand it.</li>
-    <li><b>Inspect</b> a scene in <code>usdview</code> and work out why an object looks wrong.</li>
-    <li><b>Write Python</b> to create a scene, add objects, set values and save.</li>
-    <li><b>Reference</b> one asset into another and override it without touching the original.</li>
-    <li><b>Hand off</b> the result to a renderer or a simulator.</li>
-  </ul>
+  <!-- Authoring contract for the tutorial widget is exactly this one element:
+       it renders its own heading, sub-line, controls and caption from the
+       preset named in data-tut. No wrapper, no children, no heading here. -->
+  <div class="tut" data-tut="build"></div>
 
-  <figure class="stack">
-    <img src="files/00-first-steps-route.png" alt="A route line with four stops: a browser window of course rows marked as the recommended start, three file cards labelled source, binaries and usd-core, an open book tagged Usd.Stage, and three figures round a speech bubble, ending at a certification seal." loading="lazy">
-    <figcaption class="figc">The four places to go next, in the order most people use them: free browser courses, then a build of OpenUSD, then the API reference, then the community.</figcaption>
-  </figure>
+  <p>Watch the listing rather than the picture. Every button writes a statement — a prim, a transform, a colour — and the view on the right is only ever a reading of those statements. Nothing you press draws anything; it says something, and something else draws it.</p>
 
-  <div class="mosaic">
-    <div class="t t--text">
-      <h4>What it costs to start</h4>
-      <p>Very little. Nothing to license, no account, no purchase.</p>
-    </div>
-
-    <div class="t t--text">
-      <h4>Official reference</h4>
-      <p><a href="https://openusd.org/release/index.html">openusd.org</a> holds the specification and API docs. NVIDIA publishes a free <a href="https://docs.nvidia.com/learn-openusd/latest/index.html">Learn OpenUSD</a> path that runs in the browser.</p>
-    </div>
-  </div>
-
-  <p class="takeaway">You now have the two ideas everything else hangs on: a USD file describes a scene, and composition merges many of those files into one stage without altering them. Next, install a tool and open something real.</p>
+  <p class="takeaway">This is the core idea: OpenUSD describes a scene, and tools can read, compose, and display it.</p>
 
     <div class="endcap" data-endcap>
       <b data-endcap-title></b> <span data-endcap-next></span>
@@ -2256,116 +1974,32 @@ cd kit-app-template</code></pre>
 
   </div>
   <div data-chapter-body="2">
+  <!-- Chapter 2 is a newcomer's second chapter, so it carries five nouns and one
+       exercise, nothing more. Asset-spec material that used to sit here now sits in
+       the chapters that actually need it — a first pass should not have to hold it. -->
   <div class="abstract">
     <p class="abstract__h">What is on this page</p>
     <ol class="abstract__l">
-      <li><a href="#s-2-five-nouns"><b>Five nouns</b><span>the whole data model, before any jargon</span></a></li>
-      <li><a href="#s-2-stage"><b>Stage</b><span>the composed scene — not a file</span></a></li>
-      <li><a href="#s-2-prim"><b>Prim</b><span>one object, addressed by a path</span></a></li>
-      <li><a href="#s-2-pseudo-root"><b>Pseudo-root</b><span>the hidden node at <code>/</code></span></a></li>
-      <li><a href="#s-2-composition"><b>Composition</b><span>many layers, one winner per value</span></a></li>
-      <li><a href="#s-2-model-kind"><b>Model kind</b><span>metadata saying what role a prim plays</span></a></li>
-      <li><a href="#s-2-variant-set"><b>Variant set</b><span>a named switch with named positions</span></a></li>
-      <li><a href="#s-2-units"><b>Units</b><span><code>metersPerUnit</code> and the 100× bug</span></a></li>
-      <li><a href="#s-2-types-schemas"><b>Types &amp; schemas</b><span>what a prim is, and what else it can do</span></a></li>
+      <li><a href="#s-2-stage"><b>Stage</b><span>the complete scene you are looking at</span></a></li>
+      <li><a href="#s-2-prim"><b>Prim</b><span>every object in that scene</span></a></li>
+      <li><a href="#s-2-attribute"><b>Attribute</b><span>the properties carried on an object</span></a></li>
+      <li><a href="#s-2-layer"><b>Layer</b><span>why USD is not one dead file</span></a></li>
+      <li><a href="#s-2-composition"><b>Composition</b><span>how several layers become one scene</span></a></li>
+      <li><a href="#s-2-tutorial"><b>Mini tutorial</b><span>edit a prim and watch the USD change</span></a></li>
     </ol>
   </div>
 
-  <section class="sect" id="s-2-five-nouns" data-label="Five nouns">
-    <div class="shead"><span class="n">01</span><h2>The whole data model is five nouns</h2><span class="mins">2 min</span></div>
-    <div class="brief"><em>In brief</em><p>Before the alphabetical glossary overwhelms you: OpenUSD's
-      entire data model is five nouns. Learn these and the rest of the vocabulary is detail hanging off them.</p></div>
-
-    <p class="reelhint">The five, in the order they contain each other — ↔</p>
-    <div class="reel">
-      <div class="card"><b><svg class="ic" aria-hidden="true"><use href="#i-stage"/></svg> Stage</b><s>UsdStage</s><p>The scene you have open. A live document resolving every layer into one scene graph.</p></div>
-      <div class="card"><b><svg class="ic" aria-hidden="true"><use href="#i-prim"/></svg> Prim</b><s>UsdPrim</s><p>One object — a mesh, a light, a camera, or a group holding others.</p></div>
-      <div class="card"><b><svg class="ic" aria-hidden="true"><use href="#i-property"/></svg> Property</b><s>UsdProperty</s><p>A named value on a prim: radius, colour, transform. Or a link to another prim.</p></div>
-      <div class="card"><b><svg class="ic" aria-hidden="true"><use href="#i-layer"/></svg> Layer</b><s>SdfLayer</s><p>One USD file. Layers stack, and stacking is where composition begins.</p></div>
-      <div class="card"><b><svg class="ic" aria-hidden="true"><use href="#i-opinion"/></svg> Opinion</b><s>—</s><p>A single statement: "<code>/World/Ball</code>'s radius is 2". The strongest one wins.</p></div>
-    </div>
-
-    <div class="figrow figrow--2">
-      <figure>
-        <img src="files/data-model-containment.svg" alt="Left: a stage box containing three prims indented as a tree — /World, /World/Car, /World/Car/Wheel — each tagged with its type. Right: the Wheel prim opened up, listing four properties with their value types, one of them a relationship pointing at a material." loading="lazy">
-        <figcaption class="figc">Three of the five nest inside each other: a stage holds prims, and each prim holds properties.</figcaption>
-      </figure>
-      <figure>
-        <svg class="dgm" viewBox="0 0 460 300" role="img">
-          <title>The containment axis and the provenance axis meeting at one property value</title>
-          <g style="font-family:var(--sans);font-size:11px;fill:var(--ink3)">
-            <text x="8" y="18">containment — what holds what</text>
-            <text x="258" y="18">provenance — where the value came from</text>
-          </g>
-          <g style="fill:var(--card);stroke:var(--rule2);stroke-width:1">
-            <rect x="8" y="28" width="214" height="150" rx="4"/>
-            <rect x="26" y="60" width="178" height="104" rx="4"/>
-          </g>
-          <g style="font-family:var(--sans);font-size:12px;fill:var(--ink2)">
-            <text x="18" y="46">stage</text>
-            <text x="36" y="78">prim</text>
-          </g>
-          <g style="fill:var(--card);stroke:var(--rule2);stroke-width:1">
-            <rect x="258" y="28" width="194" height="34" rx="4"/>
-            <rect x="258" y="70" width="194" height="34" rx="4"/>
-            <rect x="258" y="112" width="194" height="34" rx="4"/>
-          </g>
-          <g style="font-family:var(--sans);font-size:11px;fill:var(--ink2)">
-            <text x="270" y="50">layer — shot.usd</text>
-            <text x="270" y="92">layer — paint.usd</text>
-            <text x="270" y="134">layer — chair.usd</text>
-          </g>
-          <g style="font-family:var(--sans);font-size:10px;fill:var(--ink3);text-anchor:end">
-            <text x="444" y="50">silent here</text>
-            <text x="444" y="92">radius = 2</text>
-            <text x="444" y="134">radius = 5</text>
-          </g>
-          <rect x="44" y="92" width="142" height="52" rx="4" style="fill:var(--wash);stroke:var(--acc);stroke-width:1.3"/>
-          <g style="font-family:var(--sans);text-anchor:middle">
-            <text x="115" y="114" style="font-size:12px;fill:var(--acctxt)">property</text>
-            <text x="115" y="132" style="font-size:11px;fill:var(--ink3)">radius = 2</text>
-          </g>
-          <g style="fill:none;stroke:var(--acc);stroke-width:1.3">
-            <path d="M258 87 H196"/>
-          </g>
-          <g style="fill:var(--acc)">
-            <path d="M190 87 l8 -4 v8 z"/>
-          </g>
-          <g style="fill:none;stroke:var(--rule2);stroke-width:1.1;stroke-dasharray:4 4">
-            <path d="M258 129 C230 129 226 100 196 96"/>
-          </g>
-          <g style="font-family:var(--sans);font-size:10px;fill:var(--ink3)">
-            <text x="8" y="210">The left axis says where a value lives. The right axis says which layer got to</text>
-            <text x="8" y="226">set it — the dashed arrow is the losing opinion, still on disk, still ignored.</text>
-            <text x="8" y="256" style="font-size:11px;fill:var(--ink2)">Every term in this chapter belongs to one axis or the other.</text>
-          </g>
-        </svg>
-        <figcaption class="figc">The two axes cross at exactly one place — a property's value — which is why "where is it?" and "who set it?" are always separate questions in USD.</figcaption>
-      </figure>
-    </div>
-
-    <div class="mosaic">
-      <div class="t t--text">
-        <h4>Two axes, not one list</h4>
-        <p>Stage, prim and property nest inside each other. Layers and opinions are the other
-          axis — they are where those prims and properties come <em>from</em>.</p>
-      </div>
-      <div class="t t--text">
-        <h4>How to use this later</h4>
-        <p>When a term feels unfamiliar in a later chapter, ask which of the five it belongs to
-          before you look it up. Almost every answer is one of them, renamed.</p>
-      </div>
-      <div class="t t--fact"><b>5</b><span>nouns you need. Everything else is detail hanging off them.</span></div>
-    </div>
-
-    <p class="takeaway">Every OpenUSD term you meet is one of these five seen from another angle.</p>
-  </section>
-
-  <section class="sect sect--mid" id="s-2-stage" data-label="Stage">
-    <div class="shead"><span class="n">02</span><h2>Stage</h2><span class="mins">3 min</span></div>
+  <section class="sect" id="s-2-stage" data-label="Stage">
+    <div class="shead"><span class="n">01</span><h2>Stage</h2><span class="mins">3 min</span></div>
     <div class="brief"><em>In brief</em><p>The <b>stage</b> is your scene as a whole — the thing you open,
-      edit, and save. The live document that holds every prim and resolves all the layered USD files into
-      one coherent scene graph.</p></div>
+      edit and save. It is the live document that holds every object and resolves all the USD files
+      behind it into one coherent scene.</p></div>
+
+    <p>Five words carry this chapter: <b>stage</b>, <b>prim</b>, <b>attribute</b>, <b>layer</b> and
+      <b>composition</b>. Three of them nest inside each other — a stage holds prims, a prim holds
+      attributes. The other two say where all of that came <em>from</em>. Every other term in OpenUSD
+      is detail hanging off one of the five, so learn them in this order and the rest of the
+      vocabulary stops looking like a glossary and starts looking like a map.</p>
 
     <figure class="band band--wash">
       <img src="files/01-stage-composes-layers.png" alt="Three file cards labelled geometry.usd, materials.usd and lighting.usd, with arrows converging into a single framed scene containing a cube, a sphere and a light, over the strip open, edit, save." loading="lazy">
@@ -2379,8 +2013,8 @@ cd kit-app-template</code></pre>
       </div>
       <div class="t t--text">
         <h4>What you actually opened</h4>
-        <p>You open <code>scene.usda</code>. What you get back is a stage built from that layer
-          <em>and</em> everything it references. The file is one input; the stage is the result.</p>
+        <p>You open <code>scene.usda</code>. What you get back is the complete scene built from that
+          file <em>and</em> everything it pulls in. The file is one input; the stage is the result.</p>
       </div>
       <div class="t t--fact"><b>1</b><span>stage in memory, built from any number of files on disk</span></div>
       <div class="t t--code t--w2"><h4>Python — open, reach, walk, save</h4>
@@ -2395,19 +2029,24 @@ stage.<span class="k">GetRootLayer</span>().<span class="k">Save</span>()</pre><
 
     <h3 class="subhead">Four capabilities cover almost everything</h3>
     <div class="ledger">
-      <div class="lrow"><div class="term"><svg class="ic" aria-hidden="true"><use href="#i-open-save"/></svg> Usd.Stage.Open</div><div class="def">opens a layer and composes it into a stage</div></div>
-      <div class="lrow"><div class="term"><svg class="ic" aria-hidden="true"><use href="#i-get-prim"/></svg> GetPrimAtPath</div><div class="def">reaches one prim by its absolute path</div></div>
-      <div class="lrow"><div class="term"><svg class="ic" aria-hidden="true"><use href="#i-traverse"/></svg> Traverse()</div><div class="def">walks every composed prim, depth first</div></div>
-      <div class="lrow"><div class="term"><svg class="ic" aria-hidden="true"><use href="#i-edit-target"/></svg> GetEditTarget</div><div class="def">chooses which layer receives what you author next</div></div>
+      <div class="lrow"><div class="term"><svg class="ic" aria-hidden="true"><use href="#i-open-save"/></svg> Usd.Stage.Open</div><div class="def">opens a file and builds the whole scene from it</div></div>
+      <div class="lrow"><div class="term"><svg class="ic" aria-hidden="true"><use href="#i-get-prim"/></svg> GetPrimAtPath</div><div class="def">reaches one object by its address</div></div>
+      <div class="lrow"><div class="term"><svg class="ic" aria-hidden="true"><use href="#i-traverse"/></svg> Traverse()</div><div class="def">walks every object in the scene, top down</div></div>
+      <div class="lrow"><div class="term"><svg class="ic" aria-hidden="true"><use href="#i-edit-target"/></svg> GetEditTarget</div><div class="def">chooses which file receives what you author next</div></div>
     </div>
 
-    <p class="takeaway">A stage is the <em>result</em> of composing files, never a file itself.</p>
+    <p class="takeaway">A stage is the complete scene, opened — the result of combining files, never a file itself.</p>
   </section>
 
-  <section class="sect sect--end" id="s-2-prim" data-label="Prim">
-    <div class="shead"><span class="n">03</span><h2>Prim</h2><span class="mins">2 min</span></div>
+  <section class="sect sect--mid" id="s-2-prim" data-label="Prim">
+    <div class="shead"><span class="n">02</span><h2>Prim</h2><span class="mins">3 min</span></div>
     <div class="brief"><em>In brief</em><p>A <b>prim</b> is one object in the scene — a mesh, a light, a
-      camera, or a group. Prims form a tree, and each has a unique <b>path</b> naming all its ancestors.</p></div>
+      camera, or a group holding others. Prims form a tree, and each has a unique <b>path</b> naming
+      all its ancestors.</p></div>
+
+    <p>"Prim" is short for primitive, and it is the basic object of the USD world. If you can select
+      it, hide it, move it or point at it, it is a prim. A scene is nothing but prims arranged in a
+      tree, and the tree is what gives every one of them an address.</p>
 
     <div class="figrow figrow--2">
       <figure>
@@ -2453,8 +2092,8 @@ stage.<span class="k">GetRootLayer</span>().<span class="k">Save</span>()</pre><
             <path d="M212 172 l12 12 M224 172 l-12 12"/>
           </g>
           <g style="font-family:var(--sans);font-size:10px;fill:var(--ink3)">
-            <text x="8" y="212">Nothing forwards the old address. Every reference, relationship and</text>
-            <text x="8" y="228">saved selection that named the old path is now naming nothing.</text>
+            <text x="8" y="212">Nothing forwards the old address. Every link and every saved</text>
+            <text x="8" y="228">selection that named the old path is now naming nothing.</text>
             <text x="8" y="258" style="font-size:11px;fill:var(--ink2)">One rename, three broken addresses — and the depth is the multiplier.</text>
           </g>
         </svg>
@@ -2478,263 +2117,212 @@ stage.<span class="k">GetRootLayer</span>().<span class="k">Save</span>()</pre><
       <li><b>Nothing tracks the old path</b> which is why asset structure gets its own chapter later.</li>
     </ul>
 
-    <p class="takeaway">Moving or renaming a prim rewrites the address of everything beneath it.</p>
+    <p>Each prim also carries a <b>type</b> saying what it is — <code>Xform</code> for a group that
+      moves, <code>Mesh</code> for geometry, <code>Cube</code> for a box — and schemas can bolt extra
+      bundles of properties onto it; neither needs unpacking today.</p>
+
+    <p class="takeaway">A prim is one object in the scene, and its path is both where it sits and who it is.</p>
   </section>
 
-  <section class="sect" id="s-2-pseudo-root" data-label="Pseudo-root">
-    <div class="shead"><span class="n">04</span><h2>Pseudo-root</h2><span class="mins">1 min</span></div>
-    <div class="brief"><em>In brief</em><p>Every stage has one hidden top prim at path <code>/</code> — the
-      <b>pseudo-root</b> — so the scene is a single tree with one trunk. You rarely touch it directly.</p></div>
+  <section class="sect sect--end" id="s-2-attribute" data-label="Attribute">
+    <div class="shead"><span class="n">03</span><h2>Attribute</h2><span class="mins">2 min</span></div>
+    <div class="brief"><em>In brief</em><p>An <b>attribute</b> is a named value carried on a prim. Where
+      the prim is <em>which</em> object, its attributes are everything measurable about it — where it
+      sits, what colour it is, how big it is.</p></div>
 
     <figure class="stack">
-      <img src="files/01-pseudo-root-tree-vs-forest.png" alt="Left: three small trees floating apart with a question mark in the gap. Right: the same three trees all hanging from one highlighted node labelled with a slash, over the line every path starts at slash." loading="lazy">
-      <figcaption class="figc">Without a shared top node you have separate trees and no single address for anything; the pseudo-root gives all of them one trunk.</figcaption>
+      <img src="files/data-model-containment.svg" alt="Left: a stage box containing three prims indented as a tree — /World, /World/Car, /World/Car/Wheel — each tagged with its type. Right: the Wheel prim opened up, listing four properties with their value types, one of them a relationship pointing at a material." loading="lazy">
+      <figcaption class="figc">Open one prim up and you find its attributes: a name, a value type, and a value.</figcaption>
     </figure>
 
     <div class="mosaic">
-      <div class="t t--fact"><b>/</b><span>the path of the pseudo-root — and the start of every other path</span></div>
       <div class="t t--text">
-        <h4><svg class="ic" aria-hidden="true"><use href="#i-hidden-root"/></svg> What tools show you</h4>
-        <p>usdview lists it as <em>root</em>. USD Composer hides it but still walks through it.
-          It is here so the word does not ambush you later.</p>
+        <h4><svg class="ic" aria-hidden="true"><use href="#i-property"/></svg> Where position lives</h4>
+        <p><code>xformOp:translate</code> is an attribute. Move an object in a viewport and this is
+          the number that changed — nothing else about the prim is touched.</p>
+      </div>
+      <div class="t t--text">
+        <h4>Where colour lives</h4>
+        <p><code>primvars:displayColor</code> is an attribute too. So is a sphere's
+          <code>radius</code>, and a camera's focal length. Same mechanism every time.</p>
+      </div>
+      <div class="t t--fact"><b>name · type · value</b><span>every attribute is exactly these three things</span></div>
+      <div class="t t--code t--w2"><h4>USDA — two attributes on one cube</h4>
+<pre><span class="k">def</span> Cube <span class="k">"Box"</span>
+{
+    double3 <span class="k">xformOp:translate</span> = (0, 0, 2)
+    color3f[] <span class="k">primvars:displayColor</span> = [(0.8, 0.2, 0.1)]
+}</pre></div>
+      <div class="t t--text">
+        <h4>Attributes hold values; a few properties hold links</h4>
+        <p>Most of what a prim carries is an attribute. A handful are <em>relationships</em> —
+          pointers at other prims, such as which material a mesh uses.</p>
       </div>
     </div>
 
-    <p class="takeaway">One trunk means one address space — that is the entire point of the pseudo-root.</p>
+    <p class="note note--warn">Attribute values are bare numbers with no unit attached, so a scene
+      records its own real-world scale in <code>metersPerUnit</code> — which is why an asset authored
+      in centimetres can arrive in a metres scene a hundred times too small.</p>
+
+    <p class="takeaway">If you are looking for position, colour or size, you are looking for an attribute.</p>
   </section>
 
-  <section class="sect sect--mid" id="s-2-composition" data-label="Composition">
-    <div class="shead"><span class="n">05</span><h2>Composition</h2><span class="mins">5 min</span></div>
-    <div class="flagbox"><svg class="ic" aria-hidden="true"><use href="#i-gap-flag"/></svg>
-      <span><b>Authored to fill a gap</b>NVIDIA's docs assume composition everywhere and teach it nowhere.
-      This section is written for this site, not sourced.</span></div>
-    <div class="brief"><em>In brief</em><p><b>Composition</b> is how OpenUSD combines many layers into one
-      scene. Each layer contributes <b>opinions</b> — "<code>/World/Ball</code>'s radius is 2". When
-      several layers speak about the same thing, one ordering decides who wins.</p></div>
+  <section class="sect" id="s-2-layer" data-label="Layer">
+    <div class="shead"><span class="n">04</span><h2>Layer</h2><span class="mins">3 min</span></div>
+    <div class="brief"><em>In brief</em><p>A <b>layer</b> is one USD file — a container of statements
+      about a scene, not the scene itself. Each statement is an <b>opinion</b>:
+      "<code>/World/Ball</code>'s radius is 2." A file full of opinions is all a layer ever is.</p></div>
 
-    <figure class="band band--wash">
-      <img src="files/01-opinion-value-resolution.png" alt="Two layer cards, one saying radius = 2 and the other radius = 5. The first runs a solid line through a junction marked LIVRPS and out to a ball with its radius drawn as 2; the second's line stops dead at the junction with a cross. A boxed 3.5 below is struck out — the average that never happens." loading="lazy">
-      <figcaption class="figc">Two layers disagree about the ball's radius; the stronger one wins outright and the value is never split down the middle.</figcaption>
+    <p>This is the idea that makes everything after it work. A <code>.usda</code> file on disk does
+      not <em>own</em> the scene — it contributes to it. Someone else's file can contribute to the
+      same scene at the same time, and the object you see is what falls out of reading all of them
+      together. That is why USD is not one dead file you take turns editing.</p>
+
+    <figure class="offset offset--left">
+      <svg class="dgm" viewBox="0 0 700 250" role="img" style="font-family:var(--sans)">
+        <title>Three separate USD files each state opinions about the same object, and the object you see is what all three together describe</title>
+        <defs>
+          <marker id="c2l-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0 L10 5 L0 10 z" style="fill:var(--acc)"/></marker>
+        </defs>
+
+        <text x="12" y="18" style="font-size:11px;fill:var(--ink3)">three files, three authors, one afternoon</text>
+
+        <rect x="12" y="30" width="248" height="52" rx="4" style="fill:var(--card);stroke:var(--rule2);stroke-width:1.2"/>
+        <text x="24" y="50" style="font-size:11px;fill:var(--ink2)">lighting.usda — the lighting artist</text>
+        <text x="24" y="70" style="font-size:10.5px;fill:var(--ink3)">"the key light is warmer"</text>
+
+        <rect x="12" y="94" width="248" height="52" rx="4" style="fill:var(--card);stroke:var(--rule2);stroke-width:1.2"/>
+        <text x="24" y="114" style="font-size:11px;fill:var(--ink2)">look.usda — the look artist</text>
+        <text x="24" y="134" style="font-size:10.5px;fill:var(--ink3)">"the ball is red"</text>
+
+        <rect x="12" y="158" width="248" height="52" rx="4" style="fill:var(--card);stroke:var(--rule2);stroke-width:1.2"/>
+        <text x="24" y="178" style="font-size:11px;fill:var(--ink2)">base.usda — the modeller</text>
+        <text x="24" y="198" style="font-size:10.5px;fill:var(--ink3)">"there is a ball, radius 2"</text>
+
+        <path d="M266 56 L330 56 L330 120" style="stroke:var(--acc);stroke-width:1.4;fill:none"/>
+        <path d="M266 120 L330 120" style="stroke:var(--acc);stroke-width:1.4;fill:none"/>
+        <path d="M266 184 L330 184 L330 120" style="stroke:var(--acc);stroke-width:1.4;fill:none"/>
+        <path d="M330 120 L400 120" style="stroke:var(--acc);stroke-width:1.5;fill:none" marker-end="url(#c2l-a)"/>
+
+        <rect x="410" y="60" width="270" height="120" rx="4" style="fill:var(--wash);stroke:var(--acc);stroke-width:1.5"/>
+        <text x="424" y="84" style="font-size:11px;fill:var(--acctxt)">the scene everyone is looking at</text>
+        <text x="424" y="110" style="font-size:11px;fill:var(--ink2)">a warm-lit red ball of radius 2</text>
+        <text x="424" y="140" style="font-size:10px;fill:var(--ink3)">nobody opened anybody else's file,</text>
+        <text x="424" y="156" style="font-size:10px;fill:var(--ink3)">and nobody's file was overwritten</text>
+
+        <text x="12" y="238" style="font-size:10px;fill:var(--ink3)">Each layer keeps its own opinions on disk. The scene is what you get by reading them together.</text>
+      </svg>
+      <figcaption class="figc">No file here contains the finished ball. Each holds a few statements about it, and the ball is what those statements add up to.</figcaption>
     </figure>
 
     <div class="mosaic">
       <div class="t t--quote">
-        <p>The loser is discarded, not averaged.</p>
-        <cite>no blending, ever</cite>
+        <p>A layer is a file of opinions. A stage is what you get when layers are combined.</p>
+        <cite>the sentence to carry forward</cite>
       </div>
       <div class="t t--text">
-        <h4>Why this is the whole chapter</h4>
-        <p>Almost every OpenUSD surprise is this mechanism, applied. A value you did not
-          author came from somewhere; a value you did author was outranked.</p>
+        <h4><svg class="ic" aria-hidden="true"><use href="#i-layer"/></svg> Two people, one scene</h4>
+        <p>Because opinions live in separate files, two people can work on the same scene at once
+          without either of them holding the other's file hostage.</p>
       </div>
-      <div class="t t--fact"><b>6</b><span>composition arcs — the six ways data can reach one prim</span></div>
+      <div class="t t--text">
+        <h4>An edit does not destroy what it overrides</h4>
+        <p>Restating a value in your own layer leaves the original statement untouched in its own
+          file. Remove your layer and the earlier value is simply there again.</p>
+      </div>
+      <div class="t t--fact"><svg class="ic" aria-hidden="true"><use href="#i-opinion"/></svg> <b>opinion</b><span>one statement, in one layer, about one value</span></div>
     </div>
 
-    <h3 class="subhead">The six arcs, strongest first</h3>
-    <p class="reelhint">Swipe the row — ↔</p>
-    <div class="reel">
-      <div class="card"><b><svg class="ic" aria-hidden="true"><use href="#i-arc-local"/></svg> L — Local</b><s>the layer itself</s><p>Opinions authored directly here. Strongest.</p></div>
-      <div class="card"><b><svg class="ic" aria-hidden="true"><use href="#i-arc-inherits"/></svg> I — Inherits</b><s>inherits = &lt;/_class_Chair&gt;</s><p>Broadcast edits: change the class, change everything inheriting it.</p></div>
-      <div class="card"><b><svg class="ic" aria-hidden="true"><use href="#i-arc-variant"/></svg> V — VariantSet</b><s>variantSet = "LOD"</s><p>A named switch with named positions.</p></div>
-      <div class="card"><b><svg class="ic" aria-hidden="true"><use href="#i-arc-reference"/></svg> R — References</b><s>references = @chair.usd@</s><p>Pull another asset in at a prim.</p></div>
-      <div class="card"><b><svg class="ic" aria-hidden="true"><use href="#i-arc-payload"/></svg> P — Payload</b><s>payload = @heavy.usd@</s><p>A reference you can leave unloaded.</p></div>
-      <div class="card"><b><svg class="ic" aria-hidden="true"><use href="#i-arc-specializes"/></svg> S — Specializes</b><s>specializes = &lt;/Base&gt;</s><p>Always weaker than the thing specializing it.</p></div>
-    </div>
+    <p class="takeaway">A layer is a file of opinions — never the scene, only a contribution to it.</p>
+  </section>
 
-    <div class="figrow figrow--2">
-      <figure>
-        <img src="files/composition-arcs-overview.svg" alt="A prim at the centre with six labelled connections arriving: sublayers, inherits, specializes, references, payloads and variants, each tagged with where it composes from, solid for encapsulated and dashed for live." loading="lazy">
-        <figcaption class="figc">The six ways data can arrive at one prim, and where each one composes from.</figcaption>
-      </figure>
-      <figure>
-        <img src="files/livrps-strength-order.svg" alt="Six stacked bars labelled Local, Inherits, Variants, References, Payloads and Specializes, shaded from dark at the top to pale at the bottom, with an arrow beside them running from strong to weak." loading="lazy">
-        <figcaption class="figc">The first opinion found going down this list is the one you see.</figcaption>
-      </figure>
-    </div>
+  <section class="sect sect--mid" id="s-2-composition" data-label="Composition">
+    <div class="shead"><span class="n">05</span><h2>Composition</h2><span class="mins">2 min</span></div>
+    <div class="flagbox"><svg class="ic" aria-hidden="true"><use href="#i-gap-flag"/></svg>
+      <span><b>Authored to fill a gap</b>NVIDIA's docs assume composition everywhere and teach it nowhere.
+      This section is written for this site, not sourced.</span></div>
+    <div class="brief"><em>In brief</em><p><b>Composition</b> is the word for what just happened:
+      several layers combining into one stage. That is the whole idea, and for now it is all you
+      need.</p></div>
+
+    <figure class="stack">
+      <svg class="dgm" viewBox="0 0 620 220" role="img" style="font-family:var(--sans)">
+        <title>Several layers on disk compose into a single scene graph in memory</title>
+        <defs>
+          <marker id="c2c-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0 L10 5 L0 10 z" style="fill:var(--acc)"/></marker>
+        </defs>
+
+        <text x="14" y="18" style="font-size:11px;fill:var(--ink3)">on disk — many layers</text>
+        <rect x="14" y="30" width="200" height="30" rx="4" style="fill:var(--card);stroke:var(--rule2);stroke-width:1.2"/>
+        <text x="26" y="50" style="font-size:11px;fill:var(--ink2)">lighting.usda</text>
+        <rect x="14" y="70" width="200" height="30" rx="4" style="fill:var(--card);stroke:var(--rule2);stroke-width:1.2"/>
+        <text x="26" y="90" style="font-size:11px;fill:var(--ink2)">look.usda</text>
+        <rect x="14" y="110" width="200" height="30" rx="4" style="fill:var(--card);stroke:var(--rule2);stroke-width:1.2"/>
+        <text x="26" y="130" style="font-size:11px;fill:var(--ink2)">base.usda</text>
+        <rect x="14" y="150" width="200" height="30" rx="4" style="fill:var(--card);stroke:var(--rule2);stroke-width:1.2"/>
+        <text x="26" y="170" style="font-size:11px;fill:var(--ink2)">props.usda</text>
+
+        <path d="M220 105 L300 105" style="stroke:var(--acc);stroke-width:1.5;fill:none" marker-end="url(#c2c-a)"/>
+        <text x="260" y="96" text-anchor="middle" style="font-size:10.5px;fill:var(--acctxt)">composition</text>
+
+        <rect x="312" y="30" width="294" height="150" rx="4" style="fill:var(--wash);stroke:var(--acc);stroke-width:1.5"/>
+        <text x="326" y="52" style="font-size:11px;fill:var(--acctxt)">in memory — one stage</text>
+        <text x="326" y="82" style="font-size:11px;fill:var(--ink2)">/World</text>
+        <text x="346" y="106" style="font-size:11px;fill:var(--ink2)">/World/Ball</text>
+        <text x="346" y="130" style="font-size:11px;fill:var(--ink2)">/World/Table</text>
+        <text x="346" y="154" style="font-size:11px;fill:var(--ink2)">/World/KeyLight</text>
+
+        <text x="14" y="208" style="font-size:10px;fill:var(--ink3)">The arrow only goes one way: opening a stage never rewrites the layers it was built from.</text>
+      </svg>
+      <figcaption class="figc">Composition is the arrow in the middle — the step that turns a pile of files into a single scene you can select things in.</figcaption>
+    </figure>
 
     <div class="mosaic">
-      <div class="t t--fact"><b>LIVRPS</b><span>read the six first letters downward — that is the strength order</span></div>
       <div class="t t--text">
-        <h4>The two axes that separate them</h4>
-        <p>Each arc differs in <em>where</em> the data comes from, and in whether it must be
-          loaded. A payload can sit unloaded until you ask for it — which is what makes
-          city-sized scenes openable at all.</p>
+        <h4>Why it exists at all</h4>
+        <p>Splitting a scene across files only helps if something puts them back together. That
+          something is composition, and it runs every time a stage is opened.</p>
       </div>
       <div class="t t--text">
-        <h4>Do not memorise it today</h4>
-        <p>You only need to know an order <em>exists</em>. When a value is not what you
-          authored, the answer is always "something further up this list spoke louder".</p>
+        <h4>When two layers disagree</h4>
+        <p>One of them wins, whole. Values are never averaged, and the losing statement stays in its
+          file untouched. <em>Which</em> one wins is chapter 3's subject.</p>
       </div>
-    </div>
-
-    <h3 class="subhead">The questions everyone asks next</h3>
-    <div class="asks">
-      <details><summary><svg class="ic" aria-hidden="true"><use href="#i-blocked-edit"/></svg> Why did my edit not show up?</summary>
-        <div class="dbody">Something stronger is speaking. Your opinion landed in a weaker layer, or a
-          reference overrides it locally. Check the edit target first, then walk LIVRPS downward.</div></details>
-      <details><summary><svg class="ic" aria-hidden="true"><use href="#i-arc-payload"/></svg> Reference or payload?</summary>
-        <div class="dbody">Composition behaviour is identical. The one difference: a payload can be left
-          unloaded, so its contents never enter the stage until you load it. Use a payload when the asset
-          is heavy and not always needed.
-          <figure><img src="files/reference-payload-pattern.svg" alt="A downstream scene referencing a small interface file that carries only kind, variants and extents; behind it a dashed payload link to a separate heavy geometry file loaded on demand." loading="lazy" style="width:100%;height:auto;margin-top:.6rem">
-          <figcaption class="figc">A light interface layer is always loaded; the heavy contents behind it come in only when you ask.</figcaption></figure></div></details>
-      <details><summary><svg class="ic" aria-hidden="true"><use href="#i-arc-inherits"/></svg> Inherits or specializes?</summary>
-        <div class="dbody">Inherits for "make all of these the same"; specializes for "unless stated
-          otherwise". Specializes is always weakest.
-          <figure><img src="files/composition-arcs-comparison.svg" alt="A four-row table comparing references, payloads, inherits and specializes on what they compose from, whether they stay live, their LIVRPS strength, and their typical use." loading="lazy" style="width:100%;height:auto;margin-top:.6rem">
-          <figcaption class="figc">Side by side: inherits broadcasts, specializes only supplies a default anything can beat.</figcaption></figure></div></details>
-      <details><summary><svg class="ic" aria-hidden="true"><use href="#i-later-chapters"/></svg> Where does this bite me later?</summary>
-        <div class="dbody">Instancing, asset interfaces, variant-driven LODs, and every "why is my
-          material wrong" in the robotics chapters.</div></details>
+      <div class="t t--fact"><svg class="ic" aria-hidden="true"><use href="#i-stage"/></svg> <b>many → one</b><span>any number of layers, exactly one composed scene</span></div>
     </div>
 
     <a class="tryit" href="sandbox.html">
       <svg class="ic" aria-hidden="true"><use href="#i-layer"/></svg>
-      <span><b>See a value get won and lost</b>
-        The sandbox opens with two layers that disagree about where one sphere sits. Mute the
-        stronger one and watch the weaker opinion take over — in the viewport and in the
-        <code>.usda</code> text at the same time.</span>
+      <span><b>Watch two layers become one scene</b>
+        The sandbox opens with two layers that disagree about where one sphere sits. Mute one and
+        watch the other take over — in the viewport and in the <code>.usda</code> text at the same
+        time.</span>
       <s>USD Sandbox →</s>
     </a>
 
-    <p class="takeaway">When a value looks wrong, ask which layer spoke loudest — not what the average was.</p>
+    <p class="takeaway">Several layers compose into one stage — that is composition, and the rest is detail.</p>
   </section>
 
-  <section class="sect sect--end" id="s-2-model-kind" data-label="Model kind">
-    <div class="shead"><span class="n">06</span><h2>Model kind</h2><span class="mins">2 min</span></div>
-    <div class="brief"><em>In brief</em><p>A <b>kind</b> is metadata saying what role a prim plays:
-      <code>component</code> (one chair), <code>assembly</code> (a car), <code>group</code>,
-      <code>subcomponent</code>.</p></div>
+  <section class="sect sect--end" id="s-2-tutorial" data-label="Mini tutorial">
+    <div class="shead"><span class="n">06</span><h2>Mini tutorial</h2><span class="mins">4 min</span></div>
+    <div class="brief"><em>In brief</em><p>Five nouns, one small cube. Everything below is the chapter's
+      vocabulary made clickable: a prim you can move, an attribute you can change, and the
+      <code>.usda</code> text keeping pace with you.</p></div>
 
-    <div class="mosaic">
-      <div class="t t--text">
-        <h4>A label about role</h4>
-        <p>Kind is not geometry and not a type. It is what lets a tool answer "select the whole
-          car" instead of "select this one bolt".</p>
-      </div>
-      <div class="t t--fact"><b><svg class="ic" aria-hidden="true"><use href="#i-kind-component"/></svg> component</b><span>a leaf model — one chair</span></div>
-      <div class="t t--fact"><b><svg class="ic" aria-hidden="true"><use href="#i-kind-assembly"/></svg> assembly</b><span>built from other models — a car</span></div>
-      <div class="t t--fact"><b><svg class="ic" aria-hidden="true"><use href="#i-kind-group"/></svg> group</b><span>an organizing container, not a thing itself</span></div>
-      <div class="t t--fact"><b><svg class="ic" aria-hidden="true"><use href="#i-kind-subcomponent"/></svg> subcomponent</b><span>a named part inside a component</span></div>
-    </div>
+    <p>The scene is two prims deep — an <code>Xform</code> called <code>World</code> with a
+      <code>Cube</code> called <code>Box</code> inside it — and the cube carries the two attributes
+      you have just met, <code>xformOp:translate</code> and <code>primvars:displayColor</code>. Nudge
+      the cube with the −X/+X and −Z/+Z buttons or drag it directly, recolour it, and type a new name
+      into the Name field. Reset puts everything back, so nothing you do here can go wrong.</p>
 
-    <figure class="offset offset--left">
-      <img src="files/model-kind-hierarchy.svg" alt="Four nested levels: Assembly (a car, a model made of other models), Group (the suspension, an organising container), Component (the wheel assembly, a leaf model, four of them), Subcomponent (the wheel, a notable sub-part)." loading="lazy">
-      <figcaption class="figc">The four kinds in the order they nest, worked through one car.</figcaption>
-    </figure>
+    <div class="tut" data-tut="edit"></div>
 
-    <details><summary>Worked example — what "select by kind" actually does <span>4 modes, one click</span></summary>
-      <div class="dbody">
-        <p style="max-width:none">The same click on the same wheel selects a different ancestor depending
-          on the select mode. This is the entire practical payoff of setting kinds correctly.</p>
-        <figure class="wide"><img src="files/01-kind-select-modes.png" alt="Four identical four-level trees — Car, Suspension, WheelAssembly, Wheel — each with the same cursor on the bottom node, but a different node highlighted in each: Car under assembly mode, Suspension under group, WheelAssembly under component, Wheel under subcomponent." loading="lazy" style="width:100%;height:auto">
-        <figcaption class="figc">One click, four different selections — the mode decides which ancestor you get.</figcaption></figure>
-      </div></details>
+    <p>Watch which line of text moves each time. Dragging the cube rewrites one attribute value and
+      leaves the rest of the prim alone. Renaming rewrites the prim's path instead — and if this were
+      a real scene with other files pointing at <code>/World/Box</code>, that is the moment those
+      references would stop finding it.</p>
 
-    <p class="takeaway">Kind is how a tool knows which ancestor you meant when you clicked one bolt.</p>
-  </section>
-
-  <section class="sect" id="s-2-variant-set" data-label="Variant set">
-    <div class="shead"><span class="n">07</span><h2>Variant set</h2><span class="mins">2 min</span></div>
-    <div class="brief"><em>In brief</em><p>A <b>variant set</b> lets one prim carry swappable versions of
-      itself — a <code>material</code> set with <code>red</code>/<code>blue</code>, an <code>LOD</code>
-      set with <code>high</code>/<code>low</code>.</p></div>
-
-    <figure class="stack">
-      <img src="files/01-variant-set-switch.png" alt="A prim card labelled /World/Car carrying a dial under the bracket variantSet material, with three positions red, blue and green and the pointer on blue. To the right, three cars stacked; only the middle one is drawn solid, linked back to the pointer." loading="lazy">
-      <figcaption class="figc">The variant set is the switch's name; the variant is the position it points at.</figcaption>
-    </figure>
-
-    <div class="mosaic">
-      <div class="t t--fact"><b>set : variant</b><span>the switch's name, then the position it points at</span></div>
-      <div class="t t--text">
-        <h4>The switch lives on the prim</h4>
-        <p>So anyone referencing that asset inherits whichever position it was left in — and can
-          flip it downstream without editing the original file.</p>
-      </div>
-      <div class="t t--code t--w2"><h4>USDA — override the choice downstream</h4>
-<pre><span class="k">over</span> <span class="k">"Chair"</span> (
-    variants = {
-        string <span class="k">material</span> = <span class="k">"red"</span>
-    }
-)</pre></div>
-    </div>
-
-    <p class="takeaway">A variant set ships every option inside the asset; the selection is just a pointer you can move.</p>
-  </section>
-
-  <section class="sect sect--mid" id="s-2-units" data-label="Units">
-    <div class="shead"><span class="n">08</span><h2>Units</h2><span class="mins">2 min</span></div>
-    <div class="brief"><em>In brief</em><p>USD files don't force one unit — each records
-      <b>metersPerUnit</b>. The catch: USD does <b>not</b> auto-rescale when you reference a metres file
-      into a centimetres one.</p></div>
-
-    <figure class="offset offset--right">
-      <img src="files/01-mpu-scale-ruler.png" alt="Seven flags on one logarithmic ruler — millimetre 0.001, centimetre 0.01, inch 0.0254, foot 0.3048, metre 1 highlighted as the baseline, kilometre 1000, mile 1609.34 — with a bracket from centimetre to metre marked times 100." loading="lazy">
-      <figcaption class="figc">Every common unit as a multiple of one metre — so you can see how far apart centimetres and metres really are.</figcaption>
-    </figure>
-
-    <div class="mosaic">
-      <div class="t t--fact"><b>1.0</b><span>metres — what Isaac Sim expects</span></div>
-      <div class="t t--fact"><b>0.01</b><span>centimetres — the USD default</span></div>
-      <div class="t t--fact"><b>0.0254</b><span>inches</span></div>
-      <div class="t t--fact"><b>0.001</b><span>millimetres — common from CAD</span></div>
-      <div class="t t--fact"><b><svg class="ic" aria-hidden="true"><use href="#i-up-axis"/></svg> upAxis</b><span>Z or Y, also recorded per file</span></div>
-    </div>
-
-    <h3 class="subhead">The 100× bug</h3>
-    <div class="mosaic">
-      <figure class="t t--fig t--w2">
-        <img src="files/units-mpu-mismatch.svg" alt="Top: a six-metre asset referenced into a centimetre stage arrives as six centimetres, marked 100 times wrong. Bottom: the same reference passed through a Metrics Assembler, which applies the correction and shows six metres." loading="lazy" style="width:100%;height:auto">
-        <figcaption class="figc">Reference a metres asset into a centimetres stage and nothing rescales it — until something corrects it.</figcaption>
-      </figure>
-      <div class="t t--fact"><b>100×</b><span>the classic robot-too-big, robot-too-small bug</span></div>
-      <div class="t t--text">
-        <h4>Where it shows up</h4>
-        <p>Isaac Sim works in metres. USD Composer authors centimetres by default. Move an asset
-          between them and the numbers travel unchanged — so the object arrives 100× off.</p>
-      </div>
-    </div>
-
-    <p class="note note--warn">Check <code>metersPerUnit</code> on both files before you blame the model.</p>
-    <p class="takeaway">Units are recorded, not enforced — referencing never rescales anything for you.</p>
-  </section>
-
-  <section class="sect sect--end" id="s-2-types-schemas" data-label="Types &amp; schemas">
-    <div class="shead"><span class="n">09</span><h2>Prim types &amp; schemas</h2><span class="mins">3 min</span></div>
-    <div class="brief"><em>In brief</em><p>A prim has a <b>type</b> saying what it <em>is</em>
-      (<code>Mesh</code>, <code>Xform</code>, <code>Scope</code>), and <b>applied schemas</b> adding named
-      bundles of properties.</p></div>
-
-    <div class="mosaic">
-      <div class="t t--text">
-        <h4><code>Xform</code> — a group that moves</h4>
-        <p>It carries a transform, so moving it moves everything beneath it. This is the grouping
-          type you want almost every time.</p>
-      </div>
-      <div class="t t--text">
-        <h4><code>Scope</code> — a group that does not</h4>
-        <p>It carries no transform at all. It only tidies the tree. Choosing this by accident is
-          why a group sometimes refuses to move.</p>
-      </div>
-      <div class="t t--fact"><b>1 + n</b><span>exactly one type; any number of applied schemas</span></div>
-    </div>
-
-    <figure class="stack">
-      <img src="files/01-xform-vs-scope.png" alt="Top: a parent with two children and a move arrow at its origin, plus a ghost of all three shifted together. Bottom: the same parent and children drawn as a plain folder with no arrow, noted no transform." loading="lazy">
-      <figcaption class="figc">An Xform moves everything under it; a Scope only tidies.</figcaption>
-    </figure>
-
-    <details><summary>The typed vs. applied distinction <span>the part people get wrong</span></summary>
-      <div class="dbody">
-        <p style="max-width:none">A <b>typed</b> schema answers "what is this prim". An <b>applied</b>
-          schema answers "what else can it do" — physics, collision, skeleton binding. One type, any
-          number of applied schemas.</p>
-        <figure><img src="files/typed-vs-api-schemas.svg" alt="One prim, /World/Ball, with a single typed schema (Sphere) marked exactly one, and three applied API schemas beside it — rigid body, mass and material binding — marked zero or more." loading="lazy" style="width:100%;height:auto">
-        <figcaption class="figc">Exactly one type; zero or more applied schemas bolted on.</figcaption></figure>
-      </div></details>
-
-    <p class="takeaway">The type says what a prim is; applied schemas say what else it can do.</p>
+    <p class="takeaway">A USD scene is not just a file. It is a structured scene made of prims, attributes, layers, and composition.</p>
 
     <div class="endcap" data-endcap>
       <b data-endcap-title></b> <span data-endcap-next></span>
@@ -2751,6 +2339,7 @@ stage.<span class="k">GetRootLayer</span>().<span class="k">Save</span>()</pre><
     <li><a href="#s-3-references"><b>References</b><span>pull one prim hierarchy onto another, internally or externally</span></a></li>
     <li><a href="#s-3-payloads"><b>Payloads</b><span>a reference you are allowed to leave unloaded</span></a></li>
     <li><a href="#s-3-live-arcs"><b>Inherits &amp; specializes</b><span>the two arcs that stay live after composition</span></a></li>
+    <li><a href="#s-3-variant-sets"><b>Variant sets</b><span>one prim, several versions of itself, one of them selected</span></a></li>
     <li><a href="#s-3-aggregation"><b>Aggregation</b><span>building a facility out of parts, bottom up</span></a></li>
     <li><a href="#s-3-instancing"><b>Instancing</b><span>one prototype behind a thousand identical prims</span></a></li>
     <li><a href="#s-3-point-instancers"><b>Point instancers</b><span>arrays instead of prims, for very large counts</span></a></li>
@@ -3142,8 +2731,35 @@ stage.<span class="k">GetRootLayer</span>().<span class="k">Save</span>()</pre><
   <p class="takeaway">Liveness is the whole trade. Pay for it when you need edits to keep reaching, and avoid it when you need encapsulation.</p>
 </section>
 
-<section class="sect sect--mid" id="s-3-aggregation" data-label="Aggregation">
-  <div class="shead"><span class="n">05</span><h2>Aggregation</h2><span class="mins">4 min</span></div>
+<!-- Variant sets are the fifth composition arc, and the only one a reader of this
+     chapter meets in use before meeting by name: the instancing section keys
+     prototypes off variant selections, and the asset interface publishes a
+     variantSet. So the definition has to sit here, after the arc walkthrough and
+     before anything relies on it. Deliberately short — chapters 4, 10 and 11 are
+     where variant sets are actually put to work. -->
+<section class="sect sect--mid" id="s-3-variant-sets" data-label="Variant sets">
+  <div class="shead"><span class="n">05</span><h2>Variant sets</h2><span class="mins">2 min</span></div>
+  <div class="brief"><em>In brief</em><p>A variant set is a named switch carried on a prim. Its <b>variants</b> are the positions that switch can point at, and exactly one of them is selected at a time — so a single asset can describe every configuration it has, instead of shipping one file per configuration.</p></div>
+
+  <figure class="offset offset--right">
+    <img src="files/01-variant-set-switch.png" alt="A prim card labelled /World/Car carrying a dial under the bracket variantSet material, with three positions red, blue and green and the pointer on blue. To the right, three cars stacked; only the middle one is drawn solid, linked back to the pointer." loading="lazy" style="width:100%;height:auto">
+    <figcaption class="figc">The set is the dial and its name; the variants are the positions. Three cars are described on the right and one of them is composed — which is the entire economy of the mechanism.</figcaption>
+  </figure>
+
+  <ul class="keys">
+    <li><b>The set is named, and so is every variant</b> — a <code>material</code> set holding <code>red</code>, <code>blue</code> and <code>green</code>; an <code>LOD</code> set holding <code>high</code> and <code>low</code>.</li>
+    <li><b>One selection at a time.</b> The variants you did not select stay in the file and contribute nothing to the composed stage.</li>
+    <li><b>The selection is itself an authored opinion</b> — the variant set is part of the asset, but the choice of position is just a value on the prim.</li>
+    <li><b>So a stronger layer can re-switch an asset it may not edit.</b> Author the selection in your own layer and the asset's file is never touched, exactly as with any other sparse override.</li>
+  </ul>
+
+  <p class="note note--tip">A variant can hold anything a prim can hold — geometry, materials, further references, even more variant sets. That is why this belongs in a chapter about structure rather than in a list of display options.</p>
+
+  <p class="takeaway">A variant set puts the choice inside the asset and leaves the choosing to whoever composes it.</p>
+</section>
+
+<section class="sect sect--end" id="s-3-aggregation" data-label="Aggregation">
+  <div class="shead"><span class="n">06</span><h2>Aggregation</h2><span class="mins">4 min</span></div>
   <div class="brief"><em>In brief</em><p>Aggregation is combining separate assets into one larger scene: a rack from parts, a workcell from racks, a facility from workcells. Referencing is how you do it, and it goes bottom up.</p></div>
 
   <figure class="stack">
@@ -3253,8 +2869,8 @@ stage.<span class="k">GetRootLayer</span>().<span class="k">Save</span>()</pre><
   <p class="takeaway">Aggregate by reference and edit sparsely, and the source of truth stays exactly one file deep.</p>
 </section>
 
-<section class="sect sect--end" id="s-3-instancing" data-label="Instancing">
-  <div class="shead"><span class="n">06</span><h2>Instancing</h2><span class="mins">5 min</span></div>
+<section class="sect" id="s-3-instancing" data-label="Instancing">
+  <div class="shead"><span class="n">07</span><h2>Instancing</h2><span class="mins">5 min</span></div>
   <div class="brief"><em>In brief</em><p>Mark a prim <code>instanceable</code> and OpenUSD shares a single hidden <b>prototype</b> behind every prim composed the same way. Thousands of identical bolts cost roughly one bolt.</p></div>
 
   <figure class="band band--wash">
@@ -3409,8 +3025,8 @@ stage.<span class="k">GetRootLayer</span>().<span class="k">Save</span>()</pre><
   <p class="takeaway">Instancing trades the right to edit individual instances for the ability to have hundreds of thousands of them.</p>
 </section>
 
-<section class="sect" id="s-3-point-instancers" data-label="Point instancers">
-  <div class="shead"><span class="n">07</span><h2>Point instancers</h2><span class="mins">2 min</span></div>
+<section class="sect sect--mid" id="s-3-point-instancers" data-label="Point instancers">
+  <div class="shead"><span class="n">08</span><h2>Point instancers</h2><span class="mins">2 min</span></div>
   <div class="brief"><em>In brief</em><p>A second, very different instancing mechanism. Instead of a prim per instance, a single prim holds arrays of prototype paths, positions and orientations.</p></div>
 
   <figure class="offset offset--right">
@@ -3500,8 +3116,8 @@ stage.<span class="k">GetRootLayer</span>().<span class="k">Save</span>()</pre><
   <p class="takeaway">Reach for point instancers when the count is large enough that a prim per instance is the problem.</p>
 </section>
 
-<section class="sect sect--mid" id="s-3-asset-interface" data-label="The asset interface">
-  <div class="shead"><span class="n">08</span><h2>The asset interface</h2><span class="mins">2 min</span></div>
+<section class="sect sect--end" id="s-3-asset-interface" data-label="The asset interface">
+  <div class="shead"><span class="n">09</span><h2>The asset interface</h2><span class="mins">2 min</span></div>
   <div class="brief"><em>In brief</em><p>An asset's interface is the part consumers are allowed to depend on. Everything else is internal, and you keep the right to change it.</p></div>
 
   <figure class="stack">
@@ -8739,7 +8355,7 @@ git clone https://github.com/UniversalRobots/Universal_Robots_ROS2_Description.g
     </div>
     <figure class="aside stick">
       <img src="files/01-variant-set-switch.png" alt="A variant set switching one asset between two configurations." loading="lazy" style="width:100%;height:auto">
-      <figcaption class="figc">The same variant-set mechanism from chapter 2, now swapping a tool on and off an arm.</figcaption>
+      <figcaption class="figc">The same variant-set mechanism from chapter 3, now swapping a tool on and off an arm.</figcaption>
     </figure>
   </div>
 
@@ -10176,14 +9792,19 @@ enableAnonymousData = true</pre>
 <script src="files/03-motion.js"></script>
 <script src="files/11-scan.js"></script>
 <script src="files/23-intro.js"></script>
+<!-- The tutorial widget reuses the sandbox's renderer, so 24-sandbox-gl.js is
+     loaded here too. It defines window.SandboxGL and does nothing else on its
+     own; 25-tutorial.js must follow it. -->
+<script src="files/24-sandbox-gl.js"></script>
+<script src="files/25-tutorial.js"></script>
 <script>
 /* ---------------------------------------------------------------- data --- */
 var GUIDE = {n:0,t:"Build your own USD Composer",d:"A standalone guide: clone NVIDIA's Kit App Template and build a running authoring app.",s:9,m:60,p:0};
 var CHAPTERS=[
  GUIDE,
- {n:1,t:"What OpenUSD is",d:"What it is, the problem it solves, and the two ideas that matter.",s:8,m:17,p:0},
- {n:2,t:"Core concepts",d:"Stage, prim, composition, kinds, variants, units, schemas.",s:9,m:18,p:64},
- {n:3,t:"Structuring & reusing data",d:"References, payloads, instancing, asset interfaces.",s:8,m:26,p:0},
+ {n:1,t:"What OpenUSD is",d:"What it is, the problem it solves, and the two ideas that matter.",s:5,m:14,p:0},
+ {n:2,t:"Stage, Prim, Layer",d:"How a USD scene is built: stage, prim, attribute, layer, composition.",s:6,m:17,p:64},
+ {n:3,t:"Structuring & reusing data",d:"References, payloads, variant sets, instancing, asset interfaces.",s:9,m:28,p:0},
  {n:4,t:"Asset structure in practice",d:"Model hierarchy, naming, versioning, aggregation.",s:7,m:22,p:0},
  {n:5,t:"Interoperability",d:"Formats, data types, glTF and OBJ mapping, MDL.",s:9,m:24,p:0},
  {n:6,t:"Inspecting with usdview",d:"Tree view, Hydra viewport, panels, menus.",s:11,m:19,p:0},

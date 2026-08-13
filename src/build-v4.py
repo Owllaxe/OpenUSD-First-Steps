@@ -25,9 +25,10 @@ OUT = ROOT / "content"
 ASSETS = OUT
 
 CSS = ["02-layout.css", "07-tiles.css", "03-motion.css", "11-scan.css",
-       "22-variation.css", "23-intro.css", "24-sandbox.css"]
+       "22-variation.css", "23-intro.css", "24-sandbox.css", "25-tutorial.css"]
 JS = ["01-scroll-engine.js", "03-motion.js", "11-scan.js", "23-intro.js",
-      "24-sandbox-gl.js", "24-sandbox-usd.js", "24-sandbox-app.js"]
+      "24-sandbox-gl.js", "24-sandbox-usd.js", "24-sandbox-app.js",
+      "25-tutorial.js"]
 
 # The sandbox is its own page, not a chapter — a WebGL authoring tool has no
 # business sharing a document with a 107-section reader. `--home` is the only

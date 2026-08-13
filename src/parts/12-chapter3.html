@@ -5,6 +5,7 @@
     <li><a href="#s-references"><b>References</b><span>pull one prim hierarchy onto another, internally or externally</span></a></li>
     <li><a href="#s-payloads"><b>Payloads</b><span>a reference you are allowed to leave unloaded</span></a></li>
     <li><a href="#s-live-arcs"><b>Inherits &amp; specializes</b><span>the two arcs that stay live after composition</span></a></li>
+    <li><a href="#s-variant-sets"><b>Variant sets</b><span>one prim, several versions of itself, one of them selected</span></a></li>
     <li><a href="#s-aggregation"><b>Aggregation</b><span>building a facility out of parts, bottom up</span></a></li>
     <li><a href="#s-instancing"><b>Instancing</b><span>one prototype behind a thousand identical prims</span></a></li>
     <li><a href="#s-point-instancers"><b>Point instancers</b><span>arrays instead of prims, for very large counts</span></a></li>
@@ -396,8 +397,35 @@
   <p class="takeaway">Liveness is the whole trade. Pay for it when you need edits to keep reaching, and avoid it when you need encapsulation.</p>
 </section>
 
-<section class="sect sect--mid" id="s-aggregation" data-label="Aggregation">
-  <div class="shead"><span class="n">05</span><h2>Aggregation</h2><span class="mins">4 min</span></div>
+<!-- Variant sets are the fifth composition arc, and the only one a reader of this
+     chapter meets in use before meeting by name: the instancing section keys
+     prototypes off variant selections, and the asset interface publishes a
+     variantSet. So the definition has to sit here, after the arc walkthrough and
+     before anything relies on it. Deliberately short — chapters 4, 10 and 11 are
+     where variant sets are actually put to work. -->
+<section class="sect sect--mid" id="s-variant-sets" data-label="Variant sets">
+  <div class="shead"><span class="n">05</span><h2>Variant sets</h2><span class="mins">2 min</span></div>
+  <div class="brief"><em>In brief</em><p>A variant set is a named switch carried on a prim. Its <b>variants</b> are the positions that switch can point at, and exactly one of them is selected at a time — so a single asset can describe every configuration it has, instead of shipping one file per configuration.</p></div>
+
+  <figure class="offset offset--right">
+    <img src="files/01-variant-set-switch.png" alt="A prim card labelled /World/Car carrying a dial under the bracket variantSet material, with three positions red, blue and green and the pointer on blue. To the right, three cars stacked; only the middle one is drawn solid, linked back to the pointer." loading="lazy" style="width:100%;height:auto">
+    <figcaption class="figc">The set is the dial and its name; the variants are the positions. Three cars are described on the right and one of them is composed — which is the entire economy of the mechanism.</figcaption>
+  </figure>
+
+  <ul class="keys">
+    <li><b>The set is named, and so is every variant</b> — a <code>material</code> set holding <code>red</code>, <code>blue</code> and <code>green</code>; an <code>LOD</code> set holding <code>high</code> and <code>low</code>.</li>
+    <li><b>One selection at a time.</b> The variants you did not select stay in the file and contribute nothing to the composed stage.</li>
+    <li><b>The selection is itself an authored opinion</b> — the variant set is part of the asset, but the choice of position is just a value on the prim.</li>
+    <li><b>So a stronger layer can re-switch an asset it may not edit.</b> Author the selection in your own layer and the asset's file is never touched, exactly as with any other sparse override.</li>
+  </ul>
+
+  <p class="note note--tip">A variant can hold anything a prim can hold — geometry, materials, further references, even more variant sets. That is why this belongs in a chapter about structure rather than in a list of display options.</p>
+
+  <p class="takeaway">A variant set puts the choice inside the asset and leaves the choosing to whoever composes it.</p>
+</section>
+
+<section class="sect sect--end" id="s-aggregation" data-label="Aggregation">
+  <div class="shead"><span class="n">06</span><h2>Aggregation</h2><span class="mins">4 min</span></div>
   <div class="brief"><em>In brief</em><p>Aggregation is combining separate assets into one larger scene: a rack from parts, a workcell from racks, a facility from workcells. Referencing is how you do it, and it goes bottom up.</p></div>
 
   <figure class="stack">
@@ -507,8 +535,8 @@
   <p class="takeaway">Aggregate by reference and edit sparsely, and the source of truth stays exactly one file deep.</p>
 </section>
 
-<section class="sect sect--end" id="s-instancing" data-label="Instancing">
-  <div class="shead"><span class="n">06</span><h2>Instancing</h2><span class="mins">5 min</span></div>
+<section class="sect" id="s-instancing" data-label="Instancing">
+  <div class="shead"><span class="n">07</span><h2>Instancing</h2><span class="mins">5 min</span></div>
   <div class="brief"><em>In brief</em><p>Mark a prim <code>instanceable</code> and OpenUSD shares a single hidden <b>prototype</b> behind every prim composed the same way. Thousands of identical bolts cost roughly one bolt.</p></div>
 
   <figure class="band band--wash">
@@ -663,8 +691,8 @@
   <p class="takeaway">Instancing trades the right to edit individual instances for the ability to have hundreds of thousands of them.</p>
 </section>
 
-<section class="sect" id="s-point-instancers" data-label="Point instancers">
-  <div class="shead"><span class="n">07</span><h2>Point instancers</h2><span class="mins">2 min</span></div>
+<section class="sect sect--mid" id="s-point-instancers" data-label="Point instancers">
+  <div class="shead"><span class="n">08</span><h2>Point instancers</h2><span class="mins">2 min</span></div>
   <div class="brief"><em>In brief</em><p>A second, very different instancing mechanism. Instead of a prim per instance, a single prim holds arrays of prototype paths, positions and orientations.</p></div>
 
   <figure class="offset offset--right">
@@ -754,8 +782,8 @@
   <p class="takeaway">Reach for point instancers when the count is large enough that a prim per instance is the problem.</p>
 </section>
 
-<section class="sect sect--mid" id="s-asset-interface" data-label="The asset interface">
-  <div class="shead"><span class="n">08</span><h2>The asset interface</h2><span class="mins">2 min</span></div>
+<section class="sect sect--end" id="s-asset-interface" data-label="The asset interface">
+  <div class="shead"><span class="n">09</span><h2>The asset interface</h2><span class="mins">2 min</span></div>
   <div class="brief"><em>In brief</em><p>An asset's interface is the part consumers are allowed to depend on. Everything else is internal, and you keep the right to change it.</p></div>
 
   <figure class="stack">

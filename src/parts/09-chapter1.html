@@ -1,19 +1,16 @@
 <div class="abstract">
   <p class="abstract__h">What is on this page</p>
   <ol class="abstract__l">
-    <li><a href="#s-what-it-is"><b>What it is</b><span>the one-sentence definition, in two halves</span></a></li>
+    <li><a href="#s-what-it-is"><b>What it is</b><span>the definition, and the two ideas underneath it</span></a></li>
     <li><a href="#s-the-problem"><b>The problem</b><span>why exporting a scene from tool to tool breaks</span></a></li>
-    <li><a href="#s-description"><b>Description</b><span>a USD file says what exists, never how to draw it</span></a></li>
-    <li><a href="#s-composition"><b>Composition</b><span>many files merged into one scene, none of them edited</span></a></li>
-    <li><a href="#s-what-it-is-not"><b>What it is not</b><span>four wrong assumptions, cleared early</span></a></li>
     <li><a href="#s-four-names"><b>Four names</b><span>USD, OpenUSD, AOUSD, Omniverse — not interchangeable</span></a></li>
     <li><a href="#s-who-uses-it"><b>Who uses it</b><span>film, games, robotics, industrial twins</span></a></li>
-    <li><a href="#s-whats-next"><b>What's next</b><span>what you will be able to do, and where to go</span></a></li>
+    <li><a href="#s-try-it"><b>Try it</b><span>build a tiny scene here, one button at a time</span></a></li>
   </ol>
 </div>
 
 <section class="sect" id="s-what-it-is" data-label="What it is">
-  <div class="shead"><span class="n">01</span><h2>What OpenUSD is</h2><span class="mins">2 min</span></div>
+  <div class="shead"><span class="n">01</span><h2>What OpenUSD is</h2><span class="mins">4 min</span></div>
   <div class="brief"><em>In brief</em><p>Two halves. A way to write down what is in a 3D scene, and a set of rules for merging many of those written-down scenes into one.</p></div>
 
   <div class="mosaic">
@@ -105,6 +102,25 @@
     <figcaption class="figc">The arrows run one way only. Composition reads the four files and builds the stage; there is no return path, which is why an override never damages the thing it overrides.</figcaption>
   </figure>
 
+  <h3 class="subhead">The two ideas underneath</h3>
+
+  <!-- These two ideas used to be consecutive sections. They are not sequential
+       steps, though — they are the two halves of the definition above, and a
+       reader gets them faster seeing one answer the other. Hence .duo--even:
+       equal columns, no figure, collapsing to one column on narrow screens. -->
+  <div class="duo duo--even">
+    <div>
+      <h3 class="subhead">One — it describes, it does not draw</h3>
+      <p>A USD file is a list of statements. A mesh with these points and faces. A transform positioned here. A material whose roughness is <code>0.4</code>.</p>
+      <p>What it never holds is pixels. A path tracer, a game engine and a physics simulator can all read the same file, each interpreting it its own way. USD describes the scene and draws none of it.</p>
+    </div>
+    <div>
+      <h3 class="subhead">Two — many files, one scene</h3>
+      <p>A USD file can point at other USD files. Opening it gives you the combined result, and none of the sources were modified to make that happen. That merging is <b>composition</b>.</p>
+      <p>Two words carry it. A <b>layer</b> is one USD file. A <b>stage</b> is the merged scene composition builds from a layer and everything it points at. You open a layer; you work with a stage, and a stage is never a file on disk.</p>
+    </div>
+  </div>
+
   <p class="takeaway">The second half — the merging — is what separates USD from every 3D format you have used before.</p>
 </section>
 
@@ -160,289 +176,8 @@
   <p class="takeaway">The problem is not moving a scene once. It is keeping one scene alive while many people change it.</p>
 </section>
 
-<section class="sect sect--end" id="s-description" data-label="Description">
-  <div class="shead"><span class="n">03</span><h2>Idea one: it describes, it does not draw</h2><span class="mins">2 min</span></div>
-  <div class="brief"><em>In brief</em><p>A USD file says what is in a scene. It says nothing about how to put it on screen. That separation is deliberate.</p></div>
-
-  <div class="mosaic">
-    <div class="t t--text">
-      <h4>What is actually in the file</h4>
-      <p>Statements. A mesh with these points and faces. A transform positioned here. A material whose roughness is <code>0.4</code>. A camera, a light, a value that moves between frame 1 and frame 120.</p>
-    </div>
-
-    <div class="t t--text">
-      <h4>What is not in the file</h4>
-      <p>No pixels. No draw calls. No assumption about which renderer will read it.</p>
-    </div>
-
-    <div class="t t--text t--w2">
-      <h4>So one file feeds very different machinery</h4>
-      <ul class="keys">
-        <li><b>A path tracer</b> reads it for a marketing render.</li>
-        <li><b>A game engine</b> reads it for a realtime walkthrough.</li>
-        <li><b>A physics simulator</b> reads it to run the car into a wall.</li>
-      </ul>
-      <p>Each brings its own interpretation. The description stays neutral.</p>
-    </div>
-
-    <div class="t t--text t--w2">
-      <h4>It is also how USD grows</h4>
-      <p>New kinds of data arrive as <b>schemas</b> — named bundles of properties you attach to an object. That is how physics added mass and joints, and how robotics describes sensors. You extend the vocabulary instead of inventing a format.</p>
-    </div>
-  </div>
-
-  <figure class="offset offset--right">
-    <svg class="dgm" viewBox="0 0 760 300" role="img">
-      <title>One neutral scene description read by three different engines, each producing a different kind of output</title>
-      <rect x="8" y="46" width="196" height="196" rx="4" style="fill:var(--card);stroke:var(--rule2);stroke-width:1"/>
-      <g style="font-family:var(--sans);font-size:12px;fill:var(--ink2)">
-        <text x="24" y="76">mesh — points, faces</text>
-        <text x="24" y="102">xform — sits here</text>
-        <text x="24" y="128">material — roughness 0.4</text>
-        <text x="24" y="154">camera, light</text>
-        <text x="24" y="180">value at frame 1 … 120</text>
-      </g>
-      <g style="font-family:var(--sans);font-size:11px;fill:var(--ink3)">
-        <text x="8" y="36">scene.usd — statements only</text>
-        <text x="24" y="212">no pixels · no draw calls</text>
-      </g>
-      <path d="M24 196 h164" style="stroke:var(--rule);stroke-width:1"/>
-      <g style="fill:none;stroke:var(--rule2);stroke-width:1.2">
-        <path d="M204 144 C246 144 250 62 288 62"/>
-        <path d="M204 144 H288"/>
-        <path d="M204 144 C246 144 250 226 288 226"/>
-        <path d="M492 62 H556"/>
-        <path d="M492 144 H556"/>
-        <path d="M492 226 H556"/>
-      </g>
-      <g style="fill:var(--rule2)">
-        <path d="M290 62 l-8 -4 v8 z"/><path d="M290 144 l-8 -4 v8 z"/><path d="M290 226 l-8 -4 v8 z"/>
-        <path d="M560 62 l-8 -4 v8 z"/><path d="M560 144 l-8 -4 v8 z"/><path d="M560 226 l-8 -4 v8 z"/>
-      </g>
-      <g style="fill:var(--wash);stroke:var(--acc);stroke-width:1.2">
-        <rect x="292" y="38" width="200" height="48" rx="4"/>
-        <rect x="292" y="120" width="200" height="48" rx="4"/>
-        <rect x="292" y="202" width="200" height="48" rx="4"/>
-      </g>
-      <g style="font-family:var(--sans);font-size:12px;fill:var(--acctxt)">
-        <text x="306" y="60">path tracer</text>
-        <text x="306" y="142">game engine</text>
-        <text x="306" y="224">physics simulator</text>
-      </g>
-      <g style="font-family:var(--sans);font-size:10px;fill:var(--ink3)">
-        <text x="306" y="76">brings its own shading model</text>
-        <text x="306" y="158">brings its own frame budget</text>
-        <text x="306" y="240">brings its own solver</text>
-        <text x="562" y="80">a still image</text>
-        <text x="562" y="162">a walkable frame</text>
-        <text x="562" y="244">a crash trajectory</text>
-      </g>
-      <g style="font-family:var(--sans);font-size:12px;fill:var(--ink2)">
-        <text x="562" y="62">render</text>
-        <text x="562" y="144">realtime view</text>
-        <text x="562" y="226">simulation result</text>
-      </g>
-    </svg>
-    <figcaption class="figc">The three outputs disagree because the interpretation lives in the engine, not in the file — which is also why a wrong-looking image has two separate places to go wrong.</figcaption>
-  </figure>
-
-  <p class="takeaway">Nothing in a USD file tells anyone how to render it. That is why so many different things can read it.</p>
-</section>
-
-<section class="sect" id="s-composition" data-label="Composition">
-  <div class="shead"><span class="n">04</span><h2>Idea two: many files, one scene</h2><span class="mins">3 min</span></div>
-  <div class="brief"><em>In brief</em><p>A USD file can point at other USD files. Opening it gives you the combined result, and none of the source files were modified to make that happen. The merging is called <b>composition</b>.</p></div>
-
-  <h3 class="subhead">Two words of vocabulary</h3>
-
-  <div class="ledger">
-    <div class="lrow"><span class="term">layer</span><span class="def">One USD file.</span></div>
-    <div class="lrow"><span class="term">stage</span><span class="def">The merged scene you get once USD has followed a layer's pointers and gathered everything they say.</span></div>
-  </div>
-
-  <p class="note note--tip">You open a layer; you work with a stage. A stage is not a file on disk — it is the <em>result</em> of assembling files.</p>
-
-  <h3 class="subhead">What that buys you</h3>
-
-  <div class="figrow figrow--2">
-    <figure>
-      <img src="files/hero-01-core-concepts.png" alt="Four stacked flat planes; the second from the top is filled solid and a line drops from it to a sphere below, whose outline matches it. Lines from the other planes fade out before arriving." loading="lazy">
-      <figcaption class="figc">Four layers sit one above another; only the highlighted layer's statement reaches the objects on the ground.</figcaption>
-    </figure>
-    <figure>
-      <svg class="dgm" viewBox="0 0 460 280" role="img">
-        <title>Deleting an override layer restores the referenced asset's own value, because the asset file was never edited</title>
-        <g style="font-family:var(--sans);font-size:11px;fill:var(--ink3)">
-          <text x="8" y="18">with your layer</text>
-          <text x="248" y="18">layer deleted</text>
-        </g>
-        <g style="fill:var(--wash);stroke:var(--acc);stroke-width:1.2">
-          <rect x="8" y="30" width="190" height="44" rx="4"/>
-        </g>
-        <rect x="248" y="30" width="190" height="44" rx="4" style="fill:none;stroke:var(--rule2);stroke-width:1;stroke-dasharray:4 4"/>
-        <g style="font-family:var(--sans);font-size:12px;fill:var(--acctxt)">
-          <text x="22" y="50">mine.usd</text>
-        </g>
-        <g style="font-family:var(--sans);font-size:11px;fill:var(--ink3)">
-          <text x="22" y="66">colour = red</text>
-          <text x="262" y="58">gone — and so is the red</text>
-        </g>
-        <g style="fill:var(--card);stroke:var(--rule2);stroke-width:1">
-          <rect x="8" y="96" width="190" height="44" rx="4"/>
-          <rect x="248" y="96" width="190" height="44" rx="4"/>
-        </g>
-        <g style="font-family:var(--sans);font-size:12px;fill:var(--ink2)">
-          <text x="22" y="116">chair.usd</text>
-          <text x="262" y="116">chair.usd</text>
-        </g>
-        <g style="font-family:var(--sans);font-size:11px;fill:var(--ink3)">
-          <text x="22" y="132">colour = oak</text>
-          <text x="262" y="132">colour = oak — byte for byte the same file</text>
-        </g>
-        <g style="fill:none;stroke:var(--rule2);stroke-width:1.2">
-          <path d="M103 140 V178"/>
-          <path d="M343 140 V178"/>
-        </g>
-        <g style="fill:var(--rule2)">
-          <path d="M103 182 l-4 -8 h8 z"/>
-          <path d="M343 182 l-4 -8 h8 z"/>
-        </g>
-        <rect x="60" y="186" width="86" height="56" rx="4" style="fill:var(--wash);stroke:var(--acc);stroke-width:1.2"/>
-        <rect x="300" y="186" width="86" height="56" rx="4" style="fill:var(--sunk);stroke:var(--rule2);stroke-width:1"/>
-        <g style="font-family:var(--sans);font-size:11px;text-anchor:middle">
-          <text x="103" y="218" style="fill:var(--acctxt)">red chair</text>
-          <text x="343" y="218" style="fill:var(--ink2)">oak chair</text>
-          <text x="230" y="266" style="fill:var(--ink3)">the change is subtractive, so it is always reversible</text>
-        </g>
-      </svg>
-      <figcaption class="figc">The right-hand column is what makes composition non-destructive: removing the top layer is enough, because nothing was ever written into <code>chair.usd</code>.</figcaption>
-    </figure>
-  </div>
-
-  <div class="mosaic">
-    <div class="t t--text">
-      <h4>Reuse</h4>
-      <p>One chair file referenced two hundred times. Fix the chair once and every seat updates.</p>
-    </div>
-
-    <div class="t t--text">
-      <h4>Override</h4>
-      <p>Your layer says this chair is red. The chair file is untouched, and deleting your layer removes the red.</p>
-    </div>
-
-    <div class="t t--text">
-      <h4>Parallel work</h4>
-      <p>Lighting, animation and layout in separate files, combined into one shot. Nobody waits to check a file out.</p>
-    </div>
-
-    <div class="t t--text">
-      <h4>When two layers disagree</h4>
-      <p>A single statement in a layer is an <b>opinion</b> — one claim about one value, such as "the ball's radius is 2". USD does not average and does not complain. It applies a fixed priority order and the strongest wins outright.</p>
-    </div>
-  </div>
-
-  <p class="note note--tip">That priority order has a well-known acronym and a chapter of its own later. You do not need it yet.</p>
-
-  <p class="takeaway">Composition is <b>non-destructive</b>: the files you compose are never rewritten, so an override is always something you can take back.</p>
-</section>
-
-<section class="sect sect--mid" id="s-what-it-is-not" data-label="What it is not">
-  <div class="shead"><span class="n">05</span><h2>What OpenUSD is not</h2><span class="mins">2 min</span></div>
-  <div class="brief"><em>In brief</em><p>Four things newcomers reasonably assume USD is, and isn't. Clearing them up early saves a lot of confused searching.</p></div>
-
-  <div class="mosaic">
-    <div class="t t--text">
-      <h4>Not a renderer</h4>
-      <p>USD stores cameras, lights and materials and draws none of them. Pixels come from a renderer that reads the scene — RenderMan, a game engine's renderer, or Storm, the basic viewport renderer that ships with USD.</p>
-    </div>
-
-    <div class="t t--text">
-      <h4>Not a modelling application</h4>
-      <p>There is no USD program you launch to build a car. You author USD from Python or C++, or through an application that speaks it: Houdini, Maya, Blender, Omniverse apps, Isaac Sim.</p>
-    </div>
-
-    <div class="t t--text">
-      <h4>Not merely a file format</h4>
-      <p>The format is the visible part. The substance is the library and the composition engine — the code that resolves references, layers opinions, and hands you a stage. A format specification alone could not do that.</p>
-    </div>
-
-    <div class="t t--text">
-      <h4>Not an NVIDIA product</h4>
-      <p>Pixar wrote it and develops it in the open on <a href="https://github.com/PixarAnimationStudios/OpenUSD">GitHub</a>. NVIDIA contributes heavily and builds a platform on top, which is why so much beginner material is theirs.</p>
-    </div>
-
-    <div class="t t--fact"><b>usdview</b><span>ships with USD — but it inspects a scene rather than building one</span></div>
-    <div class="t t--fact"><b>Tomorrow Open Source Technology License 1.0</b><span>OpenUSD's licence: Apache 2.0 with a more restrictive Section 6 on trademarks</span></div>
-  </div>
-
-  <figure class="stack">
-    <svg class="dgm" viewBox="0 0 620 330" role="img">
-      <title>What sits inside OpenUSD and what sits outside it, with the stage as the only crossing point</title>
-      <rect x="8" y="26" width="252" height="222" rx="4" style="fill:var(--wash);stroke:var(--acc);stroke-width:1.4"/>
-      <g style="font-family:var(--sans);font-size:11px;fill:var(--acctxt)">
-        <text x="20" y="46">inside OpenUSD</text>
-      </g>
-      <g style="fill:var(--card);stroke:var(--rule2);stroke-width:1">
-        <rect x="22" y="58" width="224" height="42" rx="4"/>
-        <rect x="22" y="110" width="224" height="42" rx="4"/>
-        <rect x="22" y="162" width="224" height="42" rx="4"/>
-      </g>
-      <g style="font-family:var(--sans);font-size:12px;fill:var(--ink2)">
-        <text x="34" y="76">the file format</text>
-        <text x="34" y="128">the composition engine</text>
-        <text x="34" y="180">the C++ / Python library</text>
-      </g>
-      <g style="font-family:var(--sans);font-size:10px;fill:var(--ink3)">
-        <text x="34" y="92">.usda · .usdc · .usdz</text>
-        <text x="34" y="144">resolves references, ranks opinions</text>
-        <text x="34" y="196">hands you a stage</text>
-        <text x="34" y="228">none of this produces an image</text>
-      </g>
-      <g style="fill:none;stroke:var(--rule2);stroke-width:1.2">
-        <path d="M260 74 C296 74 300 64 330 64"/>
-        <path d="M260 137 H330"/>
-        <path d="M260 200 C296 200 300 210 330 210"/>
-        <path d="M478 64 H520"/>
-      </g>
-      <g style="fill:var(--rule2)">
-        <path d="M332 64 l-8 -4 v8 z"/><path d="M332 137 l-8 -4 v8 z"/><path d="M332 210 l-8 -4 v8 z"/>
-        <path d="M524 64 l-8 -4 v8 z"/>
-      </g>
-      <g style="font-family:var(--sans);font-size:10px;fill:var(--ink3);text-anchor:middle">
-        <text x="295" y="126">reads the stage</text>
-      </g>
-      <g style="fill:var(--card);stroke:var(--rule2);stroke-width:1">
-        <rect x="334" y="40" width="144" height="48" rx="4"/>
-        <rect x="334" y="113" width="144" height="48" rx="4"/>
-        <rect x="334" y="186" width="144" height="48" rx="4"/>
-      </g>
-      <g style="font-family:var(--sans);font-size:12px;fill:var(--ink2)">
-        <text x="346" y="60">a renderer</text>
-        <text x="346" y="133">an application</text>
-        <text x="346" y="206">a vendor platform</text>
-      </g>
-      <g style="font-family:var(--sans);font-size:10px;fill:var(--ink3)">
-        <text x="346" y="76">Storm, RenderMan</text>
-        <text x="346" y="149">Houdini, Maya, Blender</text>
-        <text x="346" y="222">Omniverse, Isaac Sim</text>
-        <text x="528" y="80">pixels arrive here, not upstream</text>
-      </g>
-      <g style="font-family:var(--sans);font-size:12px;fill:var(--acctxt)">
-        <text x="528" y="64">an image</text>
-      </g>
-      <g style="font-family:var(--sans);font-size:11px;fill:var(--ink3)">
-        <text x="8" y="278">Everything in the right-hand column is replaceable, and none of it is required to author USD.</text>
-        <text x="8" y="300">So &#8220;it looks wrong&#8221; splits into two questions: is the description wrong, or is the reader of it?</text>
-      </g>
-    </svg>
-    <figcaption class="figc">The boundary, not the list, is the point: swap any box on the right and the same scene still opens.</figcaption>
-  </figure>
-
-  <p class="takeaway">You can use OpenUSD without installing anything of NVIDIA's. If an image looks wrong, the description and the renderer are two separate places to look.</p>
-</section>
-
 <section class="sect sect--end" id="s-four-names" data-label="Four names">
-  <div class="shead"><span class="n">06</span><h2>USD, OpenUSD, AOUSD, Omniverse</h2><span class="mins">2 min</span></div>
+  <div class="shead"><span class="n">03</span><h2>USD, OpenUSD, AOUSD, Omniverse</h2><span class="mins">2 min</span></div>
   <div class="brief"><em>In brief</em><p>You will meet all four names in your first week. They are related, and they are not interchangeable.</p></div>
 
   <div class="mosaic">
@@ -477,7 +212,7 @@
 </section>
 
 <section class="sect" id="s-who-uses-it" data-label="Who uses it">
-  <div class="shead"><span class="n">07</span><h2>Who uses it, and for what</h2><span class="mins">2 min</span></div>
+  <div class="shead"><span class="n">04</span><h2>Who uses it, and for what</h2><span class="mins">2 min</span></div>
   <div class="brief"><em>In brief</em><p>Four industries, four reasons, one underlying need: many contributors, many tools, one scene.</p></div>
 
   <div class="mosaic">
@@ -567,36 +302,18 @@
   <p class="takeaway">Different industries, same shape of problem: too many contributors and too many tools for any one file to own the scene.</p>
 </section>
 
-<section class="sect sect--mid" id="s-whats-next" data-label="What's next">
-  <div class="shead"><span class="n">08</span><h2>What you can do with it today</h2><span class="mins">1 min</span></div>
-  <div class="brief"><em>In brief</em><p>The shape of what the rest of this site gets you to, so you know what you are working towards.</p></div>
+<section class="sect sect--mid" id="s-try-it" data-label="Try it">
+  <div class="shead"><span class="n">05</span><h2>Try it yourself</h2><span class="mins">3 min</span></div>
+  <div class="brief"><em>In brief</em><p>Everything above is a claim about a text file. Here is the text file, live: press a button, and read what changes.</p></div>
 
-  <h3 class="subhead">By the end of the core chapters</h3>
+  <p>There is no USD application you launch to build a scene — you author USD from Python or C++, or through an application that speaks it, such as Houdini, Maya, Blender or the Omniverse apps. What follows stands in for that: the same authoring, reduced to five buttons.</p>
 
-  <ul class="keys">
-    <li><b>Read</b> a USD file as text and understand it.</li>
-    <li><b>Inspect</b> a scene in <code>usdview</code> and work out why an object looks wrong.</li>
-    <li><b>Write Python</b> to create a scene, add objects, set values and save.</li>
-    <li><b>Reference</b> one asset into another and override it without touching the original.</li>
-    <li><b>Hand off</b> the result to a renderer or a simulator.</li>
-  </ul>
+  <!-- Authoring contract for the tutorial widget is exactly this one element:
+       it renders its own heading, sub-line, controls and caption from the
+       preset named in data-tut. No wrapper, no children, no heading here. -->
+  <div class="tut" data-tut="build"></div>
 
-  <figure class="stack">
-    <img src="files/00-first-steps-route.png" alt="A route line with four stops: a browser window of course rows marked as the recommended start, three file cards labelled source, binaries and usd-core, an open book tagged Usd.Stage, and three figures round a speech bubble, ending at a certification seal." loading="lazy">
-    <figcaption class="figc">The four places to go next, in the order most people use them: free browser courses, then a build of OpenUSD, then the API reference, then the community.</figcaption>
-  </figure>
+  <p>Watch the listing rather than the picture. Every button writes a statement — a prim, a transform, a colour — and the view on the right is only ever a reading of those statements. Nothing you press draws anything; it says something, and something else draws it.</p>
 
-  <div class="mosaic">
-    <div class="t t--text">
-      <h4>What it costs to start</h4>
-      <p>Very little. Nothing to license, no account, no purchase.</p>
-    </div>
-
-    <div class="t t--text">
-      <h4>Official reference</h4>
-      <p><a href="https://openusd.org/release/index.html">openusd.org</a> holds the specification and API docs. NVIDIA publishes a free <a href="https://docs.nvidia.com/learn-openusd/latest/index.html">Learn OpenUSD</a> path that runs in the browser.</p>
-    </div>
-  </div>
-
-  <p class="takeaway">You now have the two ideas everything else hangs on: a USD file describes a scene, and composition merges many of those files into one stage without altering them. Next, install a tool and open something real.</p>
+  <p class="takeaway">This is the core idea: OpenUSD describes a scene, and tools can read, compose, and display it.</p>
 </section>
