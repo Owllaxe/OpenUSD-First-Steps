@@ -103,13 +103,25 @@
 .t--fig > figcaption,.t--fig > .figc{margin-top:.45rem}
 
 /* .t--code : a code sample. The ONE tile type that gets a fill, because code
-   needs a background to read as code. Stretches to the row height. */
-.t--code{background:var(--card);border:1px solid var(--rule);border-radius:var(--r);
-         border-top-color:var(--rule);padding:var(--tpad) var(--tpadx) .78rem}
-.t--code > h4{color:var(--ink2)}
-/* The spine styles `.sect pre` with its own card background and border. Inside a
-   tile that already IS a card, that draws a box inside a box — strip it. */
-.t--code pre{background:none;border:0;padding:0;margin:0;max-width:100%}
+   needs a background to read as code. Stretches to the row height. It takes
+   the code plate rather than --card — see the --code tokens in the spine —
+   so a listing reads the same whether it stands alone or sits in a mosaic. */
+.t--code{background:var(--code,var(--card));border:1px solid var(--coderule,var(--rule));
+         border-radius:var(--r);
+         border-top-color:var(--coderule,var(--rule));padding:var(--tpad) var(--tpadx) .78rem;
+         /* The tile IS the plate, so everything in it inherits plate ink —
+            the listing, its heading and the sentence under it. */
+         color:var(--codeink,var(--ink))}
+.t--code > h4{color:var(--codedim,var(--ink2))}
+.t--code > p,.t--code .figc,.t--code figcaption{color:var(--codeink2,var(--ink2))}
+/* The spine styles `.sect pre` with its own background, border, radius and
+   padding. Inside a tile that already IS that plate, those draw a box inside a
+   box — invisible while both were --card, obvious now they are not. Written
+   with `.sect` in front so it outranks `.sect pre` (0,1,1) on specificity;
+   equal specificity would hand it to whichever sheet loaded last, and the
+   spine's inline <style> always loads last. */
+.sect .t--code pre{background:none;border:0;padding:0;margin:0;max-width:100%;
+             color:var(--codeink,var(--ink))}
 
 /* .t--fact : one value + one clause. Glanceable, never readable. Unfilled —
    v1's .facts .tile is the boxed version; inside a mosaic the box is noise. */
@@ -254,7 +266,8 @@
 .step > h4{margin:0 0 .45rem;max-width:none;font-family:var(--sans);font-size:.92rem;
            font-weight:650;line-height:1.3;color:var(--ink)}
 .step > p{font-size:.9rem;line-height:1.55;color:var(--ink2);margin:0 0 .5rem;max-width:none}
-.step > pre{overflow-x:auto;max-width:100%;background:var(--sunk);border:1px solid var(--rule);
+.step > pre{overflow-x:auto;max-width:100%;background:var(--code,var(--sunk));
+            color:var(--codeink,var(--ink));border:1px solid var(--coderule,var(--rule));
             border-radius:4px;padding:.5rem .6rem;margin:0 0 .5rem}
 .step > :last-child{margin-bottom:0}
 /* .expect — the confirmation line. Sans, small, accent tick drawn in CSS so it

@@ -8,7 +8,6 @@
     <li><a href="#s-davinci-browsing"><b>da Vinci: browsing</b><span>67 GB, and how to open it without loading it</span></a></li>
     <li><a href="#s-davinci-structure"><b>da Vinci: structure</b><span>assets and shots, and what the file suffixes mean</span></a></li>
     <li><a href="#s-davinci-arcs"><b>da Vinci: asset arcs</b><span>contributions, variants, and the interface layer</span></a></li>
-    <li><a href="#s-asset-packs"><b>Asset packs</b><span>250 GB of free assets, materials and environments</span></a></li>
   </ol>
 </div>
 
@@ -61,9 +60,11 @@
     </div>
   </div>
 
+  <p>For the free asset, material and environment packs themselves, see chapter 6.</p>
+
   <p class="note note--tip">Read the accompanying write-ups before opening the files. Both datasets are legible once you know what the team was optimising for, and bewildering if you do not.</p>
 
-  <p class="takeaway">Everything in chapters 3 and 4 appears in these two projects. This is where the theory becomes something you can open.</p>
+  <p class="takeaway">Everything in chapters 3, 4 and 9 appears in these two projects. This is where the theory becomes something you can open.</p>
 </section>
 
 <section class="sect sect--mid" id="s-lobby-sources" data-label="Lobby: sources">
@@ -587,60 +588,4 @@ pub/&lt;contribution&gt;/&lt;variant&gt;/&lt;contribution&gt;_&lt;variant&gt;.us
   <p class="note note--tip">The reason for that arrangement is precise: users can load an asset with payloads disabled — so it does not populate the stage — <em>while still having access to its variant sets</em> to configure before loading. With scenes of hundreds or thousands of USDs, that is the difference between workable and not.</p>
 
   <p class="takeaway">Configure before you load. That is why the variant sets sit outside the payload rather than inside it.</p>
-</section>
-
-<section class="sect sect--wide" id="s-asset-packs" data-label="Asset packs">
-  <div class="shead"><span class="n">08</span><h2>Asset packs</h2><span class="mins">1 min</span></div>
-  <div class="brief"><em>In brief</em><p>Over 250 GB of free USD assets, MDL materials and environments, in four categories.</p></div>
-
-  <div class="mosaic">
-    <div class="t t--fact"><b>3D assets</b><span>USD models, including the default scene templates pack</span></div>
-    <div class="t t--fact"><b>Materials</b><span>MDL material packs</span></div>
-    <div class="t t--fact"><b>Environments</b><span>skies and surroundings</span></div>
-    <div class="t t--fact"><b>Workflow samples</b><span>packs built around a specific workflow</span></div>
-  </div>
-
-  <figure class="stack">
-    <svg class="dgm" viewBox="0 0 660 236" role="img">
-      <title>Why a pack that depends on another pack fails quietly when the other pack is missing</title>
-      <defs>
-        <marker id="c11m9" viewBox="0 0 8 8" refX="7.2" refY="4" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
-          <path d="M0 .6 L7.4 4 L0 7.4 z" fill="var(--rule2)"/>
-        </marker>
-      </defs>
-      <text x="163" y="20" text-anchor="middle" style="font-family:var(--sans);font-size:11px;font-weight:600;fill:var(--ink)">both packs unzipped</text>
-      <text x="497" y="20" text-anchor="middle" style="font-family:var(--sans);font-size:11px;font-weight:600;fill:var(--ink)">dependency pack skipped</text>
-      <rect x="8" y="30" width="310" height="150" rx="4" fill="var(--card)" stroke="var(--rule)" stroke-width="1"/>
-      <rect x="342" y="30" width="310" height="150" rx="4" fill="var(--card)" stroke="var(--rule)" stroke-width="1"/>
-      <rect x="26" y="60" width="122" height="44" rx="4" fill="var(--wash)" stroke="var(--acc)" stroke-width="1.2"/>
-      <text x="87" y="79" text-anchor="middle" style="font-family:var(--sans);font-size:10.5px;fill:var(--acctxt)">workflow pack</text>
-      <text x="87" y="94" text-anchor="middle" style="font-family:var(--mono);font-size:9.5px;fill:var(--ink3)">scene.usd</text>
-      <rect x="178" y="60" width="122" height="44" rx="4" fill="var(--wash)" stroke="var(--acc)" stroke-width="1.2"/>
-      <text x="239" y="79" text-anchor="middle" style="font-family:var(--sans);font-size:10.5px;fill:var(--acctxt)">material pack</text>
-      <text x="239" y="94" text-anchor="middle" style="font-family:var(--mono);font-size:9.5px;fill:var(--ink3)">wood.mdl</text>
-      <path d="M150 82h22" stroke="var(--rule2)" stroke-width="1.2" fill="none" marker-end="url(#c11m9)"/>
-      <text x="163" y="130" text-anchor="middle" style="font-family:var(--sans);font-size:10.5px;fill:var(--ink2)">reference resolves</text>
-      <text x="163" y="150" text-anchor="middle" style="font-family:var(--sans);font-size:10.5px;fill:var(--ink2)">geometry and surfaces both appear</text>
-      <rect x="360" y="60" width="122" height="44" rx="4" fill="var(--wash)" stroke="var(--acc)" stroke-width="1.2"/>
-      <text x="421" y="79" text-anchor="middle" style="font-family:var(--sans);font-size:10.5px;fill:var(--acctxt)">workflow pack</text>
-      <text x="421" y="94" text-anchor="middle" style="font-family:var(--mono);font-size:9.5px;fill:var(--ink3)">scene.usd</text>
-      <rect x="512" y="60" width="122" height="44" rx="4" fill="none" stroke="var(--rule2)" stroke-width="1" stroke-dasharray="4 3"/>
-      <text x="573" y="86" text-anchor="middle" style="font-family:var(--sans);font-size:10.5px;fill:var(--ink3)">not on disk</text>
-      <path d="M484 82h22" stroke="var(--rule2)" stroke-width="1.2" stroke-dasharray="3 3" fill="none"/>
-      <path d="M489 76l10 12M499 76l-10 12" stroke="var(--ink3)" stroke-width="1.4" fill="none"/>
-      <text x="497" y="130" text-anchor="middle" style="font-family:var(--sans);font-size:10.5px;fill:var(--ink2)">reference dangles</text>
-      <text x="497" y="150" text-anchor="middle" style="font-family:var(--sans);font-size:10.5px;fill:var(--ink2)">geometry appears, surfaces do not</text>
-      <text x="330" y="210" text-anchor="middle" style="font-family:var(--sans);font-size:10.5px;fill:var(--acctxt)">the scene opens either way &#8212; nothing errors, so the missing pack looks like a shading problem</text>
-      <text x="330" y="228" text-anchor="middle" style="font-family:var(--sans);font-size:10.5px;fill:var(--ink3)">pack pages list their dependencies where they have any; read that line before a 10 GB download</text>
-    </svg>
-    <figcaption class="figc">This is the one failure mode worth knowing before you start downloading. A pack with an unmet dependency does not refuse to open, so the symptom you actually see is untextured geometry.</figcaption>
-  </figure>
-
-  <ul class="keys">
-    <li><b>Download as zip archives</b> from the button beneath each pack. Some are 10 GB or more.</li>
-    <li><b>Watch for dependencies</b> — some packs depend on others, and those are identified where applicable.</li>
-    <li><b>Watch your disk.</b> Large packs consume space quickly once unzipped.</li>
-  </ul>
-
-  <p class="takeaway">Free to use in your own projects. Skim the catalogue once so you know what exists before you model something that already ships.</p>
 </section>

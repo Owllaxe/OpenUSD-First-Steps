@@ -122,6 +122,13 @@ html.motion-js details > summary{
   position:relative;                     /* anchor for ::after */
 }
 
+/* The two bars only read as a "+" if they are drawn in the same place. The
+   ::after is absolutely positioned at top:50%, but 02-layout.css aligns
+   `.asks summary` on the BASELINE, which drops the flex-laid ::before onto the
+   text baseline instead — so the cross came apart and rendered as a "T" lying
+   on its side. Centre is the alignment this marker assumes; state it. */
+html.motion-js .asks summary{align-items:center}
+
 html.motion-js details > summary::after{
   content:"";
   position:absolute;
@@ -202,10 +209,10 @@ html.motion-js details[open] > summary::after{
 /* -----------------------------------------------------------------------------
    6. RAIL SEGMENTS
 
-   The rail's flex-basis is rewritten by the host's measure() on every toggle and
-   resize; deliberately NOT transitioned — animating flex during a measurement
-   pass produces a rubber-banding rail and feeds wrong numbers back to paint().
-   Only the discrete state paint (background / colour / the 3px edge) moves.
+   Each row's `transform` is rewritten by the host's paint() every scroll frame
+   — it IS the scroll position, so it must NEVER be transitioned. A transition
+   here makes the rows lag the page and rubber-band on a fast flick. Only the
+   discrete state paint (background / colour / the 3px edge) moves.
    -------------------------------------------------------------------------- */
 .seg{
   transition:background var(--mo-base) var(--mo-ease),

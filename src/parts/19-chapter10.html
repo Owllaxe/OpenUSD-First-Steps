@@ -6,7 +6,7 @@
     <li><a href="#s-asset-structure"><b>Modular structure</b><span>one entry point, many workflows</span></a></li>
     <li><a href="#s-colliders"><b>Colliders</b><span>seeing what physics actually sees</span></a></li>
     <li><a href="#s-mesh-merging"><b>Mesh merging</b><span>many submeshes become one</span></a></li>
-    <li><a href="#s-instanceable"><b>Instanceable references</b><span>chapter 3, applied to a gripper</span></a></li>
+    <li><a href="#s-instanceable"><b>Instanceable references</b><span>chapter 9, applied to a gripper</span></a></li>
     <li><a href="#s-urdf-import"><b>Importing a URDF</b><span>the UR10e, end to end</span></a></li>
     <li><a href="#s-gripper-variant"><b>A gripper variant</b><span>one asset, two configurations</span></a></li>
     <li><a href="#s-training-scene"><b>The training scene</b><span>warehouse, housing, robot, physics</span></a></li>
@@ -85,7 +85,7 @@
     </div>
   </div>
 
-  <p class="note note--tip">This is the payoff for the earlier chapters. A robot in Isaac Sim is a USD stage — you can open it in usdview, read its layer stack, and debug it with exactly the tools from chapter 6.</p>
+  <p class="note note--tip">This is the payoff for the earlier chapters. A robot in Isaac Sim is a USD stage — you can open it in usdview, read its layer stack, and debug it with exactly the tools from chapter 7.</p>
 
   <p class="takeaway">URDF says what the robot is. USD says it in a way that composes, references and instances.</p>
 </section>
@@ -235,7 +235,7 @@
       </figure>
       <p>Each time a component is modified, the change streams toward the final asset rather than being applied to a copy of it. That is what gives a single point of entry for simulation, training, and downstream assembly at once.</p>
       <p>The gripper example makes this concrete: <code>robotiq_2f_140.usd</code> is the <b>interface layer</b>. Inside a <code>configuration/</code> folder sit the individual feature assets alongside the base asset. The interface layer is what everyone else references.</p>
-      <p class="note note--tip">Select the <code>defaultPrim</code> and look at the <b>Variants</b> section of the Property panel. The dropdowns there are the feature options the asset offers — the public interface of the robot, in exactly the sense chapter 3 meant it.</p>
+      <p class="note note--tip">Select the <code>defaultPrim</code> and look at the <b>Variants</b> section of the Property panel. The dropdowns there are the feature options the asset offers — the public interface of the robot, in exactly the sense chapter 4 meant it.</p>
     </div>
   </div>
 
@@ -463,7 +463,7 @@
 
 <section class="sect sect--mid" id="s-instanceable" data-label="Instanceable references">
   <div class="shead"><span class="n">06</span><h2>Instanceable references</h2><span class="mins">3 min</span></div>
-  <div class="brief"><em>In brief</em><p>Once the mesh is merged, point the references at it and mark them instanceable. This is chapter 3's machinery doing its job on a real asset.</p></div>
+  <div class="brief"><em>In brief</em><p>Once the mesh is merged, point the references at it and mark them instanceable. This is chapter 9's machinery doing its job on a real asset.</p></div>
 
   <div class="duo">
     <div>
@@ -471,11 +471,11 @@
         <li><b>Update the references</b> so both fingers use the single merged, instanceable mesh rather than their own copies.</li>
         <li><b>Mark them instanceable</b> so USD builds one shared prototype behind both.</li>
         <li><b>Check the colliders survived</b> — an efficient collider setup is part of the optimisation, not a separate step.</li>
-        <li><b>Re-run the stats</b> from chapter 8 to confirm the primary prim count actually dropped.</li>
+        <li><b>Re-run the stats</b> from chapter 9 to confirm the primary prim count actually dropped.</li>
       </ul>
     </div>
     <div>
-      <p class="note note--tip">Both halves are required, exactly as in chapter 3: <code>instanceable</code> set to true <em>and</em> a composition arc authored directly on the prim. A merged mesh with no reference gains nothing from the flag.</p>
+      <p class="note note--tip">Both halves are required, exactly as chapters 3 and 9 describe: a composition arc authored directly on the prim <em>and</em> <code>instanceable</code> set to true. A merged mesh with no reference gains nothing from the flag.</p>
       <p class="note note--warn">Instanced hierarchies are immutable. If you later need a per-finger override, you must de-instance — so make the structural decision before the tuning pass, not during it.</p>
     </div>
   </div>
@@ -670,7 +670,7 @@ git clone https://github.com/UniversalRobots/Universal_Robots_ROS2_Description.g
     </div>
     <figure class="aside stick">
       <img src="files/01-variant-set-switch.png" alt="A variant set switching one asset between two configurations." loading="lazy" style="width:100%;height:auto">
-      <figcaption class="figc">The same variant-set mechanism from chapter 3, now swapping a tool on and off an arm.</figcaption>
+      <figcaption class="figc">The same variant-set mechanism from chapter 4, now swapping a tool on and off an arm.</figcaption>
     </figure>
   </div>
 
@@ -967,7 +967,7 @@ git clone https://github.com/UniversalRobots/Universal_Robots_ROS2_Description.g
     </figure>
   </div>
 
-  <p class="note note--tip">If two robots respond to the same command, the namespacing is incomplete. If neither responds, check the domain ID and the QoS first — as in chapter 9.</p>
+  <p class="note note--tip">If two robots respond to the same command, the namespacing is incomplete. If neither responds, check the domain ID and the QoS first — as in chapter 10.</p>
 
   <p class="takeaway">Multi-robot is single-robot plus disciplined naming. Almost every failure at this scale is a name collision or a discovery setting.</p>
 </section>

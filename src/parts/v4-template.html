@@ -11,6 +11,7 @@
 <link rel="stylesheet" href="files/22-variation.css">
 <link rel="stylesheet" href="files/23-intro.css">
 <link rel="stylesheet" href="files/25-tutorial.css">
+<link rel="stylesheet" href="files/27-ch6-type.css">
 <style>
 /* ==========================================================================
    Shell: masthead, menu, rail, home. Layout patterns live in 02-layout.css;
@@ -25,7 +26,24 @@
   --sans:'Libre Franklin',system-ui,-apple-system,'Segoe UI',sans-serif;
   --serif:'Source Serif 4',Georgia,'Times New Roman',serif;
   --mono:'Courier Prime',ui-monospace,Consolas,monospace;
-  --rail:74px; --top:52px;
+  --railsans:'Segoe UI Variable Display','SF Pro Display',system-ui,
+             -apple-system,'Segoe UI','Helvetica Neue',Arial,sans-serif;
+  --rail:252px; --top:52px; --segh:34px;
+
+  /* ---- code plate ----------------------------------------------------
+     Code is the one thing on this site that is not prose, and until now it
+     was drawn on --card like everything else. It gets a ground of its own.
+     The values are the sandbox's (24-sandbox.css) so a listing in a chapter,
+     the inline tutorial widget and the full sandbox all read as one surface.
+     Every token colour below clears 7:1 on --code; the comment grey clears
+     4.9:1, which is the floor for text nobody has to read closely. */
+  --code:#232220; --coderule:#42403C; --codeink:#E8E4DB;
+  --codedim:#948E82; --codeink2:#BDB7AB; --codesel:rgba(210,174,85,.14);
+  --code-k:#E3BE68;   /* keywords: def, uniform, over            */
+  --code-t:#93BECB;   /* schema and value types                  */
+  --code-s:#9DC79B;   /* quoted names and tokens                 */
+  --code-n:#E5A87E;   /* numbers                                 */
+  --code-a:#BDACE8;   /* asset paths, @wheel.usd@                */
 }
 *,*::before,*::after{box-sizing:border-box}
 html.lenis,html.lenis body{height:auto}
@@ -81,54 +99,64 @@ button{font:inherit}
 .msec{padding:.7rem .55rem .2rem;font-size:.6rem;letter-spacing:.1em;text-transform:uppercase;color:var(--ink3)}
 .menu footer{border-top:1px solid var(--rule);padding:.6rem 1rem;font-size:.64rem;color:var(--ink2);line-height:1.5}
 
-/* ---------- rail ---------- */
-.rail{position:fixed;top:var(--top);right:0;bottom:0;width:var(--rail);z-index:50;background:var(--chrome);
-      border-left:1px solid var(--rule);display:flex;flex-direction:column}
-.seg{position:relative;display:flex;align-items:center;justify-content:center;border:0;border-top:1px solid var(--rule2);
-     background:none;cursor:pointer;color:var(--ink3);padding:0;min-height:38px;overflow:hidden}
-.seg:first-child{border-top:0}
-.seg span{writing-mode:vertical-rl;text-orientation:mixed;font-family:var(--sans);font-size:.7rem;
-          white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-height:90%;padding:.3rem 0}
-.seg:hover{background:var(--sunk);color:var(--acctxt)}
+/* ---------- rail ----------
+   The rail is a travelling table of contents, not a progress bar. Every
+   section name is a row; a row's VERTICAL POSITION is the reading position.
+
+     not reached yet -> parked in order at the BOTTOM of the rail
+     being read      -> travelling from its bottom slot to its top slot,
+                        in step with how far through that section you are
+     already read    -> parked in order at the TOP of the rail
+
+   So at the head of a chapter every name sits at the bottom, and at the end
+   every name has collected at the top. Rows are one line each and can never
+   stack: the engine keeps them exactly --segh apart at their closest (see
+   01-scroll-engine.js, rowY()). The engine writes --y per row per frame;
+   nothing here may transition transform, or the rows lag behind the scroll. */
+.rail{position:fixed;top:var(--top);right:0;bottom:0;width:var(--rail);z-index:50;
+      background:none;border:0;overflow:hidden;font-family:var(--railsans)}
+/* Weight 300 and a little tracking: at this size the rows are meant to read as
+   a quiet index sitting on the page, not as a panel bolted to its edge. There
+   is no webfont anywhere on this site (no network at runtime), so the stack is
+   the two system faces that actually have a usable Light — Segoe UI Variable
+   and SF Pro — with system-ui behind them. */
+.seg{position:absolute;left:0;right:0;top:0;height:var(--segh);transform:translateY(var(--y,0px));
+     display:flex;align-items:center;justify-content:flex-end;gap:.55rem;
+     border:0;background:none;cursor:pointer;color:var(--ink3);
+     padding:0 1.05rem 0 .7rem;font-size:1.16rem;font-weight:300;letter-spacing:.006em;
+     line-height:1.2;text-align:right;border-radius:4px 0 0 4px}
+.seg span{min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.seg:hover{color:var(--acctxt)}
 .seg.done{color:var(--ink2)}
-.seg.on{background:var(--wash);color:var(--acctxt)}
-.seg.on span{font-weight:650}
-.seg::after{content:"";position:absolute;left:0;top:0;bottom:0;width:3px;background:transparent}
+.seg.on{color:var(--acctxt);font-weight:400}
+/* A 2px tick at the screen edge. Read sections have collected at the top, so
+   their ticks line up into one bronze-topped column — the same "how far in am
+   I" reading the old continuous bar gave, without a second moving part. It sits
+   on the outer edge of the window, not between the rail and the page. */
+.seg::after{content:"";position:absolute;right:0;top:0;bottom:0;width:2px;background:transparent}
 .seg.done::after{background:var(--rule2)}
 .seg.on::after{background:var(--acc)}
 .seg:focus-visible{outline:2px solid var(--acc);outline-offset:-3px}
 
-/* Continuous rail. The engine publishes --i per segment every time it changes:
-   0 at that section's edges, 1 when the reading line sits on its centre. The
-   binary .on/.done classes above are still authoritative for 11-scan.js and are
-   what a browser without color-mix() falls back to — everything here is layered
-   on top, at matching specificity, and only inside @supports.
-   Contrast floor: both ends of every mix are already legible on --chrome
-   (--ink3 idle, --acctxt at peak), and a mix between two such colours only ever
-   sits between them in lightness, so no intermediate state can drop below the
-   idle colour's ratio. */
-@supports (color: color-mix(in srgb, red, blue)) {
-  .seg{--i:0;--bar:transparent;
-       color:color-mix(in srgb, var(--acctxt) calc(var(--i) * 100%), var(--ink3));
-       background:color-mix(in srgb, var(--wash) calc(var(--i) * 100%), transparent)}
-  /* .on no longer paints its own slab — the wash it used to switch on is now the
-     top of the ramp — but the weight stays, so the current section is still
-     nameable at the boundary where both neighbours have fallen back to 0. */
-  .seg.on{background:color-mix(in srgb, var(--wash) calc(var(--i) * 100%), transparent);
-          color:color-mix(in srgb, var(--acctxt) calc(var(--i) * 100%), var(--ink3))}
-  .seg.done{--bar:var(--rule2);color:color-mix(in srgb, var(--acctxt) calc(var(--i) * 100%), var(--ink2))}
-  /* read sections keep their --rule2 tick as a floor; the ramp rides it to --acc */
-  .seg::after,.seg.on::after,.seg.done::after{
-       background:color-mix(in srgb, var(--acc) calc(var(--i) * 100%), var(--bar))}
-  /* hover is re-stated because the rules above outrank the original by order */
-  .seg:hover{background:var(--sunk);color:var(--acctxt)}
+/* A chapter with twelve sections needs both piles to fit at once — see rowY()
+   in 01-scroll-engine.js, which parks rows early rather than letting them
+   travel backwards. Below a laptop-height window the rows tighten instead. */
+@media(max-height:900px){:root{--segh:30px}}
+@media(max-height:760px){:root{--segh:26px}}
+
+/* Under 1100px the rail gives width back to the text. The mechanic is
+   unchanged — the rows still travel — the names just get smaller, and long
+   ones ellipsis rather than pushing the column wider. */
+@media(max-width:1100px){
+  :root{--rail:150px}
+  .seg{padding:0 .7rem 0 .4rem;font-size:.92rem}
 }
 
 /* ---------- views ---------- */
 .view{display:none}
 body[data-view=home] #home{display:block}
 body[data-view=chapter] #chapter{display:block}
-body[data-view=chapter] .rail{display:flex}
+body[data-view=chapter] .rail{display:block}
 body[data-view=home] .rail{display:none}
 body[data-view=home] .wrap{margin-right:0;padding-bottom:0}
 
@@ -280,8 +308,21 @@ body[data-view=home] .wrap{margin-right:0;padding-bottom:0}
 .sect > table{border-collapse:collapse;width:100%;max-width:1100px;font-size:.86rem;margin:0 0 1.1rem}
 .sect > table th,.sect > table td{text-align:left;padding:.4rem .6rem;border-bottom:1px solid var(--rule);vertical-align:top}
 .sect > table th{font-family:var(--sans);font-size:.68rem;letter-spacing:.06em;text-transform:uppercase;color:var(--ink3)}
-.sect pre{background:var(--card);border:1px solid var(--rule);border-radius:5px;padding:.6rem .75rem;
-          overflow-x:auto;font-family:var(--mono);font-size:.8rem;line-height:1.6;max-width:1100px}
+/* Code plate. Dark on a cream page is the point: a listing should be visible
+   as a listing from across the room, before a word of it is read. */
+.sect pre{background:var(--code);border:1px solid var(--coderule);border-radius:5px;
+          padding:.75rem .9rem;color:var(--codeink);
+          overflow-x:auto;font-family:var(--mono);font-size:.82rem;line-height:1.62;max-width:1100px}
+.sect pre .k{color:var(--code-k);font-weight:600}
+.sect pre .c{color:var(--codedim)}
+.sect pre .t{color:var(--code-t)}
+.sect pre .s{color:var(--code-s)}
+.sect pre .n{color:var(--code-n)}
+.sect pre .a{color:var(--code-a);font-weight:600}
+.sect pre ::selection{background:var(--codesel)}
+/* An inline <code> chip inside a dark plate would be a second box inside a
+   box; on the plate it is already code. */
+.sect pre code{background:none;color:inherit;padding:0}
 /* the intro fragment was written against v2's .grid3/.gc; keep them working
    rather than rewriting an agent's markup by hand */
 .grid3{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,190px),1fr));gap:.6rem;margin:0 0 1.1rem;max-width:1100px}
@@ -327,7 +368,7 @@ body[data-view=home] .wrap{margin-right:0;padding-bottom:0}
     <span><b>First Steps in OpenUSD</b><i>a community learning project</i></span>
   </button>
   <span class="crumb">
-    <span id="crumbTxt">12 chapters · ~4 h</span>
+    <span id="crumbTxt">13 chapters · ~4.2 h</span>
     <span class="pct" id="pct"></span>
   </span>
 </header>
@@ -336,7 +377,7 @@ body[data-view=home] .wrap{margin-right:0;padding-bottom:0}
 <aside class="menu" id="menu" aria-label="Quick navigation" aria-hidden="true">
   <header>
     <p>Go to</p>
-    <input class="q" id="q" type="search" placeholder="Search — metersPerUnit, LIVRPS, variant set…">
+    <input class="q" id="q" type="search" placeholder="Search — metersPerUnit, payload, variant set…">
   </header>
   <nav id="menuNav"></nav>
   <footer>A community learning project — not affiliated with, endorsed by, or sponsored by NVIDIA.
@@ -351,7 +392,7 @@ body[data-view=home] .wrap{margin-right:0;padding-bottom:0}
   <section class="hero">
     <div class="herotxt">
       <h1>Your first steps<br>into OpenUSD.</h1>
-      <p class="lede">Twelve chapters in the order they actually make sense — each one only uses words
+      <p class="lede">Thirteen chapters in the order they actually make sense — each one only uses words
         the last one gave you. Start at the beginning, or jump straight to a fact if you already know
         what you are after.</p>
       <button class="cta" data-goto-chapter="1">Start at Chapter 1 →</button>
@@ -438,7 +479,7 @@ body[data-view=home] .wrap{margin-right:0;padding-bottom:0}
   </section>
 
   <section class="chapwall">
-    <div class="band"><span>Twelve chapters</span><span id="wallCount"></span></div>
+    <div class="band"><span>Thirteen chapters</span><span id="wallCount"></span></div>
     <div class="chaps" id="chaps"></div>
     <button type="button" class="advband" id="advToggle" aria-expanded="false" aria-controls="chapsAdv">
       <span id="advLabel"></span><i aria-hidden="true">▸</i>
@@ -493,24 +534,25 @@ var CHAPTERS=[
  GUIDE,
  {n:1,t:"What OpenUSD is",d:"What it is, the problem it solves, and the two ideas that matter.",s:5,m:14,p:0},
  {n:2,t:"Stage, Prim, Layer",d:"How a USD scene is built: stage, prim, attribute, layer, composition.",s:6,m:17,p:64},
- {n:3,t:"Structuring & reusing data",d:"References, payloads, variant sets, instancing, asset interfaces.",s:9,m:28,p:0},
- {n:4,t:"Asset structure in practice",d:"Model hierarchy, naming, versioning, aggregation.",s:7,m:22,p:0},
- {n:5,t:"Interoperability",d:"Formats, data types, glTF and OBJ mapping, MDL.",s:9,m:24,p:0},
- {n:6,t:"Inspecting with usdview",d:"Tree view, Hydra viewport, panels, menus.",s:11,m:19,p:0},
- {n:7,t:"Authoring in USD Composer",d:"Interface, tools, materials, lighting, preferences.",s:17,m:28,p:0},
- {n:8,t:"Performance & optimisation",d:"Draw calls, instancing, payload strategy, statistics.",s:6,m:16,p:0},
- {n:9,t:"Robotics primer",d:"ROS 2 and Isaac Sim, enough to start the tracks.",s:6,m:20,p:0},
- {n:10,t:"Robot assets & simulation",d:"URDF import, joints, grippers, IK, sensors.",s:12,m:34,p:0},
- {n:11,t:"Samples & datasets",d:"Da Vinci's workshop, residential lobby, asset packs.",s:8,m:15,p:0},
- {n:12,t:"Setup, requirements & legal",d:"GPU and driver support, telemetry, licensing.",s:6,m:12,p:0}
+ {n:3,t:"Reuse, Don't Copy",d:"Why copying breaks pipelines: references, overrides, payloads.",s:5,m:19,p:0},
+ {n:4,t:"Structure a USD Asset",d:"Structure the next person can read: hierarchy, naming, versioning.",s:6,m:21,p:0},
+ {n:5,t:"Interoperability: Moving Between Tools",d:"What survives the move between tools: formats in, mapping, what gets dropped.",s:5,m:17,p:0},
+ {n:6,t:"Explore Real OpenUSD Scenes",d:"Sample scenes worth downloading: what each one shows, how big it is, where to open it.",s:6,m:15,p:0},
+ {n:7,t:"Inspecting with usdview",d:"Tree view, Hydra viewport, panels, menus.",s:11,m:19,p:0},
+ {n:8,t:"Authoring in USD Composer",d:"Interface, tools, materials, lighting, preferences.",s:17,m:28,p:0},
+ {n:9,t:"Performance & optimisation",d:"Dependencies and load cost, draw calls, instancing, point instancers, payload strategy, statistics.",s:8,m:22,p:0},
+ {n:10,t:"Robotics primer",d:"ROS 2 and Isaac Sim, enough to start the tracks.",s:6,m:20,p:0},
+ {n:11,t:"Robot assets & simulation",d:"URDF import, joints, grippers, IK, sensors.",s:12,m:34,p:0},
+ {n:12,t:"Samples & datasets",d:"Da Vinci's workshop and a residential lobby, pulled apart.",s:7,m:14,p:0},
+ {n:13,t:"Setup, requirements & legal",d:"GPU and driver support, telemetry, licensing.",s:6,m:12,p:0}
 ];
-var BOOK = CHAPTERS.filter(function(c){return c.n>0;});   // the 12; the guide is not one
+var BOOK = CHAPTERS.filter(function(c){return c.n>0;});   // the 13; the guide is not one
 
 /* ---------------------------------------------------------------- home --- */
-/* 1–6 is the path every reader walks — what USD is, through inspecting a stage
-   in usdview. From 7 on it forks into Composer authoring, robotics and
-   reference, which nobody needs on their first visit. */
-var BASIC = 6;
+/* 1–7 is the path every reader walks — what USD is, through real sample
+   scenes and inspecting a stage in usdview. From 8 on it forks into Composer
+   authoring, robotics and reference, which nobody needs on a first visit. */
+var BASIC = 7;
 function chapCard(c){
  return '<button class="chapcard" data-goto-chapter="'+c.n+'">'
    +'<span class="r1"><em>'+String(c.n).padStart(2,'0')+'</em><b>'+c.t+'</b></span>'
@@ -566,6 +608,9 @@ addEventListener('keydown',function(e){if(e.key==='Escape'&&menu.classList.conta
 Motion.enhance(document);
 Spine.init({
   chapters: CHAPTERS,
+  /* the engine would otherwise say "14 chapters" — CHAPTERS carries the guide,
+     which is not one of them. */
+  homeCrumb: "13 chapters · ~4.2 h",
   onNavigate: function(){ closeMenu(); }
 });
 /* the rail must re-measure only once a disclosure has SETTLED — `toggle`

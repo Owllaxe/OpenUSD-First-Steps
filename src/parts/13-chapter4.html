@@ -1,102 +1,18 @@
 <div class="abstract">
   <p class="abstract__h">What is on this page</p>
   <ol class="abstract__l">
-    <li><a href="#s-four-questions"><b>Four questions</b><span>legible, modular, performant, navigable</span></a></li>
-    <li><a href="#s-planning"><b>Who you build for</b><span>clients and collaborators shape the structure</span></a></li>
-    <li><a href="#s-model-hierarchy"><b>Model hierarchy</b><span>a shallow table of contents over the prim tree</span></a></li>
-    <li><a href="#s-naming-versioning"><b>Naming &amp; versioning</b><span>names get embedded everywhere, so make them legible</span></a></li>
-    <li><a href="#s-dependencies"><b>Dependencies</b><span>resolvers, anchoring, and moving an asset without breaking it</span></a></li>
-    <li><a href="#s-structures"><b>Four structures</b><span>atomic, package, selector, aggregate</span></a></li>
-    <li><a href="#s-tradeoffs"><b>Performance tradeoffs</b><span>resolve, open, compose — the three costs</span></a></li>
+    <li><a href="#s-needs-structure"><b>Why structure</b><span>a scene only you can read is a scene only you can use</span></a></li>
+    <li><a href="#s-four-questions"><b>Four questions</b><span>what to ask before you build anything</span></a></li>
+    <li><a href="#s-model-hierarchy"><b>Hierarchy</b><span>where things live, and what you promise not to move</span></a></li>
+    <li><a href="#s-naming"><b>Naming</b><span>names get read by strangers, in logs and in paths</span></a></li>
+    <li><a href="#s-versioning"><b>Versioning</b><span>how work keeps moving without overwriting itself</span></a></li>
+    <li><a href="#s-tutorial"><b>Mini tutorial</b><span>walk a messy scene into a clean one in four steps</span></a></li>
   </ol>
 </div>
 
-<section class="sect sect--mid" id="s-four-questions" data-label="Four questions">
-  <div class="shead"><span class="n">01</span><h2>Four questions to ask of any structure</h2><span class="mins">3 min</span></div>
-  <div class="brief"><em>In brief</em><p>There is no best way to structure an asset, the same way there is no best way to organise code. There are four questions worth asking, and honest answers to them get you most of the way.</p></div>
-
-  <figure class="stack">
-    <svg class="dgm" viewBox="0 0 700 214" role="img" style="font-family:var(--sans)">
-      <title>Each of the four questions is answered at a different moment in an asset's life, by a different consumer</title>
-      <defs><marker id="c4a-p" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0 L10 5 L0 10 z" style="fill:var(--ink3)"/></marker></defs>
-      <text x="10" y="16" style="font-size:11px;fill:var(--ink3)">one structure decision, graded four separate times</text>
-
-      <rect x="10" y="30" width="160" height="26" rx="4" style="fill:var(--card);stroke:var(--acc);stroke-width:1.5"/>
-      <text x="90" y="47" text-anchor="middle" style="font-size:11px;fill:var(--acctxt)">legibility</text>
-      <rect x="186" y="30" width="160" height="26" rx="4" style="fill:var(--card);stroke:var(--acc);stroke-width:1.5"/>
-      <text x="266" y="47" text-anchor="middle" style="font-size:11px;fill:var(--acctxt)">modularity</text>
-      <rect x="362" y="30" width="160" height="26" rx="4" style="fill:var(--card);stroke:var(--acc);stroke-width:1.5"/>
-      <text x="442" y="47" text-anchor="middle" style="font-size:11px;fill:var(--acctxt)">performance</text>
-      <rect x="538" y="30" width="152" height="26" rx="4" style="fill:var(--card);stroke:var(--acc);stroke-width:1.5"/>
-      <text x="614" y="47" text-anchor="middle" style="font-size:11px;fill:var(--acctxt)">navigability</text>
-
-      <path d="M90 56 L90 96" style="stroke:var(--ink3);stroke-width:1.2;fill:none" marker-end="url(#c4a-p)"/>
-      <path d="M266 56 L266 96" style="stroke:var(--ink3);stroke-width:1.2;fill:none" marker-end="url(#c4a-p)"/>
-      <path d="M442 56 L442 96" style="stroke:var(--ink3);stroke-width:1.2;fill:none" marker-end="url(#c4a-p)"/>
-      <path d="M614 56 L614 96" style="stroke:var(--ink3);stroke-width:1.2;fill:none" marker-end="url(#c4a-p)"/>
-
-      <line x1="10" y1="104" x2="690" y2="104" style="stroke:var(--rule2);stroke-width:1.5"/>
-      <circle cx="90" cy="104" r="5" style="fill:var(--wash);stroke:var(--rule2);stroke-width:1.2"/>
-      <circle cx="266" cy="104" r="5" style="fill:var(--wash);stroke:var(--rule2);stroke-width:1.2"/>
-      <circle cx="442" cy="104" r="5" style="fill:var(--wash);stroke:var(--rule2);stroke-width:1.2"/>
-      <circle cx="614" cy="104" r="5" style="fill:var(--wash);stroke:var(--rule2);stroke-width:1.2"/>
-
-      <rect x="10" y="124" width="160" height="46" rx="4" style="fill:var(--wash);stroke:var(--rule2);stroke-width:1.2"/>
-      <text x="90" y="142" text-anchor="middle" style="font-size:11px;fill:var(--ink2)">someone reads a name</text>
-      <text x="90" y="160" text-anchor="middle" style="font-size:10px;fill:var(--ink3)">in a log, a query, a path</text>
-      <rect x="186" y="124" width="160" height="46" rx="4" style="fill:var(--wash);stroke:var(--rule2);stroke-width:1.2"/>
-      <text x="266" y="142" text-anchor="middle" style="font-size:11px;fill:var(--ink2)">someone changes it</text>
-      <text x="266" y="160" text-anchor="middle" style="font-size:10px;fill:var(--ink3)">and needs the change to reach</text>
-      <rect x="362" y="124" width="160" height="46" rx="4" style="fill:var(--wash);stroke:var(--rule2);stroke-width:1.2"/>
-      <text x="442" y="142" text-anchor="middle" style="font-size:11px;fill:var(--ink2)">something loads it</text>
-      <text x="442" y="160" text-anchor="middle" style="font-size:10px;fill:var(--ink3)">once interactively, or in a farm</text>
-      <rect x="538" y="124" width="152" height="46" rx="4" style="fill:var(--wash);stroke:var(--rule2);stroke-width:1.2"/>
-      <text x="614" y="142" text-anchor="middle" style="font-size:11px;fill:var(--ink2)">someone looks for it</text>
-      <text x="614" y="160" text-anchor="middle" style="font-size:10px;fill:var(--ink3)">without knowing the path</text>
-
-      <text x="10" y="196" style="font-size:10px;fill:var(--ink3)">A structure that only satisfies the moment it was authored in fails at one of the other three,</text>
-      <text x="10" y="208" style="font-size:10px;fill:var(--ink3)">usually months later and usually to someone else.</text>
-    </svg>
-    <figcaption class="figc">The four are not a scoring rubric to be maximised. They are four different people with four different complaints, and the structure has to pick which of them it is willing to disappoint.</figcaption>
-  </figure>
-
-  <div class="mosaic">
-    <div class="t t--quote t--w2">
-      <p>Asset Structures are never finished, only abandoned.</p>
-      <cite>the epigraph of NVIDIA's own guide</cite>
-    </div>
-
-    <div class="t t--text">
-      <h4>Legibility</h4>
-      <p>Do identifiers represent the intent and type of what they name? Names get read in logs and queries long before anyone opens a stage.</p>
-    </div>
-
-    <div class="t t--text">
-      <h4>Modularity</h4>
-      <p>Does the structure let reusable content be improved iteratively? Reuse saves user time and shares storage in distributed contexts.</p>
-    </div>
-
-    <div class="t t--text">
-      <h4>Performance</h4>
-      <p>Does it accelerate reads and writes — both one person working interactively and a fix deployed robustly across many contexts?</p>
-    </div>
-
-    <div class="t t--text">
-      <h4>Navigability</h4>
-      <p>Does it help someone discover what is there? Assets are structured around several overlapping hierarchies at once.</p>
-    </div>
-  </div>
-
-  <p class="note note--tip">Legibility is domain-dependent, and both answers can be right. <code>LargeCardboardBox</code> is the legible name in one shop; <code>ID_2023_5678</code> is the legible name in another.</p>
-
-  <p class="takeaway">Scalability comes from parallel and modular workstreams, minimal conceptual bloat, and a deliberate balance of openness against resilience to change.</p>
-</section>
-
-<section class="sect" id="s-planning" data-label="Who you build for">
-  <div class="shead"><span class="n">02</span><h2>Who you are building for</h2><span class="mins">3 min</span></div>
-  <div class="brief"><em>In brief</em><p>A structure flows from the needs of your clients and your collaborators — including collaborators who never open a USD file.</p></div>
-
-  <h3 class="subhead">Clients</h3>
+<section class="sect" id="s-needs-structure" data-label="Why structure">
+  <div class="shead"><span class="n">01</span><h2>A USD asset needs structure</h2><span class="mins">3 min</span></div>
+  <div class="brief"><em>In brief</em><p>Everything so far has been about getting USD to describe what you want. This chapter is about describing it to somebody else — another person, another tool, another team, six months from now.</p></div>
 
   <figure class="inset inset--right">
     <svg class="dgm" viewBox="0 0 380 250" role="img" style="font-family:var(--sans)">
@@ -131,29 +47,72 @@
     <figcaption class="figc">Nothing about the two structures need differ on day one. What differs is who is standing on the far side of the dashed line when you want to change it.</figcaption>
   </figure>
 
-  <p>If OpenUSD is an intermediate stage on the way to a final image or video, your structure has more freedom. If the asset <em>is</em> the deliverable, or part of an interactive experience, the client's stated and anticipated needs partly dictate the structure.</p>
+  <p>A scene that only you can read is a scene that only you can use. It will still open and it will still render, and the moment somebody else needs to reference one part of it, swap one material, or hand it to a renderer you have never installed, the work of finding anything inside it lands on them.</p>
 
-  <p>Clients precipitate change as their needs clarify over a project. A modular structure lets you revise and update at various pipeline stages instead of restarting.</p>
+  <p>That is the whole reason USD exists. Not to hold a picture, but to hold a description that survives being passed on. Structure is written for the person downstream, not for the person authoring it — and where OpenUSD is only an intermediate stage on the way to a final image you have wide freedom, while where the asset <em>is</em> the deliverable, the needs of whoever builds on it partly dictate its shape.</p>
 
-  <p class="note note--tip">The coding analogy holds well. An open-source library organises around long-term API stability; a user-facing application organises around rapid fix and feature deployment. Both are correct for their client.</p>
+  <div class="mosaic">
+    <div class="t t--text">
+      <h4>The next person</h4>
+      <p>Opens your file without the context you had. Everything they can find quickly is structure you provided; everything else is time they spend guessing.</p>
+    </div>
 
-  <h3 class="subhead">Collaborators, including the ones who never touch USD</h3>
+    <div class="t t--text">
+      <h4>The next tool</h4>
+      <p>Traverses rather than looks. A renderer, a validator or an importer wants to know where the models are without walking every prim to find out.</p>
+    </div>
 
-  <ul class="keys">
-    <li><b>Systems engineers</b> manage the storage and network the pipeline runs on, and are partners in designing it — not downstream recipients.</li>
-    <li><b>Producers and managers</b> schedule around asset deliveries. A full-featured but complex structure that complicates scheduling may lose to a simpler one.</li>
-    <li><b>Third parties</b> are as hard to impose conventions on as third-party libraries. Too rigid a structure complicates ingesting their work.</li>
-    <li><b>Everyone</b> pays for inconsistency. No conventions leads to bikeshedding; overly rigid conventions lead to anti-patterns.</li>
-  </ul>
+    <div class="t t--text">
+      <h4>The next version</h4>
+      <p>Your own asset, three months on. Structure is what lets you rebuild the inside of it without asking every consumer to change something.</p>
+    </div>
+  </div>
 
-  <p class="takeaway">Structure is an organisational design as much as a technical one. The constraint that bites is usually a human one.</p>
+  <p class="note note--tip">The coding analogy holds well. An open-source library organises around long-term stability; a user-facing application organises around rapid change. Both are correct for their reader, and neither is correct for the other one's.</p>
+
+  <p class="takeaway">A good USD asset is not only visible. It is readable, reusable, and safe to change.</p>
 </section>
 
-<section class="sect sect--end" id="s-model-hierarchy" data-label="Model hierarchy">
-  <div class="shead"><span class="n">03</span><h2>Model hierarchy</h2><span class="mins">5 min</span></div>
-  <div class="brief"><em>In brief</em><p>USD gives you two overlapping views of a scene: the full prim tree, and a coarser index over it built from <code>kind</code> metadata. The second is the model hierarchy — a table of contents for a scene graph too big to read.</p></div>
+<section class="sect sect--mid" id="s-four-questions" data-label="Four questions">
+  <div class="shead"><span class="n">02</span><h2>Four questions before you build</h2><span class="mins">3 min</span></div>
+  <div class="brief"><em>In brief</em><p>There is no best way to structure an asset, the same way there is no best way to organise code. There are four plain questions, and honest answers to them get you most of the way.</p></div>
 
-  <p>At the complexity of a film shot or a synthetic-data simulation, a single scene graph becomes unnavigable for some algorithms and some people. Model hierarchy provides a separate, higher-level view.</p>
+  <ol class="steps">
+    <li class="step">
+      <h4>What is the main object?</h4>
+      <p>Name the one thing this asset is. A chair, a robot, a whole apartment building. If you cannot say it in a few words, this is probably two assets that have not been separated yet.</p>
+    </li>
+    <li class="step">
+      <h4>What parts does it contain?</h4>
+      <p>List what lives inside it, and at what grain. A robot has arms and a base; whether the bolts are parts of their own is a decision, not a fact. Parts nobody will ever address separately do not need to be separate.</p>
+    </li>
+    <li class="step">
+      <h4>Which parts may change later?</h4>
+      <p>Colour, level of detail, an open door and a closed one. A part with more than one acceptable state is a candidate for a switch the asset carries with it, rather than for a second file.</p>
+    </li>
+    <li class="step">
+      <h4>Who will use this asset next?</h4>
+      <p>A colleague in the same tool, a renderer in a farm, a customer building their own scene on top of yours. That answer decides which names you are still allowed to change later and which you are not.</p>
+    </li>
+  </ol>
+
+  <div class="mosaic">
+    <div class="t t--quote t--w2">
+      <p>Asset structures are never finished, only abandoned.</p>
+      <cite>the epigraph of NVIDIA's own guide</cite>
+    </div>
+  </div>
+
+  <p class="note note--tip">Answer them out loud before you open a file. The four answers are cheap to change while they are still sentences, and expensive to change once they are a folder of published layers.</p>
+
+  <p class="takeaway">The rest of the chapter is those four answers made concrete: where the parts live, what they are called, which of them can move, and what you have promised the next person.</p>
+</section>
+
+<section class="sect sect--end" id="s-model-hierarchy" data-label="Hierarchy">
+  <div class="shead"><span class="n">03</span><h2>Hierarchy: where things live</h2><span class="mins">5 min</span></div>
+  <div class="brief"><em>In brief</em><p>USD gives you two overlapping views of a scene: the full prim tree, and a coarser index over it built from <code>kind</code> metadata. The second is the <b>model hierarchy</b> — a table of contents for a scene graph too big to read.</p></div>
+
+  <p>Questions one and two are answered here. The main object becomes a root prim, the parts become what sits beneath it, and one piece of metadata on each — its <code>kind</code> — tells anything reading the stage which of those prims are worth stopping at. At the complexity of a film shot or a synthetic-data simulation a single prim tree becomes unnavigable, for algorithms and for people alike. Model hierarchy is the higher-level view laid over it.</p>
 
   <figure class="band band--wash">
     <svg class="dgm" viewBox="0 0 900 292" role="img" style="font-family:var(--sans)">
@@ -215,7 +174,7 @@
     <div class="card"><b><svg class="ic" aria-hidden="true"><use href="#i-kind-subcomponent"/></svg> subcomponent</b><s>outside the hierarchy</s><p>An annotation for important prims below the boundary, for kind-based workflows. Subcomponents may nest.</p></div>
   </div>
 
-  <h3 class="subhead">Four rules worth following</h3>
+  <h3 class="subhead">Shallow beats deep</h3>
 
   <div class="figrow figrow--2">
     <figure>
@@ -282,450 +241,133 @@
       <p>An asset should consistently model one concept. Components are commonly expected to be renderable, fully specified, and partitioned into <code>Geometry</code> and <code>Materials</code> scopes.</p>
     </div>
 
-    <div class="t t--text">
-      <h4>Barely extended</h4>
-      <p>The <code>Kind</code> library is extensible via plugin info, but model-hierarchy rules are core to composition. Prefer custom properties or schemas for your taxonomy.</p>
-    </div>
-
     <div class="t t--fact"><b>Gprim as component</b><span>a reliable sign your model hierarchy has grown too deep</span></div>
-    <div class="t t--fact"><b>c_ / a_</b><span>a prefix convention that leaves a breadcrumb back to the core kind</span></div>
   </div>
 
-  <p class="note note--warn">Without your plugin info, other clients cannot interpret your extended kinds or reconcile them with their own — which produces invalid model hierarchies rather than merely unfamiliar ones.</p>
+  <h3 class="subhead" id="s-asset-interface">What you promise not to break</h3>
+
+  <p>This is question four, answered in the structure itself. An asset's <b>interface</b> is the part of it consumers are allowed to depend on: the root prim and its name, its <code>kind</code>, the parameters you meant them to set, and any named choice the asset offers. Everything below and behind that is internal, and you keep the right to rebuild it. A restructure on the private side arrives at a consumer as a better asset; the same restructure on the public side arrives as a broken scene.</p>
+
+  <p>OpenUSD does not enforce the line — a consumer can always author a path straight into your internals. You enforce it by publishing something better to author against, and then not moving it. An interface nobody wrote down is still an interface; it is one your consumers discover by depending on the wrong thing and telling you afterwards.</p>
+
+  <p class="note note--unverified">Interface conventions vary considerably between studios and vendors. The principles here follow NVIDIA's asset-structure guidance; the specific layer and prim names your pipeline uses will be local.</p>
+
+  <h3 class="subhead">A worked example: a package</h3>
+
+  <p>The common shape for a real asset is a <b>package</b>: an assembly root holding one primary component of its own, with the rest referenced in. It is worth being able to recognise, because it reads the same on day one as a self-contained asset and behaves very differently by month three.</p>
+
+  <div class="mosaic">
+    <div class="t t--code t--w2"><h4>USDA — an apartment building package</h4>
+<pre><span class="k">def</span> Xform <span class="k">"ApartmentBuilding"</span> (
+    <span class="k">kind</span> = <span class="k">"assembly"</span>
+)
+{
+    <span class="k">def</span> Xform <span class="k">"Shell"</span> (
+        <span class="k">kind</span> = <span class="k">"component"</span>
+    )
+    {
+        <span class="k">def</span> Scope <span class="k">"Geometry"</span> { }
+        <span class="k">def</span> Scope <span class="k">"Materials"</span> { }
+    }
+
+    <span class="k">def</span> <span class="k">"Balcony_1"</span> (
+        references = @./balcony/balcony.usd@&lt;/Balcony&gt;
+    )
+    {
+    }
+}</pre>
+      <p>The root prim is the promise: the name <code>ApartmentBuilding</code>, its <code>kind</code>, and the names of the parts a consumer places. <code>Shell</code> is authored here and owned here. <code>Balcony_1</code> is only named here and resolved elsewhere, which is why the balcony can be improved without this file ever being opened.</p>
+    </div>
+  </div>
 
   <p class="takeaway">The model hierarchy is an index, and an index is only useful if it is shorter than the thing it indexes.</p>
 </section>
 
-<section class="sect sect--mid" id="s-naming-versioning" data-label="Naming &amp; versioning">
-  <div class="shead"><span class="n">04</span><h2>Naming and versioning</h2><span class="mins">4 min</span></div>
-  <div class="brief"><em>In brief</em><p>Asset names and versions get embedded in file paths, resource identifiers, prim paths, database queries and script arguments. Choose them for the places they will be read, not the place they are typed.</p></div>
+<section class="sect" id="s-naming" data-label="Naming">
+  <div class="shead"><span class="n">04</span><h2>Naming: how others understand your scene</h2><span class="mins">3 min</span></div>
+  <div class="brief"><em>In brief</em><p>Names do not stay where you typed them. They get embedded in file paths, prim paths, references, overrides, log lines, database queries and script arguments. Choose them for the places they will be read.</p></div>
 
-  <ul class="keys">
-    <li><b>Embeddable</b> — restrict names to a subset of ASCII or UTF-8 identifiers. Allowing <code>/</code> makes a path in a log impossible to skim.</li>
-    <li><b>Uniquely scoped</b> — decide at what scope uniqueness matters, and whether a retired name may ever be reused.</li>
-    <li><b>Sequential</b> — most versioning is plain integers. A published version should never be reused or repaired in place.</li>
-    <li><b>Semantically labelled, maybe</b> — decide whether "test", "beta" or "staging" are useful in your pipeline before you need them.</li>
-  </ul>
-
-  <p class="note note--tip">If asset names appear in prim paths you are currently restricted to ASCII identifiers. Some tools work around this by respecting arbitrary UTF-8 <code>displayName</code> metadata in their interfaces. UTF-8 prim names are expected in a future release.</p>
-
-  <h3 class="subhead">Where the version lives</h3>
-
-  <figure class="offset offset--right">
-    <svg class="dgm" viewBox="0 0 800 258" role="img" style="font-family:var(--sans)">
-      <title>A version in the identifier must be rewritten in every consuming layer; a version in resolver context is changed in one place</title>
-      <defs>
-        <marker id="c4f-p" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0 L10 5 L0 10 z" style="fill:var(--ink3)"/></marker>
-        <marker id="c4f-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0 L10 5 L0 10 z" style="fill:var(--acc)"/></marker>
-      </defs>
-
-      <text x="10" y="16" style="font-size:12px;fill:var(--ink);font-weight:600">version in the identifier</text>
-      <rect x="10" y="26" width="230" height="22" rx="4" style="fill:var(--wash);stroke:var(--rule2);stroke-width:1.2"/>
-      <text x="20" y="41" style="font-size:10px;fill:var(--ink2)">shotA.usd — @MyAsset_v2.usd@</text>
-      <rect x="10" y="54" width="230" height="22" rx="4" style="fill:var(--wash);stroke:var(--rule2);stroke-width:1.2"/>
-      <text x="20" y="69" style="font-size:10px;fill:var(--ink2)">shotB.usd — @MyAsset_v2.usd@</text>
-      <rect x="10" y="82" width="230" height="22" rx="4" style="fill:var(--wash);stroke:var(--rule2);stroke-width:1.2"/>
-      <text x="20" y="97" style="font-size:10px;fill:var(--ink2)">setC.usd — @MyAsset_v2.usd@</text>
-      <path d="M244 37 L296 37" style="stroke:var(--ink3);stroke-width:1.2;fill:none" marker-end="url(#c4f-p)"/>
-      <path d="M244 65 L296 65" style="stroke:var(--ink3);stroke-width:1.2;fill:none" marker-end="url(#c4f-p)"/>
-      <path d="M244 93 L296 93" style="stroke:var(--ink3);stroke-width:1.2;fill:none" marker-end="url(#c4f-p)"/>
-      <rect x="302" y="26" width="150" height="78" rx="4" style="fill:var(--card);stroke:var(--rule2);stroke-width:1.2"/>
-      <text x="377" y="70" text-anchor="middle" style="font-size:11px;fill:var(--ink2)">MyAsset_v2.usd</text>
-      <text x="470" y="42" style="font-size:11px;fill:var(--acctxt)">to publish v3:</text>
-      <text x="470" y="62" style="font-size:11px;fill:var(--ink2)">edit and re-save all three layers,</text>
-      <text x="470" y="80" style="font-size:11px;fill:var(--ink2)">and every layer that referenced them</text>
-      <text x="470" y="100" style="font-size:10px;fill:var(--ink3)">the number of edits grows with adoption</text>
-
-      <line x1="10" y1="128" x2="790" y2="128" style="stroke:var(--rule);stroke-width:1.2"/>
-
-      <text x="10" y="156" style="font-size:12px;fill:var(--ink);font-weight:600">version in resolver context</text>
-      <rect x="10" y="166" width="230" height="22" rx="4" style="fill:var(--wash);stroke:var(--rule2);stroke-width:1.2"/>
-      <text x="20" y="181" style="font-size:10px;fill:var(--ink2)">shotA.usd — @uri:/dept/MyAsset.usd@</text>
-      <rect x="10" y="194" width="230" height="22" rx="4" style="fill:var(--wash);stroke:var(--rule2);stroke-width:1.2"/>
-      <text x="20" y="209" style="font-size:10px;fill:var(--ink2)">shotB.usd — @uri:/dept/MyAsset.usd@</text>
-      <rect x="10" y="222" width="230" height="22" rx="4" style="fill:var(--wash);stroke:var(--rule2);stroke-width:1.2"/>
-      <text x="20" y="237" style="font-size:10px;fill:var(--ink2)">setC.usd — @uri:/dept/MyAsset.usd@</text>
-      <path d="M244 177 L296 199" style="stroke:var(--ink3);stroke-width:1.2;fill:none" marker-end="url(#c4f-p)"/>
-      <path d="M244 205 L296 205" style="stroke:var(--ink3);stroke-width:1.2;fill:none" marker-end="url(#c4f-p)"/>
-      <path d="M244 233 L296 211" style="stroke:var(--ink3);stroke-width:1.2;fill:none" marker-end="url(#c4f-p)"/>
-      <rect x="302" y="180" width="150" height="50" rx="4" style="fill:var(--card);stroke:var(--acc);stroke-width:1.5"/>
-      <text x="377" y="202" text-anchor="middle" style="font-size:11px;fill:var(--acctxt)">Ar resolver</text>
-      <text x="377" y="220" text-anchor="middle" style="font-size:10px;fill:var(--ink3)">context says v3</text>
-      <path d="M456 205 L500 205" style="stroke:var(--acc);stroke-width:1.5;fill:none" marker-end="url(#c4f-a)"/>
-      <text x="510" y="196" style="font-size:11px;fill:var(--acctxt)">to publish v3: change the context</text>
-      <text x="510" y="214" style="font-size:11px;fill:var(--ink2)">no layer on the left is touched, ever</text>
-      <text x="510" y="234" style="font-size:10px;fill:var(--ink3)">the cost moves to writing and shipping the resolver plugin</text>
-    </svg>
-    <figcaption class="figc">The choice is not "simple versus robust". It is whether you would rather pay per update forever, or once in C++ at the start.</figcaption>
-  </figure>
-
-  <div class="versus">
-    <div class="pane">
-      <h4>In the asset identifier</h4>
-      <pre>references = @MyAsset_v2.usd@</pre>
-      <ul>
-        <li>Simplest, and fine for small projects or layers generated on demand.</li>
-        <li>Adds friction and complexity when updating versions.</li>
-        <li>Not recommended where robust asset tracking is required.</li>
-      </ul>
-    </div>
-    <div class="pane">
-      <h4>In resolver context</h4>
-      <pre>references = @uri:/project/department/MyAsset.usd@</pre>
-      <ul>
-        <li>The <code>Ar</code> resolver supplies the version from external context.</li>
-        <li>Usually needs a custom resolver plugin.</li>
-        <li>Resolvers are implementable only in C++.</li>
-      </ul>
-    </div>
-  </div>
-
-  <h3 class="subhead">Introspection, branches and forks</h3>
-
-  <figure class="inset inset--left">
-    <svg class="dgm" viewBox="0 0 380 236" role="img" style="font-family:var(--sans)">
-      <title>Flattening dissolves the reference arc, but assetInfo survives on the prim as a breadcrumb</title>
-      <defs><marker id="c4g-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0 L10 5 L0 10 z" style="fill:var(--acc)"/></marker>
-      <marker id="c4g-p" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0 L10 5 L0 10 z" style="fill:var(--ink3)"/></marker></defs>
-      <text x="10" y="16" style="font-size:11px;fill:var(--ink3)">before flatten</text>
-      <rect x="10" y="24" width="160" height="70" rx="4" style="fill:var(--wash);stroke:var(--rule2);stroke-width:1.2"/>
-      <text x="20" y="42" style="font-size:11px;fill:var(--ink2)">Prop_1</text>
-      <text x="20" y="62" style="font-size:10px;fill:var(--ink3)">references @MyAsset.usd@</text>
-      <text x="20" y="82" style="font-size:10px;fill:var(--acctxt)">assetInfo name = MyAsset</text>
-      <path d="M174 60 L216 60" style="stroke:var(--ink3);stroke-width:1.2;fill:none" marker-end="url(#c4g-p)"/>
-      <rect x="222" y="24" width="148" height="70" rx="4" style="fill:var(--sunk);stroke:var(--rule);stroke-width:1.2;stroke-dasharray:4 3"/>
-      <text x="296" y="64" text-anchor="middle" style="font-size:11px;fill:var(--ink2)">MyAsset.usd</text>
-
-      <path d="M90 100 L90 128" style="stroke:var(--acc);stroke-width:1.5;fill:none" marker-end="url(#c4g-a)"/>
-      <text x="102" y="120" style="font-size:11px;fill:var(--acctxt)">flatten</text>
-
-      <text x="10" y="150" style="font-size:11px;fill:var(--ink3)">after flatten</text>
-      <rect x="10" y="158" width="220" height="56" rx="4" style="fill:var(--card);stroke:var(--acc);stroke-width:1.5"/>
-      <text x="20" y="176" style="font-size:11px;fill:var(--ink2)">Prop_1 — all opinions inlined</text>
-      <text x="20" y="196" style="font-size:10px;fill:var(--ink3)">no arc left to follow</text>
-      <text x="20" y="210" style="font-size:10px;fill:var(--acctxt)">assetInfo name = MyAsset</text>
-      <path d="M240 186 L282 186" style="stroke:var(--acc);stroke-width:1.5;fill:none" marker-end="url(#c4g-a)"/>
-      <text x="290" y="182" style="font-size:10px;fill:var(--ink3)">the only</text>
-      <text x="290" y="196" style="font-size:10px;fill:var(--ink3)">surviving clue</text>
-      <text x="10" y="232" style="font-size:10px;fill:var(--ink3)">It is an ordinary overridable field, so it is a hint, not a guarantee.</text>
-    </svg>
-    <figcaption class="figc">Every other trace of provenance is a composition arc, and flattening is precisely the operation that removes composition arcs.</figcaption>
-  </figure>
+  <p>A name in USD is a piece of public interface. Once somebody has authored <code>over "Chair_1"</code> in their own layer, or referenced <code>@chair.usd@&lt;/Chair&gt;</code> from a scene you have never seen, that name has consumers. Renaming it does not break your file — it breaks theirs, quietly, in a way that surfaces as something missing rather than as an error.</p>
 
   <div class="mosaic">
-    <div class="t t--code t--w2">
-      <h4><code>assetInfo</code></h4>
-      <pre>assetInfo = {
-    string name = "MyAsset"
-}</pre>
-      <p>Lets an asset advertise its name to consuming contexts. When references are flattened it is the breadcrumb for what was referenced — though it is overridable like any other field.</p>
-    </div>
+    <div class="t t--code t--w2"><h4>The same prim, named twice</h4>
+<pre>/World/grp1/xf_002/mesh_final_FINAL
 
-    <div class="t t--text">
-      <h4>Branch</h4>
-      <p>A parallel version line, when sequences in production need small refinements while new work needs a breaking restructure.</p>
-    </div>
-
-    <div class="t t--text">
-      <h4>Fork</h4>
-      <p><code>MyMainCharacter</code> becomes <code>MyMainCharacter_ThirdAct</code>. Shared history, independently versioned and managed from then on.</p>
-    </div>
-  </div>
-
-  <p class="note note--warn"><code>assetInfo</code> is also used to declare payload dependencies so analysis can run without loading them — but it cannot stay accurate when those dependencies change their own lists, short of interrogating them recursively.</p>
-
-  <p class="takeaway">Anticipate some change with variant sets, but do not plan for every eventuality — that is bloat. A branching policy is the release valve for when one workstream stops being viable.</p>
-</section>
-
-<section class="sect" id="s-dependencies" data-label="Dependencies">
-  <div class="shead"><span class="n">05</span><h2>Dependency encapsulation</h2><span class="mins">3 min</span></div>
-  <div class="brief"><em>In brief</em><p>An asset structures more than layers and prims — it structures its <code>asset</code>-valued dependencies too, like textures. How you write those paths decides whether the asset can ever move.</p></div>
-
-  <figure class="stack">
-    <svg class="dgm" viewBox="0 0 640 250" role="img" style="font-family:var(--sans)">
-      <title>An anchored path resolves against the directory of the layer that authored it, so the asset can be relocated whole</title>
-      <defs><marker id="c4h-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0 L10 5 L0 10 z" style="fill:var(--acc)"/></marker></defs>
-
-      <text x="10" y="16" style="font-size:11px;fill:var(--ink3)">1 — the layer that holds the opinion</text>
-      <rect x="10" y="24" width="440" height="24" rx="4" style="fill:var(--wash);stroke:var(--rule2);stroke-width:1.2"/>
-      <text x="20" y="40" style="font-size:11px;fill:var(--ink2)">/store/asset/material/material.usd</text>
-      <path d="M186 44 L302 44" style="stroke:var(--ink);stroke-width:1.5"/>
-      <text x="466" y="40" style="font-size:10px;fill:var(--ink3)">the filename is dropped</text>
-
-      <text x="10" y="76" style="font-size:11px;fill:var(--ink3)">2 — the opinion, exactly as authored</text>
-      <rect x="10" y="84" width="440" height="24" rx="4" style="fill:var(--card);stroke:var(--acc);stroke-width:1.5"/>
-      <text x="20" y="100" style="font-size:11px;fill:var(--acctxt)">./textures/albedo.exr</text>
-      <text x="466" y="100" style="font-size:10px;fill:var(--ink3)">names no root, no site, no version</text>
-
-      <path d="M230 112 L230 130" style="stroke:var(--acc);stroke-width:1.5;fill:none" marker-end="url(#c4h-a)"/>
-      <text x="244" y="126" style="font-size:10px;fill:var(--ink3)">joined to the layer's directory</text>
-
-      <text x="10" y="152" style="font-size:11px;fill:var(--ink3)">3 — resolved</text>
-      <rect x="10" y="160" width="440" height="24" rx="4" style="fill:var(--wash);stroke:var(--rule2);stroke-width:1.2"/>
-      <text x="20" y="176" style="font-size:11px;fill:var(--ink2)">/store/asset/material/textures/albedo.exr</text>
-
-      <line x1="10" y1="198" x2="630" y2="198" style="stroke:var(--rule);stroke-width:1.2"/>
-      <text x="10" y="218" style="font-size:11px;fill:var(--ink3)">4 — move the asset directory; step 2 is unchanged</text>
-      <rect x="10" y="226" width="440" height="20" rx="4" style="fill:var(--card);stroke:var(--acc);stroke-width:1.5"/>
-      <text x="20" y="240" style="font-size:10px;fill:var(--acctxt)">/archive/2027/asset/material/textures/albedo.exr</text>
-      <text x="466" y="240" style="font-size:10px;fill:var(--ink3)">nothing was rewritten</text>
-    </svg>
-    <figcaption class="figc">Anchoring works because the path never names anything above the asset root. That is also its limit: a dependency shared between two assets cannot be expressed this way without duplicating it.</figcaption>
-  </figure>
-
-  <div class="mosaic">
-    <div class="t t--code t--w2">
-      <h4>A resource identifier</h4>
-      <pre>site-resolver:/project/dept/asset/type/resource.ext</pre>
-      <p>Dispatched by the scheme before the <code>:</code>, as URI and IRI specify. A simple resolver just remaps to local or network storage — but it opens the door to cloud integration and more.</p>
-    </div>
-
-    <div class="t t--code t--w2">
-      <h4>An anchored path</h4>
-      <pre>./textures/albedo.exr</pre>
-      <p>Authored inside <code>…/asset/material/material.usd</code>, this resolves to <code>…/asset/material/textures/albedo.exr</code>. The layer name is dropped and the relative path joined to its directory.</p>
+/World/Kitchen/Table/Tabletop</pre>
+      <p>Both compose identically, and both render identically. Only one of them tells a stranger reading a render log where the problem is, and only one survives being pasted into a message to a colleague.</p>
     </div>
   </div>
 
   <ul class="keys">
-    <li><b>Anchoring aids relocatability</b> and avoids baking in version-specific context that defeats storage de-duplication and complicates diffing.</li>
-    <li><b>Packaging into <code>usdz</code></b> achieves something similar once development is done — a great fit for final delivery, less so during active iteration.</li>
-    <li><b>Smaller sites</b> can reasonably use file-system paths or the search paths of OpenUSD's default resolver.</li>
-    <li><b>Resource-identifier resolvers complicate cross-site relocation</b>, since the partner site needs a comparable environment.</li>
+    <li><b>Legible to a stranger</b> — the name should say what the thing is and what it is for, without the context you had on the day you made it.</li>
+    <li><b>Embeddable</b> — stick to a plain subset of ASCII or UTF-8 identifiers. Allowing <code>/</code> or spaces makes a path in a log impossible to skim.</li>
+    <li><b>Uniquely scoped</b> — decide at what scope uniqueness matters, and whether a retired name may ever be reused. Reused names are how the wrong asset ends up in the right place.</li>
+    <li><b>Consistent</b> — one convention applied dully beats four good conventions applied by four people. Inconsistency is the cost everybody pays and nobody chose.</li>
   </ul>
 
-  <h3 class="subhead">Push or pull</h3>
+  <p class="note note--tip">Legibility is domain-dependent, and both answers can be right: <code>LargeCardboardBox</code> is the legible name in one shop and <code>ID_2023_5678</code> is the legible name in another. What is never right is a name legible only on the day it was typed.</p>
 
-  <div class="figrow figrow--2">
-    <figure>
-      <svg class="dgm" viewBox="0 0 360 220" role="img" style="font-family:var(--sans)">
-        <title>Push updates: the consumer keeps a stable interface reference and each publish arrives on its own</title>
-        <defs><marker id="c4i-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0 L10 5 L0 10 z" style="fill:var(--acc)"/></marker></defs>
-        <text x="10" y="16" style="font-size:12px;fill:var(--ink);font-weight:600">push</text>
-        <text x="10" y="38" style="font-size:10px;fill:var(--ink3)">asset publishes</text>
-        <line x1="10" y1="60" x2="350" y2="60" style="stroke:var(--rule2);stroke-width:1.5"/>
-        <circle cx="60" cy="60" r="6" style="fill:var(--wash);stroke:var(--rule2);stroke-width:1.2"/>
-        <text x="60" y="52" text-anchor="middle" style="font-size:10px;fill:var(--ink3)">v1</text>
-        <circle cx="180" cy="60" r="6" style="fill:var(--wash);stroke:var(--rule2);stroke-width:1.2"/>
-        <text x="180" y="52" text-anchor="middle" style="font-size:10px;fill:var(--ink3)">v2</text>
-        <circle cx="300" cy="60" r="6" style="fill:var(--wash);stroke:var(--rule2);stroke-width:1.2"/>
-        <text x="300" y="52" text-anchor="middle" style="font-size:10px;fill:var(--ink3)">v3</text>
-        <path d="M60 68 L60 104" style="stroke:var(--acc);stroke-width:1.5;fill:none" marker-end="url(#c4i-a)"/>
-        <path d="M180 68 L180 104" style="stroke:var(--acc);stroke-width:1.5;fill:none" marker-end="url(#c4i-a)"/>
-        <path d="M300 68 L300 104" style="stroke:var(--acc);stroke-width:1.5;fill:none" marker-end="url(#c4i-a)"/>
-        <rect x="10" y="110" width="340" height="30" rx="4" style="fill:var(--card);stroke:var(--acc);stroke-width:1.5"/>
-        <text x="180" y="130" text-anchor="middle" style="font-size:11px;fill:var(--acctxt)">the consumer's layer — never edited</text>
-        <text x="10" y="164" style="font-size:11px;fill:var(--ink2)">it only names the variant set and the</text>
-        <text x="10" y="180" style="font-size:11px;fill:var(--ink2)">selection, and neither of those moved</text>
-        <text x="10" y="206" style="font-size:10px;fill:var(--ink3)">works exactly as long as the interface holds</text>
-      </svg>
-      <figcaption class="figc">The hue of the red variant may change under the consumer without anyone being told, which is the point and also the risk.</figcaption>
-    </figure>
-    <figure>
-      <svg class="dgm" viewBox="0 0 360 220" role="img" style="font-family:var(--sans)">
-        <title>Pull updates: the consumer pins a version and migrates topology-specific edits forward by hand</title>
-        <defs><marker id="c4j-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0 L10 5 L0 10 z" style="fill:var(--acc)"/></marker>
-        <marker id="c4j-p" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0 L10 5 L0 10 z" style="fill:var(--ink3)"/></marker></defs>
-        <text x="10" y="16" style="font-size:12px;fill:var(--ink);font-weight:600">pull</text>
-        <text x="10" y="38" style="font-size:10px;fill:var(--ink3)">asset publishes</text>
-        <line x1="10" y1="60" x2="350" y2="60" style="stroke:var(--rule2);stroke-width:1.5"/>
-        <circle cx="60" cy="60" r="6" style="fill:var(--wash);stroke:var(--rule2);stroke-width:1.2"/>
-        <text x="60" y="52" text-anchor="middle" style="font-size:10px;fill:var(--ink3)">v1</text>
-        <circle cx="180" cy="60" r="6" style="fill:var(--wash);stroke:var(--rule2);stroke-width:1.2"/>
-        <text x="180" y="52" text-anchor="middle" style="font-size:10px;fill:var(--ink3)">v2</text>
-        <circle cx="300" cy="60" r="6" style="fill:var(--wash);stroke:var(--rule2);stroke-width:1.2"/>
-        <text x="300" y="52" text-anchor="middle" style="font-size:10px;fill:var(--ink3)">v3</text>
-        <path d="M60 68 L60 104" style="stroke:var(--acc);stroke-width:1.5;fill:none" marker-end="url(#c4j-a)"/>
-        <path d="M180 68 L180 90" style="stroke:var(--ink3);stroke-width:1.2;fill:none;stroke-dasharray:4 3" marker-end="url(#c4j-p)"/>
-        <path d="M300 68 L300 90" style="stroke:var(--ink3);stroke-width:1.2;fill:none;stroke-dasharray:4 3" marker-end="url(#c4j-p)"/>
-        <text x="240" y="102" style="font-size:10px;fill:var(--ink3)">ignored until asked for</text>
-        <rect x="10" y="110" width="180" height="30" rx="4" style="fill:var(--card);stroke:var(--acc);stroke-width:1.5"/>
-        <text x="100" y="130" text-anchor="middle" style="font-size:11px;fill:var(--acctxt)">pinned to v1</text>
-        <path d="M194 125 L226 125" style="stroke:var(--acc);stroke-width:1.5;fill:none" marker-end="url(#c4j-a)"/>
-        <rect x="232" y="110" width="118" height="30" rx="4" style="fill:var(--wash);stroke:var(--rule2);stroke-width:1.2"/>
-        <text x="291" y="130" text-anchor="middle" style="font-size:11px;fill:var(--ink2)">re-point by hand</text>
-        <text x="10" y="164" style="font-size:11px;fill:var(--ink2)">time-sampled poses are bound to the</text>
-        <text x="10" y="180" style="font-size:11px;fill:var(--ink2)">topology they were authored against</text>
-        <text x="10" y="206" style="font-size:10px;fill:var(--ink3)">edits detailed enough to break the interface end up here</text>
-      </svg>
-      <figcaption class="figc">Assets tend to migrate leftward to rightward over a production, never the other way, so the interesting question is how long you can delay the move.</figcaption>
-    </figure>
-  </div>
+  <p class="note note--warn">Where asset names appear in prim paths you are currently restricted to ASCII identifiers. Some tools work around this by respecting arbitrary UTF-8 <code>displayName</code> metadata in their interfaces; UTF-8 prim names are expected in a future release.</p>
 
-  <div class="versus">
-    <div class="pane">
-      <h4>Push updates</h4>
-      <ul>
-        <li>Works when the public interface is simple and stable.</li>
-        <li>The hue of the red variant may change; the variant set name and selection do not.</li>
-      </ul>
-    </div>
-    <div class="pane">
-      <h4>Pull updates</h4>
-      <ul>
-        <li>For assets needing topology-specific edits — an actor with time-sampled poses in a shot.</li>
-        <li>Even simple assets migrate here as edits get detailed enough to break the interface.</li>
-      </ul>
-    </div>
-  </div>
-
-  <p class="takeaway">Express dependencies by anchoring where you want the asset to travel, and by resolver where you want the site to decide.</p>
+  <p class="takeaway">Name things for the person who will read the name without you in the room.</p>
 </section>
 
-<section class="sect sect--end" id="s-structures" data-label="Four structures">
-  <div class="shead"><span class="n">06</span><h2>Four annotated structures</h2><span class="mins">2 min</span></div>
-  <div class="brief"><em>In brief</em><p>NVIDIA's guide works four example structures end to end. Knowing which one you are building is most of the decision.</p></div>
+<section class="sect sect--mid" id="s-versioning" data-label="Versioning">
+  <div class="shead"><span class="n">05</span><h2>Versioning: how work keeps moving</h2><span class="mins">3 min</span></div>
+  <div class="brief"><em>In brief</em><p>Other people are already using the file you are about to improve. Versioning is the habit that lets you improve it anyway — publish beside the old one, never on top of it.</p></div>
 
-  <figure class="band band--wash">
-    <svg class="dgm" viewBox="0 0 960 262" role="img" style="font-family:var(--sans)">
-      <title>The four structures differ in whether composition points inward, outward, or through a selection</title>
-      <defs>
-        <marker id="c4k-p" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0 L10 5 L0 10 z" style="fill:var(--ink3)"/></marker>
-        <marker id="c4k-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0 L10 5 L0 10 z" style="fill:var(--acc)"/></marker>
-      </defs>
-
-      <text x="10" y="16" style="font-size:12px;fill:var(--ink);font-weight:600">atomic — FlowerPot</text>
-      <rect x="10" y="26" width="210" height="24" rx="4" style="fill:var(--card);stroke:var(--acc);stroke-width:1.5"/>
-      <text x="20" y="42" style="font-size:11px;fill:var(--acctxt)">component root</text>
-      <path d="M24 50 L24 76 L40 76" style="stroke:var(--rule2);stroke-width:1.2;fill:none"/>
-      <path d="M24 50 L24 108 L40 108" style="stroke:var(--rule2);stroke-width:1.2;fill:none"/>
-      <rect x="40" y="64" width="180" height="24" rx="4" style="fill:var(--wash);stroke:var(--rule2);stroke-width:1.2"/>
-      <text x="50" y="80" style="font-size:11px;fill:var(--ink2)">Geometry</text>
-      <rect x="40" y="96" width="180" height="24" rx="4" style="fill:var(--wash);stroke:var(--rule2);stroke-width:1.2"/>
-      <text x="50" y="112" style="font-size:11px;fill:var(--ink2)">Materials</text>
-      <text x="10" y="144" style="font-size:10px;fill:var(--ink3)">every arc points inward;</text>
-      <text x="10" y="158" style="font-size:10px;fill:var(--ink3)">nothing outside to resolve</text>
-
-      <line x1="242" y1="10" x2="242" y2="200" style="stroke:var(--rule);stroke-width:1.2"/>
-
-      <text x="258" y="16" style="font-size:12px;fill:var(--ink);font-weight:600">package — ApartmentBuilding_pkg</text>
-      <rect x="258" y="26" width="210" height="24" rx="4" style="fill:var(--card);stroke:var(--acc);stroke-width:1.5"/>
-      <text x="268" y="42" style="font-size:11px;fill:var(--acctxt)">assembly root + variants</text>
-      <path d="M272 50 L272 76 L288 76" style="stroke:var(--rule2);stroke-width:1.2;fill:none"/>
-      <path d="M272 50 L272 108 L288 108" style="stroke:var(--rule2);stroke-width:1.2;fill:none"/>
-      <rect x="288" y="64" width="180" height="24" rx="4" style="fill:var(--wash);stroke:var(--rule2);stroke-width:1.2"/>
-      <text x="298" y="80" style="font-size:11px;fill:var(--ink2)">primary component, internal</text>
-      <rect x="288" y="96" width="180" height="24" rx="4" style="fill:var(--sunk);stroke:var(--rule);stroke-width:1.2;stroke-dasharray:4 3"/>
-      <text x="298" y="112" style="font-size:11px;fill:var(--ink2)">external references</text>
-      <path d="M472 108 L500 108" style="stroke:var(--ink3);stroke-width:1.2;fill:none" marker-end="url(#c4k-p)"/>
-      <text x="258" y="144" style="font-size:10px;fill:var(--ink3)">one component lives here,</text>
-      <text x="258" y="158" style="font-size:10px;fill:var(--ink3)">the rest are pulled in</text>
-
-      <line x1="500" y1="10" x2="500" y2="200" style="stroke:var(--rule);stroke-width:1.2"/>
-
-      <text x="516" y="16" style="font-size:12px;fill:var(--ink);font-weight:600">selector — StreetLamp_sel</text>
-      <rect x="516" y="26" width="210" height="24" rx="4" style="fill:var(--card);stroke:var(--acc);stroke-width:1.5"/>
-      <text x="526" y="42" style="font-size:11px;fill:var(--acctxt)">root + variantSet</text>
-      <path d="M530 50 L530 76 L546 76" style="stroke:var(--acc);stroke-width:1.5;fill:none" marker-end="url(#c4k-a)"/>
-      <path d="M530 50 L530 108 L546 108" style="stroke:var(--rule);stroke-width:1.2;fill:none;stroke-dasharray:4 3"/>
-      <rect x="546" y="64" width="180" height="24" rx="4" style="fill:var(--wash);stroke:var(--acc);stroke-width:1.2"/>
-      <text x="556" y="80" style="font-size:11px;fill:var(--acctxt)">tall.usd — selected</text>
-      <rect x="546" y="96" width="180" height="24" rx="4" style="fill:var(--sunk);stroke:var(--rule);stroke-width:1.2;stroke-dasharray:4 3"/>
-      <text x="556" y="112" style="font-size:11px;fill:var(--ink2)">short.usd — not composed</text>
-      <text x="516" y="144" style="font-size:10px;fill:var(--ink3)">the consumer picks by selection,</text>
-      <text x="516" y="158" style="font-size:10px;fill:var(--ink3)">not by choosing a different path</text>
-
-      <line x1="748" y1="10" x2="748" y2="200" style="stroke:var(--rule);stroke-width:1.2"/>
-
-      <text x="764" y="16" style="font-size:12px;fill:var(--ink);font-weight:600">aggregate — Neighborhood</text>
-      <rect x="764" y="26" width="186" height="24" rx="4" style="fill:var(--card);stroke:var(--acc);stroke-width:1.5"/>
-      <text x="774" y="42" style="font-size:11px;fill:var(--acctxt)">assembly root — kind + name</text>
-      <path d="M778 50 L778 76 L794 76" style="stroke:var(--ink3);stroke-width:1.2;fill:none" marker-end="url(#c4k-p)"/>
-      <path d="M778 50 L778 108 L794 108" style="stroke:var(--ink3);stroke-width:1.2;fill:none" marker-end="url(#c4k-p)"/>
-      <rect x="800" y="64" width="150" height="24" rx="4" style="fill:var(--sunk);stroke:var(--rule);stroke-width:1.2;stroke-dasharray:4 3"/>
-      <text x="810" y="80" style="font-size:11px;fill:var(--ink2)">House_pkg</text>
-      <rect x="800" y="96" width="150" height="24" rx="4" style="fill:var(--sunk);stroke:var(--rule);stroke-width:1.2;stroke-dasharray:4 3"/>
-      <text x="810" y="112" style="font-size:11px;fill:var(--ink2)">StreetLamp_sel</text>
-      <text x="764" y="144" style="font-size:10px;fill:var(--ink3)">nothing of its own; the entrypoint</text>
-      <text x="764" y="158" style="font-size:10px;fill:var(--ink3)">is almost empty by design</text>
-
-      <line x1="10" y1="212" x2="950" y2="212" style="stroke:var(--rule);stroke-width:1.2"/>
-      <text x="10" y="234" style="font-size:11px;fill:var(--ink2)">Read the four left to right and one thing changes at each step: how much of the asset is inside the file you opened.</text>
-      <text x="10" y="252" style="font-size:10px;fill:var(--ink3)">Solid outline = authored here. Dashed = named here, resolved elsewhere. That single distinction is what makes three of these look identical on day one.</text>
-    </svg>
-    <figcaption class="figc">A payload can sit at the component level in any of the four without changing which pattern it is — deferral is orthogonal to where the composition points.</figcaption>
-  </figure>
-
-  <div class="ledger">
-    <div class="lrow"><span class="term">Atomic</span><span class="def">A self-contained component — the <code>FlowerPot</code> example. One model, its own geometry and materials, nothing external to chase.</span></div>
-    <div class="lrow"><span class="term">Package</span><span class="def">The <code>ApartmentBuilding_pkg</code> example. An assembly with an internal primary component plus external references. The package scope may have a more complicated interface with variants.</span></div>
-    <div class="lrow"><span class="term">Selector</span><span class="def">The <code>StreetLamp_sel</code> example. A variant switch that chooses between related assets, so a consumer picks by selection rather than by path.</span></div>
-    <div class="lrow"><span class="term">Aggregate</span><span class="def">The <code>Neighborhood</code> example. An assembly of references. The simplest entrypoint is just a <code>kind</code> and a name.</span></div>
-  </div>
-
-  <figure class="offset offset--left">
-    <img src="files/model-structure-patterns.svg" alt="The four model structure patterns drawn as prim hierarchies: aggregate assembly of references, self-contained atomic component, package with an internal primary component plus external references, and a selector switching between related assets." loading="lazy">
-    <figcaption class="figc">The same four patterns as authored prim hierarchies rather than as a comparison — worth reading second, once you know what distinguishes them.</figcaption>
-  </figure>
-
-  <p class="note note--tip">Payloads may defer loading of contents in any of these, but tooling and some OpenUSD APIs presume a single level of payloads in a hierarchy — so the worked examples keep payloads at the component level.</p>
-
-  <p class="takeaway">Name the pattern before you build it. Three of these four look identical on day one and diverge badly by month three.</p>
-</section>
-
-<section class="sect sect--mid" id="s-tradeoffs" data-label="Performance tradeoffs">
-  <div class="shead"><span class="n">07</span><h2>Summary of performance tradeoffs</h2><span class="mins">2 min</span></div>
-  <div class="brief"><em>In brief</em><p>Whatever you do with layers, the bill arrives in three line items. Knowing which one you are paying tells you which lever moves.</p></div>
-
-  <figure class="stack">
-    <svg class="dgm" viewBox="0 0 660 250" role="img" style="font-family:var(--sans)">
-      <title>Every layer costs a resolve, an open and a compose; crate shrinks the open, and a mirroring resolver inflates the resolve</title>
-      <defs><marker id="c4l-p" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0 L10 5 L0 10 z" style="fill:var(--ink3)"/></marker>
-      <marker id="c4l-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0 L10 5 L0 10 z" style="fill:var(--acc)"/></marker></defs>
-
-      <text x="10" y="16" style="font-size:11px;fill:var(--ink3)">paid once per layer in the stack</text>
-      <rect x="10" y="26" width="180" height="28" rx="4" style="fill:var(--wash);stroke:var(--rule2);stroke-width:1.2"/>
-      <text x="100" y="45" text-anchor="middle" style="font-size:11px;fill:var(--ink2)">1 · resolve the identifier</text>
-      <path d="M194 40 L222 40" style="stroke:var(--ink3);stroke-width:1.2;fill:none" marker-end="url(#c4l-p)"/>
-      <rect x="228" y="26" width="180" height="28" rx="4" style="fill:var(--wash);stroke:var(--rule2);stroke-width:1.2"/>
-      <text x="318" y="45" text-anchor="middle" style="font-size:11px;fill:var(--ink2)">2 · open the file format</text>
-      <path d="M412 40 L440 40" style="stroke:var(--ink3);stroke-width:1.2;fill:none" marker-end="url(#c4l-p)"/>
-      <rect x="446" y="26" width="180" height="28" rx="4" style="fill:var(--wash);stroke:var(--rule2);stroke-width:1.2"/>
-      <text x="536" y="45" text-anchor="middle" style="font-size:11px;fill:var(--ink2)">3 · apply the arc</text>
-
-      <text x="10" y="82" style="font-size:11px;fill:var(--ink3)">default cost</text>
-      <rect x="120" y="70" width="60" height="14" rx="3" style="fill:var(--rule2);stroke:none"/>
-      <rect x="228" y="70" width="180" height="14" rx="3" style="fill:var(--rule2);stroke:none"/>
-      <rect x="446" y="70" width="70" height="14" rx="3" style="fill:var(--rule2);stroke:none"/>
-
-      <text x="10" y="116" style="font-size:11px;fill:var(--acctxt)">with crate</text>
-      <rect x="120" y="104" width="60" height="14" rx="3" style="fill:var(--rule2);stroke:none"/>
-      <rect x="228" y="104" width="46" height="14" rx="3" style="fill:var(--acc);stroke:none"/>
-      <rect x="446" y="104" width="70" height="14" rx="3" style="fill:var(--rule2);stroke:none"/>
-      <text x="284" y="116" style="font-size:10px;fill:var(--ink3)">reads a table of contents, defers the rest</text>
-
-      <text x="10" y="150" style="font-size:11px;fill:var(--acctxt)">with a mirroring resolver</text>
-      <rect x="180" y="138" width="228" height="14" rx="3" style="fill:var(--acc);stroke:none"/>
-      <rect x="228" y="138" width="46" height="14" rx="3" style="fill:var(--card);stroke:var(--rule2);stroke-width:1.2"/>
-      <rect x="446" y="138" width="70" height="14" rx="3" style="fill:var(--rule2);stroke:none"/>
-      <text x="416" y="150" style="font-size:10px;fill:var(--ink3)">the whole file is synchronised before step 2 can be lazy</text>
-
-      <line x1="10" y1="176" x2="650" y2="176" style="stroke:var(--rule);stroke-width:1.2"/>
-      <path d="M10 200 L60 200" style="stroke:var(--acc);stroke-width:1.5;fill:none" marker-end="url(#c4l-a)"/>
-      <text x="70" y="204" style="font-size:11px;fill:var(--ink2)">× every layer in the stack, on every open</text>
-      <text x="10" y="230" style="font-size:10px;fill:var(--ink3)">A stack that grows procedurally multiplies all three bars, which is why an unbounded layer</text>
-      <text x="10" y="244" style="font-size:10px;fill:var(--ink3)">count is a different problem from a slow single layer, and is not fixed by the same lever.</text>
-    </svg>
-    <figcaption class="figc">The two annotated rows move opposite bars. Measuring which bar is long is the whole diagnosis — a structure blamed for being "too composed" is often paying at step 1 instead.</figcaption>
-  </figure>
+  <p>The rule that matters is short: <b>never overwrite a published file</b>. The moment an asset has been handed on, somebody's scene resolves to it, somebody's render is halfway through it, and somebody's approved shot depends on it looking exactly as it does today. A file saved over itself leaves none of them a way back.</p>
 
   <div class="mosaic">
-    <div class="t t--fact"><b>1</b><span>resolving a layer</span></div>
-    <div class="t t--fact"><b>2</b><span>opening the file format</span></div>
-    <div class="t t--fact"><b>3</b><span>applying the composition operator</span></div>
-
-    <div class="t t--text">
-      <h4>Why crate helps</h4>
-      <p>Crate files defer most heavy I/O, so opening one costs little more than reading a brief table of contents. That is what makes an extra composition operator cheap enough to be worth it.</p>
-    </div>
-
-    <div class="t t--text">
-      <h4>What defeats it</h4>
-      <p>A mirroring asset resolver that synchronises an entire file during a resolve complicates the optimisation — you pay the full I/O at resolve time, before the format ever gets the chance to be lazy.</p>
+    <div class="t t--code t--w2"><h4>What a published asset folder looks like</h4>
+<pre>chair/
+    chair_v001.usd
+    chair_v002.usd
+    chair_v003.usd
+    chair_latest.usd  -&gt;  chair_v003.usd</pre>
+      <p>Each version is written once and then left alone. <code>chair_latest.usd</code> is a pointer, not a copy: scenes that want to follow the asset reference the pointer, and scenes that must not move reference a number.</p>
     </div>
   </div>
 
-  <p class="note note--warn">Avoid modelling workstreams in layer stacks that might grow procedurally over time. There is a cost to resolving and opening each layer, and a stack that grows without bound pays it repeatedly.</p>
+  <ul class="keys">
+    <li><b>Sequential integers</b> — <code>_v001</code>, <code>_v002</code>, <code>_v003</code>. Plain, sortable and unambiguous in a log. Zero-pad them so they still sort correctly as text.</li>
+    <li><b>A pointer for the moving target</b> — a <code>_latest</code> file or link lets a consumer opt into updates. Pinning to a number is how they opt out.</li>
+    <li><b>Publishing is one-way</b> — a version is never reused and never repaired in place. A mistake in <code>_v002</code> is fixed by publishing <code>_v003</code>.</li>
+    <li><b>Say what changed</b> — an asset whose internals changed can publish quietly; one whose interface changed is asking every consumer to do work, and should say so.</li>
+  </ul>
 
-  <p class="takeaway">Layer count is not free. Every arc you add is a resolve, an open, and a compose — measure before assuming the structure was the problem.</p>
+  <h3 class="subhead" id="s-variant-sets">Variants: a change the asset carries itself</h3>
+
+  <figure class="inset inset--right">
+    <img src="files/01-variant-set-switch.png" alt="A prim card labelled /World/Car carrying a dial under the bracket variantSet material, with three positions red, blue and green and the pointer on blue. To the right, three cars stacked; only the middle one is drawn solid, linked back to the pointer." loading="lazy" style="width:100%;height:auto">
+    <figcaption class="figc">The set is the dial and its name; the variants are the positions. Three cars are described on the right and one of them is composed — which is the entire economy of the mechanism.</figcaption>
+  </figure>
+
+  <p>Question three asked which parts may change later, and not every such change needs a new file. A <b>variant set</b> is a named switch carried on a prim; its <b>variants</b> are the positions that switch can point at, and exactly one is selected at a time — so a single asset can describe every configuration it has, instead of shipping one file per configuration. A <code>material</code> set holding <code>red</code>, <code>blue</code> and <code>green</code>; an <code>LOD</code> set holding <code>high</code> and <code>low</code>.</p>
+
+  <p>The selection is itself an ordinary authored opinion, so a stronger layer can re-switch an asset it is not allowed to edit: author the selection in your own layer and the asset's file is never touched. That is also why the name of the set and the names of its variants belong on the public side of the interface — they are part of the promise, while whatever each variant composes behind them is not.</p>
+
+  <p class="note note--tip">Anticipate some change with variant sets, but do not plan for every eventuality — that is bloat. Publishing a new version is the cheaper answer for a change nobody will ever want to switch between.</p>
+
+  <p>How an asset keeps its own dependencies straight when it moves — textures, resolvers and anchored paths — is chapter 9's subject.</p>
+
+  <p class="takeaway">Publish beside, never on top. A version you can go back to is what makes a change safe to make.</p>
+</section>
+
+<section class="sect sect--end" id="s-tutorial" data-label="Mini tutorial">
+  <div class="shead"><span class="n">06</span><h2>Mini tutorial</h2><span class="mins">4 min</span></div>
+  <div class="brief"><em>In brief</em><p>One messy scene, four steps, and the <code>.usda</code> text keeping pace with you. This is the whole chapter made clickable.</p></div>
+
+  <p>The stage on the left is a scene as somebody actually left it: a handful of prims loose at the root of the file, named for the order they happened to be created in, saved over itself an unknown number of times. Nothing about it is broken. It simply cannot be handed on. Press <b>Next step</b> four times and read what each one does. Create a root puts a single named prim at the top; Group parts moves the loose prims underneath it; Rename clearly gives them names a stranger can read; Version it writes the result out as <code>_v001</code> rather than over the top of what was there. Reset puts the mess back.</p>
+
+  <div class="tut" data-tut="clean"></div>
+
+  <p>Watch the prim paths in the text as you go. Only one step moves anything: grouping the parts is what pulls four loose objects into something recognisable. The rest leave the render alone. What changes is that the scene now has a root somebody can reference, parts somebody can address, names somebody can read, and a version somebody can go back to.</p>
+
+  <p class="takeaway">Structure is four small decisions, taken early, that decide whether anybody else can use what you made.</p>
+
+  <div class="endcap" data-endcap>
+    <b data-endcap-title></b> <span data-endcap-next></span>
+    <br><button type="button" data-endcap-go hidden></button>
+  </div>
 </section>

@@ -14,6 +14,17 @@
 
        <div class="tut" data-tut="build"></div>
        <div class="tut" data-tut="edit"></div>
+       <div class="tut" data-tut="refs"></div>
+       <div class="tut" data-tut="clean"></div>
+       <div class="tut" data-tut="formats"></div>
+
+   A preset is two panes — a listing and a viewport — unless it declares a
+   `tree`, which adds a third, leftmost pane listing the files on disk, or a
+   `card`, which adds a third pane between the listing and the viewport. The
+   optional preset fields (`tree`, `card`, `ser`, `root`, `cam`, `steps`,
+   `routes`, `merged`, `pathOf`, `nodrag`) are all read with a fallback, so a
+   preset that declares none of them gets exactly the widget the first two
+   presets have always got.
 
    Everything inside is generated here, including the title and the caption, so
    a chapter never has to keep prose in step with a control it cannot see.
@@ -39,6 +50,12 @@
    away; the observer still tracks visibility so that a resize that happens
    while the chapter is hidden is applied when it comes back rather than
    thrown at a zero-sized canvas.
+
+   The `clean` preset re-lays out four objects when the reader presses its one
+   button, and glides them there over about four hundred milliseconds. That is
+   a finite tween started by a click and ending on its own, not an idle loop:
+   nothing is scheduled between presses, and a reader who has asked for
+   reduced motion gets the new layout on the same frame as the listing.
    ============================================================================= */
 
 (function (global, doc) {
@@ -62,6 +79,12 @@
   ];
 
   var LIGHT_COLOUR = [1, 0.9, 0.68];
+
+  /* Not from PALETTE: four identical wheels are the whole point of the refs
+     preset, and a wheel in one of the six teaching colours would read as a
+     choice the reader had made rather than as the same asset four times. */
+  var WHEEL_COLOUR = [0.2, 0.2, 0.22];
+  var WHEEL_R = 0.42;
 
   /* Placement for successively added cubes: a 3-wide row, then another behind
      it. A cube authored with no `size` is 2 units on a side, so 2.5 leaves a
@@ -114,20 +137,170 @@
     return out;
   }
 
+  /* --------------------------------------------------------- serialiser 2 ---
+     The `refs` preset writes a different document — a shot file whose prims are
+     mostly empty and get their geometry from elsewhere — so it gets its own
+     emitter rather than a pile of flags inside the one above. Same {id, text}
+     contract, same key-derived ids, so the diff highlight works unchanged.
+
+     Two pieces of syntax the first serialiser has no need for:
+       - the `( ... )` metadata block, which sits between the prim declaration
+         and its body and is where composition arcs live;
+       - `references = @file.usd@`, the arc itself. The asset path is written
+         with @-delimiters, which is why the highlighter needed an alternative.
+     A prim whose only content is a reference has no `{ }` body at all, and
+     that is the point being taught: /Car/Body is a reference and nothing
+     else. */
+  function serialiseRefs(st) {
+    var out = [];
+    function line(id, depth, text) { out.push({ id: id, text: indent(depth) + text }); }
+
+    line('car:def', 0, 'def Xform "Car"');
+    line('car:open', 0, '{');
+    for (var i = 0; i < st.prims.length; i++) {
+      var p = st.prims[i], k = 'p' + p.key + ':';
+      if (i) line(k + 'gap', 0, '');
+      /* No type name after `def`: the referenced layer supplies the type, and
+         over-declaring one here would be a claim this stage cannot keep. */
+      line(k + 'def', 1, 'def "' + p.name + '" (');
+      line(k + 'ref', 2, 'references = @' + p.ref + '@');
+      line(k + 'meta', 1, ')');
+      if (p.fixed) continue;              /* referenced as-is, nothing overridden */
+      line(k + 'open', 1, '{');
+      line(k + 'xf', 2, 'double3 xformOp:translate = (' + triple(p.t) + ')');
+      line(k + 'ord', 2, 'uniform token[] xformOpOrder = ["xformOp:translate"]');
+      line(k + 'close', 1, '}');
+    }
+    line('car:close', 0, '}');
+    return out;
+  }
+
+  /* --------------------------------------------------------- serialiser 3 ---
+     The `clean` preset is the first to write a nested document: the whole
+     lesson is that a hierarchy exists, so a flat emitter could not tell it.
+     Again a separate function rather than a mode flag inside the two above —
+     they emit a fixed shape and this one emits a different shape at each of
+     its five states, and merging the two would have made both unreadable.
+
+     What the ids are doing here matters more than usual, because every step
+     rewrites most of the file. A part is emitted as an OUTER prim (the thing
+     the parent sees, and the thing that authors the transform) and, when the
+     step nests one, an INNER prim. So `p3:def` is the outer declaration at
+     every step, whatever it happens to be called, and the line is marked as
+     changed exactly when the reader changed it. The one exception is the
+     absorbed inner prim of a body or a head at step 3: its lines stop being
+     emitted, which is precisely what happened to it.
+
+     `st.step` is the whole model of the progression; the prims carry both the
+     scattered position and the tidy one and never more than one step's worth
+     of state. */
+  function serialiseClean(st) {
+    var out = [], s = st.step || 0;
+    function line(id, depth, text) { out.push({ id: id, text: indent(depth) + text }); }
+
+    /* From step 1 on there is a root, and everything the loop writes sits one
+       level deeper. That single offset is the whole of step 1. */
+    var base = s >= 1 ? 1 : 0;
+    if (s >= 1) {
+      line('robot:def', 0, 'def Xform "Robot"');
+      line('robot:open', 0, '{');
+    }
+
+    for (var i = 0; i < st.prims.length; i++) {
+      var p = st.prims[i], k = 'p' + p.key + ':';
+      if (i) line(k + 'gap', 0, '');
+
+      /* Step 2 wraps every part in a grouping Xform. Step 3 keeps the wrapper
+         only where the final name is an Xform — an arm, which will hold more
+         than one mesh one day — and collapses the body and the head into the
+         single Mesh they always were. */
+      var grouped = s === 2 || (s >= 3 && p.finalType === 'Xform');
+      var name = s <= 1 ? p.messName : (s === 2 ? p.group : p.finalName);
+      var type = s <= 1 ? p.messType : (s === 2 ? 'Xform' : p.finalType);
+
+      line(k + 'def', base, 'def ' + type + ' "' + name + '"');
+      line(k + 'open', base, '{');
+      /* The transform is authored by whichever prim is outermost, which is why
+         it moves down the file at step 2 without changing its id: it is the
+         same placement, said by the group instead of by the part. */
+      line(k + 'xf', base + 1, 'double3 xformOp:translate = (' + triple(p.t) + ')');
+      line(k + 'ord', base + 1, 'uniform token[] xformOpOrder = ["xformOp:translate"]');
+
+      /* The right arm starts life as `def Xform "object"` — an empty prim with
+         nothing in it, which is part of the mess. It has no colour to author
+         until step 3 gives it geometry, and the viewport draws it as a ghost
+         until then rather than inventing a shape the listing does not claim. */
+      var geo = s >= 3 || p.hasGeo;
+
+      if (grouped) {
+        line(k + 'gap2', 0, '');
+        line(k + 'idef', base + 1,
+          'def ' + (s === 2 ? p.messType : 'Mesh') + ' "' +
+          (s === 2 ? p.messName : 'Arm_Geo') + '"');
+        line(k + 'iopen', base + 1, '{');
+        if (geo) {
+          line(k + 'col', base + 2,
+            'color3f[] primvars:displayColor = [(' + triple(p.colour) + ')]');
+        }
+        line(k + 'iclose', base + 1, '}');
+      } else if (geo) {
+        line(k + 'col', base + 1,
+          'color3f[] primvars:displayColor = [(' + triple(p.colour) + ')]');
+      }
+      line(k + 'close', base, '}');
+    }
+
+    if (s >= 1) line('robot:close', 0, '}');
+    return out;
+  }
+
+  /* --------------------------------------------------------- serialiser 4 ---
+     The `formats` preset does not emit a stage at all: it prints whichever of
+     three files the reader has asked for, so that the pane says what that
+     route's file is actually able to say. There is no state to walk and
+     nothing to diff line by line — a different route is a different document,
+     not an edit to this one — so the ids are simply positional within the
+     chosen file, and the widget clears its diff map when the route changes.
+
+     The three listings are deliberately not equivalents of each other. OBJ can
+     write vertices, faces and the name of a material library; glTF writes a
+     scene graph and a PBR material; only the .usda can say that a prim comes
+     from somewhere else and that this layer holds a stronger opinion of it. */
+  function serialiseFormats(st) {
+    var f = FORMAT_FILES[st.route || 0], out = [];
+    for (var i = 0; i < f.lines.length; i++) {
+      out.push({ id: f.id + ':' + i, text: f.lines[i] });
+    }
+    return out;
+  }
+
   /* ============================================================ highlighter ===
      One pass, one regex, alternation ordered so the greedier context wins:
      a quoted name is a string even when it contains a keyword. The listing is
      rebuilt from the source text every time rather than from the previous
      HTML — chaining .replace() over already-marked-up output is what made the
-     highlighter in the sandbox re-match its own <span class="..."> attributes. */
+     highlighter in the sandbox re-match its own <span class="..."> attributes.
+
+     The asset alternative is third, ahead of the keyword and type ones, for the
+     same reason the string alternative is second: `@wheel.usd@` is one token
+     and must not be re-entered and picked apart into a `float`-looking suffix
+     or a number. Note that adding an alternative here means renumbering the
+     positional ladder in paint() — every class below is chosen by which group
+     matched, so an un-renumbered ladder mis-colours every token in every
+     preset, not just the one that needed the new rule. `variants` and
+     `string` are additions to the two word lists rather than new
+     alternatives, which is exactly why the ladder below did not have to
+     move. */
   var HL = new RegExp([
     '(#[^\\n]*)',                                                        /* 1 comment */
     '("[^"\\n]*")',                                                      /* 2 string  */
-    '\\b(def|over|class|uniform|custom|rel|add|prepend|append|delete)\\b',/* 3 keyword */
+    '(@[^@\\n]*@)',                                                      /* 3 asset   */
+    '\\b(def|over|class|uniform|custom|rel|add|prepend|append|delete|' +
+      'references|variants)\\b',                                        /* 4 keyword */
     '\\b(Xform|Scope|Cube|Sphere|Cylinder|Cone|Capsule|Mesh|SphereLight|' +
       'DistantLight|double3|float3|color3f|point3f|token|int|double|float|' +
-      'bool|asset)(\\[\\])?(?![A-Za-z0-9_])',                            /* 4,5 type  */
-    '(-?\\d+\\.?\\d*(?:e-?\\d+)?)'                                       /* 6 number  */
+      'bool|asset|string)(\\[\\])?(?![A-Za-z0-9_])',                    /* 5,6 type  */
+    '(-?\\d+\\.?\\d*(?:e-?\\d+)?)'                                       /* 7 number  */
   ].join('|'), 'g');
 
   function esc(s) {
@@ -150,18 +323,282 @@
     HL.lastIndex = 0;
     while ((m = HL.exec(src)) !== null) {
       out += esc(src.slice(last, m.index));
-      var cls = m[1] ? 'tut__c' : m[2] ? 'tut__s' : m[3] ? 'tut__k' :
-                m[4] ? 'tut__t' : 'tut__n';
+      var cls = m[1] ? 'tut__c' : m[2] ? 'tut__s' : m[3] ? 'tut__a' :
+                m[4] ? 'tut__k' : m[5] ? 'tut__t' : 'tut__n';
       out += '<span class="' + cls + '">' + esc(m[0]) + '</span>';
       last = m.index + m[0].length;
     }
     return out + esc(src.slice(last));
   }
 
+  /* ============================================================ clean data ===
+     The `clean` preset's five states, and the four objects that live through
+     all of them. Declared above PRESETS because the preset literal names them.
+
+     `label` is what the button will do next, not what the reader has just
+     done, so the row's own words and the button's agree. The last row has no
+     label: there is nothing further to do, and the button says so instead of
+     sitting there doing nothing. */
+  var CLEAN_STEPS = [
+    { tag: 'Start — four prims, no structure',
+      label: 'Create a root' },
+    { tag: 'Step 1 of 4 — one root',
+      label: 'Group parts',
+      say: 'Everything is under /Robot. One prim to move, hide, or reference.' },
+    { tag: 'Step 2 of 4 — parts grouped',
+      label: 'Rename clearly',
+      say: 'Four groups, and each one places its part. The old prims are ' +
+           'still inside, still badly named.' },
+    { tag: 'Step 3 of 4 — names that say what things are',
+      label: 'Version it',
+      say: 'Body_Geo and Head_Geo are meshes. LeftArm and RightArm stay ' +
+           'Xforms, because an arm holds geometry rather than being it.' },
+    { tag: 'Step 4 of 4 — versioned on disk',
+      label: '',
+      say: 'Nothing inside the file changed. Versioning is about the file, ' +
+           'not its contents: robot_latest.usd now points at v002.' }
+  ];
+
+  /* One entry per object. `mess` and `home` are the two places it is ever
+     drawn; `messName` and `finalName` the two things it is ever called. The
+     right arm begins as `object`, an Xform with nothing in it — the prim in
+     every real scene that nobody could delete because nobody knew what it
+     was. It is the only one with no geometry of its own to start with. */
+  var CLEAN_PARTS = [
+    { key: 1, shape: 'cube', size: [1.5, 1.9, 1], ci: 1,
+      messType: 'Cube', messName: 'cube1', group: 'Body',
+      finalType: 'Mesh', finalName: 'Body_Geo',
+      mess: [-2.6, 0.95, 1.5], home: [0, 1.25, 0] },
+    { key: 2, shape: 'sphere', size: [0.55, 0.55, 0.55], ci: 2,
+      messType: 'Sphere', messName: 'thing', group: 'Head',
+      finalType: 'Mesh', finalName: 'Head_Geo',
+      mess: [2.2, 0.55, -1.8], home: [0, 2.75, 0] },
+    { key: 3, shape: 'cube', size: [0.45, 1.5, 0.45], ci: 3,
+      messType: 'Cube', messName: 'cube2', group: 'Arm_L',
+      finalType: 'Xform', finalName: 'LeftArm',
+      mess: [0.4, 0.75, 2.6], home: [-1.15, 1.3, 0] },
+    { key: 4, shape: 'cube', size: [0.45, 1.5, 0.45], ci: 3,
+      messType: 'Xform', messName: 'object', group: 'Arm_R',
+      finalType: 'Xform', finalName: 'RightArm',
+      mess: [2.9, 0.75, 1.2], home: [1.15, 1.3, 0] }
+  ];
+
+  function cleanParts() {
+    var out = [];
+    for (var i = 0; i < CLEAN_PARTS.length; i++) {
+      var c = CLEAN_PARTS[i];
+      out.push({
+        key: c.key, kind: 'prim', geo: 'part', shape: c.shape,
+        size: c.size.slice(), colour: PALETTE[c.ci].slice(), ci: c.ci,
+        messType: c.messType, messName: c.messName, group: c.group,
+        finalType: c.finalType, finalName: c.finalName,
+        hasGeo: c.messType !== 'Xform',
+        mess: c.mess.slice(), home: c.home.slice(),
+        /* `type` and `name` are what the rest of the widget reads — the
+           status line, the fallback list — so they track the outer prim of
+           the current step. `t` is the authored translate the listing prints
+           and `a` is where the view is drawing it this frame; they differ
+           only while a step is gliding into place. */
+        type: c.messType, name: c.messName,
+        t: c.mess.slice(), a: c.mess.slice(),
+        ghost: c.messType === 'Xform' ? 0.4 : 1
+      });
+    }
+    return out;
+  }
+
+  /* ============================================================== formats ===
+     The `formats` preset's three routes, its scoreboard, and the one small
+     model that takes all three trips. A lamp rather than a robot: four parts
+     that are obviously separate things, so a route that stops knowing they
+     are separate has something visible to lose.
+
+     The three files are printed as written. They are short on purpose — the
+     point is not to read an exporter's output but to see what each format's
+     grammar is even able to say. */
+
+  var FORMAT_ROUTES = [
+    { id: 'obj', label: 'OBJ', file: 'model.obj',
+      note: 'vertices, faces, one group',
+      say: 'The OBJ route. The shape arrives, and almost nothing else does.' },
+    { id: 'gltf', label: 'glTF', file: 'model.gltf',
+      note: 'a scene graph and PBR materials',
+      say: 'The glTF route. Named parts and real materials arrive; the ' +
+           'structure behind them does not.' },
+    { id: 'usd', label: 'USD', file: 'model.usda',
+      note: 'the scene, and how it is put together',
+      say: 'The USD route. The structure arrives with the shape — ' +
+           'references, overrides, variants and all.' }
+  ];
+
+  /* One row per thing a scene knows about itself, in the order the chapter
+     reads them: geometry first, because every route carries it, and then the
+     rows that separate the three. `v` is none / partial / intact per route,
+     and `why` is the sentence that keeps the score honest — a bare word
+     would let a reader conclude that OBJ has no materials at all, which is
+     not true. */
+  var FORMAT_ROWS = [
+    { name: 'Geometry', v: [2, 2, 2],
+      why: ['Points and faces, in full. This is all OBJ was ever for.',
+            'Points and faces, in full, as buffers a viewer can draw at once.',
+            'Points and faces on a UsdGeomMesh, in full.'] },
+    { name: 'Materials', v: [1, 2, 2],
+      why: ['A colour and a texture name in a sidecar .mtl. No shading ' +
+              'graph, and no agreement on what the numbers mean.',
+            'A physically based material — base colour, metallic, ' +
+              'roughness and textures — that two viewers will agree on.',
+            'A UsdShade network, bound by relationship and editable in place.'] },
+    { name: 'Hierarchy', v: [1, 2, 2],
+      why: ['Flat groups, with no transforms and no nesting. Most exporters ' +
+              'write a single group and leave it there.',
+            'A real scene graph: named nodes, children, and a transform on ' +
+              'each of them.',
+            'A namespace of prims, each with a path anything else can point at.'] },
+    { name: 'Variants', v: [0, 1, 2],
+      why: ['No notion of an alternative anywhere in the format.',
+            'KHR_materials_variants can swap materials on a mesh, and that ' +
+              'is the whole of it.',
+            'Variant sets swap entire subtrees — geometry, materials and ' +
+              'structure together.'] },
+    { name: 'References and layers', v: [0, 0, 2],
+      why: ['The .mtl sits beside it, but the scene itself is one file.',
+            'Buffers and textures may sit beside the file; scene content ' +
+              'cannot come from another one.',
+            'A prim can be a reference, and opinions stack in layers above it.'] },
+    { name: 'Collaboration', v: [0, 1, 2],
+      why: ['One file, one author, re-exported whole every time.',
+            'Assets can be split across files and shared, but nothing can ' +
+              'override anyone else’s opinion, so changes are merged by ' +
+              'exporting again.',
+            'Separate layers over one scene, so two people can work on it at ' +
+              'the same time without waiting for each other.'] }
+  ];
+
+  /* The three files. Positional ids, because a route change swaps the
+     document rather than editing it; the widget clears its diff map instead
+     of lighting every line at once. */
+  var FORMAT_FILES = [
+    { id: 'obj', lines: [
+      '# model.obj',
+      'mtllib model.mtl',
+      '',
+      'g model',
+      'usemtl default',
+      '',
+      'v -0.48 0 -0.48',
+      'v 0.48 0 -0.48',
+      'v 0.48 0 0.48',
+      'v -0.48 0 0.48',
+      'v 0 2.9 0',
+      '# 806 more vertices',
+      '',
+      'f 1 2 3 4',
+      'f 1 2 5',
+      'f 2 3 5',
+      '# 1598 more faces',
+      '',
+      '# That is the file. No transform, no nesting, no',
+      '# alternative, and nowhere for a second author to write.'
+    ] },
+    { id: 'gltf', lines: [
+      '{',
+      '  "asset": { "version": "2.0" },',
+      '  "scenes": [ { "nodes": [0] } ],',
+      '  "nodes": [',
+      '    { "name": "Lamp",  "children": [1, 2, 3, 4] },',
+      '    { "name": "Base",  "mesh": 0, "translation": [0, 0.12, 0] },',
+      '    { "name": "Stem",  "mesh": 1, "translation": [0, 1.09, 0] },',
+      '    { "name": "Bulb",  "mesh": 2, "translation": [0, 2.1, 0] },',
+      '    { "name": "Shade", "mesh": 3, "translation": [0, 2.72, 0] }',
+      '  ],',
+      '  "materials": [',
+      '    { "name": "Enamel",',
+      '      "pbrMetallicRoughness": {',
+      '        "baseColorFactor": [0.2, 0.45, 0.8, 1],',
+      '        "metallicFactor": 0, "roughnessFactor": 0.4 } }',
+      '  ],',
+      '  "extensionsUsed": [ "KHR_materials_variants" ]',
+      '}'
+    ] },
+    { id: 'usd', lines: [
+      '#usda 1.0',
+      '',
+      'def Xform "Lamp" (',
+      '    variants = {',
+      '        string shade = "cone"',
+      '    }',
+      ')',
+      '{',
+      '    def Xform "Base"',
+      '    {',
+      '        double3 xformOp:translate = (0, 0.12, 0)',
+      '        uniform token[] xformOpOrder = ["xformOp:translate"]',
+      '',
+      '        def Mesh "Base_Geo"',
+      '        {',
+      '            rel material:binding = </Lamp/Looks/Enamel>',
+      '        }',
+      '    }',
+      '',
+      '    # Stem and Bulb are the same shape, one level down.',
+      '',
+      '    def "Shade" (',
+      '        references = @shade.usd@',
+      '    )',
+      '    {',
+      '        double3 xformOp:translate = (0, 2.72, 0)',
+      '        uniform token[] xformOpOrder = ["xformOp:translate"]',
+      '',
+      '        # A local opinion, stronger than the one shade.usd ships with.',
+      '        color3f[] primvars:displayColor = [(0.8, 0.2, 0.1)]',
+      '    }',
+      '}'
+    ] }
+  ];
+
+  /* Not from PALETTE, and that is the point: an OBJ arrives with no opinion
+     about colour, so all four parts are drawn in one untinted grey. */
+  var FORMAT_FLAT = [0.62, 0.6, 0.57];
+
+  /* The shade as shade.usd ships it, drawn as a pale shell around the solid
+     colour the layer above overrides it to. */
+  var FORMAT_SHIP = [0.86, 0.82, 0.72];
+
+  var FORMAT_PARTS = [
+    { key: 1, shape: 'cylinder', size: [0.95, 0.24, 0.95], t: [0, 0.12, 0],
+      ci: 1, part: 'Base' },
+    { key: 2, shape: 'cube', size: [0.18, 1.7, 0.18], t: [0, 1.09, 0],
+      ci: 5, part: 'Stem' },
+    { key: 3, shape: 'sphere', size: [0.28, 0.28, 0.28], t: [0, 2.1, 0],
+      ci: 2, part: 'Bulb' },
+    { key: 4, shape: 'cone', size: [0.9, 0.95, 0.9], t: [0, 2.72, 0],
+      ci: 0, part: 'Shade', ref: 'shade.usd' }
+  ];
+
+  /* The start state is the OBJ route, because it is the first button and
+     because arriving at the poorest of the three makes the other two
+     legible. */
+  function formatParts() {
+    var out = [];
+    for (var i = 0; i < FORMAT_PARTS.length; i++) {
+      var c = FORMAT_PARTS[i];
+      out.push({
+        key: c.key, kind: 'prim', geo: 'lamp', shape: c.shape,
+        size: c.size.slice(), t: c.t.slice(), ci: c.ci,
+        part: c.part, refFile: c.ref || null,
+        /* Every part answers to the same name on the OBJ route, because an
+           undifferentiated lump of geometry is what that route delivers. */
+        type: 'group', name: 'model', colour: FORMAT_FLAT.slice()
+      });
+    }
+    return out;
+  }
+
   /* ================================================================ presets ===
-     The two presets differ in three things and nothing else: the stage they
-     start from, the controls offered, and the words. Everything below this
-     object is shared. */
+     The presets differ in three things and nothing else: the stage they start
+     from, the controls offered, and the words — plus, for the later ones, a
+     handful of optional fields that are always read with a fallback.
+     Everything below this object is shared. */
   var PRESETS = {
 
     build: {
@@ -192,8 +629,175 @@
         return [{ key: 1, kind: 'prim', type: 'Cube', name: 'Box',
                   t: [0, 0, 0], colour: PALETTE[0].slice(), ci: 0 }];
       }
+    },
+
+    /* The third preset is the first to use the optional fields: `ser` swaps the
+       emitter, `tree` opts the widget into a third pane, `root` renames the
+       path shown over the viewport, and `cam` frames a car rather than a row
+       of cubes. Every one of them is read with a fallback, so the two presets
+       above are unaffected by their absence. */
+    refs: {
+      title: 'One wheel file, four wheels.',
+      sub: 'Add and move wheels. Watch which of the three files the edit ' +
+           'lands in — it is always the same one.',
+      cap: 'Every wheel is the same asset, referenced four times. Adding or ' +
+           'moving one rewrites shot.usda and nothing else: wheel.usd is ' +
+           'never opened, never copied and never modified. Notice too that ' +
+           'the wheel sits on the ground without shot.usda saying so — the ' +
+           'height is geometry inside wheel.usd, and this file only says ' +
+           'where each instance goes. /Car/Body authors no transform at all, ' +
+           'so it is a reference and nothing else.',
+      hint: 'Click a wheel to select it and see which file it comes from. ' +
+            'Drag it to move it; drag the background to orbit.',
+      controls: ['addWheel', 'moveWheel', 'reset'],
+      ser: serialiseRefs,
+      root: 'Car',
+      cam: { yaw: 34, pitch: 20, dist: 8.4, target: [0, 0.5, 0] },
+      tree: {
+        name: 'files',
+        note: 'three files on disk',
+        edited: 'shot.usda',
+        files: [
+          { name: 'car_body.usd', role: 'ref' },
+          { name: 'wheel.usd', role: 'ref' },
+          { name: 'shot.usda', role: 'edit' }
+        ]
+      },
+      start: function () {
+        var out = [{ key: 1, kind: 'prim', geo: 'body', fixed: true, type: '',
+                     name: 'Body', ref: 'car_body.usd', t: [0, 0, 0],
+                     colour: PALETTE[1].slice(), ci: 1 }];
+        for (var i = 0; i < 2; i++) out.push(wheelPrim(i, i + 2));
+        return out;
+      }
+    },
+
+    /* The fourth preset is driven by one button rather than by a menu of
+       edits, so it declares `steps` — the list of states — and `nodrag`,
+       because this chapter is about structure and a reader who dragged a part
+       out of its group would be practising the previous chapter. `pathOf`
+       exists because the path over the viewport is the lesson here: it grows
+       a component at every step, and the flat `/root/name` the other presets
+       want would have flattened exactly what is being taught. */
+    clean: {
+      title: 'Turn a messy scene into a clean asset.',
+      sub: 'Four prims, no structure and no useful names. Press Next step ' +
+           'four times and watch the file and the view tidy up together.',
+      cap: 'Only grouping moves anything you can see; the other three steps ' +
+           'leave the picture alone and change the file completely. That is ' +
+           'the point: a scene that ' +
+           'draws correctly is only half an asset. The other half is a shape ' +
+           'someone else can read, names that say what things are, and a ' +
+           'version on disk to come back to — which is what makes the file ' +
+           'safe to reuse and safe to change.',
+      hint: 'Click a part to select it and read its path. Drag the ' +
+            'background to orbit.',
+      controls: ['steps', 'reset'],
+      ser: serialiseClean,
+      steps: CLEAN_STEPS,
+      nodrag: true,
+      cam: { yaw: 26, pitch: 13, dist: 9.6, target: [0, 1.5, 0] },
+      /* Before there is a root there is no root in the path either. Saying
+         /Robot/cube1 at step 0 would be the widget claiming a hierarchy the
+         listing beside it plainly does not have. */
+      pathOf: function (st, p) {
+        var s = st.step || 0;
+        if (s === 0) return '/' + p.messName;
+        if (s === 1) return '/Robot/' + p.messName;
+        if (s === 2) return '/Robot/' + p.group + '/' + p.messName;
+        return '/Robot/' + p.finalName +
+               (p.finalType === 'Xform' ? '/Arm_Geo' : '');
+      },
+      tree: {
+        name: 'files',
+        note: 'what is on disk',
+        edited: 'robot.usda',
+        stageOf: function (st) { return (st.step || 0) >= 4 ? 1 : 0; },
+        stages: [
+          { foot: 'One working file, rewritten in place. Every step above ' +
+                  'lands here, and there is nothing to go back to.',
+            files: [{ name: 'robot.usda', role: 'edit' }] },
+          { foot: 'The same asset under three names. A shot that references ' +
+                  'robot_latest.usd follows the newest version without being ' +
+                  'edited itself, and v001 is still there if this clean-up ' +
+                  'turns out to have broken something.',
+            files: [
+              { name: 'robot_v001.usd', role: 'ref', tag: 'the messy one, kept' },
+              { name: 'robot_v002.usd', role: 'ref', tag: 'this clean-up' },
+              { name: 'robot_latest.usd', role: 'edit', tag: 'points at v002' }
+            ] }
+        ],
+        files: [{ name: 'robot.usda', role: 'edit' }]
+      },
+      start: cleanParts
+    },
+
+    /* The fifth preset adds two optional fields and reads both with a
+       fallback, like every one before it. `routes` is a set of mutually
+       exclusive answers rather than a menu of edits, so its buttons stay lit
+       instead of merely having been pressed; `card` opts the widget into a
+       third pane, this time between the listing and the viewport rather than
+       to the left of both, because the card is the argument and the two panes
+       either side of it are the evidence.
+
+       `merged` is the smallest thing that could say "this route lost the
+       hierarchy": on the OBJ route there are not four parts to select, there
+       is one lump, so selecting any of it selects all of it. */
+    formats: {
+      title: 'Import, compare, and inspect a model.',
+      sub: 'One small model, three ways out of the building. Pick a route ' +
+           'and read what it carries — in the file on the left, on the card ' +
+           'in the middle, and in the view on the right.',
+      cap: 'Every route delivers the geometry, which is why a poor import ' +
+           'can look right at a glance. What separates them is everything ' +
+           'underneath: whether the surface still knows what it is made of, ' +
+           'whether the parts still know they belong together, whether the ' +
+           'alternatives are still there to choose from, and whether anyone ' +
+           'else can pick the scene up. Opening the file is the easy half. ' +
+           'Carrying the meaning across is the half that decides whether the ' +
+           'work survives the trip. On the USD route the pale shell around ' +
+           'the shade is the asset as shade.usd ships it; the solid colour ' +
+           'inside it is the opinion this layer holds instead.',
+      hint: 'Click a part to see what this route still knows about it. Drag ' +
+            'the background to orbit.',
+      controls: ['routes'],
+      ser: serialiseFormats,
+      routes: FORMAT_ROUTES,
+      card: { name: 'fidelity', note: 'what this route carries',
+              rows: FORMAT_ROWS },
+      /* Nothing here is about transforms, and a reader who dragged the shade
+         off the stem would be practising the wrong chapter. */
+      nodrag: true,
+      merged: function (st) { return (st.route || 0) === 0; },
+      cam: { yaw: 32, pitch: 12, dist: 7.8, target: [0, 1.5, 0] },
+      /* One name for the whole thing on the route that kept no hierarchy,
+         and a path on the two that did. The label over the viewport is the
+         shortest statement of what each route kept. */
+      pathOf: function (st, p) {
+        if ((st.route || 0) === 0) return '/model';
+        return '/Lamp/' + p.part;
+      },
+      start: formatParts
     }
   };
+
+  /* The four named slots of a car, then anonymous ones beyond that — a reader
+     who keeps pressing Add Wheel gets a visibly sillier vehicle rather than a
+     stack of wheels in one spot. */
+  var SLOTS = [
+    { name: 'Wheel_FL', t: [-1, 0, 1] },
+    { name: 'Wheel_FR', t: [1, 0, 1] },
+    { name: 'Wheel_RL', t: [-1, 0, -1] },
+    { name: 'Wheel_RR', t: [1, 0, -1] }
+  ];
+
+  function wheelPrim(n, key) {
+    var s = SLOTS[n];
+    var t = s ? s.t.slice() : [(n % 2 ? 1 : -1) * 1.9, 0, (n - 4) * 0.9 - 1];
+    return { key: key, kind: 'prim', geo: 'wheel', type: '',
+             name: s ? s.name : 'Wheel_' + n, ref: 'wheel.usd',
+             t: t, colour: WHEEL_COLOUR.slice(), ci: 0 };
+  }
 
   /* ================================================================= widget === */
 
@@ -206,6 +810,17 @@
     this.glDead = false;
     this.visible = false;
     this.cam = { yaw: 38, pitch: 20, dist: 10.5, target: [0, 0.4, 0] };
+    /* A preset may frame its own subject. Copied field by field so a preset
+       that names only `dist` still gets the defaults for the rest, and so the
+       preset object is never handed out as live mutable camera state. */
+    if (preset.cam) {
+      var ck = ['yaw', 'pitch', 'dist'];
+      for (var ci = 0; ci < ck.length; ci++) {
+        if (typeof preset.cam[ck[ci]] === 'number') this.cam[ck[ci]] = preset.cam[ck[ci]];
+      }
+      if (preset.cam.target) this.cam.target = preset.cam.target.slice();
+    }
+    this.edits = 0;                       /* refs preset: how often shot.usda changed */
     this.drag = null;
     this.announceT = 0;
     this.hlT = 0;
@@ -224,6 +839,23 @@
     var maxKey = 0;
     for (var i = 0; i < prims.length; i++) maxKey = Math.max(maxKey, prims[i].key);
     this.st = { prims: prims, nextKey: maxKey + 1, sel: prims.length ? 0 : -1 };
+    this.edits = 0;
+    /* A stepped preset starts at its first state, and any glide still running
+       belongs to prims that no longer exist. */
+    /* A route is part of the state, not of the preset, so it is set here
+       beside the step rather than left for build() to guess at. */
+    if (this.p.routes) {
+      this.st.route = 0;
+      /* Nothing is selected to begin with. On the OBJ route a selection
+         lights the whole lump, and a widget that arrived already lit would
+         have spent its loudest mark before the reader did anything. */
+      this.st.sel = -1;
+    }
+    if (this.p.steps) {
+      this.st.step = 0;
+      if (this.raf && global.cancelAnimationFrame) global.cancelAnimationFrame(this.raf);
+      this.raf = 0;
+    }
     if (!silent) {
       this.prev = null;                   /* a reset is not a diff worth marking */
       this.sync('Stage reset.');
@@ -242,21 +874,42 @@
     head.appendChild(el('p', 'tut__sub', this.p.sub));
     r.appendChild(head);
 
-    var panes = el('div', 'tut__panes');
+    var panes = el('div', 'tut__panes' +
+      (this.p.tree || this.p.card ? ' tut__panes--tri' : ''));
+
+    /* --- far left, only when the preset asks for it: the file tree ---
+       Opt-in, and built before the other two so the presets that do not
+       declare `tree` emit exactly the DOM they emitted before it existed.
+
+       This pane is a diagram, not a file switcher: the listing beside it is
+       always the shot file. Selecting a prim points at the file that prim
+       came from, which is the whole lesson — the same wheel.usd, four times,
+       untouched. So the rows are not buttons; there is nothing to click. */
+    if (this.p.tree) this.buildTree(panes);
 
     /* --- left: the listing --- */
     var left = el('div', 'tut__pane');
     var lab = el('div', 'tut__label');
-    lab.appendChild(el('b', null, 'stage.usda'));
-    lab.appendChild(el('span', null, 'the scene, as text'));
+    /* Held on to, because a preset whose listing is a different file on every
+       press has to be able to relabel the pane. */
+    this.fileTag = el('b', null, this.fileName());
+    lab.appendChild(this.fileTag);
+    this.fileSay = el('span', null, this.fileNote());
+    lab.appendChild(this.fileSay);
     left.appendChild(lab);
     this.pre = doc.createElement('pre');
     this.pre.className = 'tut__code';
     this.pre.setAttribute('role', 'region');
-    this.pre.setAttribute('aria-label', 'stage.usda listing');
+    this.pre.setAttribute('aria-label', this.fileName() + ' listing');
     this.pre.setAttribute('tabindex', '0');   /* it scrolls, so it must be reachable */
     left.appendChild(this.pre);
     panes.appendChild(left);
+
+    /* --- middle, only when the preset asks for it: the fidelity card ---
+       Opt-in and built between the listing and the view, so the presets that
+       do not declare `card` emit exactly the DOM they emitted before it
+       existed. */
+    if (this.p.card) this.buildCard(panes);
 
     /* --- right: the view --- */
     var right = el('div', 'tut__pane tut__view');
@@ -316,6 +969,26 @@
       this.input.addEventListener('input', function () { self.rename(self.input.value, false); });
       this.input.addEventListener('change', function () { self.rename(self.input.value, true); });
     }
+    /* One button and a place that says where the reader is. The label is
+       written by paintSteps rather than here, because it names the next step
+       and that is a fact about the state, not about the DOM. */
+    if (has.steps) {
+      ctl.appendChild(this.mkBtn('stepNext', this.p.steps[0].label,
+        function () { self.nextStep(); }, 'tut__go'));
+      this.stepTag = el('span', 'tut__stepn');
+      ctl.appendChild(this.stepTag);
+    }
+    /* Three answers to one question, so they are drawn as a set and the
+       chosen one stays lit. aria-pressed says the same thing to a reader who
+       is not looking at the colour. */
+    if (has.routes) {
+      for (var ri = 0; ri < this.p.routes.length; ri++) {
+        ctl.appendChild(this.mkBtn('route' + ri, this.p.routes[ri].label,
+          routePick(this, ri), 'tut__route'));
+      }
+    }
+    if (has.addWheel) ctl.appendChild(this.mkBtn('addWheel', 'Add Wheel', function () { self.addWheel(); }));
+    if (has.moveWheel) ctl.appendChild(this.mkBtn('moveWheel', 'Move Wheel', function () { self.moveWheel(); }));
     if (has.reset) {
       ctl.appendChild(this.mkBtn('reset', 'Reset', function () { self.reset(false); }, 'tut__reset'));
     }
@@ -329,6 +1002,194 @@
 
     this.bindPointer();
     this.paintAll();
+  };
+
+  /* ------------------------------------------------------------ file tree ---
+     Pure DOM, no canvas and no renderer, so it needs nothing from ensure().
+     It also sits outside the .tut__stage that failGL tears down, so the
+     no-WebGL path leaves it standing and still correct: the tree is a claim
+     about files, not about pixels. */
+  Tut.prototype.buildTree = function (panes) {
+    var t = this.p.tree;
+    var pane = el('div', 'tut__pane tut__files');
+    var lab = el('div', 'tut__label');
+    lab.appendChild(el('b', null, t.name));
+    lab.appendChild(el('span', null, t.note));
+    pane.appendChild(lab);
+
+    this.treeUl = doc.createElement('ul');
+    this.treeUl.className = 'tut__tree';
+    pane.appendChild(this.treeUl);
+    this.treeFoot = el('p', 'tut__treenote', t.foot ||
+      'The two referenced files are inputs. Nothing on this page writes to ' +
+      'them; every edit below lands in ' + t.edited + '.');
+    pane.appendChild(this.treeFoot);
+    panes.appendChild(pane);
+
+    this.setFiles(t.files);
+  };
+
+  /* The rows themselves. Split out from buildTree so a preset whose file list
+     changes — the `clean` one, whose working file becomes three versioned
+     ones at the last step — can hand over a new list without a second copy of
+     this loop. A preset that never calls it again gets exactly the pane it
+     had before the split. */
+  Tut.prototype.setFiles = function (files, foot) {
+    this.treeUl.innerHTML = '';
+    this.rows = [];
+    for (var i = 0; i < files.length; i++) {
+      var f = files[i];
+      var li = el('li', 'tut__file' + (f.role === 'edit' ? ' tut__file--edit' : ''));
+      li.appendChild(el('span', 'tut__fname', f.name));
+      var tag = el('span', 'tut__ftag',
+        f.tag || (f.role === 'edit' ? 'edited here' : 'unchanged'));
+      li.appendChild(tag);
+      /* Why a row is lit, said in words rather than left to a colour. Present
+         from the start and hidden by the stylesheet until its row is the one
+         the selection came from, so nothing reflows when selection moves. */
+      var why = el('span', 'tut__fwhy', 'selection comes from here');
+      li.appendChild(why);
+      this.treeUl.appendChild(li);
+      this.rows.push({ name: f.name, role: f.role, label: f.tag, li: li, tag: tag });
+    }
+    /* The note under the rows belongs to the list above it, so a caller that
+       swaps the list may swap the note; one that does not, keeps the one
+       buildTree wrote. */
+    if (foot) this.treeFoot.textContent = foot;
+  };
+
+  /* Two things at once: which file the selection came from, and how many times
+     the shot file has been rewritten while the referenced ones have not. The
+     counter is the part that makes the lesson unmissable — it climbs on every
+     edit and the two rows beside it stay at "unchanged" forever. */
+  Tut.prototype.paintTree = function () {
+    if (!this.rows) return;
+    var p = this.sel(), from = p && p.ref;
+    for (var i = 0; i < this.rows.length; i++) {
+      var row = this.rows[i], on = !!from && row.name === from;
+      row.li.className = 'tut__file' +
+        (row.role === 'edit' ? ' tut__file--edit' : '') +
+        (on ? ' tut__file--on' : '') +
+        (this.hot && row.role === 'edit' ? ' tut__file--hot' : '');
+      /* A row may name its own tag, and then it keeps it: the counter is a
+         claim about a file being rewritten, and the last state of the `clean`
+         preset is a file that has stopped being rewritten. */
+      if (row.role === 'edit' && !row.label) {
+        row.tag.textContent = this.edits ?
+          ('rewritten ' + this.edits + '×') : 'edited here';
+      }
+    }
+  };
+
+  /* --------------------------------------------------------- fidelity card ---
+     A scoreboard, not a control: a row for each thing a scene knows about
+     itself, and how much of it the chosen route carries. Built once and
+     repainted, because the rows never change — only their answers do.
+
+     Three states, said three ways at once. The bar is the glance, the word
+     beside it is the reading, and the sentence under it is the accuracy;
+     nothing here is left to a fill colour on its own. */
+  Tut.prototype.buildCard = function (panes) {
+    var c = this.p.card;
+    var pane = el('div', 'tut__pane tut__card');
+    var lab = el('div', 'tut__label');
+    lab.appendChild(el('b', null, c.name));
+    lab.appendChild(el('span', null, c.note));
+    pane.appendChild(lab);
+
+    var ul = doc.createElement('ul');
+    ul.className = 'tut__rows';
+    this.cardRows = [];
+    for (var i = 0; i < c.rows.length; i++) {
+      var li = el('li', 'tut__row');
+      li.appendChild(el('span', 'tut__rname', c.rows[i].name));
+      var meter = el('span', 'tut__meter');
+      meter.appendChild(el('span', 'tut__bar'));
+      li.appendChild(meter);
+      var lvl = el('span', 'tut__lvl');
+      li.appendChild(lvl);
+      var why = el('span', 'tut__why');
+      li.appendChild(why);
+      ul.appendChild(li);
+      this.cardRows.push({ row: c.rows[i], li: li, lvl: lvl, why: why });
+    }
+    pane.appendChild(ul);
+    this.cardFoot = el('p', 'tut__cardnote');
+    pane.appendChild(this.cardFoot);
+    panes.appendChild(pane);
+  };
+
+  var LEVELS = ['none', 'partial', 'intact'];
+
+  Tut.prototype.paintCard = function () {
+    var ix = this.st.route || 0, kept = 0;
+    for (var i = 0; i < this.cardRows.length; i++) {
+      var c = this.cardRows[i], v = c.row.v[ix];
+      if (v === 2) kept++;
+      c.li.className = 'tut__row tut__row--' + LEVELS[v];
+      c.lvl.textContent = LEVELS[v];
+      c.why.textContent = c.row.why[ix];
+    }
+    this.cardFoot.textContent = this.p.routes[ix].label + ' carries ' + kept +
+      ' of these ' + this.cardRows.length + ' rows across intact.';
+  };
+
+  /* ------------------------------------------------------------- routes -----
+     Which file the listing is showing, and which of the three buttons is the
+     answer. A route change is a different document rather than an edit to
+     this one, so the diff map is cleared instead of every line being marked. */
+  function routePick(self, ix) {
+    return function () { self.setRoute(ix); };
+  }
+
+  Tut.prototype.setRoute = function (ix) {
+    var r = this.p.routes[ix];
+    if (!r || ix === (this.st.route || 0)) return;
+    this.st.route = ix;
+    for (var i = 0; i < this.st.prims.length; i++) {
+      var p = this.st.prims[i];
+      p.name = ix === 0 ? 'model' : p.part;
+      /* Three formats, three words for the same idea, which is the whole
+         of the chapter before this widget. The USD listing declares these as
+         Xforms, so that is what the no-WebGL listing calls them too. */
+      p.type = ix === 0 ? 'group' : (ix === 1 ? 'node' : 'Xform');
+      p.colour = ix === 0 ? FORMAT_FLAT.slice() : PALETTE[p.ci].slice();
+      /* Only the USD route can say a prim comes from somewhere else. It
+         says it twice: in words, which is what the no-WebGL listing reads,
+         and as the pale shell the view draws around the override. */
+      p.ref = (ix === 2 && p.refFile) ? p.refFile : null;
+      p.shell = (ix === 2 && p.refFile) ? FORMAT_SHIP.slice() : null;
+    }
+    this.prev = null;
+    this.fileTag.textContent = this.fileName();
+    this.fileSay.textContent = this.fileNote();
+    this.pre.setAttribute('aria-label', this.fileName() + ' listing');
+    this.sync(r.say);
+  };
+
+  Tut.prototype.paintRoutes = function () {
+    for (var i = 0; i < this.p.routes.length; i++) {
+      var b = this.btn['route' + i];
+      if (!b) continue;
+      var on = i === (this.st.route || 0);
+      b.className = 'tut__route' + (on ? ' tut__route--on' : '');
+      b.setAttribute('aria-pressed', on ? 'true' : 'false');
+    }
+  };
+
+  /* What the listing pane is called, and why. A preset with routes answers
+     for itself; every other preset gets exactly the two answers the label has
+     always given. */
+  Tut.prototype.fileName = function () {
+    var r = this.p.routes && this.p.routes[this.st.route || 0];
+    if (r) return r.file;
+    return this.p.tree ? this.p.tree.edited : 'stage.usda';
+  };
+
+  Tut.prototype.fileNote = function () {
+    var r = this.p.routes && this.p.routes[this.st.route || 0];
+    if (r) return r.note;
+    return this.p.tree ? 'the only file these controls write' : 'the scene, as text';
   };
 
   Tut.prototype.mkBtn = function (key, label, fn, cls) {
@@ -379,12 +1240,41 @@
     this.sync('Added SphereLight ' + name + '.');
   };
 
+  /* Another instance of the same asset. Nothing about wheel.usd is read,
+     copied or duplicated: the new prim is three lines of shot.usda naming the
+     same file and a different place to put it. */
+  Tut.prototype.addWheel = function () {
+    var n = 0, i;
+    for (i = 0; i < this.st.prims.length; i++) if (this.st.prims[i].geo === 'wheel') n++;
+    if (n >= 8) { this.announce('That is enough wheels.'); return; }
+    var w = wheelPrim(n, this.st.nextKey++);
+    this.st.prims.push(w);
+    this.st.sel = this.st.prims.length - 1;
+    this.sync('Added ' + w.name + '. That is ' + (n + 1) + ' references to ' +
+              'the same wheel.usd, which is still unchanged.');
+  };
+
+  /* The Move Wheel button. Deliberately not `step`: the body authors no
+     transform, so there is no line for a nudge to change and moving it would
+     be a lie the listing could not tell. */
+  Tut.prototype.moveWheel = function () {
+    var p = this.sel();
+    if (!p || p.fixed) return;
+    p.t[0] = clamp(p.t[0] + 0.5);
+    this.sync(p.name + ' translate is now (' + triple(p.t) +
+              ') — written in ' + this.p.tree.edited + ' only.');
+  };
+
   /* One nudge. In the `build` preset this is the Move Object button, which
      walks the selected prim along X and wraps, so pressing it repeatedly keeps
      producing a visible change instead of marching the prim off screen. */
   Tut.prototype.step = function (dx, dz) {
     var p = this.sel();
-    if (!p) return;
+    if (!p || p.fixed) return;            /* nothing authored, nothing to nudge */
+    /* A preset may teach structure rather than transforms, and then moving a
+       part by hand is beside the point — and would undo the arrangement the
+       step it is in exists to show. */
+    if (this.p.nodrag) return;
     p.t[0] = clamp(p.t[0] + dx);
     p.t[2] = clamp(p.t[2] + dz);
     this.sync(p.name + ' translate is now (' + triple(p.t) + ').');
@@ -438,7 +1328,7 @@
   };
 
   Tut.prototype.paintCode = function () {
-    var lines = serialise(this.st), html = '', i, changed = 0;
+    var lines = (this.p.ser || serialise)(this.st), html = '', i, changed = 0;
     var prev = this.prev, next = {};
     for (i = 0; i < lines.length; i++) {
       var ln = lines[i];
@@ -462,11 +1352,18 @@
        just moved". Leaving it on would make the next change ambiguous. */
     if (changed) {
       var self = this;
+      /* The tree pane flashes with the listing, on the one row that was
+         written. A drag is one edit, not the forty repaints it takes, so the
+         counter is left to the gesture's end; the flash still tracks frames. */
+      this.hot = true;
+      if (this.rows && !this.drag) this.edits++;
       if (this.hlT) global.clearTimeout(this.hlT);
       this.hlT = global.setTimeout(function () {
         var marked = self.pre.querySelectorAll('.tut__line.tut__hl');
         for (var j = 0; j < marked.length; j++) marked[j].className = 'tut__line';
         self.hlT = 0;
+        self.hot = false;
+        self.paintTree();
       }, this.reduced ? 1600 : 1200);
     }
   };
@@ -479,6 +1376,9 @@
     for (var i = 0; i < keys.length; i++) {
       if (this.btn[keys[i]]) this.btn[keys[i]].disabled = !some;
     }
+    /* A prim that authors no transform has nothing for a move to write, so the
+       control says so instead of moving something the listing cannot show. */
+    if (this.btn.moveWheel) this.btn.moveWheel.disabled = !some || !!p.fixed;
     if (this.btn.reset) this.btn.reset.hidden = !this.st.prims.length;
     if (this.input) {
       this.input.disabled = !some;
@@ -491,8 +1391,98 @@
     if (this.swatch) {
       this.swatch.style.background = p ? rgb(p.colour) : 'transparent';
     }
-    this.nameTag.textContent = p ? ('/World/' + p.name) : '';
+    this.nameTag.textContent = p ? (this.path(p)) : '';
+    if (this.p.steps) this.paintSteps();     /* may hand the tree a new list */
+    if (this.p.routes) this.paintRoutes();
+    if (this.cardRows) this.paintCard();
+    this.paintTree();
     if (this.glDead) this.paintFallback();
+  };
+
+  /* The stage root is `World` unless a preset says otherwise; the refs preset
+     authors a `Car`, and a label reading /World/Wheel_FL over a listing that
+     says /Car/Wheel_FL would be the widget contradicting itself. */
+  Tut.prototype.path = function (p) {
+    /* A nested stage cannot be described by root plus name, and one whose
+       hierarchy changes under the reader cannot be described by a constant at
+       all, so a preset may answer for itself. */
+    if (this.p.pathOf) return this.p.pathOf(this.st, p);
+    return '/' + (this.p.root || 'World') + '/' + p.name;
+  };
+
+  /* ---------------------------------------------------------- stepped ------
+     Everything the `steps` field adds. The button names the next step, the
+     tag says where the reader is, and at the end the button stops offering
+     something it cannot do and says so instead. */
+  Tut.prototype.paintSteps = function () {
+    var steps = this.p.steps, i = this.st.step || 0, last = i >= steps.length - 1;
+    if (this.btn.stepNext) {
+      this.btn.stepNext.textContent = last ?
+        'Done — the asset is clean' : ('Next step — ' + steps[i].label);
+      this.btn.stepNext.disabled = last;
+    }
+    if (this.stepTag) this.stepTag.textContent = steps[i].tag;
+    /* The file pane follows the step, and is rebuilt only when the list it
+       should be showing actually changes — not on every repaint. */
+    var t = this.p.tree;
+    if (t && t.stages) {
+      var ix = t.stageOf(this.st);
+      if (ix !== this.treeStage) {
+        this.treeStage = ix;
+        this.setFiles(t.stages[ix].files, t.stages[ix].foot);
+      }
+    }
+  };
+
+  Tut.prototype.nextStep = function () {
+    var steps = this.p.steps;
+    if (!steps || this.st.step >= steps.length - 1) return;
+    this.st.step++;
+    var s = steps[this.st.step];
+    for (var i = 0; i < this.st.prims.length; i++) {
+      var p = this.st.prims[i], to = this.st.step >= 2 ? p.home : p.mess;
+      p.t = to.slice();
+      p.type = this.st.step <= 1 ? p.messType :
+               (this.st.step === 2 ? 'Xform' : p.finalType);
+      p.name = this.st.step <= 1 ? p.messName :
+               (this.st.step === 2 ? p.group : p.finalName);
+      /* The empty Xform is drawn as a ghost until the step that gives it a
+         mesh, so the view never shows a solid the listing has not authored. */
+      p.ghost = (this.st.step >= 3 || p.hasGeo) ? 1 : 0.4;
+    }
+    this.glide();
+    this.sync(s.say || null);
+  };
+
+  /* A finite tween, started by the click that caused it and stopping on its
+     own — see the note at the top of the file about why there is no idle
+     loop. The listing prints the authored translate immediately; only the
+     drawn position `a` is interpolated, so text and picture agree the moment
+     the glide lands, and agree instantly for a reader who asked for less
+     motion. */
+  Tut.prototype.glide = function () {
+    var self = this, prims = this.st.prims, i, j;
+    var snap = this.reduced || !global.requestAnimationFrame;
+    if (snap) {
+      for (i = 0; i < prims.length; i++) prims[i].a = prims[i].t.slice();
+      return;
+    }
+    var from = [], to = [];
+    for (i = 0; i < prims.length; i++) { from.push(prims[i].a.slice()); to.push(prims[i].t.slice()); }
+    if (this.raf) global.cancelAnimationFrame(this.raf);
+    var t0 = 0, dur = 420;
+    this.raf = global.requestAnimationFrame(function frame(now) {
+      if (!t0) t0 = now;
+      var k = Math.min(1, (now - t0) / dur);
+      var e = k < 0.5 ? 2 * k * k : 1 - Math.pow(-2 * k + 2, 2) / 2;
+      for (j = 0; j < prims.length; j++) {
+        for (var c = 0; c < 3; c++) {
+          prims[j].a[c] = from[j][c] + (to[j][c] - from[j][c]) * e;
+        }
+      }
+      self.drawNow();
+      self.raf = k < 1 ? global.requestAnimationFrame(frame) : 0;
+    });
   };
 
   function rgb(c) {
@@ -599,10 +1589,21 @@
     if (!this.list) return;
     this.list.innerHTML = '';
     for (var i = 0; i < this.st.prims.length; i++) {
-      var p = this.st.prims[i];
+      var p = this.st.prims[i], sfx = (i === this.st.sel ? ' — selected' : '');
+      /* A referenced prim has no type and no colour of its own to report; what
+         it has is the file it came from, so that is what the words say. */
+      if (p.ref) {
+        this.list.appendChild(el('li', null,
+          this.path(p) + ' references @' + p.ref + '@' +
+          (p.fixed ? '' : ' at (' + triple(p.t) + ')') + sfx));
+        continue;
+      }
+      /* this.path() rather than a literal /World: it returns exactly that for
+         the two presets that always had one, and the truth for a preset whose
+         hierarchy the reader is rearranging. */
       this.list.appendChild(el('li', null,
-        p.type + ' /World/' + p.name + ' at (' + triple(p.t) + '), colour (' +
-        triple(p.colour) + ')' + (i === this.st.sel ? ' — selected' : '')));
+        p.type + ' ' + this.path(p) + ' at (' + triple(p.t) + '), colour (' +
+        triple(p.colour) + ')' + sfx));
     }
     if (!this.st.prims.length) this.list.appendChild(el('li', null, 'the stage is empty'));
   };
@@ -626,15 +1627,69 @@
          visible rather than an arbitrary fudge. A SphereLight marker is drawn
          at its authored inputs:radius. */
       var s = p.kind === 'light' ? 0.5 : 2;
+      var key = p.kind === 'light' ? 'sphere' : 'cube';
+      var build = p.kind === 'light' ? Geo.sphere : Geo.cube;
+      var mat = M4.trs(p.t, [0, 0, 0], [s, s, s]);
+      /* `geo` is how the refs preset says "this prim's shape comes from the
+         file it references". The y offset and the rotation are that file's
+         business, not shot.usda's: the listing authors x and z, and the wheel
+         still stands on the ground and still points the right way, which is
+         precisely what a reference buys you. */
+      if (p.geo === 'wheel') {
+        key = 'refWheel'; build = Geo.cylinder;
+        mat = M4.trs([p.t[0], p.t[1] + WHEEL_R, p.t[2]], [0, 0, 90],
+                     [WHEEL_R, 0.3, WHEEL_R]);
+      } else if (p.geo === 'body') {
+        key = 'refBody'; build = Geo.meshWedge;
+        mat = M4.trs([p.t[0], p.t[1] + 0.34, p.t[2]], [0, 0, 0], [0.92, 0.8, 1.85]);
+      } else if (p.geo === 'lamp') {
+        /* The `formats` model. One set of shapes for all three routes: the
+           reader is meant to watch a single thing lose parts of what it
+           means, not three unrelated scenes. */
+        key = 'fmt:' + p.shape;
+        build = p.shape === 'cone' ? Geo.cone :
+                p.shape === 'cylinder' ? Geo.cylinder :
+                p.shape === 'sphere' ? Geo.sphere : Geo.cube;
+        mat = M4.trs(p.t, [0, 0, 0], p.size);
+      } else if (p.geo === 'part') {
+        /* The clean preset's four objects. They are drawn at `a`, which is
+           where the current re-layout has got to; every other preset has no
+           `a` and is drawn at the translate it authored, as before. Geo.cube
+           is a unit cube and Geo.sphere a unit radius, so `size` is an edge
+           length and a radius respectively — the schema's own units. */
+        key = 'part:' + p.shape;
+        build = p.shape === 'sphere' ? Geo.sphere : Geo.cube;
+        mat = M4.trs(p.a || p.t, [0, 0, 0], p.size);
+      }
       items.push({
-        key: p.kind === 'light' ? 'sphere' : 'cube',
-        build: p.kind === 'light' ? Geo.sphere : Geo.cube,
-        matrix: M4.trs(p.t, [0, 0, 0], [s, s, s]),
+        key: key,
+        build: build,
+        matrix: mat,
         colour: p.colour,
-        selected: i === this.st.sel,
-        ghost: 1,
+        /* A route that lost the hierarchy delivers one object rather than
+           four, so selecting any of it lights all of it. Nothing but the
+           `formats` preset's OBJ route declares `merged`. */
+        selected: (this.p.merged && this.p.merged(this.st)) ?
+          this.st.sel >= 0 : i === this.st.sel,
+        /* A prim that authors no geometry is drawn see-through rather than
+           solid. Nothing sets `ghost` except the clean preset's empty Xform,
+           so every other prim reads 1, exactly as the literal did. */
+        ghost: p.ghost || 1,
         pickId: i + 1
       });
+      /* A referenced prim, drawn as one: the pale shell is the asset as its
+         own file ships it, and the solid inside is the opinion this layer
+         holds of it. Not pickable, because it is not a second object — it is
+         the same one, seen from underneath the override. Nothing but the
+         `formats` preset's USD route sets `shell`. */
+      if (p.shell) {
+        items.push({
+          key: key, build: build,
+          matrix: M4.trs(p.t, [0, 0, 0],
+            [p.size[0] * 1.14, p.size[1] * 1.14, p.size[2] * 1.14]),
+          colour: p.shell, selected: false, ghost: 0.28, pickId: 0
+        });
+      }
     }
     return {
       proj: M4.perspective(38, aspect, 0.1, 200),
@@ -698,8 +1753,14 @@
         self.st.sel = id - 1;
         var p = self.st.prims[self.st.sel];
         var hit = self.groundAt(sc, px, py, p.t[1]);
-        self.drag = { mode: 'move', off: hit ? GL.V3.sub(p.t, hit) : [0, 0, 0] };
-        self.sync(p.name + ' selected.');
+        /* A prim with no authored transform can be selected but not dragged:
+           there is no line in the listing for the drag to write, and a shape
+           that slid without the text changing would teach the opposite of
+           what this widget exists to show. */
+        self.drag = (p.fixed || self.p.nodrag) ? { mode: 'none' } :
+          { mode: 'move', off: hit ? GL.V3.sub(p.t, hit) : [0, 0, 0] };
+        self.sync(p.name + ' selected.' +
+          (p.fixed ? ' It authors no transform, so it cannot be moved.' : ''));
       } else {
         /* Nothing under the pointer: the gesture is a camera orbit. A reader
            who cannot see the far side of the scene cannot check that the
@@ -718,6 +1779,7 @@
         self.drawNow();
         return;
       }
+      if (self.drag.mode !== 'move') return;
       var p = self.sel();
       if (!p) return;
       var rect = cv.getBoundingClientRect();
@@ -725,15 +1787,19 @@
       if (!hit) return;
       p.t[0] = clamp(hit[0] + self.drag.off[0]);
       p.t[2] = clamp(hit[2] + self.drag.off[2]);
+      self.drag.dirty = true;
       /* No message: a drag is not worth announcing until it settles. */
       self.sync(null);
     });
 
     function end(ev) {
       if (!self.drag) return;
-      var moved = self.drag.mode === 'move', p = self.sel();
+      var moved = self.drag.mode === 'move', dirty = !!self.drag.dirty, p = self.sel();
       self.drag = null;
       try { cv.releasePointerCapture(ev.pointerId); } catch (e) {}
+      /* One gesture, one edit. paintCode deliberately does not count while a
+         drag is live, so the whole drag is charged to the file here. */
+      if (moved && dirty && self.rows) { self.edits++; self.paintTree(); }
       if (moved && p) self.announce(p.name + ' translate is now (' + triple(p.t) + ').');
     }
     cv.addEventListener('pointerup', end);

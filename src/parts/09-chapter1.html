@@ -121,6 +121,29 @@
     </div>
   </div>
 
+
+  <h3 class="subhead">Questions people have right here</h3>
+
+  <div class="asks">
+    <details>
+      <summary>Is OpenUSD a file format, or something bigger?</summary>
+      <p class="dbody">Partly a format. <code>.usda</code>, <code>.usdc</code>, <code>.usd</code> and <code>.usdz</code> are real files on disk. But most of what OpenUSD is sits above them: the composition rules for merging many files into one scene, and a C++ and Python API for reading and authoring it.</p>
+      <p class="dbody">A file format you could copy in a weekend. The composition rules are the part everybody actually adopted.</p>
+    </details>
+
+    <details>
+      <summary>If a stage is not a file, what is it?</summary>
+      <p class="dbody">It is the result of opening one layer and following everything that layer points at, assembled in memory. When you save, you write layers back out — never “the stage”, because there is no such file.</p>
+      <p class="dbody">Two people can open the same layer with different overrides loaded and get two different stages from identical files on disk.</p>
+    </details>
+
+    <details>
+      <summary>Can I just double-click a <code>.usd</code> file and see it?</summary>
+      <p class="dbody">Usually not. You need something that speaks USD: usdview (chapter 7), or Blender, Houdini, Maya, or an Omniverse application.</p>
+      <p class="dbody">The one exception most people meet is <code>.usdz</code> on macOS and iOS, which Quick Look previews without any extra software.</p>
+    </details>
+  </div>
+
   <p class="takeaway">The second half — the merging — is what separates USD from every 3D format you have used before.</p>
 </section>
 
@@ -173,6 +196,29 @@
     <li><b>USD answers</b> how do we keep building it, across teams and tools, for the next eighteen months.</li>
   </ul>
 
+
+  <h3 class="subhead">But couldn&#8217;t you just&#8230;</h3>
+
+  <div class="asks">
+    <details>
+      <summary>&#8230; use FBX, OBJ or glTF instead?</summary>
+      <p class="dbody">Those answer a different question: <em>how do I ship this scene</em>. They are good at handing a finished result to somebody else.</p>
+      <p class="dbody">What they cannot do is let five people change different parts of one scene at the same time without somebody overwriting somebody else. Chapter 5 measures exactly what each format carries and what it drops.</p>
+    </details>
+
+    <details>
+      <summary>&#8230; just agree on one tool and avoid the problem?</summary>
+      <p class="dbody">Teams try. It holds until the first specialist arrives — the person whose simulation tool or CAD package is the only one that does their job.</p>
+      <p class="dbody">It also assumes the tool you standardise on today is still the right one in three years, which is the assumption that created this problem in the first place.</p>
+    </details>
+
+    <details>
+      <summary>Does OpenUSD replace my modelling tool?</summary>
+      <p class="dbody">No. You still model in Blender, Maya or Houdini. USD is what those tools write out and read back so their work can stand in one scene together.</p>
+      <p class="dbody">It is the meeting place, not another seat at the table.</p>
+    </details>
+  </div>
+
   <p class="takeaway">The problem is not moving a scene once. It is keeping one scene alive while many people change it.</p>
 </section>
 
@@ -207,6 +253,29 @@
     <img src="files/00-usd-openusd-aousd.png" alt="Three panels: a gear-and-layers emblem labelled the technology; the same emblem inside an opened crate labelled the open-source project, 2016; a round table with five seats labelled the governing body, 2023. An arrow runs technology to project; a second arcs back from the table over both." loading="lazy">
     <figcaption class="figc">USD is the technology, OpenUSD is the open-source project it was released as in 2016, and AOUSD is the body that has standardised it since 2023.</figcaption>
   </figure>
+
+
+  <h3 class="subhead">Questions about the four names</h3>
+
+  <div class="asks">
+    <details>
+      <summary>Are &#8220;USD&#8221; and &#8220;OpenUSD&#8221; the same thing?</summary>
+      <p class="dbody">In practice, yes — people use them interchangeably and nothing is lost.</p>
+      <p class="dbody">Strictly: USD is the technology Pixar built for its own films; OpenUSD is the name it carries as an open-source project, released in 2016. If you see both words in one document, no distinction is being drawn.</p>
+    </details>
+
+    <details>
+      <summary>Do I need Omniverse to use OpenUSD?</summary>
+      <p class="dbody"><b>No.</b> This is the single most useful thing on this page. OpenUSD is free, open source, and runs with no NVIDIA software anywhere near it.</p>
+      <p class="dbody">Omniverse is one set of applications built on top of it. Chapter 0 walks through building one if you want it; nothing else in this book needs it.</p>
+    </details>
+
+    <details>
+      <summary>What does AOUSD actually do?</summary>
+      <p class="dbody">The Alliance for OpenUSD, formed in 2023, standardises the specification so the format does not fork into a different dialect per vendor.</p>
+      <p class="dbody">You will never interact with it directly. You notice it when a question about how something should behave has one answer instead of four.</p>
+    </details>
+  </div>
 
   <p class="takeaway">USD ≠ Omniverse. That is the most useful distinction here, because most documentation on the web mixes the two freely.</p>
 </section>
@@ -299,6 +368,23 @@
 
   <p class="note note--unverified">Unity has shipped USD packages at various times, but they have been through deprecation and revival cycles. Check the current state yourself before planning around it.</p>
 
+
+  <h3 class="subhead">Is this for me?</h3>
+
+  <div class="asks">
+    <details>
+      <summary>Do I have to work in film for this to be worth learning?</summary>
+      <p class="dbody">No. The four industries above share exactly one thing: too many contributors and too many tools for one file to own the scene.</p>
+      <p class="dbody">That shape turns up in a two-person team as readily as a two-hundred-person one. It just takes longer to start hurting.</p>
+    </details>
+
+    <details>
+      <summary>Is this overkill if I work alone?</summary>
+      <p class="dbody">Sometimes, honestly. If you build one scene in one tool and never hand it on, that tool's own file is simpler and you should use it.</p>
+      <p class="dbody">USD starts paying the moment a second tool, a second person or a second version arrives — and the version of you six months from now is a second person.</p>
+    </details>
+  </div>
+
   <p class="takeaway">Different industries, same shape of problem: too many contributors and too many tools for any one file to own the scene.</p>
 </section>
 
@@ -314,6 +400,29 @@
   <div class="tut" data-tut="build"></div>
 
   <p>Watch the listing rather than the picture. Every button writes a statement — a prim, a transform, a colour — and the view on the right is only ever a reading of those statements. Nothing you press draws anything; it says something, and something else draws it.</p>
+
+
+  <h3 class="subhead">Before you go on</h3>
+
+  <div class="asks">
+    <details>
+      <summary>So what do I actually install?</summary>
+      <p class="dbody">Nothing, to read this book. To open real files, usdview — chapter 7. To author from code, the OpenUSD Python libraries.</p>
+      <p class="dbody">To work in something you already know: Blender, Houdini and Maya all read and write USD today.</p>
+    </details>
+
+    <details>
+      <summary>Is <code>.usda</code> the same as <code>.usd</code>?</summary>
+      <p class="dbody">The same data in a different encoding. <code>.usda</code> is human-readable text — it is what the panel above is showing you. <code>.usdc</code> is the binary form: far smaller, far faster to load, unreadable in an editor.</p>
+      <p class="dbody"><code>.usd</code> is either one; the file's own contents decide. You can convert between them without losing anything.</p>
+    </details>
+
+    <details>
+      <summary>Do I need to learn Python to use OpenUSD?</summary>
+      <p class="dbody">Not to start. Everything in the next few chapters is readable as text and doable in an application.</p>
+      <p class="dbody">Python is how you automate it once you know what you want to automate, which is not yet.</p>
+    </details>
+  </div>
 
   <p class="takeaway">This is the core idea: OpenUSD describes a scene, and tools can read, compose, and display it.</p>
 </section>

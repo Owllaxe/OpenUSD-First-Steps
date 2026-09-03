@@ -22,7 +22,7 @@
   --mono:'Courier Prime',ui-monospace,Consolas,monospace;
 
   /* chrome geometry — set by the rail/masthead owners, consumed here */
-  --rail:74px;
+  --rail:252px;
   --top:52px;
 
   /* ---- layout tokens (new) ---- */

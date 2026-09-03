@@ -300,6 +300,8 @@
 
   <p>The last of those six is the one that changes what you believe about the stage: the tree is a filtered view, not the stage itself.</p>
 
+  <p>Prototypes are worth a sentence here, because they are the thing the tree is filtering. When a prim is marked <code>instanceable</code>, OpenUSD composes its contents once into a single hidden <b>prototype</b> and shares that one copy behind every prim composed the same way — a thousand identical bolts cost roughly one bolt. The prototype sits in a private namespace outside the hierarchy you authored, which is why usdview leaves it out of the tree by default and why this menu item exists at all. What that buys you, and what it costs, is chapter 9's subject.</p>
+
   <figure class="offset offset--left">
     <svg class="dgm" viewBox="0 0 700 250" role="img" style="font-family:var(--sans);font-size:12px">
       <title>The Show menu as a filter between the composed stage and the tree you are shown</title>

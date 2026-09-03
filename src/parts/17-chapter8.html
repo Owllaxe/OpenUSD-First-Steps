@@ -2,7 +2,9 @@
   <p class="abstract__h">What is on this page</p>
   <ol class="abstract__l">
     <li><a href="#s-where-time-goes"><b>Where time goes</b><span>traversal, not triangles</span></a></li>
+    <li><a href="#s-dependency-cost"><b>Dependencies &amp; cost</b><span>resolve, open, compose — and the paths that decide the first</span></a></li>
     <li><a href="#s-nested-instancing"><b>Nested instancing</b><span>the key to massive scene scale</span></a></li>
+    <li><a href="#s-point-instancers"><b>Point instancers</b><span>arrays instead of prims, when the count is enormous</span></a></li>
     <li><a href="#s-statistics"><b>Stage statistics</b><span>measuring whether instancing actually worked</span></a></li>
     <li><a href="#s-payload-strategy"><b>Payload strategy</b><span>deciding what nobody has to load</span></a></li>
     <li><a href="#s-scene-optimizer"><b>Scene Optimizer</b><span>stacked operators over a finished dataset</span></a></li>
@@ -117,9 +119,133 @@
   <p class="takeaway">Optimise the number of things that must be visited, not the number of bytes they contain.</p>
 </section>
 
+<section class="sect sect--end" id="s-dependency-cost" data-label="Dependencies &amp; cost">
+  <div class="shead"><span class="n">02</span><h2>Dependencies and the three costs</h2><span class="mins">4 min</span></div>
+  <div class="brief"><em>In brief</em><p>Before attacking prim count, know what a stage pays simply to open. Every layer it reaches costs a resolve, an open and a compose — and how the dependency was written decides the first of the three.</p></div>
+
+  <figure class="offset offset--left">
+    <svg class="dgm" viewBox="0 0 660 250" role="img" style="font-family:var(--sans)">
+      <title>Every layer costs a resolve, an open and a compose; crate shrinks the open, and a mirroring resolver inflates the resolve</title>
+      <defs><marker id="c8dc-p" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0 L10 5 L0 10 z" style="fill:var(--ink3)"/></marker>
+      <marker id="c8dc-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0 L10 5 L0 10 z" style="fill:var(--acc)"/></marker></defs>
+
+      <text x="10" y="16" style="font-size:11px;fill:var(--ink3)">paid once per layer in the stack</text>
+      <rect x="10" y="26" width="180" height="28" rx="4" style="fill:var(--wash);stroke:var(--rule2);stroke-width:1.2"/>
+      <text x="100" y="45" text-anchor="middle" style="font-size:11px;fill:var(--ink2)">1 · resolve the identifier</text>
+      <path d="M194 40 L222 40" style="stroke:var(--ink3);stroke-width:1.2;fill:none" marker-end="url(#c8dc-p)"/>
+      <rect x="228" y="26" width="180" height="28" rx="4" style="fill:var(--wash);stroke:var(--rule2);stroke-width:1.2"/>
+      <text x="318" y="45" text-anchor="middle" style="font-size:11px;fill:var(--ink2)">2 · open the file format</text>
+      <path d="M412 40 L440 40" style="stroke:var(--ink3);stroke-width:1.2;fill:none" marker-end="url(#c8dc-p)"/>
+      <rect x="446" y="26" width="180" height="28" rx="4" style="fill:var(--wash);stroke:var(--rule2);stroke-width:1.2"/>
+      <text x="536" y="45" text-anchor="middle" style="font-size:11px;fill:var(--ink2)">3 · apply the arc</text>
+
+      <text x="10" y="82" style="font-size:11px;fill:var(--ink3)">default cost</text>
+      <rect x="120" y="70" width="60" height="14" rx="3" style="fill:var(--rule2);stroke:none"/>
+      <rect x="228" y="70" width="180" height="14" rx="3" style="fill:var(--rule2);stroke:none"/>
+      <rect x="446" y="70" width="70" height="14" rx="3" style="fill:var(--rule2);stroke:none"/>
+
+      <text x="10" y="116" style="font-size:11px;fill:var(--acctxt)">with crate</text>
+      <rect x="120" y="104" width="60" height="14" rx="3" style="fill:var(--rule2);stroke:none"/>
+      <rect x="228" y="104" width="46" height="14" rx="3" style="fill:var(--acc);stroke:none"/>
+      <rect x="446" y="104" width="70" height="14" rx="3" style="fill:var(--rule2);stroke:none"/>
+      <text x="284" y="116" style="font-size:10px;fill:var(--ink3)">reads a table of contents, defers the rest</text>
+
+      <text x="10" y="150" style="font-size:11px;fill:var(--acctxt)">with a mirroring resolver</text>
+      <rect x="180" y="138" width="228" height="14" rx="3" style="fill:var(--acc);stroke:none"/>
+      <rect x="228" y="138" width="46" height="14" rx="3" style="fill:var(--card);stroke:var(--rule2);stroke-width:1.2"/>
+      <rect x="446" y="138" width="70" height="14" rx="3" style="fill:var(--rule2);stroke:none"/>
+      <text x="416" y="150" style="font-size:10px;fill:var(--ink3)">the whole file is synchronised before step 2 can be lazy</text>
+
+      <line x1="10" y1="176" x2="650" y2="176" style="stroke:var(--rule);stroke-width:1.2"/>
+      <path d="M10 200 L60 200" style="stroke:var(--acc);stroke-width:1.5;fill:none" marker-end="url(#c8dc-a)"/>
+      <text x="70" y="204" style="font-size:11px;fill:var(--ink2)">× every layer in the stack, on every open</text>
+      <text x="10" y="230" style="font-size:10px;fill:var(--ink3)">A stack that grows procedurally multiplies all three bars, which is why an unbounded layer</text>
+      <text x="10" y="244" style="font-size:10px;fill:var(--ink3)">count is a different problem from a slow single layer, and is not fixed by the same lever.</text>
+    </svg>
+    <figcaption class="figc">The two annotated rows move opposite bars. Measuring which bar is long is the whole diagnosis — a stage blamed for being "too composed" is often paying at step 1 instead.</figcaption>
+  </figure>
+
+  <p>References, payloads and instancing all add arcs, and every arc is a layer the stage has to find, open and apply. That bill is separate from the traversal cost of the previous section: traversal is paid by everything that walks the composed result, while these three are paid once per layer, at open. A stage that feels slow before anything is drawn is usually paying here.</p>
+
+  <div class="mosaic">
+    <div class="t t--fact"><b>1</b><span>resolving a layer</span></div>
+    <div class="t t--fact"><b>2</b><span>opening the file format</span></div>
+    <div class="t t--fact"><b>3</b><span>applying the composition operator</span></div>
+
+    <div class="t t--text">
+      <h4>Why crate helps</h4>
+      <p>Crate files defer most heavy I/O, so opening one costs little more than reading a brief table of contents. That is what makes an extra composition operator cheap enough to be worth it.</p>
+    </div>
+
+    <div class="t t--text">
+      <h4>What defeats it</h4>
+      <p>A mirroring asset resolver that synchronises an entire file during a resolve pays the full I/O at step 1, before the format ever gets the chance to be lazy.</p>
+    </div>
+  </div>
+
+  <h3 class="subhead">What the resolve is actually doing</h3>
+
+  <figure class="inset inset--right">
+    <svg class="dgm" viewBox="0 0 340 170" role="img" style="font-family:var(--sans)">
+      <title>An anchored path resolves against the directory of the layer that authored it, so the whole asset can be relocated without rewriting anything</title>
+      <defs><marker id="c8an-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0 L10 5 L0 10 z" style="fill:var(--acc)"/></marker></defs>
+      <text x="10" y="14" style="font-size:10px;fill:var(--ink3)">the layer holding the opinion</text>
+      <rect x="10" y="20" width="320" height="22" rx="4" style="fill:var(--wash);stroke:var(--rule2);stroke-width:1.2"/>
+      <text x="20" y="35" style="font-size:10px;fill:var(--ink2)">/store/asset/material/material.usd</text>
+      <path d="M124 32 L196 32" style="stroke:var(--ink);stroke-width:1.4"/>
+      <text x="204" y="35" style="font-size:9px;fill:var(--ink3)">filename dropped</text>
+
+      <text x="10" y="62" style="font-size:10px;fill:var(--ink3)">the opinion, exactly as authored</text>
+      <rect x="10" y="68" width="320" height="22" rx="4" style="fill:var(--card);stroke:var(--acc);stroke-width:1.5"/>
+      <text x="20" y="83" style="font-size:10px;fill:var(--acctxt)">./textures/albedo.exr</text>
+      <text x="160" y="83" style="font-size:9px;fill:var(--ink3)">no root, no site, no version</text>
+
+      <path d="M60 92 L60 108" style="stroke:var(--acc);stroke-width:1.5;fill:none" marker-end="url(#c8an-a)"/>
+      <text x="74" y="105" style="font-size:9px;fill:var(--ink3)">joined to the layer's directory</text>
+
+      <rect x="10" y="114" width="320" height="22" rx="4" style="fill:var(--wash);stroke:var(--rule2);stroke-width:1.2"/>
+      <text x="20" y="129" style="font-size:10px;fill:var(--ink2)">/store/asset/material/textures/albedo.exr</text>
+      <text x="10" y="156" style="font-size:9px;fill:var(--ink3)">move the asset directory and the authored line is unchanged</text>
+    </svg>
+    <figcaption class="figc">Anchoring works because the path never names anything above the asset root. That is also its limit: a dependency shared between two assets cannot be expressed this way without duplicating it.</figcaption>
+  </figure>
+
+  <p>An asset structures its <code>asset</code>-valued dependencies — textures, referenced sublayers — as much as it structures its prims, and the form those paths take is what step 1 has to work through. An anchored relative path is resolved by string joining and costs almost nothing. A resource identifier is handed to a resolver plugin, which may consult a database or fetch bytes across a network before it answers. Both are legitimate; they simply put the cost in different places, and only one of them survives having the asset moved.</p>
+
+  <div class="mosaic">
+    <div class="t t--code t--w2">
+      <h4>An anchored path</h4>
+      <pre>./textures/albedo.exr</pre>
+      <p>Authored inside <code>…/asset/material/material.usd</code>, this resolves to <code>…/asset/material/textures/albedo.exr</code>. The layer name is dropped and the relative path joined to its directory.</p>
+    </div>
+
+    <div class="t t--code t--w2">
+      <h4>A resource identifier</h4>
+      <pre>site-resolver:/project/dept/asset/type/resource.ext</pre>
+      <p>Dispatched by the scheme before the <code>:</code>, as URI and IRI specify. A simple resolver just remaps to local or network storage — but whatever it does, it does on every resolve.</p>
+    </div>
+  </div>
+
+  <p>Chapter 4 covers how an asset is laid out, named and versioned; this is the same decision seen from the other end, as a number on the clock when the stage opens.</p>
+
+  <p class="note note--tip">If opening is slow but the scene is small, instrument the resolver before restructuring the composition. Step 1 is the bar nobody thinks to look at.</p>
+
+  <ul class="keys">
+    <li><b>Anchoring aids relocatability</b> and avoids baking in version-specific context that defeats storage de-duplication and complicates diffing.</li>
+    <li><b>Resource-identifier resolvers let the site decide</b> where bytes live, at the price of a slower step 1 and a harder cross-site relocation.</li>
+    <li><b>Packaging into <code>usdz</code></b> achieves something similar once development is done — a good fit for final delivery, less so during active iteration.</li>
+  </ul>
+
+  <p class="note note--warn">Avoid modelling workstreams in layer stacks that might grow procedurally over time. There is a cost to resolving and opening each layer, and a stack that grows without bound pays it repeatedly.</p>
+
+  <p class="takeaway">Layer count is not free. Every arc is a resolve, an open and a compose — anchor dependencies where you want the asset to travel, and use a resolver where you want the site to decide.</p>
+</section>
+
 <section class="sect sect--mid" id="s-nested-instancing" data-label="Nested instancing">
-  <div class="shead"><span class="n">02</span><h2>Nested instancing</h2><span class="mins">3 min</span></div>
+  <div class="shead"><span class="n">03</span><h2>Nested instancing</h2><span class="mins">3 min</span></div>
   <div class="brief"><em>In brief</em><p>Instanced assets built from smaller instanced assets. This is what makes a factory or a city tractable, and it compounds rather than adding up.</p></div>
+
+  <p>The base case first, because everything below rests on it. Authoring <code>instanceable = True</code> on a prim that carries composition arcs opts it in: OpenUSD composes that prim's subhierarchy once into a hidden <b>prototype</b> in a private namespace, keyed by hashing the arcs and variant selections, and every prim whose key matches shares that one prototype instead of composing its own copy. The paths inside an instance stay addressable — a read-only <b>instance proxy</b> answers for them, reporting the path you asked for while the storage behind it is shared — but writing to one is refused. Instancing trades the right to edit individual instances for the ability to have hundreds of thousands of them.</p>
 
   <figure class="stack">
     <svg class="dgm" viewBox="0 0 560 244" role="img">
@@ -198,11 +324,112 @@
     </div>
   </div>
 
+  <h3 class="subhead">What breaks sharing</h3>
+
+  <ul class="keys">
+    <li><b>Different variant selections</b> — only instances with the same selections share a prototype, so one divergent selection silently doubles the cost.</li>
+    <li><b>Different animation layers or offsets</b> — same rule; scattered animation splits prototypes.</li>
+    <li><b>The same asset redefined in several layers</b> — OpenUSD cannot tell the copies are identical and builds duplicate prototypes.</li>
+    <li><b>Needing a downstream edit</b> — set <code>instanceable = False</code> to de-instance, and you are back to paying per copy.</li>
+  </ul>
+
+  <p class="note note--tip">Materials are fully encapsulated shader nodegraphs and often dominate prim count. Instancing material networks can beat instancing geometry, which file-format and renderer de-duplication already handle.</p>
+
   <p class="takeaway">Instance the asset, then instance the thing made of those assets. Two levels of nesting is usually where the numbers stop being frightening.</p>
 </section>
 
+<section class="sect" id="s-point-instancers" data-label="Point instancers">
+  <div class="shead"><span class="n">04</span><h2>Point instancers</h2><span class="mins">2 min</span></div>
+  <div class="brief"><em>In brief</em><p>A second, very different instancing mechanism. Instead of a prim per instance, a single prim holds arrays of prototype paths, positions and orientations — which is how you get past the point where a prim per instance is itself the cost.</p></div>
+
+  <figure class="offset offset--right">
+    <svg class="dgm" viewBox="0 0 800 250" role="img" style="font-family:var(--sans)">
+      <title>Scene-graph instancing stores one addressable prim per instance; a point instancer stores the same instances as parallel arrays on one prim</title>
+      <defs>
+        <marker id="c8pi-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0 L10 5 L0 10 z" style="fill:var(--acc)"/></marker>
+      </defs>
+      <line x1="330" y1="10" x2="330" y2="240" style="stroke:var(--rule);stroke-width:1.2"/>
+
+      <text x="10" y="16" style="font-size:12px;fill:var(--ink);font-weight:600">one prim per instance</text>
+      <rect x="10" y="28" width="290" height="24" rx="4" style="fill:var(--wash);stroke:var(--rule2);stroke-width:1.2"/>
+      <text x="20" y="44" style="font-size:11px;fill:var(--ink2)">World/Tree_01 — xform, instanceable</text>
+      <rect x="10" y="58" width="290" height="24" rx="4" style="fill:var(--wash);stroke:var(--rule2);stroke-width:1.2"/>
+      <text x="20" y="74" style="font-size:11px;fill:var(--ink2)">World/Tree_02 — xform, instanceable</text>
+      <rect x="10" y="88" width="290" height="24" rx="4" style="fill:var(--wash);stroke:var(--rule2);stroke-width:1.2"/>
+      <text x="20" y="104" style="font-size:11px;fill:var(--ink2)">World/Tree_03 — xform, instanceable</text>
+      <rect x="10" y="118" width="290" height="24" rx="4" style="fill:var(--wash);stroke:var(--rule2);stroke-width:1.2"/>
+      <text x="20" y="134" style="font-size:11px;fill:var(--ink2)">World/Tree_04 — xform, instanceable</text>
+      <text x="10" y="170" style="font-size:10px;fill:var(--ink3)">every instance has a path, so it can be selected,</text>
+      <text x="10" y="184" style="font-size:10px;fill:var(--ink3)">overridden, deactivated and pointed at by a relationship</text>
+      <text x="10" y="212" style="font-size:11px;fill:var(--acctxt)">4 instances = 4 prims</text>
+
+      <text x="352" y="16" style="font-size:12px;fill:var(--ink);font-weight:600">one prim, four arrays</text>
+      <rect x="352" y="28" width="436" height="24" rx="4" style="fill:var(--card);stroke:var(--acc);stroke-width:1.5"/>
+      <text x="362" y="44" style="font-size:11px;fill:var(--acctxt)">World/Scatter — a single PointInstancer prim</text>
+      <text x="362" y="74" style="font-size:11px;fill:var(--ink2)">prototypes</text>
+      <rect x="470" y="60" width="120" height="20" rx="4" style="fill:var(--wash);stroke:var(--rule2);stroke-width:1.2"/>
+      <text x="530" y="74" text-anchor="middle" style="font-size:10px;fill:var(--ink2)">Prototypes/Pine</text>
+      <rect x="598" y="60" width="120" height="20" rx="4" style="fill:var(--wash);stroke:var(--rule2);stroke-width:1.2"/>
+      <text x="658" y="74" text-anchor="middle" style="font-size:10px;fill:var(--ink2)">Prototypes/Oak</text>
+      <text x="362" y="110" style="font-size:11px;fill:var(--ink2)">protoIndices</text>
+      <rect x="470" y="96" width="52" height="20" rx="4" style="fill:var(--card);stroke:var(--acc);stroke-width:1.2"/>
+      <text x="496" y="110" text-anchor="middle" style="font-size:10px;fill:var(--acctxt)">0</text>
+      <rect x="528" y="96" width="52" height="20" rx="4" style="fill:var(--card);stroke:var(--acc);stroke-width:1.2"/>
+      <text x="554" y="110" text-anchor="middle" style="font-size:10px;fill:var(--acctxt)">1</text>
+      <rect x="586" y="96" width="52" height="20" rx="4" style="fill:var(--card);stroke:var(--acc);stroke-width:1.2"/>
+      <text x="612" y="110" text-anchor="middle" style="font-size:10px;fill:var(--acctxt)">0</text>
+      <rect x="644" y="96" width="52" height="20" rx="4" style="fill:var(--card);stroke:var(--acc);stroke-width:1.2"/>
+      <text x="670" y="110" text-anchor="middle" style="font-size:10px;fill:var(--acctxt)">0</text>
+      <path d="M496 96 L496 88 L530 88 L530 82" style="stroke:var(--acc);stroke-width:1.5;fill:none" marker-end="url(#c8pi-a)"/>
+      <path d="M554 96 L554 88 L658 88 L658 82" style="stroke:var(--acc);stroke-width:1.5;fill:none" marker-end="url(#c8pi-a)"/>
+      <text x="362" y="142" style="font-size:11px;fill:var(--ink2)">positions</text>
+      <rect x="470" y="128" width="226" height="20" rx="4" style="fill:var(--wash);stroke:var(--rule2);stroke-width:1.2"/>
+      <text x="583" y="142" text-anchor="middle" style="font-size:10px;fill:var(--ink2)">4 vectors</text>
+      <text x="362" y="172" style="font-size:11px;fill:var(--ink2)">orientations</text>
+      <rect x="470" y="158" width="226" height="20" rx="4" style="fill:var(--wash);stroke:var(--rule2);stroke-width:1.2"/>
+      <text x="583" y="172" text-anchor="middle" style="font-size:10px;fill:var(--ink2)">4 quaternions</text>
+      <text x="362" y="200" style="font-size:10px;fill:var(--ink3)">the index is the instance; there is no path to select,</text>
+      <text x="362" y="214" style="font-size:10px;fill:var(--ink3)">no prim to override, and no row in a scene tree</text>
+      <text x="362" y="238" style="font-size:11px;fill:var(--acctxt)">4 instances = 1 prim + 4 array slots</text>
+    </svg>
+    <figcaption class="figc">Adding a millionth instance on the left adds a prim to the scene graph — one more thing to visit on every traversal, for ever. On the right it appends one integer, one vector and one quaternion, which is exactly why you lose the ability to address it.</figcaption>
+  </figure>
+
+  <div class="versus">
+    <div class="pane">
+      <h4>Scene-graph instancing</h4>
+      <ul>
+        <li>One prim per instance, individually addressable.</li>
+        <li>Legible in a scene tree.</li>
+        <li>Scales to thousands.</li>
+      </ul>
+    </div>
+    <div class="pane good">
+      <h4>Point instancing</h4>
+      <ul>
+        <li>Instances compressed into array attributes.</li>
+        <li>Far more compact, scales far higher.</li>
+        <li>Costs flexibility, addressability and legibility.</li>
+      </ul>
+    </div>
+  </div>
+
+  <p>Point instancers resemble internal references without needing a separate anchor prim for each reuse. The instances, their properties and their placement all live in arrays on one prim. This composes with the nesting in the previous section — the prototype a point instancer scatters can itself be an instanced asset built from instanced assets.</p>
+
+  <h3 class="subhead">De-duplication you get for free</h3>
+
+  <ul class="keys">
+    <li><b>Crate files</b> detect duplicate arrays automatically — a file with a thousand identical meshes can be barely larger than one with a single copy.</li>
+    <li><b>Render delegates</b> may de-duplicate too; Storm de-duplicates primvar data by default.</li>
+    <li><b>Renderers</b> may de-duplicate compiled materials after translation.</li>
+    <li><b>It is not free of cost</b> — detecting duplicates means hashing the data, which takes time on write and on scene translation.</li>
+  </ul>
+
+  <p class="takeaway">Reach for point instancers when the count is large enough that a prim per instance is the problem.</p>
+</section>
+
 <section class="sect sect--wide" id="s-statistics" data-label="Stage statistics">
-  <div class="shead"><span class="n">03</span><h2>Stage statistics</h2><span class="mins">3 min</span></div>
+  <div class="shead"><span class="n">05</span><h2>Stage statistics</h2><span class="mins">3 min</span></div>
   <div class="brief"><em>In brief</em><p>OpenUSD ships stat utilities that tell you whether your instancing did anything. Two prim counts matter, and the difference between them is the whole answer.</p></div>
 
   <div class="figrow figrow--2">
@@ -285,7 +512,7 @@ print(UsdUtils.ComputeUsdStageStats(stage))
 </section>
 
 <section class="sect sect--end" id="s-payload-strategy" data-label="Payload strategy">
-  <div class="shead"><span class="n">04</span><h2>Payload strategy</h2><span class="mins">2 min</span></div>
+  <div class="shead"><span class="n">06</span><h2>Payload strategy</h2><span class="mins">2 min</span></div>
   <div class="brief"><em>In brief</em><p>The cheapest data is data nobody loads. Payloads are the mechanism; the strategy is deciding where they go and who is expected to leave them closed.</p></div>
 
   <figure class="offset offset--right">
@@ -341,7 +568,7 @@ print(UsdUtils.ComputeUsdStageStats(stage))
 </section>
 
 <section class="sect sect--mid" id="s-scene-optimizer" data-label="Scene Optimizer">
-  <div class="shead"><span class="n">05</span><h2>Scene Optimizer</h2><span class="mins">2 min</span></div>
+  <div class="shead"><span class="n">07</span><h2>Scene Optimizer</h2><span class="mins">2 min</span></div>
   <div class="brief"><em>In brief</em><p>An Omniverse extension providing optimisation operators that can be stacked and executed over a dataset. The tool for the pass after the structure is settled.</p></div>
 
   <div class="split3">
@@ -397,7 +624,7 @@ print(UsdUtils.ComputeUsdStageStats(stage))
 </section>
 
 <section class="sect" id="s-measuring" data-label="Measuring">
-  <div class="shead"><span class="n">06</span><h2>Measuring on the machine</h2><span class="mins">3 min</span></div>
+  <div class="shead"><span class="n">08</span><h2>Measuring on the machine</h2><span class="mins">3 min</span></div>
   <div class="brief"><em>In brief</em><p>Four numbers, one baseline, one subtraction. Skip the baseline and every reading you take includes your text editor.</p></div>
 
   <figure class="inset inset--left">

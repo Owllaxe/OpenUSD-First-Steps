@@ -25,13 +25,13 @@ OUT = ROOT / "content"
 ASSETS = OUT
 
 CSS = ["02-layout.css", "07-tiles.css", "03-motion.css", "11-scan.css",
-       "22-variation.css", "23-intro.css", "24-sandbox.css", "25-tutorial.css"]
+       "22-variation.css", "23-intro.css", "24-sandbox.css", "25-tutorial.css", "27-ch6-type.css"]
 JS = ["01-scroll-engine.js", "03-motion.js", "11-scan.js", "23-intro.js",
       "24-sandbox-gl.js", "24-sandbox-usd.js", "24-sandbox-app.js",
       "25-tutorial.js"]
 
 # The sandbox is its own page, not a chapter — a WebGL authoring tool has no
-# business sharing a document with a 107-section reader. `--home` is the only
+# business sharing a document with a hundred-section reader. `--home` is the only
 # thing that differs between the local build and the deployed one: locally the
 # reader is spine-v4.html, on Pages it is index.html.
 SANDBOX = "24-sandbox.html"
@@ -112,6 +112,12 @@ def sprite() -> str:
 
 # Chapter number -> part file. Order here is the order bodies are emitted.
 # n=0 is the install guide, which sits outside the chapter path.
+#
+# The filenames no longer match the numbers and never will again: chapter 6,
+# "Explore Real OpenUSD Scenes", was inserted ahead of the usdview chapter and
+# everything below it shifted by one, while the part files kept the names they
+# were written under. 15-chapter6.html is chapter 7. Trust this column, not the
+# filename.
 SOURCES = [
     ("0", "10-install.html"),
     ("1", "09-chapter1.html"),
@@ -119,13 +125,14 @@ SOURCES = [
     ("3", "12-chapter3.html"),
     ("4", "13-chapter4.html"),
     ("5", "14-chapter5.html"),
-    ("6", "15-chapter6.html"),
-    ("7", "16-chapter7.html"),
-    ("8", "17-chapter8.html"),
-    ("9", "18-chapter9.html"),
-    ("10", "19-chapter10.html"),
-    ("11", "20-chapter11.html"),
-    ("12", "21-chapter12.html"),
+    ("6", "26-chapter6-scenes.html"),
+    ("7", "15-chapter6.html"),
+    ("8", "16-chapter7.html"),
+    ("9", "17-chapter8.html"),
+    ("10", "18-chapter9.html"),
+    ("11", "19-chapter10.html"),
+    ("12", "20-chapter11.html"),
+    ("13", "21-chapter12.html"),
 ]
 
 

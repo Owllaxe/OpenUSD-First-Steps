@@ -1,5 +1,5 @@
 /* ============================================================================
-   Spine — scroll engine + progress rail for "First Steps in OpenUSD"
+   Spine — scroll engine + travelling section rail for "First Steps in OpenUSD"
    ----------------------------------------------------------------------------
    Plain JS. No modules, no imports, no network. Paste inside a <script> tag
    AFTER the DOM it operates on (or call Spine.init on DOMContentLoaded).
@@ -59,6 +59,9 @@
     off: [],               // every removeListener thunk we own
     rafId: 0,
     scrollMax: 0,          // cached in measure(); reading scrollHeight per frame thrashes layout
+    railH: 0,              // rail's inner height, cached in measure()
+    segH: 26,              // one rail row's height, cached in measure()
+    segPad: 10,            // breathing room at each end of the rail
     remeasureQueued: false,
     paintQueued: false,
     measuring: false       // re-entrancy guard against ResizeObserver loops
@@ -142,14 +145,22 @@
     return wrap;
   }
 
+  /* The chapter array carries the standalone guide as n:0, which is not part
+     of the numbered run — so "of N" counts the numbered chapters only. */
+  function numberedCount() {
+    var n = 0;
+    for (var i = 0; i < S.chapters.length; i++) if (S.chapters[i].n > 0) n++;
+    return n;
+  }
+
   /* Every chapter-identity surface derives from ONE chapter object. */
   function paintIdentity(c) {
     // crumb
     if (el.crumb) {
       el.crumb.textContent = c
-        ? 'Chapter ' + c.n + ' of ' + S.chapters.length + ' · ' + c.title +
+        ? 'Chapter ' + c.n + ' of ' + numberedCount() + ' · ' + c.title +
           ' · ' + c.sections + ' sections · ~' + c.minutes + ' min'
-        : (S.cfg.homeCrumb || S.chapters.length + ' chapters');
+        : (S.cfg.homeCrumb || numberedCount() + ' chapters');
     }
     // menu rows / chapter cards: .cur marks the chapter we are actually in.
     // End-cap buttons also carry data-goto-chapter (they point at the NEXT
@@ -261,15 +272,55 @@
       // session) rather than inside the 60 fps paint loop. Every path that can
       // change document height routes through scheduleRemeasure() -> measure().
       S.scrollMax = Math.max(0, docHeight() - window.innerHeight);
-      // Rail segments sized from MEASURED heights. flex-grow carries the real
-      // pixel height; CSS min-height:38px still wins for very short sections,
-      // so a segment's height is not strictly proportional to its section's.
-      for (var k = 0; k < S.segs.length; k++) {
-        S.segs[k].style.flex = m[k].h + ' 1 0';
-      }
+      /* Rail geometry. Rows are absolutely positioned and MOVED by paint(),
+         so unlike the old proportional bar their heights owe nothing to the
+         sections'. Both numbers come from the DOM rather than from a constant
+         so the CSS stays the single source of truth for --segh. */
+      S.railH = el.rail.clientHeight || 0;
+      if (S.segs.length) S.segH = S.segs[0].offsetHeight || S.segH;
     } finally {
       S.measuring = false;
     }
+  }
+
+  /* ---------------------------------------------------------------- rowY
+     The rail row for section j, in rail-local pixels.
+
+     Each row has two slots, both fixed for a given chapter:
+
+       park(j) = pad + j*H                  its place in the read pile, at the
+                                            TOP of the rail
+       wait(j) = railH - pad - (N-j)*H      its place in the unread pile, at
+                                            the BOTTOM of the rail
+
+     Both are strictly increasing in j with a step of exactly H, so the two
+     piles are each perfectly spaced. A row travels between its own two slots
+     on p — how far the reading line has moved through THAT section:
+
+       p(j) = (line - top_j) / height_j, clamped to [0,1]
+
+     p is 0 before the section is reached, 1 once it is passed, so at the head
+     of a chapter every row is on its wait slot and at the foot every row is on
+     its park slot — exactly the two end states, with no special-casing.
+
+     WHY ROWS CANNOT STACK. A travelling row j is somewhere in [park(j),
+     wait(j)]. Everything above it (0..j-1) has p=1 and is parked at park(j)-H
+     or higher; everything below it (j+1..) has p=0 and is waiting at wait(j)+H
+     or lower. So the nearest neighbour in either direction is a full H away at
+     the moment of contact, and two rows can never travel at once (p is only
+     strictly between 0 and 1 for the section the line is inside). The gap is
+     never less than H, whatever the section lengths.
+
+     On a short viewport the two piles can meet — 2*N*H > railH. Then wait(j)
+     lands above park(j) and the max() below simply parks that row from the
+     start rather than letting it travel backwards. */
+  function rowY(j, line) {
+    var N = S.segs.length, H = S.segH, pad = S.segPad;
+    var park = pad + j * H;
+    var wait = Math.max(park, S.railH - pad - (N - j) * H);
+    var m = S.M[j];
+    var p = clamp01((line - m.top) / Math.max(1, m.h));
+    return wait + (park - wait) * p;
   }
 
   function paint() {
@@ -306,23 +357,10 @@
       if (j === i) seg.setAttribute('aria-current', 'true');
       else seg.removeAttribute('aria-current');
 
-      /* Continuous intensity on top of the binary classes (which 11-scan.js
-         reads, so they stay). Distance from the reading line to the section's
-         centre, normalised by its OWN half-height: peak exactly at the centre,
-         exactly 0 at both edges. Normalising by height rather than a fixed
-         viewport distance is what makes the ramp uniform in RAIL space —
-         measure() flex-sizes each segment by its section's height, so equal
-         travel down the rail is equal change in --i whatever the section's
-         length. It also guarantees the crossover: a segment can only be lit
-         while the line is inside it, so two of them never peak at once.
-         Smoothstep rather than the raw ramp: zero slope at the centre and at
-         both edges, so the hand-off in and out has no visible corner. */
-      var m = M[j];
-      var u = 1 - Math.min(1, Math.abs(line - (m.top + m.h / 2)) / Math.max(1, m.h / 2));
-      // Quantised to 2dp and edge-triggered: paint() runs every frame, custom
-      // property writes must not. Same discipline as the spine:section event.
-      var q = Math.round(u * u * (3 - 2 * u) * 100) / 100;
-      if (seg._i !== q) { seg._i = q; seg.style.setProperty('--i', q); }
+      /* Where the row goes. Quantised to a half pixel and edge-triggered:
+         paint() runs every frame, style writes must not. */
+      var y = Math.round(rowY(j, line) * 2) / 2;
+      if (seg._y !== y) { seg._y = y; seg.style.setProperty('--y', y + 'px'); }
     }
 
     // Broadcast the active section so other layers (the .abstract scan list)
