@@ -14,13 +14,13 @@ server required.
 
 ## First Steps in OpenUSD — the current site
 
-A single-page reader covering twelve chapters in dependency order, so each one
+A single-page reader covering six chapters in dependency order, so each one
 only uses words an earlier one introduced.
 
-- **12 chapters · 107 sections · ~4.2 h**, plus a standalone guide to building
+- **6 chapters · 33 sections · ~1.7 h**, plus a standalone guide to building
   your own USD Composer from NVIDIA's Kit App Template.
-- **146 authored diagrams** as inline SVG, themed from the same palette tokens
-  as the page, plus 28 diagram assets carried over from the reference set.
+- **61 inline SVG figures** themed from the same palette tokens as the page,
+  plus 7 diagram assets carried over from the reference set.
 - **Scan layer** — every chapter opens with a one-screen map of its sections,
   and a section rail tracks reading position.
 - **Opening sequence** — a WebGL shader intro that respects
@@ -30,12 +30,31 @@ only uses words an earlier one introduced.
 ### Structure
 
 ```
-index.html          the whole site — all 12 chapters in one document
+index.html          the whole site — all 6 chapters in one document
 sandbox.html        the USD Sandbox (below) — a separate document
 files/              stylesheets, scripts and diagram assets for both
 src/                the sources the two pages are built from
 .nojekyll           serve the tree verbatim, no Jekyll processing
 ```
+
+### Type
+
+Body prose is Source Serif 4 throughout and stays that way. Every piece of
+furniture around it — section numerals, headings, standfirsts, pull quotes,
+labels, captions — is Bricolage Grotesque, a variable grotesque self-hosted
+from `files/bricolage-var.woff2` (131 KB, latin subset; the site makes no
+network requests at runtime).
+
+`files/27-type.css` holds that system. It began as a pilot scoped to chapter 6
+and now dresses all six. Each section hangs off a fixed left spine: the
+numeral, its reading-time stub and the standfirst rule in the same place every
+time, the numeral alternating solid and hollow down the page. That replaced the
+alternating left/centre/right section alignment in `files/22-variation.css`,
+which is commented out there rather than deleted, with the reasoning written
+alongside it.
+
+`files/27-ch6-packs.css` stays scoped to chapter 6 — the asset-pack table and
+its download buttons are that chapter's subject matter, not a type decision.
 
 ### Building
 
@@ -54,6 +73,12 @@ rather than under `files/`.
 The build fails loudly rather than shipping a broken page: it checks that every
 `files/` asset resolves, that no icon reference dangles, that no two chapters
 share a section id, and that every abstract link has a target.
+
+The reader ends at chapter 6. Chapters 7–13 — usdview, USD Composer,
+performance, the two robotics chapters, samples, and setup/legal — were cut;
+their part files and a snapshot of the 13-chapter `index.html` are kept in
+`archive/removed-chapters-07-13/`, which is gitignored and never shipped.
+`SOURCES` in `src/build-v4.py` is the list that decides what is built.
 
 ---
 
@@ -109,10 +134,9 @@ Honest list of what is not finished:
 - **Search is a stub.** The field in the menu accepts input but has no handler.
 - **Deep links do not resolve.** There is no `hashchange` handling, so
   `#s-2-composition` will not open its chapter.
-- The chapter counter reads "of 13" because the standalone Composer guide is
-  stored alongside the twelve chapters.
-- The 28 carried-over diagram assets use a cooler palette than the 146 authored
-  ones.
+- The carried-over diagram assets use a cooler palette than the authored ones.
+- `files/` still holds 16 assets that nothing references — leftovers from the
+  reference set, harmless but shipped.
 
 ---
 

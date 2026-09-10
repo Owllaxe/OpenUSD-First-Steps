@@ -19,6 +19,26 @@
    Default (no modifier) = flush left, as before. Tiles, mosaics, ledgers and
    figures are unaffected — they were never measure-capped. */
 
+/* RETIRED — the alternating alignment is off, in every chapter.
+
+   It solved a real problem: a hundred left-hugging sections in a row read as
+   one monotonous column, and sliding the measure around the shell broke that
+   up. 27-type.css now solves the same problem better, with a fixed left spine
+   — the numeral, its stub and the standfirst rule in the same place every
+   time, the numeral alternating solid and hollow down the page. A rhythm you
+   feel scrolling rather than one that moves the text out from under you.
+
+   The two cannot both run. With alignment on, a section's heading stayed on
+   the spine while its own paragraphs slid to the right margin, and the section
+   read as two pieces that had come apart. Chapter 6 piloted the spine with
+   these rules locally switched off; that pilot is now the whole reader.
+
+   The .sect--mid / .sect--end classes are still in the chapter markup. They
+   are inert, and left in place deliberately: restoring the old rhythm is
+   uncommenting this block, not re-authoring six chapters. .sect--wide below is
+   untouched and still live — it caps nothing and is a different device. */
+
+/*
 .sect--mid > p, .sect--mid > li, .sect--mid > blockquote,
 .sect--mid > .brief, .sect--mid > .takeaway, .sect--mid > .note,
 .sect--mid > ul, .sect--mid > ol, .sect--mid > .shead{
@@ -29,9 +49,8 @@
 .sect--end > ul, .sect--end > ol, .sect--end > .shead{
   margin-inline-start:auto; margin-inline-end:0}
 
-/* The section heading block reads wrong when it is centred but its rule is not,
-   so give the rule the same treatment. */
 .sect--mid > .shead, .sect--end > .shead{max-width:var(--measure)}
+*/
 
 /* A section may also drop the cap entirely and run full shell width, for
    sections built from tiles or a table.

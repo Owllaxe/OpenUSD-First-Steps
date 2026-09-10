@@ -11,7 +11,8 @@
 <link rel="stylesheet" href="files/22-variation.css">
 <link rel="stylesheet" href="files/23-intro.css">
 <link rel="stylesheet" href="files/25-tutorial.css">
-<link rel="stylesheet" href="files/27-ch6-type.css">
+<link rel="stylesheet" href="files/27-type.css">
+<link rel="stylesheet" href="files/27-ch6-packs.css">
 <style>
 /* ==========================================================================
    Shell: masthead, menu, rail, home. Layout patterns live in 02-layout.css;
@@ -222,13 +223,11 @@ body[data-view=home] .wrap{margin-right:0;padding-bottom:0}
       text-transform:uppercase;color:var(--ink3);border-bottom:1px solid var(--rule);padding-bottom:.4rem;margin-bottom:.9rem}
 .band span:last-child{margin-left:auto}
 .chaps{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,286px),1fr));gap:.7rem}
-/* Both grids hold exactly BASIC (=6) cards — see the render code below. auto-fill
-   in a 1560px wall resolves to five tracks, which strands the sixth card alone on
-   a second row and reads as a bug. Pin three columns once they are wide enough to
-   be worth having: 6 divides by 3, so the visible set and the fold both open as a
-   clean 3x2 block. 3 is hardcoded rather than derived from BASIC because BASIC is
-   a once-a-year constant and threading it into CSS would cost an inline style for
-   no real safety; if BASIC ever stops being divisible by 3, revisit this number.
+/* The wall holds exactly six cards — every chapter. auto-fill in a 1560px wall
+   resolves to five tracks, which strands the sixth card alone on a second row
+   and reads as a bug. Pin three columns once they are wide enough to be worth
+   having: 6 divides by 3, so the wall falls as a clean 3x2 block. Revisit this
+   number if the chapter count ever stops being divisible by 3.
    960px is where three 286px tracks (the card's declared comfortable minimum)
    still fit inside the wall's 2rem gutters — below it auto-fill takes over and
    falls to two columns, then one. */
@@ -248,26 +247,6 @@ body[data-view=home] .wrap{margin-right:0;padding-bottom:0}
 .chapcard .meter{height:3px;background:var(--rule);border-radius:99px;overflow:hidden;margin-top:.25rem}
 .chapcard .meter i{display:block;height:100%;background:var(--acc)}
 .chapcard s{text-decoration:none;font-family:var(--sans);font-size:.66rem;color:var(--ink3)}
-/* The advanced fold is a seam in the wall, not a widget bolted onto it — so it
-   borrows .band's treatment wholesale and only adds the affordance. Two departures
-   from .band, both to stop an inert-looking label from hiding a control:
-   align-items is `center` not `baseline` so the caret chip below can sit on the
-   text's optical middle, and min-height gives the full-width row a real target
-   depth rather than the ~15px a .66rem line would leave. */
-.advband{width:100%;min-height:44px;display:flex;align-items:center;gap:.55rem;background:none;border:0;
-     border-bottom:1px solid var(--rule);cursor:pointer;text-align:left;padding:.3rem 0 .35rem;margin:1.2rem 0 .9rem;
-     font-family:var(--sans);font-size:.66rem;letter-spacing:.1em;text-transform:uppercase;color:var(--ink3)}
-.advband:hover{color:var(--acctxt);border-bottom-color:var(--acc)}
-.advband:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
-/* The caret used to be pushed to the far edge by `margin-left:auto`, a bare glyph
-   at .66rem in --ink3 a metre away from its own label. It now travels WITH the
-   label as a filled chip: same palette, but a shape reads as a control where a
-   grey arrowhead at the end of a 1500px rule does not. */
-.advband i{font-style:normal;flex:none;display:inline-flex;align-items:center;justify-content:center;
-     width:1.4rem;height:1.4rem;border-radius:50%;background:var(--wash);color:var(--acctxt);
-     font-size:.72rem;line-height:1;transition:transform .18s ease,background-color .18s ease,color .18s ease}
-.advband:hover i{background:var(--acc);color:var(--card)}
-.advband[aria-expanded="true"] i{transform:rotate(90deg)}
 
 /* The tier map is orientation, not argument. It earns a quiet closing strip
    under the wall — where it answers "where was I?" — but not a place in the
@@ -368,7 +347,7 @@ body[data-view=home] .wrap{margin-right:0;padding-bottom:0}
     <span><b>First Steps in OpenUSD</b><i>a community learning project</i></span>
   </button>
   <span class="crumb">
-    <span id="crumbTxt">13 chapters · ~4.2 h</span>
+    <span id="crumbTxt">6 chapters · ~1.7 h</span>
     <span class="pct" id="pct"></span>
   </span>
 </header>
@@ -392,7 +371,7 @@ body[data-view=home] .wrap{margin-right:0;padding-bottom:0}
   <section class="hero">
     <div class="herotxt">
       <h1>Your first steps<br>into OpenUSD.</h1>
-      <p class="lede">Thirteen chapters in the order they actually make sense — each one only uses words
+      <p class="lede">Six chapters in the order they actually make sense — each one only uses words
         the last one gave you. Start at the beginning, or jump straight to a fact if you already know
         what you are after.</p>
       <button class="cta" data-goto-chapter="1">Start at Chapter 1 →</button>
@@ -479,18 +458,14 @@ body[data-view=home] .wrap{margin-right:0;padding-bottom:0}
   </section>
 
   <section class="chapwall">
-    <div class="band"><span>Thirteen chapters</span><span id="wallCount"></span></div>
+    <div class="band"><span>Six chapters</span><span id="wallCount"></span></div>
     <div class="chaps" id="chaps"></div>
-    <button type="button" class="advband" id="advToggle" aria-expanded="false" aria-controls="chapsAdv">
-      <span id="advLabel"></span><i aria-hidden="true">▸</i>
-    </button>
-    <div class="chaps" id="chapsAdv" hidden></div>
   </section>
 
   <section class="pathstrip">
     <figure>
-      <img src="files/learning-path-tiers.svg" alt="Five tiers left to right — orientation, core concepts, working with data, tools — then two branches, Composer authoring and robotics, with a reference layer running underneath all of them." loading="lazy">
-      <figcaption>Everyone walks the same four tiers, then the path forks into authoring or robotics.</figcaption>
+      <img src="files/learning-path-tiers.svg" alt="Four tiers left to right — what OpenUSD is, the scene model, reuse, and structuring an asset — then interoperability and real sample scenes, with a reference layer running underneath all of them." loading="lazy">
+      <figcaption>Six chapters in one line: the four that build the model, then moving data between tools and opening real scenes.</figcaption>
     </figure>
   </section>
  </div>
@@ -537,22 +512,14 @@ var CHAPTERS=[
  {n:3,t:"Reuse, Don't Copy",d:"Why copying breaks pipelines: references, overrides, payloads.",s:5,m:19,p:0},
  {n:4,t:"Structure a USD Asset",d:"Structure the next person can read: hierarchy, naming, versioning.",s:6,m:21,p:0},
  {n:5,t:"Interoperability: Moving Between Tools",d:"What survives the move between tools: formats in, mapping, what gets dropped.",s:5,m:17,p:0},
- {n:6,t:"Explore Real OpenUSD Scenes",d:"Sample scenes worth downloading: what each one shows, how big it is, where to open it.",s:6,m:15,p:0},
- {n:7,t:"Inspecting with usdview",d:"Tree view, Hydra viewport, panels, menus.",s:11,m:19,p:0},
- {n:8,t:"Authoring in USD Composer",d:"Interface, tools, materials, lighting, preferences.",s:17,m:28,p:0},
- {n:9,t:"Performance & optimisation",d:"Dependencies and load cost, draw calls, instancing, point instancers, payload strategy, statistics.",s:8,m:22,p:0},
- {n:10,t:"Robotics primer",d:"ROS 2 and Isaac Sim, enough to start the tracks.",s:6,m:20,p:0},
- {n:11,t:"Robot assets & simulation",d:"URDF import, joints, grippers, IK, sensors.",s:12,m:34,p:0},
- {n:12,t:"Samples & datasets",d:"Da Vinci's workshop and a residential lobby, pulled apart.",s:7,m:14,p:0},
- {n:13,t:"Setup, requirements & legal",d:"GPU and driver support, telemetry, licensing.",s:6,m:12,p:0}
+ {n:6,t:"Explore Real OpenUSD Scenes",d:"Sample scenes worth downloading: what each one shows, how big it is, where to open it.",s:6,m:15,p:0}
 ];
-var BOOK = CHAPTERS.filter(function(c){return c.n>0;});   // the 13; the guide is not one
+var BOOK = CHAPTERS.filter(function(c){return c.n>0;});   // the 6; the guide is not one
 
 /* ---------------------------------------------------------------- home --- */
-/* 1–7 is the path every reader walks — what USD is, through real sample
-   scenes and inspecting a stage in usdview. From 8 on it forks into Composer
-   authoring, robotics and reference, which nobody needs on a first visit. */
-var BASIC = 7;
+/* Every chapter is on the path now, so the wall shows all of them: six cards
+   fall as one 3x2 block and there is nothing left to fold away. The advanced
+   disclosure that used to hold chapters 8-13 went with them. */
 function chapCard(c){
  return '<button class="chapcard" data-goto-chapter="'+c.n+'">'
    +'<span class="r1"><em>'+String(c.n).padStart(2,'0')+'</em><b>'+c.t+'</b></span>'
@@ -560,29 +527,20 @@ function chapCard(c){
    +'<span class="meter"><i style="width:'+c.p+'%"></i></span>'
    +'<s>'+c.s+' sections · ~'+c.m+' min'+(c.p?' · '+c.p+'% read':'')+'</s></button>';
 }
-var ADV = BOOK.slice(BASIC);
-document.getElementById('chaps').innerHTML=BOOK.slice(0,BASIC).map(chapCard).join('');
-document.getElementById('chapsAdv').innerHTML=ADV.map(chapCard).join('');
-document.getElementById('advLabel').textContent='Advanced — '+ADV.length+' more chapters';
-
-var advBtn=document.getElementById('advToggle'),advBox=document.getElementById('chapsAdv');
-/* `hidden` rather than a class: collapsed cards must leave the tab order and
-   the accessibility tree, not just the eye. */
-function setAdv(open){advBox.hidden=!open;advBtn.setAttribute('aria-expanded',open?'true':'false');}
-advBtn.onclick=function(){setAdv(advBox.hidden);};
-/* Never hide work already started — if anything past the cut is part-read, the
-   reader's own history outranks the tidier first impression. */
-setAdv(ADV.some(function(c){return c.p>0;}));
+document.getElementById('chaps').innerHTML=BOOK.map(chapCard).join('');
 
 document.getElementById('wallCount').textContent=
  BOOK.reduce(function(a,c){return a+c.s;},0)+" sections · ~"
  +Math.round(BOOK.reduce(function(a,c){return a+c.m;},0)/60*10)/10+" h";
 
 /* ---------------------------------------------------------------- menu --- */
+/* Counted off the document rather than typed in: the label sat at "116 topics"
+   describing a reader that no longer exists. */
+var SECTCOUNT = document.querySelectorAll('[data-chapter-body] .sect').length;
 document.getElementById('menuNav').innerHTML=
  '<div class="msec">This site</div>'
  +'<button class="mrow" data-goto-home><em>⌂</em><b>Home</b><s>the route</s></button>'
- +'<button class="mrow"><em>?</em><b>Reference &amp; search</b><s>116 topics</s></button>'
+ +'<button class="mrow"><em>?</em><b>Reference &amp; search</b><s>'+SECTCOUNT+' sections</s></button>'
  +'<button class="mrow"><em>i</em><b>About &amp; provenance</b><s></s></button>'
  +'<div class="msec">Tools</div>'
  +'<a class="mrow" href="sandbox.html"><em>◆</em><b>USD Sandbox</b><s>opens a tool</s></a>'
@@ -610,7 +568,7 @@ Spine.init({
   chapters: CHAPTERS,
   /* the engine would otherwise say "14 chapters" — CHAPTERS carries the guide,
      which is not one of them. */
-  homeCrumb: "13 chapters · ~4.2 h",
+  homeCrumb: "6 chapters · ~1.7 h",
   onNavigate: function(){ closeMenu(); }
 });
 /* the rail must re-measure only once a disclosure has SETTLED — `toggle`
