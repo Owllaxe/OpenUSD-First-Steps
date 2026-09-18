@@ -16,6 +16,8 @@
 
    config
    ------
+     strings  : optional overrides for the engine's own UI text. See STRINGS
+                below for the keys; each value is a function, not a template.
      chapters : REQUIRED array, the single source of truth for chapter identity.
                 Each entry: { n, t|title, d|desc, s|sections, m|minutes, p|progress }
      onNavigate(chapter|null)  optional callback after every view switch. The
@@ -41,6 +43,34 @@
     var d = document.documentElement, b = document.body;
     return Math.max(d.scrollHeight, b ? b.scrollHeight : 0);
   }
+
+  /* ----------------------------------------------------------------- strings */
+  /* Every user-visible string the engine produces, in one table. Each is a
+     FUNCTION of the chapter object it describes rather than a template with a
+     placeholder in it: word order moves between languages, and "Chapter 3 of 6"
+     is not a reordering of the same pieces in Chinese. Override the whole table
+     or any single entry with Spine.init({ strings: {...} }) — see
+     src/parts-zh/v4-template.html, which passes the Chinese set. */
+  var STRINGS = {
+    heading: function (c) { return 'Chapter ' + c.n + ' · ' + c.title; },
+    unwritten: function () {
+      return 'This chapter is not written yet. Only Chapter 2 has real content in this ' +
+             'prototype. Nothing here is a stand-in for the real thing — there is ' +
+             'simply no text yet.';
+    },
+    crumb: function (c, total) {
+      return 'Chapter ' + c.n + ' of ' + total + ' · ' + c.title +
+             ' · ' + c.sections + ' sections · ~' + c.minutes + ' min';
+    },
+    homeCrumb: function (total) { return total + ' chapters'; },
+    capDone: function (c) { return 'Chapter ' + c.n + ' complete.'; },
+    capTodo: function (c) { return 'Chapter ' + c.n + ' is not written yet.'; },
+    capNext: function (nxt) {
+      return 'Next: Chapter ' + nxt.n + ' · ' + nxt.title + ' — ' + nxt.desc;
+    },
+    capLast: function () { return 'That is the last chapter.'; },
+    capGo: function (nxt) { return 'Continue to Chapter ' + nxt.n + ' →'; }
+  };
 
   /* ------------------------------------------------------------------ state */
   var S = {
@@ -126,16 +156,13 @@
 
     // Fill slots with textContent (never innerHTML) so titles cannot inject markup.
     var h = $('[data-slot="heading"]', node);
-    if (h) h.textContent = 'Chapter ' + c.n + ' · ' + c.title;
+    if (h) h.textContent = S.str.heading(c);
     var t = $('[data-slot="title"]', node);
     if (t) t.textContent = c.title;
     var num = $('[data-slot="number"]', node);
     if (num) num.textContent = String(c.n);
     var b = $('[data-slot="body"]', node);
-    if (b) b.textContent =
-      'This chapter is not written yet. Only Chapter 2 has real content in this ' +
-      'prototype. Nothing here is a stand-in for the real thing — there is ' +
-      'simply no text yet.';
+    if (b) b.textContent = S.str.unwritten();
 
     var wrap = document.createElement('div');
     wrap.setAttribute('data-chapter-body', String(c.n));
@@ -158,9 +185,8 @@
     // crumb
     if (el.crumb) {
       el.crumb.textContent = c
-        ? 'Chapter ' + c.n + ' of ' + numberedCount() + ' · ' + c.title +
-          ' · ' + c.sections + ' sections · ~' + c.minutes + ' min'
-        : (S.cfg.homeCrumb || numberedCount() + ' chapters');
+        ? S.str.crumb(c, numberedCount())
+        : (S.cfg.homeCrumb || S.str.homeCrumb(numberedCount()));
     }
     // menu rows / chapter cards: .cur marks the chapter we are actually in.
     // End-cap buttons also carry data-goto-chapter (they point at the NEXT
@@ -183,19 +209,15 @@
       var next = $('[data-endcap-next]', cap);
       var go = $('[data-endcap-go]', cap);
       if (title) {
-        title.textContent = c.written
-          ? 'Chapter ' + c.n + ' complete.'
-          : 'Chapter ' + c.n + ' is not written yet.';
+        title.textContent = c.written ? S.str.capDone(c) : S.str.capTodo(c);
       }
       if (next) {
-        next.textContent = nxt
-          ? 'Next: Chapter ' + nxt.n + ' · ' + nxt.title + ' — ' + nxt.desc
-          : 'That is the last chapter.';
+        next.textContent = nxt ? S.str.capNext(nxt) : S.str.capLast();
       }
       if (go) {
         if (nxt) {
           go.hidden = false;
-          go.textContent = 'Continue to Chapter ' + nxt.n + ' →';
+          go.textContent = S.str.capGo(nxt);
           go.setAttribute('data-goto-chapter', String(nxt.n));
         } else {
           go.hidden = true;
@@ -587,6 +609,18 @@
         ? config.placeholderTemplateId : 'chapPlaceholder',
       onNavigate: config.onNavigate || null
     };
+
+    /* Per-key merge, so a caller can translate one string without restating
+       the table — and so a key added here later still has a default. */
+    S.str = {};
+    for (var k in STRINGS) if (STRINGS.hasOwnProperty(k)) S.str[k] = STRINGS[k];
+    if (config.strings) {
+      for (var j in config.strings) {
+        if (config.strings.hasOwnProperty(j) && typeof config.strings[j] === 'function') {
+          S.str[j] = config.strings[j];
+        }
+      }
+    }
     S.chapters = config.chapters.map(normaliseChapter);
 
     el.chapter = $('#chapter');
