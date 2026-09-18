@@ -13,6 +13,17 @@
 <link rel="stylesheet" href="files/25-tutorial.css">
 <link rel="stylesheet" href="files/27-type.css">
 <link rel="stylesheet" href="files/27-ch6-packs.css">
+<link rel="alternate" hreflang="en" href="./">
+<link rel="alternate" hreflang="zh-Hans" href="zh/">
+<link rel="alternate" hreflang="x-default" href="./">
+<script>
+(function(){
+  try {
+    if (location.search.indexOf('lang=') > -1) return;
+    if (localStorage.getItem('fs-lang') === 'zh') location.replace('zh/');
+  } catch (e) {}
+})();
+</script>
 <style>
 /* ==========================================================================
    Shell: masthead, menu, rail, home. Layout patterns live in 02-layout.css;
@@ -99,6 +110,30 @@ button{font:inherit}
 .mrow.cur b{font-weight:700;color:var(--acctxt)}
 .msec{padding:.7rem .55rem .2rem;font-size:.6rem;letter-spacing:.1em;text-transform:uppercase;color:var(--ink3)}
 .menu footer{border-top:1px solid var(--rule);padding:.6rem 1rem;font-size:.64rem;color:var(--ink2);line-height:1.5}
+
+/* ---------- language toggle ---------- */
+/* Two placements, one behaviour. In the masthead it is a single link to the
+   other language; in the menu it is a segment pair, so the current language is
+   visible without having to read which way the link points. */
+.lang{margin-left:.1rem;flex:none;font-family:var(--sans);font-size:.72rem;font-weight:650;
+      line-height:1;padding:.36rem .55rem;border:1px solid var(--rule2);border-radius:4px;
+      background:var(--card);color:var(--acctxt);text-decoration:none;white-space:nowrap}
+.lang:hover{border-color:var(--acc);background:var(--wash)}
+.lang:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+
+.menu header p{display:flex;align-items:center;justify-content:space-between;gap:.5rem}
+.langseg{display:inline-flex;border:1px solid var(--rule2);border-radius:4px;overflow:hidden;
+         letter-spacing:0;text-transform:none}
+.langseg a,.langseg span{font-family:var(--sans);font-size:.7rem;font-weight:650;line-height:1;
+         padding:.3rem .5rem;text-decoration:none;color:var(--ink2);background:var(--card)}
+.langseg a:hover{background:var(--wash);color:var(--acctxt)}
+.langseg a:focus-visible{outline:2px solid var(--acc);outline-offset:-2px}
+.langseg .on{background:var(--acc);color:#fff;cursor:default}
+.langseg > * + *{border-left:1px solid var(--rule2)}
+
+/* The crumb already collapses its text under 700px; the toggle is small enough
+   to keep, and is the only way to switch language on a phone. */
+@media(max-width:420px){.lang{padding:.36rem .45rem;font-size:.68rem}}
 
 /* ---------- rail ----------
    The rail is a travelling table of contents, not a progress bar. Every
@@ -656,12 +691,13 @@ body[data-view=home] .wrap{margin-right:0;padding-bottom:0}
     <span id="crumbTxt">6 chapters · ~1.7 h</span>
     <span class="pct" id="pct"></span>
   </span>
+  <a class="lang" href="zh/" hreflang="zh-Hans" lang="zh-Hans" data-lang-to="zh" aria-label="切换到中文 — switch to Chinese">中文</a>
 </header>
 
 <div class="scrim" id="scrim"></div>
 <aside class="menu" id="menu" aria-label="Quick navigation" aria-hidden="true">
   <header>
-    <p>Go to</p>
+    <p>Go to<span class="langseg"><span class="on">EN</span><a href="zh/" hreflang="zh-Hans" lang="zh-Hans" data-lang-to="zh">中文</a></span></p>
     <input class="q" id="q" type="search" placeholder="Search — metersPerUnit, payload, variant set…">
   </header>
   <nav id="menuNav"></nav>
@@ -4276,6 +4312,90 @@ Spine.init({
 /* the rail must re-measure only once a disclosure has SETTLED — `toggle`
    fires at the start of an open, when the height is still changing. */
 document.addEventListener('motion:disclosure-settled', function(){ Spine.remeasure(); });
+</script>
+<script>
+(function(){
+  var HERE = 'en', PICK = 'fs-lang', POS = 'fs-lang-pos';
+  function store(kind){ try { return window[kind]; } catch (e) { return null; } }
+
+  /* Where the masthead stops and a section is considered "at the top". .sect
+     carries scroll-margin-top: calc(var(--top) + 8px); match it. */
+  function pad(){
+    var t = parseInt(getComputedStyle(document.documentElement)
+                     .getPropertyValue('--top'), 10);
+    return (t || 52) + 8;
+  }
+
+  /* The section the reader is actually looking at. Recorded by id rather than
+     by pixel offset: the two languages set the same ids on the same sections,
+     but Chinese sets far shorter, and a pixel offset would land in the wrong
+     part of the chapter. */
+  function topSection(){
+    var list = document.querySelectorAll('[data-chapter-body] .sect[id]');
+    var limit = pad() + 4, best = null;
+    for (var i = 0; i < list.length; i++) {
+      var el = list[i];
+      if (!el.offsetHeight) continue;
+      if (el.getBoundingClientRect().top <= limit) best = el;
+    }
+    return best;
+  }
+
+  /* On the way out: remember chapter, section and offset. */
+  document.addEventListener('click', function (e) {
+    var a = e.target && e.target.closest ? e.target.closest('[data-lang-to]') : null;
+    if (!a) return;
+    var s = store('localStorage');
+    if (s) { try { s.setItem(PICK, a.getAttribute('data-lang-to')); } catch (x) {} }
+    var p = store('sessionStorage');
+    if (!p) return;
+    var cur = null, sec = null;
+    try { cur = window.Spine && Spine.current && Spine.current(); } catch (x) {}
+    try { sec = topSection(); } catch (x) {}
+    try {
+      p.setItem(POS, JSON.stringify({
+        c: cur ? cur.n : null, s: sec ? sec.id : null, y: window.scrollY || 0
+      }));
+    } catch (x) {}
+  }, true);
+
+  /* On the way in. This runs after Spine.init, so the engine is already up. */
+  var p = store('sessionStorage');
+  if (!p) return;
+  var raw = null;
+  try { raw = p.getItem(POS); p.removeItem(POS); } catch (x) { return; }
+  if (!raw) return;
+  var st = null;
+  try { st = JSON.parse(raw); } catch (x) { return; }
+  if (!st || !st.c) return;
+  try { Spine.openChapter(String(st.c)); } catch (x) { return; }
+
+  /* The chapter body has just been swapped in and its final height is not
+     known for another paint or two — Lenis clamps against the height it knew
+     at the time, which is how an early scroll silently lands at zero. So aim
+     again each frame until it sticks, and stand down the moment the reader
+     takes over. scrollToSection is deliberately not used: it animates, and
+     restarting that animation every frame would never settle. */
+  var live = true, tries = 0;
+  function standDown(){ live = false; }
+  addEventListener('wheel', standDown, { once: true, passive: true });
+  addEventListener('touchstart', standDown, { once: true, passive: true });
+  addEventListener('keydown', standDown, { once: true });
+
+  (function settle(){
+    if (!live || tries++ > 60) return;
+    var el = st.s ? document.getElementById(st.s) : null;
+    var want = el
+      ? el.getBoundingClientRect().top + (window.scrollY || 0) - pad()
+      : st.y;
+    if (want < 0) want = 0;
+    try {
+      if (Spine.lenis) Spine.lenis.scrollTo(want, { immediate: true });
+      else window.scrollTo(0, want);
+    } catch (x) { window.scrollTo(0, want); }
+    if (Math.abs((window.scrollY || 0) - want) > 2) requestAnimationFrame(settle);
+  })();
+})();
 </script>
 </body>
 </html>

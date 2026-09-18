@@ -17,6 +17,22 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent
 PARTS = ROOT / "parts"
 
+# The Chinese reader is built from twins in parts-zh/ that carry the same tags,
+# the same ids and the same data-* hooks as their English originals — only the
+# text differs. Anything with no twin falls back to English and is reported, so
+# a half-finished translation still produces a working page.
+PARTS_ZH = ROOT / "parts-zh"
+LANG = "en"
+
+# Files that are prose and therefore get translated. CSS, JS, icons and images
+# are language-neutral and are never twinned; listing them here is what stops a
+# stray parts-zh/02-layout.css from silently shadowing the real one.
+TWINNED = {
+    "v4-template.html", "10-install.html", "09-chapter1.html", "08-chapter2.html",
+    "12-chapter3.html", "13-chapter4.html", "14-chapter5.html",
+    "26-chapter6-scenes.html",
+}
+
 # Two output shapes. `--deploy` writes the tree GitHub Pages actually serves:
 # the reader as index.html at the repo root with its assets under files/.
 # Without it we write the old flat preview tree, where the brainstorm server
@@ -25,7 +41,8 @@ OUT = ROOT / "content"
 ASSETS = OUT
 
 CSS = ["02-layout.css", "07-tiles.css", "03-motion.css", "11-scan.css",
-       "22-variation.css", "23-intro.css", "24-sandbox.css", "25-tutorial.css", "27-type.css", "27-ch6-packs.css"]
+       "22-variation.css", "23-intro.css", "24-sandbox.css", "25-tutorial.css", "27-type.css", "27-ch6-packs.css",
+       "28-zh.css"]
 JS = ["01-scroll-engine.js", "03-motion.js", "11-scan.js", "23-intro.js",
       "24-sandbox-gl.js", "24-sandbox-usd.js", "24-sandbox-app.js",
       "25-tutorial.js"]
@@ -45,7 +62,33 @@ report: list[str] = []
 
 
 def read(name: str) -> str:
+    if LANG != "en" and name in TWINNED:
+        twin = PARTS_ZH / name
+        if twin.exists():
+            return twin.read_text(encoding="utf-8")
+        report.append(f"{name}: no {LANG} twin yet — English used")
     return (PARTS / name).read_text(encoding="utf-8")
+
+
+def parity(name: str) -> None:
+    """A twin must match its original structurally. The engine addresses the
+    document by id and by data-goto-chapter, and the rail is built from the
+    section ids, so a twin that renames or drops one does not fail loudly — it
+    produces a page whose navigation quietly points at nothing. Catch it here."""
+    twin = PARTS_ZH / name
+    if LANG == "en" or not twin.exists():
+        return
+    a, b = (PARTS / name).read_text(encoding="utf-8"), twin.read_text(encoding="utf-8")
+    probes = [("section ids", r'id="(s-[a-z0-9-]+)"'),
+              ("chapter links", r'data-goto-chapter="([0-9]+)"'),
+              ("icons", r'<use href="#([a-z0-9-]+)"')]
+    for label, pat in probes:
+        want, got = set(re.findall(pat, a)), set(re.findall(pat, b))
+        if want != got:
+            miss, extra = sorted(want - got), sorted(got - want)
+            raise SystemExit(
+                f"PARITY {name}: {label} differ — missing {miss}, unexpected {extra}")
+    report.append(f"{name}: {LANG} twin matches structure")
 
 
 def namespace_ids(html: str, chapter: str) -> str:
@@ -132,6 +175,150 @@ SOURCES = [
 ]
 
 
+# The toggle's script. Identical in both builds; only HERE differs. The reader
+# has no URL routing — a chapter is a view switch, not an address — so the two
+# language builds hand the reading position to each other through sessionStorage
+# rather than through the link.
+LANG_JS = """<script>
+(function(){
+  var HERE = '%s', PICK = 'fs-lang', POS = 'fs-lang-pos';
+  function store(kind){ try { return window[kind]; } catch (e) { return null; } }
+
+  /* Where the masthead stops and a section is considered "at the top". .sect
+     carries scroll-margin-top: calc(var(--top) + 8px); match it. */
+  function pad(){
+    var t = parseInt(getComputedStyle(document.documentElement)
+                     .getPropertyValue('--top'), 10);
+    return (t || 52) + 8;
+  }
+
+  /* The section the reader is actually looking at. Recorded by id rather than
+     by pixel offset: the two languages set the same ids on the same sections,
+     but Chinese sets far shorter, and a pixel offset would land in the wrong
+     part of the chapter. */
+  function topSection(){
+    var list = document.querySelectorAll('[data-chapter-body] .sect[id]');
+    var limit = pad() + 4, best = null;
+    for (var i = 0; i < list.length; i++) {
+      var el = list[i];
+      if (!el.offsetHeight) continue;
+      if (el.getBoundingClientRect().top <= limit) best = el;
+    }
+    return best;
+  }
+
+  /* On the way out: remember chapter, section and offset. */
+  document.addEventListener('click', function (e) {
+    var a = e.target && e.target.closest ? e.target.closest('[data-lang-to]') : null;
+    if (!a) return;
+    var s = store('localStorage');
+    if (s) { try { s.setItem(PICK, a.getAttribute('data-lang-to')); } catch (x) {} }
+    var p = store('sessionStorage');
+    if (!p) return;
+    var cur = null, sec = null;
+    try { cur = window.Spine && Spine.current && Spine.current(); } catch (x) {}
+    try { sec = topSection(); } catch (x) {}
+    try {
+      p.setItem(POS, JSON.stringify({
+        c: cur ? cur.n : null, s: sec ? sec.id : null, y: window.scrollY || 0
+      }));
+    } catch (x) {}
+  }, true);
+
+  /* On the way in. This runs after Spine.init, so the engine is already up. */
+  var p = store('sessionStorage');
+  if (!p) return;
+  var raw = null;
+  try { raw = p.getItem(POS); p.removeItem(POS); } catch (x) { return; }
+  if (!raw) return;
+  var st = null;
+  try { st = JSON.parse(raw); } catch (x) { return; }
+  if (!st || !st.c) return;
+  try { Spine.openChapter(String(st.c)); } catch (x) { return; }
+
+  /* The chapter body has just been swapped in and its final height is not
+     known for another paint or two — Lenis clamps against the height it knew
+     at the time, which is how an early scroll silently lands at zero. So aim
+     again each frame until it sticks, and stand down the moment the reader
+     takes over. scrollToSection is deliberately not used: it animates, and
+     restarting that animation every frame would never settle. */
+  var live = true, tries = 0;
+  function standDown(){ live = false; }
+  addEventListener('wheel', standDown, { once: true, passive: true });
+  addEventListener('touchstart', standDown, { once: true, passive: true });
+  addEventListener('keydown', standDown, { once: true });
+
+  (function settle(){
+    if (!live || tries++ > 60) return;
+    var el = st.s ? document.getElementById(st.s) : null;
+    var want = el
+      ? el.getBoundingClientRect().top + (window.scrollY || 0) - pad()
+      : st.y;
+    if (want < 0) want = 0;
+    try {
+      if (Spine.lenis) Spine.lenis.scrollTo(want, { immediate: true });
+      else window.scrollTo(0, want);
+    } catch (x) { window.scrollTo(0, want); }
+    if (Math.abs((window.scrollY || 0) - want) > 2) requestAnimationFrame(settle);
+  })();
+})();
+</script>"""
+
+# Sent in <head> so it fires before the page paints: a late redirect would show
+# a full English page and then jump. Only from the English root, only when the
+# reader last chose Chinese, and `replace` so Back does not bounce them again.
+REDIRECT_JS = """
+<script>
+(function(){
+  try {
+    if (location.search.indexOf('lang=') > -1) return;
+    if (localStorage.getItem('fs-lang') === 'zh') location.replace('zh/');
+  } catch (e) {}
+})();
+</script>"""
+
+
+def chrome(lang: str) -> dict[str, str]:
+    """The language-dependent slots in the template. English sits at the root
+    and Chinese one level down, so every path between them is a relative hop."""
+    zh = lang != "en"
+    nl = chr(10)
+    other = "../" if zh else "zh/"
+    root = "../" if zh else "./"
+    mine = "./" if zh else "zh/"
+
+    if zh:
+        en_a = f'<a href="{other}" hreflang="en" data-lang-to="en">EN</a>'
+        zh_a = '<span class="on" lang="zh-Hans">中文</span>'
+        bar = (f'  <a class="lang" href="{other}" hreflang="en" data-lang-to="en"'
+               f' aria-label="Switch to English">EN</a>')
+    else:
+        en_a = '<span class="on">EN</span>'
+        zh_a = (f'<a href="{other}" hreflang="zh-Hans" lang="zh-Hans"'
+                f' data-lang-to="zh">中文</a>')
+        bar = (f'  <a class="lang" href="{other}" hreflang="zh-Hans" lang="zh-Hans"'
+               f' data-lang-to="zh"'
+               f' aria-label="切换到中文 — switch to Chinese">中文</a>')
+
+    alts = (f'{nl}<link rel="alternate" hreflang="en" href="{root}">'
+            f'{nl}<link rel="alternate" hreflang="zh-Hans" href="{mine}">'
+            f'{nl}<link rel="alternate" hreflang="x-default" href="{root}">')
+    if not zh:
+        alts += REDIRECT_JS
+
+    return {
+        "{{LANG}}": "zh-Hans" if zh else "en",
+        "{{ZHCSS}}": f'{nl}<link rel="stylesheet" href="files/28-zh.css">' if zh else "",
+        "{{ALTLINKS}}": alts,
+        "{{LANGBAR}}": bar,
+        "{{LANGMENU}}": f'<span class="langseg">{en_a}{zh_a}</span>',
+        "{{LANGJS}}": LANG_JS % ("zh" if zh else "en"),
+        # The sandbox is not translated yet, so the Chinese reader links to the
+        # one English copy rather than shipping a second identical page.
+        "{{SANDBOX}}": "../sandbox.html" if zh else "sandbox.html",
+    }
+
+
 def main(home: str = "spine-v4.html", reader: str = "spine-v4.html") -> int:
     OUT.mkdir(parents=True, exist_ok=True)
     ASSETS.mkdir(parents=True, exist_ok=True)
@@ -140,6 +327,7 @@ def main(home: str = "spine-v4.html", reader: str = "spine-v4.html") -> int:
         if not (PARTS / fname).exists():
             report.append(f"ch{n}: {fname} not written yet — placeholder will be used")
             continue
+        parity(fname)
         html = namespace_ids(read(fname), n)
         if n == "0":
             html = neutral_panes(lift_abstract(html, "guide"), "guide")
@@ -151,6 +339,7 @@ def main(home: str = "spine-v4.html", reader: str = "spine-v4.html") -> int:
         if "files/img/" in v:
             raise SystemExit(f"ch{k}: stale files/img/ path")
 
+    parity("v4-template.html")
     tpl = read("v4-template.html")
     page = tpl.replace("{{ICONS}}", sprite())
     blocks = "\n".join(
@@ -158,6 +347,8 @@ def main(home: str = "spine-v4.html", reader: str = "spine-v4.html") -> int:
         for n, _ in SOURCES if n in bodies
     )
     page = page.replace("{{BODIES}}", blocks)
+    for slot, val in chrome(LANG).items():
+        page = page.replace(slot, val)
 
     left = re.findall(r"\{\{[A-Z0-9]+\}\}", page)
     if left:
@@ -175,14 +366,49 @@ def main(home: str = "spine-v4.html", reader: str = "spine-v4.html") -> int:
             raise SystemExit(f"missing asset: {f}")
     page = page.replace(INK3_OLD, INK3_NEW)
 
-    (OUT / reader).write_text(page, encoding="utf-8")
+    out_page = page
+    if LANG != "en":
+        # zh/index.html sits one level below everything the root page links to:
+        # files/, sandbox.html, v13/. Relativise every root-relative reference
+        # rather than naming them, so a chapter that adds a new sibling link
+        # does not quietly ship a 404 in the translated tree only.
+        #
+        # This is scoped to real src/href attributes. A blind string replace
+        # would also rewrite "files/" where it appears in prose or in a code
+        # sample, and those are not paths.
+        skip = ("#", "/", "./", "../", "http:", "https:", "mailto:", "data:", "tel:")
+        moved = []
 
-    sandbox = read(SANDBOX).replace("{{HOME}}", home)
-    left_sb = re.findall(r"\{\{[A-Z0-9]+\}\}", sandbox)
-    if left_sb:
-        raise SystemExit(f"UNSUBSTITUTED in sandbox: {left_sb}")
-    (OUT / "sandbox.html").write_text(sandbox, encoding="utf-8")
-    report.append(f"sandbox: wrote sandbox.html ({len(sandbox):,} bytes), home -> {home}")
+        def relativise(m):
+            attr, url = m.group(1), m.group(2)
+            if url == "" or url.startswith(skip):
+                return attr + url + chr(34)
+            moved.append(url)
+            return attr + "../" + url + chr(34)
+
+        out_page = re.sub(r'((?:src|href)=")([^"]*)"', relativise, page)
+        kinds = sorted({u.split("/")[0] for u in moved})
+        report.append(f"paths:   {len(moved)} refs relativised for zh/ -> {kinds}")
+
+        # Nothing root-relative may survive, or the zh tree links into space.
+        left_rel = sorted({m.group(2)
+                           for m in re.finditer(r'(?:src|href)=("?)([^"]*)"', out_page)
+                           if m.group(2) and not m.group(2).startswith(skip)})
+        if left_rel:
+            raise SystemExit(f"zh: root-relative refs survived: {left_rel}")
+
+    (OUT / reader).write_text(out_page, encoding="utf-8")
+
+    # The sandbox is not translated yet; the Chinese reader links back to the
+    # single English copy, so there is nothing to write for zh.
+    sandbox = ""
+    if LANG == "en":
+        sandbox = read(SANDBOX).replace("{{HOME}}", home)
+        left_sb = re.findall(r"\{\{[A-Z0-9]+\}\}", sandbox)
+        if left_sb:
+            raise SystemExit(f"UNSUBSTITUTED in sandbox: {left_sb}")
+        (OUT / "sandbox.html").write_text(sandbox, encoding="utf-8")
+        report.append(f"sandbox: wrote sandbox.html ({len(sandbox):,} bytes), home -> {home}")
 
     # ---- checks that must pass ------------------------------------------------
     missing = sorted({s for s in re.findall(r'(?:src|href)="files/([^"#]+)"', page + sandbox)
@@ -210,12 +436,23 @@ if __name__ == "__main__":
     import sys
 
     home, reader = "spine-v4.html", "spine-v4.html"
+    if "--lang" in sys.argv:
+        LANG = sys.argv[sys.argv.index("--lang") + 1]
+        if LANG not in ("en", "zh"):
+            raise SystemExit(f"--lang: expected en or zh, got {LANG!r}")
     if "--deploy" in sys.argv:
         # Write straight into the repo the way Pages serves it. No copy step:
         # a copy step is where the deployed tree drifts from the built one.
         OUT = ROOT.parent
+        # Assets stay in the one shared files/ at the repo root — both language
+        # builds write the same bytes there, and zh/index.html reaches them with
+        # ../files/. A per-language asset copy is where the two would drift.
         ASSETS = OUT / "files"
+        if LANG != "en":
+            OUT = OUT / LANG
         home = reader = "index.html"
+    elif LANG != "en":
+        OUT = OUT / LANG
     if "--home" in sys.argv:
         home = sys.argv[sys.argv.index("--home") + 1]
     raise SystemExit(main(home, reader))

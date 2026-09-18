@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en">
+<html lang="{{LANG}}">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
@@ -12,7 +12,7 @@
 <link rel="stylesheet" href="files/23-intro.css">
 <link rel="stylesheet" href="files/25-tutorial.css">
 <link rel="stylesheet" href="files/27-type.css">
-<link rel="stylesheet" href="files/27-ch6-packs.css">
+<link rel="stylesheet" href="files/27-ch6-packs.css">{{ZHCSS}}{{ALTLINKS}}
 <style>
 /* ==========================================================================
    Shell: masthead, menu, rail, home. Layout patterns live in 02-layout.css;
@@ -99,6 +99,30 @@ button{font:inherit}
 .mrow.cur b{font-weight:700;color:var(--acctxt)}
 .msec{padding:.7rem .55rem .2rem;font-size:.6rem;letter-spacing:.1em;text-transform:uppercase;color:var(--ink3)}
 .menu footer{border-top:1px solid var(--rule);padding:.6rem 1rem;font-size:.64rem;color:var(--ink2);line-height:1.5}
+
+/* ---------- language toggle ---------- */
+/* Two placements, one behaviour. In the masthead it is a single link to the
+   other language; in the menu it is a segment pair, so the current language is
+   visible without having to read which way the link points. */
+.lang{margin-left:.1rem;flex:none;font-family:var(--sans);font-size:.72rem;font-weight:650;
+      line-height:1;padding:.36rem .55rem;border:1px solid var(--rule2);border-radius:4px;
+      background:var(--card);color:var(--acctxt);text-decoration:none;white-space:nowrap}
+.lang:hover{border-color:var(--acc);background:var(--wash)}
+.lang:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+
+.menu header p{display:flex;align-items:center;justify-content:space-between;gap:.5rem}
+.langseg{display:inline-flex;border:1px solid var(--rule2);border-radius:4px;overflow:hidden;
+         letter-spacing:0;text-transform:none}
+.langseg a,.langseg span{font-family:var(--sans);font-size:.7rem;font-weight:650;line-height:1;
+         padding:.3rem .5rem;text-decoration:none;color:var(--ink2);background:var(--card)}
+.langseg a:hover{background:var(--wash);color:var(--acctxt)}
+.langseg a:focus-visible{outline:2px solid var(--acc);outline-offset:-2px}
+.langseg .on{background:var(--acc);color:#fff;cursor:default}
+.langseg > * + *{border-left:1px solid var(--rule2)}
+
+/* The crumb already collapses its text under 700px; the toggle is small enough
+   to keep, and is the only way to switch language on a phone. */
+@media(max-width:420px){.lang{padding:.36rem .45rem;font-size:.68rem}}
 
 /* ---------- rail ----------
    The rail is a travelling table of contents, not a progress bar. Every
@@ -350,12 +374,13 @@ body[data-view=home] .wrap{margin-right:0;padding-bottom:0}
     <span id="crumbTxt">6 chapters · ~1.7 h</span>
     <span class="pct" id="pct"></span>
   </span>
+{{LANGBAR}}
 </header>
 
 <div class="scrim" id="scrim"></div>
 <aside class="menu" id="menu" aria-label="Quick navigation" aria-hidden="true">
   <header>
-    <p>Go to</p>
+    <p>Go to{{LANGMENU}}</p>
     <input class="q" id="q" type="search" placeholder="Search — metersPerUnit, payload, variant set…">
   </header>
   <nav id="menuNav"></nav>
@@ -441,7 +466,7 @@ body[data-view=home] .wrap{margin-right:0;padding-bottom:0}
         <li>Mute a layer, reorder strength, see who won</li>
         <li>Watch the <code>.usda</code> rewrite itself</li>
       </ul>
-      <a class="go" href="sandbox.html">Open the USD Sandbox <s>→</s></a>
+      <a class="go" href="{{SANDBOX}}">Open the USD Sandbox <s>→</s></a>
     </aside>
   </section>
 
@@ -543,7 +568,7 @@ document.getElementById('menuNav').innerHTML=
  +'<button class="mrow"><em>?</em><b>Reference &amp; search</b><s>'+SECTCOUNT+' sections</s></button>'
  +'<button class="mrow"><em>i</em><b>About &amp; provenance</b><s></s></button>'
  +'<div class="msec">Tools</div>'
- +'<a class="mrow" href="sandbox.html"><em>◆</em><b>USD Sandbox</b><s>opens a tool</s></a>'
+ +'<a class="mrow" href="{{SANDBOX}}"><em>◆</em><b>USD Sandbox</b><s>opens a tool</s></a>'
  +'<div class="msec">Guides</div>'
  +'<button class="mrow" data-goto-chapter="0"><em>▶</em><b>'+GUIDE.t+'</b><s>~'+GUIDE.m+' min</s></button>'
  +'<div class="msec">Chapters</div>'
@@ -575,5 +600,6 @@ Spine.init({
    fires at the start of an open, when the height is still changing. */
 document.addEventListener('motion:disclosure-settled', function(){ Spine.remeasure(); });
 </script>
+{{LANGJS}}
 </body>
 </html>
