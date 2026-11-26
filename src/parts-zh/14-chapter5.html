@@ -1,0 +1,376 @@
+<div class="abstract">
+  <p class="abstract__h">本页内容</p>
+  <ol class="abstract__l">
+    <li><a href="#s-interchange"><b>为什么交换很重要</b><span>每次把场景交给别人时，丢掉了什么</span></a></li>
+    <li><a href="#s-not-a-file"><b>不只是一个文件</b><span>模型、场景，以及这个比较为什么站不住</span></a></li>
+    <li><a href="#s-formats-in"><b>格式</b><span>每种格式都只保留它被设计要保留的东西</span></a></li>
+    <li><a href="#s-data-mapping"><b>映射</b><span>同一个概念，在每个工具里换了个名字</span></a></li>
+    <li><a href="#s-tutorial"><b>小教程</b><span>把一个模型送上三条路线，看看到达的是什么</span></a></li>
+  </ol>
+</div>
+
+<section class="sect" id="s-interchange" data-label="为什么交换很重要">
+  <div class="shead"><span class="n">01</span><h2>为什么交换很重要</h2><span class="mins">3 分钟</span></div>
+  <div class="brief"><em>简而言之</em><p>一个场景很少在一个地方完成。它在不同的人、工具和阶段之间传递，而每一次交接，都可能丢掉某样重要的东西。</p></div>
+
+  <p>想想一个场景实际上是怎么搭起来的。有人建几何体。另一个人给它上材质（Material）。第三个人布置每样东西放在哪里。接着在上面跑一遍模拟，最后由某个东西把它渲染出来。五个人，四五个应用，描述的却是同一个场景。</p>
+
+  <p>麻烦的部分从来不是搬运三角形。三角形很好带走。难带走的是三角形<em>周围</em>的一切：哪些部分属于一起，哪个对象是另一个对象的复用副本，一个表面是用什么做的，这个东西应该是三种已批准颜色里的哪一种，以及其中哪些决定还有人正在改。</p>
+
+  <figure class="stack">
+    <svg class="dgm" viewBox="0 0 660 272" role="img" style="font-family:var(--sans);font-size:12px">
+      <title>场景在管线中流转的两种方式：每次交接都导出一次，每次都丢掉一点；或者所有人都读写同一份共享描述</title>
+
+      <text x="14" y="16" fill="var(--ink)" font-size="11.5" font-weight="600">靠导出交接 —— 每个箭头都是一次转译</text>
+
+      <rect x="14" y="26" width="120" height="40" rx="4" fill="var(--card)" stroke="var(--rule2)" stroke-width="1.2"/>
+      <text x="74" y="51" text-anchor="middle" fill="var(--ink2)" font-size="11.5">建模</text>
+      <rect x="180" y="26" width="120" height="40" rx="4" fill="var(--card)" stroke="var(--rule2)" stroke-width="1.2"/>
+      <text x="240" y="51" text-anchor="middle" fill="var(--ink2)" font-size="11.5">外观开发</text>
+      <rect x="346" y="26" width="120" height="40" rx="4" fill="var(--card)" stroke="var(--rule2)" stroke-width="1.2"/>
+      <text x="406" y="51" text-anchor="middle" fill="var(--ink2)" font-size="11.5">布局</text>
+      <rect x="512" y="26" width="120" height="40" rx="4" fill="var(--card)" stroke="var(--rule2)" stroke-width="1.2"/>
+      <text x="572" y="51" text-anchor="middle" fill="var(--ink2)" font-size="11.5">渲染</text>
+
+      <line x1="138" y1="46" x2="169" y2="46" stroke="var(--rule2)" stroke-width="1.2"/>
+      <path d="M176,46 L167,41.5 L167,50.5 Z" fill="var(--rule2)"/>
+      <line x1="304" y1="46" x2="335" y2="46" stroke="var(--rule2)" stroke-width="1.2"/>
+      <path d="M342,46 L333,41.5 L333,50.5 Z" fill="var(--rule2)"/>
+      <line x1="470" y1="46" x2="501" y2="46" stroke="var(--rule2)" stroke-width="1.2"/>
+      <path d="M508,46 L499,41.5 L499,50.5 Z" fill="var(--rule2)"/>
+
+      <text x="157" y="86" text-anchor="middle" fill="var(--ink3)" font-size="10.5">名称与分组</text>
+      <text x="323" y="86" text-anchor="middle" fill="var(--ink3)" font-size="10.5">材质的含义</text>
+      <text x="489" y="86" text-anchor="middle" fill="var(--ink3)" font-size="10.5">备选方案、历史</text>
+      <text x="323" y="102" text-anchor="middle" fill="var(--ink3)" font-size="10.5">—— 每次交接悄悄丢掉的东西 ——</text>
+
+      <line x1="14" y1="114" x2="646" y2="114" stroke="var(--rule)" stroke-width="1.2"/>
+
+      <text x="14" y="134" fill="var(--acctxt)" font-size="11.5" font-weight="600">靠共享描述交接 —— 交给下一个人，谁都不用导出</text>
+
+      <rect x="14" y="144" width="618" height="36" rx="4" fill="var(--wash)" stroke="var(--acc)" stroke-width="1.4"/>
+      <text x="323" y="167" text-anchor="middle" fill="var(--acctxt)" font-size="12.5" font-weight="600">一份人人都读、人人都写的场景描述</text>
+
+      <path d="M74,206 L74,188" stroke="var(--acc)" stroke-width="1.4" fill="none"/>
+      <path d="M74,181 L69.5,190 L78.5,190 Z" fill="var(--acc)"/>
+      <path d="M240,206 L240,188" stroke="var(--acc)" stroke-width="1.4" fill="none"/>
+      <path d="M240,181 L235.5,190 L244.5,190 Z" fill="var(--acc)"/>
+      <path d="M406,206 L406,188" stroke="var(--acc)" stroke-width="1.4" fill="none"/>
+      <path d="M406,181 L401.5,190 L410.5,190 Z" fill="var(--acc)"/>
+      <path d="M572,206 L572,188" stroke="var(--acc)" stroke-width="1.4" fill="none"/>
+      <path d="M572,181 L567.5,190 L576.5,190 Z" fill="var(--acc)"/>
+
+      <rect x="14" y="206" width="120" height="40" rx="4" fill="var(--card)" stroke="var(--rule2)" stroke-width="1.2"/>
+      <text x="74" y="231" text-anchor="middle" fill="var(--ink2)" font-size="11.5">建模</text>
+      <rect x="180" y="206" width="120" height="40" rx="4" fill="var(--card)" stroke="var(--rule2)" stroke-width="1.2"/>
+      <text x="240" y="231" text-anchor="middle" fill="var(--ink2)" font-size="11.5">外观开发</text>
+      <rect x="346" y="206" width="120" height="40" rx="4" fill="var(--card)" stroke="var(--rule2)" stroke-width="1.2"/>
+      <text x="406" y="231" text-anchor="middle" fill="var(--ink2)" font-size="11.5">布局</text>
+      <rect x="512" y="206" width="120" height="40" rx="4" fill="var(--card)" stroke="var(--rule2)" stroke-width="1.2"/>
+      <text x="572" y="231" text-anchor="middle" fill="var(--ink2)" font-size="11.5">渲染</text>
+
+      <text x="323" y="266" text-anchor="middle" fill="var(--ink3)" font-size="10.5">箭头指向两边，因为这项工作不是接力赛</text>
+    </svg>
+    <figcaption class="figc">上面那条路并没有错，只是损失会累积。每次转译单独看都很小、也合理，可到了第四次，已经没人说得清这个场景不再携带哪些东西了。</figcaption>
+  </figure>
+
+  <div class="mosaic">
+    <div class="t t--quote t--w2">
+      <p>打开文件从来不是难点。难的是，你拿到的场景，和对方描述的是同一个场景。</p>
+      <cite>本章要讲的全部内容</cite>
+    </div>
+
+    <div class="t t--text">
+      <h4>损失是无声的</h4>
+      <p>没有任何东西会提醒你变体（Variant）没了。几何体还在，看起来也没问题，缺掉的那部分，要等到一周后需要它的人才会发现。</p>
+    </div>
+
+    <div class="t t--text">
+      <h4>损失会累积</h4>
+      <p>每次交接都丢一点。四次交接之后，这个场景作为一张图依然完整，作为一份能接着干活的描述却已经没法用了。</p>
+    </div>
+
+    <div class="t t--text">
+      <h4>往返很少能闭合</h4>
+      <p>把场景送出去再拿回来，并不是一个闭环。回来的是格式能携带的东西，而不是你送出去的东西。</p>
+    </div>
+  </div>
+
+  <h3 class="subhead">这个词的两种用法</h3>
+
+  <div class="ledger">
+    <div class="lrow"><span class="term">打开</span><span class="def">另一个工具能读取这个文件，并在屏幕上显示点什么。这个说法最容易成立，人们最常指的也是它。</span></div>
+    <div class="lrow"><span class="term">保留</span><span class="def">场景到达时，它的结构、材质、备选方案和作者归属都完好无损，下一个人可以接着干活，而不是从头重建。</span></div>
+  </div>
+
+  <p>两者都叫互操作性（interoperability），但只有第二种值得拿来搭建管线（pipeline）。它也是更难的那一种，所以本章剩下的部分讲的是什么会被落下，而不是支持哪些扩展名。</p>
+
+  <p class="note note--tip">当有人说某个工具“支持”某种格式时，他描述的是一扇门，而不是保证什么东西能穿过这扇门。真正有用的问题是：你的场景有哪些部分能到达。</p>
+
+  <p class="takeaway">互操作性不只是能打开文件，而是在工具之间保留含义。</p>
+</section>
+
+<section class="sect sect--mid" id="s-not-a-file" data-label="不只是一个文件">
+  <div class="shead"><span class="n">02</span><h2>USD 不只是又一种 3D 文件</h2><span class="mins">3 分钟</span></div>
+  <div class="brief"><em>简而言之</em><p>拿 USD 和 OBJ 或 glTF 比，听上去很合理，其实悄悄比较了两类不同的东西。一个描述的是模型（Model）。另一个描述的是场景，以及一个团队如何协作处理它。</p></div>
+
+  <p>模型文件回答一个问题：这是什么形状，它的表面看起来什么样。这是个真实而有用的问题，回答它的格式小巧、快速、随处可见。OBJ 就是一袋顶点和面。glTF 加上了材质、节点层级和动画，目标是把一个成品交给负责显示它的运行时。</p>
+
+  <p>USD 回答的是另一个问题。不是“这是什么形状”，而是“这个场景里有什么，每一部分从哪里来，谁有权对它说什么”。第 2 章和第 3 章已经给了你这套机制：层层叠加意见（Opinion）的图层（Layer），把一个资产（Asset）拉进许多地方的引用（Reference），以及不碰源文件、就地调整某样东西的覆写（Override）。这些都不是几何体。而它们全都是模型格式没有地方放的那部分。</p>
+
+  <figure class="band band--wash">
+    <svg class="dgm" viewBox="0 0 900 236" role="img" style="font-family:var(--sans);font-size:12px">
+      <title>模型文件只装一个成品对象；场景描述装的是这个对象，再加上它周围的结构、备选方案和作者归属</title>
+
+      <text x="14" y="18" fill="var(--ink)" font-size="11.5" font-weight="600">模型文件</text>
+      <rect x="14" y="28" width="240" height="180" rx="4" fill="var(--card)" stroke="var(--rule2)" stroke-width="1.2"/>
+      <rect x="30" y="48" width="208" height="30" rx="4" fill="var(--wash)" stroke="var(--rule2)" stroke-width="1.2"/>
+      <text x="134" y="68" text-anchor="middle" fill="var(--ink2)" font-size="11">形状，保持原样</text>
+      <rect x="30" y="86" width="208" height="30" rx="4" fill="var(--wash)" stroke="var(--rule2)" stroke-width="1.2"/>
+      <text x="134" y="106" text-anchor="middle" fill="var(--ink2)" font-size="11">表面看起来什么样</text>
+      <text x="134" y="150" text-anchor="middle" fill="var(--ink3)" font-size="10.5">而且，是刻意地</text>
+      <text x="134" y="166" text-anchor="middle" fill="var(--ink3)" font-size="10.5">别的什么都没有</text>
+
+      <line x1="300" y1="20" x2="300" y2="216" stroke="var(--rule)" stroke-width="1.2"/>
+
+      <text x="336" y="18" fill="var(--acctxt)" font-size="11.5" font-weight="600">场景描述</text>
+      <rect x="336" y="28" width="550" height="180" rx="4" fill="var(--card)" stroke="var(--acc)" stroke-width="1.4"/>
+      <rect x="352" y="48" width="518" height="28" rx="4" fill="var(--sunk)" stroke="var(--rule)" stroke-width="1.2" stroke-dasharray="4 3"/>
+      <text x="364" y="67" fill="var(--ink3)" font-size="11">形状和表面 —— 通过引用到达，存放在别处</text>
+      <rect x="352" y="84" width="518" height="28" rx="4" fill="var(--wash)" stroke="var(--rule2)" stroke-width="1.2"/>
+      <text x="364" y="103" fill="var(--ink2)" font-size="11">结构 —— 哪些部分属于一起，哪些是同一个东西的复用</text>
+      <rect x="352" y="120" width="518" height="28" rx="4" fill="var(--wash)" stroke="var(--rule2)" stroke-width="1.2"/>
+      <text x="364" y="139" fill="var(--ink2)" font-size="11">备选方案 —— 还没人做出选择的选项</text>
+      <rect x="352" y="156" width="518" height="28" rx="4" fill="var(--wash)" stroke="var(--acc)" stroke-width="1.2"/>
+      <text x="364" y="175" fill="var(--acctxt)" font-size="11">作者归属 —— 每条意见来自哪个图层，谁可以修改它</text>
+      <text x="611" y="202" text-anchor="middle" fill="var(--ink3)" font-size="10.5">模型格式没有地方放的三行</text>
+    </svg>
+    <figcaption class="figc">最上面一行是两边唯一共有的，也是大家都会去检查的那一行。下面三行，才是一条管线真正的组成部分。</figcaption>
+  </figure>
+
+  <div class="versus">
+    <div class="pane">
+      <h4>模型文件携带什么</h4>
+      <ul>
+        <li>一个成品，保持原样。</li>
+        <li>它的形状，通常还有表面。</li>
+        <li>层级，如果格式有的话。</li>
+        <li>不记录谁决定了什么。</li>
+      </ul>
+    </div>
+    <div class="pane good">
+      <h4>场景描述携带什么</h4>
+      <ul>
+        <li>许多东西，以及它们之间的关系。</li>
+        <li>哪些部分是复用的，而不是复制的。</li>
+        <li>所有备选方案，而不只是选中的那个。</li>
+        <li>每条意见来自哪个图层。</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="mosaic">
+    <div class="t t--code t--w2">
+      <h4>USDA —— 一个不含任何几何体的场景文件</h4>
+<pre><span class="k">def</span> Xform <span class="k">"World"</span>
+{
+    <span class="k">def</span> <span class="k">"Chair_1"</span> (
+        references = @./chair.usd@&lt;/Chair&gt;
+    )
+    {
+        double3 <span class="k">xformOp:translate</span> = (0, 0, 0)
+    }
+
+    <span class="k">over</span> <span class="k">"Chair_1"</span>
+    {
+        color3f[] <span class="k">primvars:displayColor</span> = [(0.9, 0.7, 0.1)]
+    }
+}</pre>
+      <p>这个文件里一个顶点都没有，却完整地描述了一个场景：有哪个资产、它放在哪里，还有一条关于它颜色的本地意见，而 <code>chair.usd</code> 本身原封不动。问问 OBJ 能携带其中哪几行，答案是一行都不能。</p>
+    </div>
+  </div>
+
+  <ul class="keys">
+    <li><b>模型是名词，场景是句子。</b>椅子是名词。它放在哪里、它是哪把椅子的副本、谁给它重新上了色，这些才是句子。</li>
+    <li><b>结构就是内容。</b>场景的分组与命名，是有人刻意创作出来的信息，它和其他任何东西一样会丢。</li>
+    <li><b>协作的过程也要一起传递。</b>图层让不同人的贡献各自分开，而只有格式里有地方存放，你才能把它保留下来。</li>
+  </ul>
+
+  <p class="note note--tip">所以“USD 对比 glTF”这个问题本身就问歪了。它们完全可以待在同一条管线里：glTF 很适合作为<em>从</em> USD 场景交付出去的成品，却不适合让整个制作<em>在它里面</em>进行。</p>
+
+  <p class="takeaway">模型格式描述一个对象。USD 描述一个场景、它的结构，以及团队如何协作处理它。</p>
+</section>
+
+<section class="sect sect--end" id="s-formats-in" data-label="格式">
+  <div class="shead"><span class="n">03</span><h2>不同的格式携带不同的信息</h2><span class="mins">4 分钟</span></div>
+  <div class="brief"><em>简而言之</em><p>格式并不是装着同样内容、可以互换的容器。每种格式都是为某个目的设计的，保留了这个目的需要的东西，其余的则是刻意舍弃。</p></div>
+
+  <p>人们很容易把格式想象成大小不同、装着同样货物的箱子。其实它们更像是为不同旅程造的交通工具。一个为了把成品资产交给游戏引擎而设计的格式，没有理由携带三个还没选定的材质变体，所以它就不带，这也算不上缺陷。只有当这个格式被当作管线里的连接组织，又有人指望那些没选定的变体在另一头等着时，问题才会出现。</p>
+
+  <div class="ledger">
+    <div class="lrow"><span class="term">.obj</span><span class="def">非常古老，支持极广，刻意保持极简。有形状，再通过一个配套文件带上简单的表面概念。结构、变化和来源一概没有。</span></div>
+    <div class="lrow"><span class="term">.gltf</span><span class="def">为交付给运行时而设计。除了几何体，还携带材质和节点层级，描述的是一个东西的某一种最终配置。</span></div>
+    <div class="lrow"><span class="term">.fbx</span><span class="def">在各个创作应用之间由来已久的交换格式。携带的内容不少，包括绑定（rig）和动画，但它仍然是一次交接，而不是一份共享描述。</span></div>
+  </div>
+
+  <p>USD 可以从这些格式读取。Omniverse 应用自带一个用于常见美术格式的 Asset Importer（资产导入器），另有一个用于工程格式的 CAD Converter（CAD 转换器），而更广泛的导入器、导出器和转换器生态，在别处有完整的目录。那份清单最容易查到，也最不值得记。值得带走的是：一次导入就是一个决定，由某个人做出，决定源文件的哪些部分变成 USD 场景的哪些部分 —— 以及哪些东西无处可去。</p>
+
+  <figure class="offset offset--right">
+    <svg class="dgm" viewBox="0 0 680 250" role="img" style="font-family:var(--sans);font-size:12px">
+      <title>从一份场景描述出去再回来的往返：回来的是中间格式能携带的东西，而不是送出去的东西</title>
+
+      <rect x="14" y="60" width="150" height="120" rx="4" fill="var(--wash)" stroke="var(--acc)" stroke-width="1.4"/>
+      <text x="89" y="90" text-anchor="middle" fill="var(--acctxt)" font-size="12.5" font-weight="600">场景</text>
+      <text x="89" y="112" text-anchor="middle" fill="var(--ink3)" font-size="10.5">形状、表面、</text>
+      <text x="89" y="128" text-anchor="middle" fill="var(--ink3)" font-size="10.5">结构、变体、</text>
+      <text x="89" y="144" text-anchor="middle" fill="var(--ink3)" font-size="10.5">引用、图层</text>
+
+      <line x1="164" y1="94" x2="235" y2="94" stroke="var(--rule2)" stroke-width="1.2"/>
+      <path d="M242,94 L233,89.5 L233,98.5 Z" fill="var(--rule2)"/>
+      <text x="200" y="84" text-anchor="middle" fill="var(--ink3)" font-size="10.5">导出</text>
+
+      <rect x="248" y="60" width="164" height="120" rx="4" fill="var(--card)" stroke="var(--rule2)" stroke-width="1.2"/>
+      <text x="330" y="90" text-anchor="middle" fill="var(--ink)" font-size="12" font-weight="600">交付格式</text>
+      <text x="330" y="116" text-anchor="middle" fill="var(--ink2)" font-size="10.5">只容得下这个东西的</text>
+      <text x="330" y="132" text-anchor="middle" fill="var(--ink2)" font-size="10.5">一种最终配置</text>
+      <text x="330" y="158" text-anchor="middle" fill="var(--ink3)" font-size="10.5">其他一切都无处安放</text>
+
+      <line x1="412" y1="146" x2="483" y2="146" stroke="var(--rule2)" stroke-width="1.2"/>
+      <path d="M490,146 L481,141.5 L481,150.5 Z" fill="var(--rule2)"/>
+      <text x="450" y="136" text-anchor="middle" fill="var(--ink3)" font-size="10.5">导入</text>
+
+      <rect x="496" y="60" width="164" height="120" rx="4" fill="var(--sunk)" stroke="var(--rule2)" stroke-width="1.2"/>
+      <text x="578" y="90" text-anchor="middle" fill="var(--ink)" font-size="12" font-weight="600">回来的东西</text>
+      <text x="578" y="116" text-anchor="middle" fill="var(--ink2)" font-size="10.5">形状、表面、</text>
+      <text x="578" y="132" text-anchor="middle" fill="var(--ink2)" font-size="10.5">部分结构</text>
+      <text x="578" y="158" text-anchor="middle" fill="var(--acctxt)" font-size="10.5">其余的再也找不回来</text>
+
+      <path d="M89,180 L89,214 L578,214 L578,188" fill="none" stroke="var(--acc)" stroke-width="1.4" stroke-dasharray="5 4"/>
+      <path d="M578,181 L573.5,190 L582.5,190 Z" fill="var(--acc)"/>
+      <text x="333" y="234" text-anchor="middle" fill="var(--ink3)" font-size="10.5">环路看似闭合，两端却不是同一个场景</text>
+    </svg>
+    <figcaption class="figc">这里没有任何环节出错。每一步都严格做了它被设计来做的事，而中间那个容器的形状，决定了什么能撑过这趟旅程。</figcaption>
+  </figure>
+
+  <div class="mosaic">
+    <div class="t t--text">
+      <h4>几何体是容易的那一半</h4>
+      <p>点、面和纹理坐标几乎能跨越任何边界。如果一次交接会让你失望，那不会是在这里。</p>
+    </div>
+
+    <div class="t t--text">
+      <h4>材质是困难的那一半</h4>
+      <p>向渲染器描述一个表面<em>意味着</em>什么，是在工具之间最难携带的东西，因为各个工具在这件事上的分歧，比在其他任何事上都大。每次迁移之后，都要做好在另一端重新创作材质的准备。</p>
+    </div>
+
+    <div class="t t--text">
+      <h4>结构是被遗忘的那一半</h4>
+      <p>评判一个格式时，分组、复用和变化通常根本不在考虑之列，而管线真正依赖的恰恰是它们。</p>
+    </div>
+  </div>
+
+  <h3 class="subhead">转译发生在哪里</h3>
+
+  <p>通常，转换器会提前运行，留下一个 USD 文件，这很方便：结果是一个你可以打开、检查、做版本管理、交给别人的东西。USD 也允许另一种做法：由插件在舞台（Stage）打开的那一刻，把外来文件当作 USD 读进来，不往磁盘写任何东西。无论哪种做法，转译都在发生，也都有人决定了保留什么 —— 区别只在于事后你能不能看到结果。</p>
+
+  <ul class="keys">
+    <li><b>问这个格式是为什么而造的。</b>交付、创作工具之间的交换，还是归档。这个答案比任何功能清单都更能预测它会保留什么。</li>
+    <li><b>问这次交接需要什么。</b>送去 3D 打印的形状，几乎不需要别的东西。要回到制作里的场景，几乎什么都需要。</li>
+    <li><b>默认差异是无声的。</b>文件里不会记录上一步没有写下的东西。</li>
+  </ul>
+
+  <p class="note note--warn">别把这当成排名。一个格式只有相对某项任务，才谈得上选错。问题从来不是哪种格式最好，而是这一次交接需要什么才能完好到达。</p>
+
+  <p class="takeaway">每种格式都只保留它被设计要保留的东西。选格式要看什么必须撑过这趟旅程，而不是看什么能打开。</p>
+</section>
+
+<section class="sect" id="s-data-mapping" data-label="映射">
+  <div class="shead"><span class="n">04</span><h2>映射：数据迁移时什么能留下来</h2><span class="mins">3 分钟</span></div>
+  <div class="brief"><em>简而言之</em><p>两个工具可能用不同的名字表示同一个概念。映射（mapping）就是一份约定：一个工具里的哪个概念变成另一个工具里的哪个概念，以及哪些概念无处落脚。</p></div>
+
+  <p>工具之间的摩擦，大多不是对场景内容的分歧，而是词汇问题。一个应用把装着其他对象的容器叫作 group（组），另一个叫 collection（集合），第三个叫 null，或者 locator（定位器）。USD 叫它 <code>Xform</code>。同一个概念披着四个名字，而转换在很大程度上，就是在它每次出现时都认出它来。</p>
+
+  <figure class="inset inset--left">
+    <svg class="dgm" viewBox="0 0 440 250" role="img" style="font-family:var(--sans);font-size:12px">
+      <title>四个应用对同一个概念的四种叫法，全都落到同一个 USD 概念上</title>
+
+      <text x="14" y="22" fill="var(--ink3)" font-size="11">每个工具怎么叫它</text>
+
+      <rect x="14" y="34" width="150" height="30" rx="4" fill="var(--card)" stroke="var(--rule2)" stroke-width="1.2"/>
+      <text x="89" y="54" text-anchor="middle" fill="var(--ink2)" font-size="11.5">group</text>
+      <rect x="14" y="74" width="150" height="30" rx="4" fill="var(--card)" stroke="var(--rule2)" stroke-width="1.2"/>
+      <text x="89" y="94" text-anchor="middle" fill="var(--ink2)" font-size="11.5">collection</text>
+      <rect x="14" y="114" width="150" height="30" rx="4" fill="var(--card)" stroke="var(--rule2)" stroke-width="1.2"/>
+      <text x="89" y="134" text-anchor="middle" fill="var(--ink2)" font-size="11.5">null</text>
+      <rect x="14" y="154" width="150" height="30" rx="4" fill="var(--card)" stroke="var(--rule2)" stroke-width="1.2"/>
+      <text x="89" y="174" text-anchor="middle" fill="var(--ink2)" font-size="11.5">locator</text>
+
+      <path d="M164,49 L206,49 L206,100" fill="none" stroke="var(--rule2)" stroke-width="1.2"/>
+      <path d="M164,89 L206,89" fill="none" stroke="var(--rule2)" stroke-width="1.2"/>
+      <path d="M164,129 L206,129 L206,118" fill="none" stroke="var(--rule2)" stroke-width="1.2"/>
+      <path d="M164,169 L206,169 L206,118" fill="none" stroke="var(--rule2)" stroke-width="1.2"/>
+      <line x1="206" y1="109" x2="248" y2="109" stroke="var(--acc)" stroke-width="1.4"/>
+      <path d="M255,109 L246,104.5 L246,113.5 Z" fill="var(--acc)"/>
+
+      <rect x="260" y="82" width="164" height="54" rx="4" fill="var(--wash)" stroke="var(--acc)" stroke-width="1.4"/>
+      <text x="342" y="105" text-anchor="middle" fill="var(--acctxt)" font-size="12.5" font-weight="600" style="font-family:var(--mono)">Xform</text>
+      <text x="342" y="124" text-anchor="middle" fill="var(--ink3)" font-size="10.5">一个概念，只命名一次</text>
+
+      <text x="14" y="214" fill="var(--ink3)" font-size="11">没有对应物的概念，也要占一行，</text>
+      <text x="14" y="230" fill="var(--ink3)" font-size="11">刻意留空，好让这个缺口能被讨论</text>
+    </svg>
+    <figcaption class="figc">统一词汇就是大部分工作。一旦双方用同样的方式命名同一个概念，转换就不再是谈判，而变成了查表。</figcaption>
+  </figure>
+
+  <p>在任何人动手写转换器之前，先把这种对应关系写下来，就能把模糊的期望变成可以核对的东西。它只是一份普通文档：源格式里的每个概念占一行，写上它变成的 USD 概念，什么都没变成的地方加一条备注。空着的行才最有价值，因为写下来的缺口可以讨论，而无声的缺口，只会被受它伤害的人发现。</p>
+
+  <figure class="stack">
+    <img src="files/format-to-usd-mapping-flow.svg" alt="外来格式如何映射到 USD：顶点变成 UsdGeomMesh 上的 points，纹理坐标变成 primvars:st，材质变成带 UsdPreviewSurface 的 UsdShadeMaterial。" loading="lazy" style="width:100%;height:auto">
+    <figcaption class="figc">每个导入器、导出器和转换器底下，都有一个这样的决定：源格式里的哪个概念变成 USD 里的哪个概念，又有哪个被悄悄落下。</figcaption>
+  </figure>
+
+  <ul class="keys">
+    <li><b>它让分歧尽早暴露。</b>两个自以为意见一致的人，通常会在这份文档上发现并非如此，这比到截止日期才发现要省事得多。</li>
+    <li><b>它写明真正支持的是什么</b>，而不是有人希望能传过去什么。</li>
+    <li><b>空着的一行就是一个请求。</b>一个无处落脚的概念，就是 USD 新增内容的候选，社区也确实这样用过它。</li>
+  </ul>
+
+  <div class="mosaic">
+    <div class="t t--text">
+      <h4>它一直在变</h4>
+      <p>两边都在变。源格式出了新版本，USD 发了新版本，一份没人回头看的约定，会慢慢不再符合工具实际做的事。</p>
+    </div>
+
+    <div class="t t--text">
+      <h4>漏掉的也要算</h4>
+      <p>既要列出能传过去的概念，也要列出传不过去的。写下来的遗漏是已知限制；没写下来的遗漏，就是意外。</p>
+    </div>
+
+    <div class="t t--text">
+      <h4>优先选直白的写法</h4>
+      <p>贴近源格式自身形态的映射，比巧妙的映射更容易核对。按团队自己的风格重新组织，是另一个步骤，之后再做。</p>
+    </div>
+  </div>
+
+  <p class="note note--tip">刚开始时，你不太可能自己写一份这样的文档。知道它们存在就够了 —— 这解释了为什么两个都声称支持 USD 的工具，从同一个文件交给你的结果仍可能不同。</p>
+
+  <p class="takeaway">转换不是魔法，而是一份关于名字的约定。能留下来的，恰好是双方都同意认得的东西。</p>
+</section>
+
+<section class="sect sect--end" id="s-tutorial" data-label="小教程">
+  <div class="shead"><span class="n">05</span><h2>小教程</h2><span class="mins">4 分钟</span></div>
+  <div class="brief"><em>简而言之</em><p>一个小模型，三条走出大楼的路。本章讲过的一切，都变成了可以点的东西：选一种格式，看看模型到达时变成了什么样。</p></div>
+
+  <p>三个按钮各选一条路线：OBJ、glTF 或 USD。中间的卡片记下这条路线携带了什么 —— 几何体、材质、层级、变体、引用和图层，以及两个人还能不能一起处理这个场景 —— 从完全没有，到部分保留，再到完好无损。右侧的视口（viewport）展示结果：同一个小模型，在每趟旅程之后剩下的样子。</p>
+
+  <div class="tut" data-tut="formats"></div>
+
+  <p>看这些行从上往下填满。每条路线上几何体都在，这恰恰是 OBJ 乍看没问题的原因，也是损失这么容易被忽略的原因。区分三条路线的，是第一行以下的一切：表面是否还知道自己是用什么做的，各个部分是否还知道自己属于一起，备选方案是否还在、等你挑选，以及别人能否在不让你重新导出的情况下，继续为这个场景出力。</p>
+
+  <p class="takeaway">画面完好到达，不等于场景完好到达。只有 USD 这条路线上，几何体以下的那些行依然是填满的。</p>
+
+  <div class="endcap" data-endcap>
+    <b data-endcap-title></b> <span data-endcap-next></span>
+    <br><button type="button" data-endcap-go hidden></button>
+  </div>
+</section>

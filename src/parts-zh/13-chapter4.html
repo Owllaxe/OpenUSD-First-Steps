@@ -1,0 +1,373 @@
+<div class="abstract">
+  <p class="abstract__h">本页内容</p>
+  <ol class="abstract__l">
+    <li><a href="#s-needs-structure"><b>为什么要有结构</b><span>只有你读得懂的场景，也只有你用得了</span></a></li>
+    <li><a href="#s-four-questions"><b>四个问题</b><span>动手搭建之前该问什么</span></a></li>
+    <li><a href="#s-model-hierarchy"><b>层级</b><span>东西放在哪里，以及你承诺不去挪动什么</span></a></li>
+    <li><a href="#s-naming"><b>命名</b><span>名字会被陌生人读到，出现在日志和路径里</span></a></li>
+    <li><a href="#s-versioning"><b>版本管理</b><span>工作如何持续推进，又不覆盖掉自己</span></a></li>
+    <li><a href="#s-tutorial"><b>小教程</b><span>用四步把一个凌乱的场景整理干净</span></a></li>
+  </ol>
+</div>
+
+<section class="sect" id="s-needs-structure" data-label="为什么要有结构">
+  <div class="shead"><span class="n">01</span><h2>USD 资产（Asset）需要结构</h2><span class="mins">3 分钟</span></div>
+  <div class="brief"><em>简而言之</em><p>到目前为止，一切都是为了让 USD 描述出你想要的东西。这一章讲的是把它描述给别人 —— 另一个人、另一个工具、另一个团队，或者六个月之后的任何人。</p></div>
+
+  <figure class="inset inset--right">
+    <svg class="dgm" viewBox="0 0 380 250" role="img" style="font-family:var(--sans)">
+      <title>交付边界落在哪里，决定了一次重构是无感的还是破坏性的</title>
+      <defs><marker id="c4b-p" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0 L10 5 L0 10 z" style="fill:var(--ink3)"/></marker>
+      <marker id="c4b-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0 L10 5 L0 10 z" style="fill:var(--acc)"/></marker></defs>
+
+      <text x="10" y="16" style="font-size:12px;fill:var(--ink);font-weight:600">USD 只是中间产物</text>
+      <rect x="10" y="26" width="98" height="26" rx="4" style="fill:var(--wash);stroke:var(--rule2);stroke-width:1.2"/>
+      <text x="59" y="43" text-anchor="middle" style="font-size:11px;fill:var(--ink2)">结构</text>
+      <path d="M110 39 L142 39" style="stroke:var(--ink3);stroke-width:1.2;fill:none" marker-end="url(#c4b-p)"/>
+      <rect x="148" y="26" width="98" height="26" rx="4" style="fill:var(--wash);stroke:var(--rule2);stroke-width:1.2"/>
+      <text x="197" y="43" text-anchor="middle" style="font-size:11px;fill:var(--ink2)">渲染</text>
+      <path d="M248 39 L280 39" style="stroke:var(--ink3);stroke-width:1.2;fill:none" marker-end="url(#c4b-p)"/>
+      <line x1="288" y1="14" x2="288" y2="70" style="stroke:var(--acc);stroke-width:1.5;stroke-dasharray:6 4"/>
+      <text x="296" y="43" style="font-size:11px;fill:var(--acctxt)">图像</text>
+      <path d="M59 74 L59 60" style="stroke:var(--acc);stroke-width:1.5;fill:none" marker-end="url(#c4b-a)"/>
+      <text x="10" y="90" style="font-size:10px;fill:var(--ink3)">随意重构 —— 它永远不会越过这条线</text>
+
+      <line x1="10" y1="110" x2="370" y2="110" style="stroke:var(--rule);stroke-width:1.2"/>
+
+      <text x="10" y="140" style="font-size:12px;fill:var(--ink);font-weight:600">USD 就是交付物</text>
+      <rect x="10" y="150" width="98" height="26" rx="4" style="fill:var(--card);stroke:var(--acc);stroke-width:1.5"/>
+      <text x="59" y="167" text-anchor="middle" style="font-size:11px;fill:var(--acctxt)">结构</text>
+      <line x1="120" y1="138" x2="120" y2="194" style="stroke:var(--acc);stroke-width:1.5;stroke-dasharray:6 4"/>
+      <text x="128" y="167" style="font-size:11px;fill:var(--acctxt)">客户在此之上构建</text>
+      <path d="M59 198 L59 182" style="stroke:var(--acc);stroke-width:1.5;fill:none" marker-end="url(#c4b-a)"/>
+      <path d="M104 152 L136 184 M136 152 L104 184" style="stroke:var(--ink);stroke-width:1.6"/>
+      <text x="10" y="216" style="font-size:10px;fill:var(--ink3)">同样的重构，现在成了破坏性变更</text>
+      <text x="10" y="240" style="font-size:10px;fill:var(--ink3)">你有多少自由，要从边界量起，而不是从文件量起。</text>
+    </svg>
+    <figcaption class="figc">第一天，这两种结构不必有任何不同。不同的是：当你想改动它时，谁站在虚线的另一边。</figcaption>
+  </figure>
+
+  <p>只有你读得懂的场景，也只有你用得了。它照样能打开，照样能渲染；可一旦别人需要引用（Reference）其中一部分、换掉一个材质（Material），或者把它交给一个你从没装过的渲染器，在里面找东西的活就全落到了他们头上。</p>
+
+  <p>这正是 USD 存在的全部理由。不是为了装下一张图，而是为了装下一份经得起传递的描述。结构是写给下游的人看的，不是写给创作它的人 —— 当 OpenUSD 只是通往最终图像途中的一个中间环节时，你有很大的自由；而当 Asset <em>本身</em>就是交付物时，在它之上构建的人的需求，会部分决定它的形状。</p>
+
+  <div class="mosaic">
+    <div class="t t--text">
+      <h4>下一个人</h4>
+      <p>打开你的文件时，没有你当时的上下文。他们能很快找到的一切，都是你提供的结构；其余的，都是他们花在猜测上的时间。</p>
+    </div>
+
+    <div class="t t--text">
+      <h4>下一个工具</h4>
+      <p>它靠遍历，而不是靠看。渲染器、校验器或导入器想知道模型（Model）在哪里，而不想为此走遍每个图元（Prim）。</p>
+    </div>
+
+    <div class="t t--text">
+      <h4>下一个版本</h4>
+      <p>你自己的 Asset，三个月以后。正是结构让你能重建它的内部，而不用要求每个使用者改动任何东西。</p>
+    </div>
+  </div>
+
+  <p class="note note--tip">拿写代码来类比很贴切。开源库围绕长期稳定来组织；面向用户的应用围绕快速变化来组织。两者对各自的读者都是对的，换给对方的读者就都不对了。</p>
+
+  <p class="takeaway">好的 USD Asset 不只是看得见。它可读、可复用，而且改起来安全。</p>
+</section>
+
+<section class="sect sect--mid" id="s-four-questions" data-label="四个问题">
+  <div class="shead"><span class="n">02</span><h2>动手之前的四个问题</h2><span class="mins">3 分钟</span></div>
+  <div class="brief"><em>简而言之</em><p>给 Asset 搭结构没有最好的方法，就像组织代码没有最好的方法一样。只有四个朴素的问题，老老实实回答它们，就能走完大部分路。</p></div>
+
+  <ol class="steps">
+    <li class="step">
+      <h4>主要对象是什么？</h4>
+      <p>说出这个 Asset 是哪一样东西。一把椅子、一个机器人、一整栋公寓楼。如果几个字说不清，那它多半是两个还没被拆开的 Asset。</p>
+    </li>
+    <li class="step">
+      <h4>它包含哪些部件？</h4>
+      <p>列出它里面有什么，以及细到什么粒度。机器人有手臂和底座；螺栓是否自成部件，是一个决定，而不是一个事实。没人会单独访问的部件，不需要单独存在。</p>
+    </li>
+    <li class="step">
+      <h4>哪些部件以后可能会变？</h4>
+      <p>颜色、细节层级、一扇开着的门和一扇关着的门。一个有不止一种可接受状态的部件，适合做成 Asset 随身携带的开关，而不是做成第二个文件。</p>
+    </li>
+    <li class="step">
+      <h4>接下来谁会用这个 Asset？</h4>
+      <p>同一个工具里的同事、渲染农场里的渲染器、在你的场景之上搭建自己场景的客户。这个答案决定了哪些名字你以后还可以改，哪些不行。</p>
+    </li>
+  </ol>
+
+  <div class="mosaic">
+    <div class="t t--quote t--w2">
+      <p>资产结构从来没有完成的时候，只有被放弃的时候。</p>
+      <cite>NVIDIA 官方指南的题记</cite>
+    </div>
+  </div>
+
+  <p class="note note--tip">打开文件之前，先把它们大声回答出来。四个答案还只是句子时，改起来很便宜；一旦变成一文件夹已发布的图层（Layer），改起来就很贵。</p>
+
+  <p class="takeaway">本章剩下的内容，就是把这四个答案落到实处：部件放在哪里、叫什么、哪些可以挪动，以及你向下一个人承诺了什么。</p>
+</section>
+
+<section class="sect sect--end" id="s-model-hierarchy" data-label="层级">
+  <div class="shead"><span class="n">03</span><h2>层级：东西放在哪里</h2><span class="mins">5 分钟</span></div>
+  <div class="brief"><em>简而言之</em><p>USD 给你两个相互重叠的场景视图：完整的 Prim 树，以及在它之上用 <code>kind</code> 元数据（Metadata）建立的一个更粗的索引。后者就是<b>模型层级（model hierarchy）</b> —— 给一个大到读不完的场景图准备的目录。</p></div>
+
+  <p>问题一和问题二在这里回答。主要对象成为一个根 Prim，部件成为它下面的东西；每个 Prim 上的一条元数据 —— 它的 <code>kind</code> —— 会告诉任何读取舞台（Stage）的程序，这些 Prim 里哪些值得停下来看。到了电影镜头或合成数据仿真的复杂度，单棵 Prim 树就变得无法浏览，对算法和对人都一样。模型层级就是叠在它之上的更高层视图。</p>
+
+  <figure class="band band--wash">
+    <svg class="dgm" viewBox="0 0 900 292" role="img" style="font-family:var(--sans)">
+      <title>模型层级遍历会穿过 group 和 assembly，在遇到第一个 component 时停下</title>
+      <defs>
+        <marker id="c4c-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 L10 5 L0 10 z" style="fill:var(--acc)"/></marker>
+        <marker id="c4c-p" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0 L10 5 L0 10 z" style="fill:var(--ink3)"/></marker>
+      </defs>
+
+      <text x="12" y="16" style="font-size:11px;fill:var(--acctxt)">模型层级内部 —— component 的每个祖先都必须是 group 或 group 的子种类</text>
+      <rect x="12" y="26" width="200" height="26" rx="4" style="fill:var(--card);stroke:var(--acc);stroke-width:1.5"/>
+      <text x="22" y="43" style="font-size:11px;fill:var(--acctxt)">World — group</text>
+      <path d="M26 52 L26 78 L42 78" style="stroke:var(--acc);stroke-width:1.2;fill:none"/>
+      <rect x="42" y="66" width="200" height="26" rx="4" style="fill:var(--card);stroke:var(--acc);stroke-width:1.5"/>
+      <text x="52" y="83" style="font-size:11px;fill:var(--acctxt)">Block_A — assembly</text>
+      <path d="M56 92 L56 118 L72 118" style="stroke:var(--acc);stroke-width:1.2;fill:none"/>
+      <path d="M56 92 L56 152 L72 152" style="stroke:var(--acc);stroke-width:1.2;fill:none"/>
+      <rect x="72" y="106" width="200" height="26" rx="4" style="fill:var(--card);stroke:var(--acc);stroke-width:1.5"/>
+      <text x="82" y="123" style="font-size:11px;fill:var(--acctxt)">Street — group</text>
+      <rect x="72" y="140" width="200" height="26" rx="4" style="fill:var(--wash);stroke:var(--acc);stroke-width:1.5"/>
+      <text x="82" y="157" style="font-size:11px;fill:var(--acctxt)">House_1 — component</text>
+
+      <path d="M12 196 L888 196" style="stroke:var(--acc);stroke-width:1.5;stroke-dasharray:7 5;fill:none"/>
+      <text x="12" y="190" style="font-size:11px;fill:var(--acctxt)">component 边界 —— 模型层级遍历在这里返回，不再向下</text>
+
+      <path d="M290 153 L340 153" style="stroke:var(--acc);stroke-width:1.5;fill:none" marker-end="url(#c4c-a)"/>
+      <text x="348" y="140" style="font-size:11px;fill:var(--ink2)">一个只有 4 个 Prim 的索引</text>
+      <text x="348" y="157" style="font-size:11px;fill:var(--ink2)">代表了整个街区</text>
+
+      <rect x="600" y="26" width="288" height="26" rx="4" style="fill:var(--sunk);stroke:var(--rule);stroke-width:1.2;stroke-dasharray:4 3"/>
+      <text x="610" y="43" style="font-size:11px;fill:var(--ink2)">House_2 — component</text>
+      <path d="M614 52 L614 78 L630 78" style="stroke:var(--rule);stroke-width:1.2;fill:none;stroke-dasharray:4 3"/>
+      <rect x="630" y="66" width="258" height="26" rx="4" style="fill:var(--sunk);stroke:var(--rule);stroke-width:1.2;stroke-dasharray:4 3"/>
+      <text x="640" y="83" style="font-size:11px;fill:var(--ink2)">Roof — component</text>
+      <path d="M700 30 L740 88 M740 30 L700 88" style="stroke:var(--ink);stroke-width:1.6"/>
+      <text x="600" y="112" style="font-size:10px;fill:var(--ink3)">component 里套 component，是无效的模型层级</text>
+
+      <text x="12" y="228" style="font-size:11px;fill:var(--ink3)">边界之下 —— 仍在 Stage 上，但索引看不到</text>
+      <rect x="72" y="238" width="200" height="24" rx="4" style="fill:var(--sunk);stroke:var(--rule);stroke-width:1.2;stroke-dasharray:4 3"/>
+      <text x="82" y="254" style="font-size:11px;fill:var(--ink2)">Geometry</text>
+      <rect x="290" y="238" width="200" height="24" rx="4" style="fill:var(--sunk);stroke:var(--rule);stroke-width:1.2;stroke-dasharray:4 3"/>
+      <text x="300" y="254" style="font-size:11px;fill:var(--ink2)">Materials</text>
+      <rect x="508" y="238" width="240" height="24" rx="4" style="fill:var(--sunk);stroke:var(--rule);stroke-width:1.2;stroke-dasharray:4 3"/>
+      <text x="518" y="254" style="font-size:11px;fill:var(--ink2)">Door — subcomponent，可嵌套</text>
+      <path d="M172 210 L172 234" style="stroke:var(--ink3);stroke-width:1.2;fill:none;stroke-dasharray:4 3" marker-end="url(#c4c-p)"/>
+      <text x="12" y="282" style="font-size:10px;fill:var(--ink3)">subcomponent 是给基于 kind 的工作流用的标注，不是层级的成员 —— 所以它可以嵌套，而 component 不行。</text>
+    </svg>
+    <figcaption class="figc">剪枝就是这个功能的全部。如果遍历仍然得进入 <code>House_1</code> 才能知道它是什么，这个索引就白白花掉了合成（Composition）时间，什么也没省下。</figcaption>
+  </figure>
+
+  <p class="note note--warn">支持模型层级是可选的，而且会带来额外的 Composition 开销。当场景复杂到值得用这种导航辅助时再用它。小项目收益很小，还可能陷在“正确维护这些规则”这件事里。</p>
+
+  <h3 class="subhead">种类（Kind）一览</h3>
+
+  <div class="reel">
+    <div class="card"><b><svg class="ic" aria-hidden="true"><use href="#i-kind-component"/></svg> component</b><s>剪枝的边界</s><p>大致相当于一件面向消费者的产品 —— 一支笔，或一栋房子。模型层级遍历在这里停下。component 不能包含另一个 component。</p></div>
+    <div class="card"><b><svg class="ic" aria-hidden="true"><use href="#i-kind-assembly"/></svg> assembly</b><s>重要的分组</s><p>通常是聚合型的 Asset。一个街区，或一座城市。assembly 既可以包含 assembly，也可以包含 component。</p></div>
+    <div class="card"><b><svg class="ic" aria-hidden="true"><use href="#i-kind-group"/></svg> group</b><s>起连接作用的组织</s><p>component 的每个祖先都必须是 group 或 group 的子种类，这样查找 component 才能保持高效。</p></div>
+    <div class="card"><b><svg class="ic" aria-hidden="true"><use href="#i-kind-subcomponent"/></svg> subcomponent</b><s>在层级之外</s><p>给边界之下的重要 Prim 加的标注，供基于 kind 的工作流使用。subcomponent 可以嵌套。</p></div>
+  </div>
+
+  <h3 class="subhead">浅胜过深</h3>
+
+  <div class="figrow figrow--2">
+    <figure>
+      <svg class="dgm" viewBox="0 0 360 232" role="img" style="font-family:var(--sans)">
+        <title>浅的模型层级只读取少量 kind，并剪掉大片子树</title>
+        <text x="10" y="16" style="font-size:12px;fill:var(--ink);font-weight:600">浅</text>
+        <rect x="120" y="26" width="120" height="22" rx="4" style="fill:var(--card);stroke:var(--acc);stroke-width:1.5"/>
+        <text x="180" y="41" text-anchor="middle" style="font-size:10px;fill:var(--acctxt)">group</text>
+        <path d="M180 48 L180 60 L70 60 L70 72" style="stroke:var(--acc);stroke-width:1.2;fill:none"/>
+        <path d="M180 48 L180 72" style="stroke:var(--acc);stroke-width:1.2;fill:none"/>
+        <path d="M180 48 L180 60 L290 60 L290 72" style="stroke:var(--acc);stroke-width:1.2;fill:none"/>
+        <rect x="14" y="72" width="112" height="22" rx="4" style="fill:var(--card);stroke:var(--acc);stroke-width:1.5"/>
+        <text x="70" y="87" text-anchor="middle" style="font-size:10px;fill:var(--acctxt)">component</text>
+        <rect x="124" y="72" width="112" height="22" rx="4" style="fill:var(--card);stroke:var(--acc);stroke-width:1.5"/>
+        <text x="180" y="87" text-anchor="middle" style="font-size:10px;fill:var(--acctxt)">component</text>
+        <rect x="234" y="72" width="112" height="22" rx="4" style="fill:var(--card);stroke:var(--acc);stroke-width:1.5"/>
+        <text x="290" y="87" text-anchor="middle" style="font-size:10px;fill:var(--acctxt)">component</text>
+        <path d="M10 108 L350 108" style="stroke:var(--acc);stroke-width:1.5;stroke-dasharray:6 4"/>
+        <rect x="14" y="118" width="332" height="52" rx="4" style="fill:var(--sunk);stroke:var(--rule);stroke-width:1.2;stroke-dasharray:4 3"/>
+        <text x="180" y="150" text-anchor="middle" style="font-size:11px;fill:var(--ink3)">1,200 个 Prim 从未被访问</text>
+        <text x="10" y="194" style="font-size:11px;fill:var(--ink2)">合成时读取 4 个 kind</text>
+        <text x="10" y="216" style="font-size:11px;fill:var(--acctxt)">索引比树短 300 倍</text>
+      </svg>
+      <figcaption class="figc">合成时会为每个成员读取 <code>kind</code>，所以读取次数是代价，被剪掉的数量是回报。</figcaption>
+    </figure>
+    <figure>
+      <svg class="dgm" viewBox="0 0 360 232" role="img" style="font-family:var(--sans)">
+        <title>深的模型层级读取大量 kind，却几乎什么都剪不掉</title>
+        <text x="10" y="16" style="font-size:12px;fill:var(--ink);font-weight:600">深</text>
+        <rect x="14" y="26" width="112" height="20" rx="4" style="fill:var(--card);stroke:var(--acc);stroke-width:1.5"/>
+        <text x="70" y="40" text-anchor="middle" style="font-size:10px;fill:var(--acctxt)">group</text>
+        <rect x="44" y="52" width="112" height="20" rx="4" style="fill:var(--card);stroke:var(--acc);stroke-width:1.5"/>
+        <text x="100" y="66" text-anchor="middle" style="font-size:10px;fill:var(--acctxt)">group</text>
+        <rect x="74" y="78" width="112" height="20" rx="4" style="fill:var(--card);stroke:var(--acc);stroke-width:1.5"/>
+        <text x="130" y="92" text-anchor="middle" style="font-size:10px;fill:var(--acctxt)">assembly</text>
+        <rect x="104" y="104" width="112" height="20" rx="4" style="fill:var(--card);stroke:var(--acc);stroke-width:1.5"/>
+        <text x="160" y="118" text-anchor="middle" style="font-size:10px;fill:var(--acctxt)">group</text>
+        <rect x="134" y="130" width="112" height="20" rx="4" style="fill:var(--wash);stroke:var(--acc);stroke-width:1.5"/>
+        <text x="190" y="144" text-anchor="middle" style="font-size:10px;fill:var(--acctxt)">component = 一个 Gprim</text>
+        <path d="M26 46 L26 138 L130 138" style="stroke:var(--acc);stroke-width:1.2;fill:none"/>
+        <path d="M10 162 L350 162" style="stroke:var(--acc);stroke-width:1.5;stroke-dasharray:6 4"/>
+        <rect x="14" y="170" width="332" height="18" rx="4" style="fill:var(--sunk);stroke:var(--rule);stroke-width:1.2;stroke-dasharray:4 3"/>
+        <text x="180" y="183" text-anchor="middle" style="font-size:10px;fill:var(--ink3)">2 个 Prim 从未被访问</text>
+        <text x="10" y="206" style="font-size:11px;fill:var(--ink2)">合成时读取 38 个 kind</text>
+        <text x="10" y="226" style="font-size:11px;fill:var(--acctxt)">索引几乎和树一样长</text>
+      </svg>
+      <figcaption class="figc">一个带有 <code>kind = component</code> 的 Gprim 就是诊断信号：边界被一路推到了叶子，下面已经没有什么可剪的了。</figcaption>
+    </figure>
+  </div>
+
+  <div class="mosaic">
+    <div class="t t--text">
+      <h4>可运作</h4>
+      <p>component 和 assembly 应当能被引用到其他上下文中，而不缺少使用者所期望的依赖 —— 材质绑定、骨骼设置。</p>
+    </div>
+
+    <div class="t t--text">
+      <h4>浅</h4>
+      <p>合成时会为每个成员读取 <code>kind</code>。浅层级把这份开销摊薄了；深层级照付开销，却放弃了剪枝的好处。</p>
+    </div>
+
+    <div class="t t--text">
+      <h4>一致</h4>
+      <p>一个 Asset 应当始终只对一个概念建模。人们通常期望 component 可渲染、完整定义，并划分为 <code>Geometry</code> 和 <code>Materials</code> 两个 scope。</p>
+    </div>
+
+    <div class="t t--fact"><b>把 Gprim 当作 component</b><span>可靠的信号：你的模型层级长得太深了</span></div>
+  </div>
+
+  <h3 class="subhead" id="s-asset-interface">你承诺不会破坏的东西</h3>
+
+  <p>这是问题四，直接在结构里作答。一个 Asset 的<b>接口（interface）</b>，是使用者被允许依赖的那部分：根 Prim 和它的名字、它的 <code>kind</code>、你打算让他们设置的参数，以及 Asset 提供的任何具名选项。在这之下、之后的一切都是内部的，你保留重建它的权利。私有一侧的重构，到了使用者那里是一个更好的 Asset；同样的重构发生在公开一侧，到了使用者那里就是一个坏掉的场景。</p>
+
+  <p>OpenUSD 并不强制这条线 —— 使用者总能直接针对你内部的某条路径（Path）进行创作。你强制它的方式是：发布一个更值得针对的东西，然后不再挪动它。没人写下来的接口仍然是接口；只是它要等使用者依赖了错误的东西、事后再来告诉你，才会被发现。</p>
+
+  <p class="note note--unverified">各工作室和厂商的接口约定差别很大。这里的原则遵循 NVIDIA 的资产结构指南；你的管线实际使用的 Layer 和 Prim 名字，会是你们自己的约定。</p>
+
+  <h3 class="subhead">一个实例：包（package）</h3>
+
+  <p>真实 Asset 的常见形态是一个<b>包（package）</b>：一个 assembly 根，自己持有一个主要 component，其余部分都通过引用接入。值得学会认出它，因为第一天它读起来和一个自包含的 Asset 一样，到了第三个月，行为却大不相同。</p>
+
+  <div class="mosaic">
+    <div class="t t--code t--w2"><h4>USDA —— 一栋公寓楼的 package</h4>
+<pre><span class="k">def</span> Xform <span class="k">"ApartmentBuilding"</span> (
+    <span class="k">kind</span> = <span class="k">"assembly"</span>
+)
+{
+    <span class="k">def</span> Xform <span class="k">"Shell"</span> (
+        <span class="k">kind</span> = <span class="k">"component"</span>
+    )
+    {
+        <span class="k">def</span> Scope <span class="k">"Geometry"</span> { }
+        <span class="k">def</span> Scope <span class="k">"Materials"</span> { }
+    }
+
+    <span class="k">def</span> <span class="k">"Balcony_1"</span> (
+        references = @./balcony/balcony.usd@&lt;/Balcony&gt;
+    )
+    {
+    }
+}</pre>
+      <p>根 Prim 就是承诺：名字 <code>ApartmentBuilding</code>、它的 <code>kind</code>，以及使用者会摆放的那些部件的名字。<code>Shell</code> 在这里创作，也归这里所有。<code>Balcony_1</code> 只是在这里被命名，在别处解析，所以阳台可以不断改进，而这个文件始终不必被打开。</p>
+    </div>
+  </div>
+
+  <p class="takeaway">模型层级是一份索引，而索引只有比它索引的东西短，才有用。</p>
+</section>
+
+<section class="sect" id="s-naming" data-label="命名">
+  <div class="shead"><span class="n">04</span><h2>命名：别人如何读懂你的场景</h2><span class="mins">3 分钟</span></div>
+  <div class="brief"><em>简而言之</em><p>名字不会停留在你敲下它的地方。它们会被嵌进文件路径、Prim 路径、引用、覆写（Override）、日志行、数据库查询和脚本参数里。按它们将被读到的地方来取名。</p></div>
+
+  <p>在 USD 里，名字是公开接口的一部分。一旦有人在自己的 Layer 里创作了 <code>over "Chair_1"</code>，或者从一个你从没见过的场景里引用了 <code>@chair.usd@&lt;/Chair&gt;</code>，这个名字就有了使用者。给它改名不会弄坏你的文件 —— 它会弄坏他们的，而且悄无声息，表现为某样东西不见了，而不是一个报错。</p>
+
+  <div class="mosaic">
+    <div class="t t--code t--w2"><h4>同一个 Prim，两种命名</h4>
+<pre>/World/grp1/xf_002/mesh_final_FINAL
+
+/World/Kitchen/Table/Tabletop</pre>
+      <p>两者的合成结果完全相同，渲染结果也完全相同。只有其中一个能告诉读渲染日志的陌生人问题出在哪里，也只有其中一个经得起被粘贴进发给同事的消息里。</p>
+    </div>
+  </div>
+
+  <ul class="keys">
+    <li><b>陌生人也看得懂</b> —— 名字应当说明这个东西是什么、拿来做什么，而不依赖你做它那天的上下文。</li>
+    <li><b>可嵌入</b> —— 坚持使用 ASCII 或 UTF-8 标识符中朴素的子集。允许 <code>/</code> 或空格，会让日志里的路径没法一眼扫过。</li>
+    <li><b>作用域内唯一</b> —— 决定在什么作用域上唯一性才要紧，以及退役的名字以后能否复用。名字被复用，正是错误的 Asset 跑到正确位置上的原因。</li>
+    <li><b>一致</b> —— 一个约定被乏味地执行，胜过四个好约定由四个人分别执行。不一致是每个人都在付、却没有人选择过的代价。</li>
+  </ul>
+
+  <p class="note note--tip">可读性取决于领域，两种答案都可能是对的：<code>LargeCardboardBox</code> 在一家公司里是好读的名字，<code>ID_2023_5678</code> 在另一家公司里是好读的名字。永远不对的，是只在敲下它的那一天才读得懂的名字。</p>
+
+  <p class="note note--warn">当 Asset 名字出现在 Prim 路径里时，目前只能使用 ASCII 标识符。有些工具的变通办法是在界面里采用任意 UTF-8 的 <code>displayName</code> 元数据；UTF-8 的 Prim 名字预计会在未来的版本中得到支持。</p>
+
+  <p class="takeaway">给东西取名时，想着那个在你不在场时读到这个名字的人。</p>
+</section>
+
+<section class="sect sect--mid" id="s-versioning" data-label="版本管理">
+  <div class="shead"><span class="n">05</span><h2>版本管理：工作如何持续推进</h2><span class="mins">3 分钟</span></div>
+  <div class="brief"><em>简而言之</em><p>别人已经在用你正要改进的那个文件了。版本管理这个习惯，让你照样可以改进它 —— 在旧文件旁边发布，永远不要盖在它上面。</p></div>
+
+  <p>真正要紧的规则很短：<b>永远不要覆盖已发布的文件</b>。一个 Asset 一旦交出去，就有人的场景解析到它，有人的渲染正跑到一半，有人已通过审批的镜头依赖它和今天一模一样。一个被自己覆盖保存的文件，不给他们中任何一个人留退路。</p>
+
+  <div class="mosaic">
+    <div class="t t--code t--w2"><h4>已发布的 Asset 文件夹长什么样</h4>
+<pre>chair/
+    chair_v001.usd
+    chair_v002.usd
+    chair_v003.usd
+    chair_latest.usd  -&gt;  chair_v003.usd</pre>
+      <p>每个版本只写一次，之后就不再动它。<code>chair_latest.usd</code> 是一个指针，不是副本：想跟着 Asset 更新的场景引用这个指针，绝不能变动的场景引用一个编号。</p>
+    </div>
+  </div>
+
+  <ul class="keys">
+    <li><b>连续整数</b> —— <code>_v001</code>、<code>_v002</code>、<code>_v003</code>。朴素、可排序，在日志里毫不含糊。用零补齐位数，这样按文本排序时也依然正确。</li>
+    <li><b>给移动目标一个指针</b> —— 一个 <code>_latest</code> 文件或链接，让使用者可以选择接受更新。钉死在一个编号上，就是他们选择不接受的方式。</li>
+    <li><b>发布是单向的</b> —— 一个版本永远不会被复用，也永远不会被原地修补。<code>_v002</code> 里的错误，靠发布 <code>_v003</code> 来修正。</li>
+    <li><b>说清改了什么</b> —— 只有内部变了的 Asset 可以安静地发布；接口变了的 Asset，是在要求每个使用者都做些工作，应该明说。</li>
+  </ul>
+
+  <h3 class="subhead" id="s-variant-sets">变体：Asset 自己携带的变化</h3>
+
+  <figure class="inset inset--right">
+    <img src="files/01-variant-set-switch.png" alt="一张标着 /World/Car 的 Prim 卡片，在括号 variantSet material 下方带着一个旋钮，有 red、blue、green 三个档位，指针指向 blue。右侧叠放着三辆车；只有中间那辆用实线绘制，并连回指针。" loading="lazy" style="width:100%;height:auto">
+    <figcaption class="figc">变体集（Variant set）就是旋钮和它的名字；变体（Variant）就是档位。右侧描述了三辆车，其中只有一辆被合成 —— 这就是这个机制全部的经济性所在。</figcaption>
+  </figure>
+
+  <p>问题三问的是哪些部件以后可能会变，而并不是每一种变化都需要一个新文件。<b>Variant set</b> 是挂在 Prim 上的一个具名开关；它的各个 <b>Variant</b> 是这个开关可以指向的档位，任一时刻恰好只有一个被选中 —— 所以一个 Asset 可以描述它所有的配置，而不必每种配置发一个文件。比如一个 <code>material</code> Variant set，里面有 <code>red</code>、<code>blue</code> 和 <code>green</code>；一个 <code>LOD</code> Variant set，里面有 <code>high</code> 和 <code>low</code>。</p>
+
+  <p>选择本身就是一条普通的、已创作的意见（Opinion），所以更强的 Layer 可以重新切换一个它无权编辑的 Asset：在你自己的 Layer 里创作这个选择，Asset 的文件就完全不会被碰到。这也是为什么 Variant set 的名字和它各个 Variant 的名字属于接口的公开一侧 —— 它们是承诺的一部分，而每个 Variant 在背后合成出来的内容则不是。</p>
+
+  <p class="note note--tip">用 Variant set 预先应对一部分变化，但不要为每一种可能都做打算 —— 那就是臃肿。对于一个没人会想来回切换的变化，发布新版本是更便宜的答案。</p>
+
+  <p>一个 Asset 在移动时如何理顺自己的依赖 —— 纹理、解析器和锚定路径 —— 是第 9 章的主题。</p>
+
+  <p class="takeaway">在旁边发布，永远不要盖在上面。一个你能退回去的版本，才让改动变得安全。</p>
+</section>
+
+<section class="sect sect--end" id="s-tutorial" data-label="小教程">
+  <div class="shead"><span class="n">06</span><h2>小教程</h2><span class="mins">4 分钟</span></div>
+  <div class="brief"><em>简而言之</em><p>一个凌乱的场景、四个步骤，<code>.usda</code> 文本一路紧跟着你。这就是把整章内容变成了可以动手点的东西。</p></div>
+
+  <p>左边的 Stage 就是某人实际留下的样子：几个 Prim 散落在文件根部，按碰巧创建的顺序命名，被自己覆盖保存了不知多少次。它没有任何地方是坏的。它只是没法交给别人。按四次 <b>Next step</b>（下一步），读一读每一步做了什么。Create a root（创建根）在顶部放一个具名 Prim；Group parts（归组部件）把散落的 Prim 移到它下面；Rename clearly（清晰重命名）给它们陌生人也读得懂的名字；Version it（加版本号）把结果写成 <code>_v001</code>，而不是盖在原来的东西上。Reset（重置）把乱局恢复原样。</p>
+
+  <div class="tut" data-tut="clean"></div>
+
+  <p>边做边看文本里的 Prim 路径。只有一步会让东西移动：归组部件，正是它把四个散落的对象拉成了一样认得出的东西。其余几步都不影响渲染。变化在于：场景现在有了别人可以引用的根、别人可以访问的部件、别人读得懂的名字，以及别人可以退回去的版本。</p>
+
+  <p class="takeaway">结构就是四个早早做下的小决定，它们决定了别人能不能用你做出来的东西。</p>
+
+  <div class="endcap" data-endcap>
+    <b data-endcap-title></b> <span data-endcap-next></span>
+    <br><button type="button" data-endcap-go hidden></button>
+  </div>
+</section>

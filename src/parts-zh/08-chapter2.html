@@ -1,0 +1,311 @@
+  <!-- Chapter 2 is a newcomer's second chapter, so it carries five nouns and one
+       exercise, nothing more. Asset-spec material that used to sit here now sits in
+       the chapters that actually need it — a first pass should not have to hold it. -->
+  <div class="abstract">
+    <p class="abstract__h">本页内容</p>
+    <ol class="abstract__l">
+      <li><a href="#s-stage"><b>舞台（Stage）</b><span>你正在看的完整场景</span></a></li>
+      <li><a href="#s-prim"><b>图元（Prim）</b><span>场景里的每一个对象</span></a></li>
+      <li><a href="#s-attribute"><b>特性（Attribute）</b><span>对象身上携带的各项数值</span></a></li>
+      <li><a href="#s-layer"><b>图层（Layer）</b><span>为什么 USD 不是一个死文件</span></a></li>
+      <li><a href="#s-composition"><b>合成（Composition）</b><span>多个 Layer 如何变成一个场景</span></a></li>
+      <li><a href="#s-tutorial"><b>小教程</b><span>编辑一个 Prim，看 USD 跟着变</span></a></li>
+    </ol>
+  </div>
+
+  <section class="sect" id="s-stage" data-label="舞台">
+    <div class="shead"><span class="n">01</span><h2>舞台</h2><span class="mins">3 分钟</span></div>
+    <div class="brief"><em>简而言之</em><p><b>舞台（Stage）</b>就是你的整个场景 —— 你打开、编辑、保存的那个东西。它是一份活的文档，装着每一个对象，并把背后所有的 USD 文件解析成一个连贯的场景。</p></div>
+
+    <p>本章靠五个词撑起来：<b>Stage</b>、<b>图元（Prim）</b>、<b>特性（Attribute）</b>、<b>图层（Layer）</b>和<b>合成（Composition）</b>。其中三个层层嵌套 —— Stage 装着 Prim，Prim 装着 Attribute。另外两个说明这一切从<em>哪里</em>来。OpenUSD 里的其他术语，都是挂在这五个词之一上的细节。按这个顺序学，其余的词汇就不再像一张术语表，而开始像一张地图。</p>
+
+    <figure class="band band--wash">
+      <img src="files/01-stage-composes-layers.png" alt="三张文件卡片，分别标着 geometry.usd、materials.usd 和 lighting.usd，箭头汇聚到一个带边框的场景里，场景中有一个立方体、一个球体和一盏灯，下方的横条写着 open、edit、save。" loading="lazy">
+      <figcaption class="figc">三个独立的 USD 文件进去，一个活的场景出来 —— 这个场景就是 Stage。</figcaption>
+    </figure>
+
+    <div class="mosaic">
+      <div class="t t--quote">
+        <p>Stage 不是文件。</p>
+        <cite>新手最容易栽跟头的地方</cite>
+      </div>
+      <div class="t t--text">
+        <h4>你真正打开的是什么</h4>
+        <p>你打开的是 <code>scene.usda</code>。你拿回来的，是由这个文件<em>以及</em>它引入的一切共同构建出的完整场景。文件只是一份输入；Stage 才是结果。</p>
+      </div>
+      <div class="t t--fact"><b>1</b><span>内存中只有一个 Stage，可由磁盘上任意多个文件构建而成</span></div>
+      <div class="t t--code t--w2"><h4>Python —— 打开、定位、遍历、保存</h4>
+<pre>stage = Usd.Stage.<span class="k">Open</span>(<span class="k">"scene.usda"</span>)
+ball  = stage.<span class="k">GetPrimAtPath</span>(<span class="k">"/World/Ball"</span>)
+
+<span class="k">for</span> prim <span class="k">in</span> stage.<span class="k">Traverse</span>():
+    print(prim.<span class="k">GetPath</span>())
+
+stage.<span class="k">GetRootLayer</span>().<span class="k">Save</span>()</pre></div>
+    </div>
+
+    <h3 class="subhead">四项能力几乎涵盖一切</h3>
+    <div class="ledger">
+      <div class="lrow"><div class="term"><svg class="ic" aria-hidden="true"><use href="#i-open-save"/></svg> Usd.Stage.Open</div><div class="def">打开一个文件，并由它构建出整个场景</div></div>
+      <div class="lrow"><div class="term"><svg class="ic" aria-hidden="true"><use href="#i-get-prim"/></svg> GetPrimAtPath</div><div class="def">按地址找到一个对象</div></div>
+      <div class="lrow"><div class="term"><svg class="ic" aria-hidden="true"><use href="#i-traverse"/></svg> Traverse()</div><div class="def">自上而下走遍场景中的每个对象</div></div>
+      <div class="lrow"><div class="term"><svg class="ic" aria-hidden="true"><use href="#i-edit-target"/></svg> GetEditTarget</div><div class="def">决定你接下来编写的内容写进哪个文件</div></div>
+    </div>
+
+    <p class="takeaway">Stage 就是打开后的完整场景 —— 它是多个文件组合出的结果，本身从来不是一个文件。</p>
+  </section>
+
+  <section class="sect sect--mid" id="s-prim" data-label="图元">
+    <div class="shead"><span class="n">02</span><h2>图元</h2><span class="mins">3 分钟</span></div>
+    <div class="brief"><em>简而言之</em><p><b>Prim</b> 是场景中的一个对象 —— 一个网格（Mesh）、一盏灯、一台相机，或一个容纳其他对象的组。Prim 构成一棵树，每个 Prim 都有一条唯一的<b>路径（Path）</b>，上面写着它所有祖先的名字。</p></div>
+
+    <p>“Prim”是 primitive（基元）的缩写，它是 USD 世界里最基本的对象。只要你能选中它、隐藏它、移动它或指向它，它就是一个 Prim。场景无非是排成一棵树的一堆 Prim，而正是这棵树给了每个 Prim 一个地址。</p>
+
+    <div class="figrow figrow--2">
+      <figure>
+        <img src="files/01-prim-path-anatomy.png" alt="路径 /World/Characters/CharacterA 被放大书写，每个名字都套着方框，每个方框引出一条引线，落到下方树中对应的节点上；这棵树挂在一个标着斜杠的根节点下。两个灰色的兄弟节点说明，这棵树比这一条路径更大。" loading="lazy">
+        <figcaption class="figc">路径里每一段以斜杠分隔的名字，都是沿树向下的一步 —— 字符串和层级是同一回事。</figcaption>
+      </figure>
+      <figure>
+        <svg class="dgm" viewBox="0 0 460 300" role="img">
+          <title>给一个 Prim 改名，会改写它下面每个 Prim 的路径，而旧路径不留任何记录</title>
+          <g style="font-family:var(--sans);font-size:11px;fill:var(--ink3)">
+            <text x="8" y="18">改名前</text>
+            <text x="258" y="18">给一个节点改名之后</text>
+          </g>
+          <g style="fill:var(--card);stroke:var(--rule2);stroke-width:1">
+            <rect x="8" y="28" width="176" height="30" rx="4"/>
+            <rect x="24" y="70" width="160" height="30" rx="4"/>
+            <rect x="40" y="112" width="144" height="30" rx="4"/>
+            <rect x="258" y="28" width="176" height="30" rx="4"/>
+            <rect x="290" y="112" width="144" height="30" rx="4"/>
+          </g>
+          <rect x="274" y="70" width="160" height="30" rx="4" style="fill:var(--wash);stroke:var(--acc);stroke-width:1.3"/>
+          <g style="font-family:var(--sans);font-size:11px;fill:var(--ink2)">
+            <text x="20" y="48">/World</text>
+            <text x="36" y="90">/World/Car</text>
+            <text x="52" y="132">/World/Car/Wheel</text>
+            <text x="270" y="48">/World</text>
+            <text x="302" y="132">/World/Chassis/Wheel</text>
+          </g>
+          <text x="286" y="90" style="font-family:var(--sans);font-size:11px;fill:var(--acctxt)">/World/Chassis</text>
+          <g style="fill:none;stroke:var(--rule2);stroke-width:1">
+            <path d="M20 58 V85 H24"/><path d="M36 100 V127 H40"/>
+            <path d="M270 58 V85 H274"/><path d="M286 100 V127 H290"/>
+          </g>
+          <g style="fill:none;stroke:var(--rule2);stroke-width:1.2">
+            <path d="M184 43 H250"/>
+          </g>
+          <g style="fill:var(--rule2)"><path d="M254 43 l-8 -4 v8 z"/></g>
+          <text x="192" y="36" style="font-family:var(--sans);font-size:10px;fill:var(--ink3)">改名</text>
+          <g style="fill:none;stroke:var(--rule2);stroke-width:1.1;stroke-dasharray:4 4">
+            <path d="M112 142 C112 186 300 186 340 148"/>
+          </g>
+          <g style="stroke:var(--acctxt);stroke-width:1.4">
+            <path d="M212 172 l12 12 M224 172 l-12 12"/>
+          </g>
+          <g style="font-family:var(--sans);font-size:10px;fill:var(--ink3)">
+            <text x="8" y="212">旧地址不会被转发。每一个链接、每一个保存下来的选择，</text>
+            <text x="8" y="228">只要写的是旧路径，现在都指向了空处。</text>
+            <text x="8" y="258" style="font-size:11px;fill:var(--ink2)">改一次名，坏掉三个地址 —— 层级越深，坏得越多。</text>
+          </g>
+        </svg>
+        <figcaption class="figc">改名只动了一个节点，但它下面所有东西的地址都跟着变了 —— 而且旧路径不会重定向到新路径。</figcaption>
+      </figure>
+    </div>
+
+    <div class="mosaic">
+      <div class="t t--quote">
+        <p>路径既是地址，<em>也是</em>身份。</p>
+        <cite>没有另外的 ID</cite>
+      </div>
+      <div class="t t--fact"><b>/World/Car/Wheel</b><span>三个名字，沿树向下三步</span></div>
+    </div>
+
+    <h3 class="subhead">由此可以推出</h3>
+    <ul class="keys">
+      <li><b>路径是绝对的</b>它总是从 <code>/</code> 开始，自上而下读。</li>
+      <li><b>同级之间名字必须唯一</b>这样整条路径在整个 Stage 中也就唯一了。</li>
+      <li><b>给祖先改名</b>它的每个后代的路径都会随之改变。</li>
+      <li><b>没有东西记录旧路径</b>所以后面会专门用一章讲资产（Asset）结构。</li>
+    </ul>
+
+    <p>每个 Prim 还带有一个<b>类型</b>，说明它是什么 —— <code>Xform</code> 表示一个可以移动的组，<code>Mesh</code> 表示几何体，<code>Cube</code> 表示一个立方体。模式（Schema）还可以往它身上额外挂上成组的属性（Property，即 Attribute 与 Relationship 的统称）。这两件事今天都不用展开。</p>
+
+    <p class="takeaway">Prim 是场景中的一个对象，而它的路径既说明它在哪里，也说明它是谁。</p>
+  </section>
+
+  <section class="sect sect--end" id="s-attribute" data-label="特性">
+    <div class="shead"><span class="n">03</span><h2>特性</h2><span class="mins">2 分钟</span></div>
+    <div class="brief"><em>简而言之</em><p><b>Attribute</b> 是挂在 Prim 上的一个具名的值。如果说 Prim 回答的是<em>哪一个</em>对象，那么它的 Attribute 就是这个对象一切可度量的方面 —— 它在哪里、是什么颜色、有多大。</p></div>
+
+    <figure class="stack">
+      <img src="files/data-model-containment.svg" alt="左侧：一个 Stage 方框，里面有三个按树状缩进的 Prim —— /World、/World/Car、/World/Car/Wheel —— 各自标着类型。右侧：展开 Wheel 这个 Prim，列出四个属性及其值类型，其中一个是指向材质的关系。" loading="lazy">
+      <figcaption class="figc">打开一个 Prim，你会看到它的 Attribute：一个名字、一个值类型和一个值。</figcaption>
+    </figure>
+
+    <div class="mosaic">
+      <div class="t t--text">
+        <h4><svg class="ic" aria-hidden="true"><use href="#i-property"/></svg> 位置存在哪里</h4>
+        <p><code>xformOp:translate</code> 就是一个 Attribute。在视口里移动一个对象，改变的就是这个数字 —— Prim 的其他部分一概不动。</p>
+      </div>
+      <div class="t t--text">
+        <h4>颜色存在哪里</h4>
+        <p><code>primvars:displayColor</code> 也是一个 Attribute。球体的 <code>radius</code> 也是，相机的焦距也是。每次都是同一套机制。</p>
+      </div>
+      <div class="t t--fact"><b>名称 · 类型 · 值</b><span>每个 Attribute 恰好就是这三样东西</span></div>
+      <div class="t t--code t--w2"><h4>USDA —— 一个立方体上的两个 Attribute</h4>
+<pre><span class="k">def</span> Cube <span class="k">"Box"</span>
+{
+    double3 <span class="k">xformOp:translate</span> = (0, 0, 2)
+    color3f[] <span class="k">primvars:displayColor</span> = [(0.8, 0.2, 0.1)]
+}</pre></div>
+      <div class="t t--text">
+        <h4>Attribute 存值；少数属性存链接</h4>
+        <p>Prim 携带的大部分东西都是 Attribute。少数几个是<em>关系（Relationship）</em> —— 指向其他 Prim 的指针，比如一个网格用的是哪种材质（Material）。</p>
+      </div>
+    </div>
+
+    <p class="note note--warn">Attribute 的值是不带单位的裸数字，所以场景会把自己的真实世界尺度记录在 <code>metersPerUnit</code> 里 —— 这也是为什么一个以厘米制作的资产，放进以米为单位的场景时，会小了一百倍。</p>
+
+    <p class="takeaway">如果你要找的是位置、颜色或尺寸，你要找的就是 Attribute。</p>
+  </section>
+
+  <section class="sect" id="s-layer" data-label="图层">
+    <div class="shead"><span class="n">04</span><h2>图层</h2><span class="mins">3 分钟</span></div>
+    <div class="brief"><em>简而言之</em><p><b>Layer</b> 就是一个 USD 文件 —— 一个装着关于场景的陈述的容器，而不是场景本身。每条陈述都是一个<b>意见（Opinion）</b>：“<code>/World/Ball</code> 的半径是 2。”一个装满 Opinion 的文件，就是 Layer 的全部。</p></div>
+
+    <p>后面的一切都靠这个想法运转。磁盘上的 <code>.usda</code> 文件并不<em>拥有</em>场景 —— 它只是为场景出一份力。别人的文件可以同时为同一个场景出力，而你看到的对象，就是把所有文件放在一起读出来的结果。这就是为什么 USD 不是一个大家轮流编辑的死文件。</p>
+
+    <figure class="offset offset--left">
+      <svg class="dgm" viewBox="0 0 700 250" role="img" style="font-family:var(--sans)">
+        <title>三个独立的 USD 文件各自对同一个对象给出 Opinion，你看到的对象就是三者合起来描述的样子</title>
+        <defs>
+          <marker id="c2l-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0 L10 5 L0 10 z" style="fill:var(--acc)"/></marker>
+        </defs>
+
+        <text x="12" y="18" style="font-size:11px;fill:var(--ink3)">三个文件，三位作者，一个下午</text>
+
+        <rect x="12" y="30" width="248" height="52" rx="4" style="fill:var(--card);stroke:var(--rule2);stroke-width:1.2"/>
+        <text x="24" y="50" style="font-size:11px;fill:var(--ink2)">lighting.usda —— 灯光师</text>
+        <text x="24" y="70" style="font-size:10.5px;fill:var(--ink3)">“主光更暖一些”</text>
+
+        <rect x="12" y="94" width="248" height="52" rx="4" style="fill:var(--card);stroke:var(--rule2);stroke-width:1.2"/>
+        <text x="24" y="114" style="font-size:11px;fill:var(--ink2)">look.usda —— 外观美术师</text>
+        <text x="24" y="134" style="font-size:10.5px;fill:var(--ink3)">“球是红色的”</text>
+
+        <rect x="12" y="158" width="248" height="52" rx="4" style="fill:var(--card);stroke:var(--rule2);stroke-width:1.2"/>
+        <text x="24" y="178" style="font-size:11px;fill:var(--ink2)">base.usda —— 建模师</text>
+        <text x="24" y="198" style="font-size:10.5px;fill:var(--ink3)">“有一个球，半径为 2”</text>
+
+        <path d="M266 56 L330 56 L330 120" style="stroke:var(--acc);stroke-width:1.4;fill:none"/>
+        <path d="M266 120 L330 120" style="stroke:var(--acc);stroke-width:1.4;fill:none"/>
+        <path d="M266 184 L330 184 L330 120" style="stroke:var(--acc);stroke-width:1.4;fill:none"/>
+        <path d="M330 120 L400 120" style="stroke:var(--acc);stroke-width:1.5;fill:none" marker-end="url(#c2l-a)"/>
+
+        <rect x="410" y="60" width="270" height="120" rx="4" style="fill:var(--wash);stroke:var(--acc);stroke-width:1.5"/>
+        <text x="424" y="84" style="font-size:11px;fill:var(--acctxt)">所有人看到的场景</text>
+        <text x="424" y="110" style="font-size:11px;fill:var(--ink2)">暖光下一个半径为 2 的红球</text>
+        <text x="424" y="140" style="font-size:10px;fill:var(--ink3)">谁也没有打开别人的文件，</text>
+        <text x="424" y="156" style="font-size:10px;fill:var(--ink3)">谁的文件也没有被覆盖</text>
+
+        <text x="12" y="238" style="font-size:10px;fill:var(--ink3)">每个 Layer 都把自己的 Opinion 留在磁盘上。场景，就是把它们放在一起读出来的结果。</text>
+      </svg>
+      <figcaption class="figc">这里没有哪个文件装着完成的球。每个文件只有几条关于它的陈述，而球就是这些陈述加起来的结果。</figcaption>
+    </figure>
+
+    <div class="mosaic">
+      <div class="t t--quote">
+        <p>Layer 是一个装着 Opinion 的文件。把 Layer 组合起来，得到的就是 Stage。</p>
+        <cite>要带着往下读的那句话</cite>
+      </div>
+      <div class="t t--text">
+        <h4><svg class="ic" aria-hidden="true"><use href="#i-layer"/></svg> 两个人，一个场景</h4>
+        <p>因为 Opinion 存在各自的文件里，两个人可以同时处理同一个场景，谁也不用霸着对方的文件不放。</p>
+      </div>
+      <div class="t t--text">
+        <h4>编辑不会摧毁它所覆写（Override）的内容</h4>
+        <p>在你自己的 Layer 里重新声明一个值，原来的陈述会原封不动地留在它自己的文件里。移除你的 Layer，之前的值就又回来了。</p>
+      </div>
+      <div class="t t--fact"><svg class="ic" aria-hidden="true"><use href="#i-opinion"/></svg> <b>Opinion</b><span>一条陈述，在一个 Layer 里，针对一个值</span></div>
+    </div>
+
+    <p class="takeaway">Layer 是一个装着 Opinion 的文件 —— 它从来不是场景本身，只是对场景的一份贡献。</p>
+  </section>
+
+  <section class="sect sect--mid" id="s-composition" data-label="合成">
+    <div class="shead"><span class="n">05</span><h2>合成</h2><span class="mins">2 分钟</span></div>
+    <div class="flagbox"><svg class="ic" aria-hidden="true"><use href="#i-gap-flag"/></svg>
+      <span><b>为填补空白而写</b>NVIDIA 的文档处处默认你懂 Composition，却哪儿都没教。本节是为本站专门写的，没有现成的出处。</span></div>
+    <div class="brief"><em>简而言之</em><p><b>Composition</b> 就是对刚才发生的事的称呼：多个 Layer 组合成一个 Stage。这就是全部的概念，眼下你只需要知道这么多。</p></div>
+
+    <figure class="stack">
+      <svg class="dgm" viewBox="0 0 620 220" role="img" style="font-family:var(--sans)">
+        <title>磁盘上的多个 Layer 合成为内存中的单一场景图</title>
+        <defs>
+          <marker id="c2c-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0 L10 5 L0 10 z" style="fill:var(--acc)"/></marker>
+        </defs>
+
+        <text x="14" y="18" style="font-size:11px;fill:var(--ink3)">磁盘上 —— 多个 Layer</text>
+        <rect x="14" y="30" width="200" height="30" rx="4" style="fill:var(--card);stroke:var(--rule2);stroke-width:1.2"/>
+        <text x="26" y="50" style="font-size:11px;fill:var(--ink2)">lighting.usda</text>
+        <rect x="14" y="70" width="200" height="30" rx="4" style="fill:var(--card);stroke:var(--rule2);stroke-width:1.2"/>
+        <text x="26" y="90" style="font-size:11px;fill:var(--ink2)">look.usda</text>
+        <rect x="14" y="110" width="200" height="30" rx="4" style="fill:var(--card);stroke:var(--rule2);stroke-width:1.2"/>
+        <text x="26" y="130" style="font-size:11px;fill:var(--ink2)">base.usda</text>
+        <rect x="14" y="150" width="200" height="30" rx="4" style="fill:var(--card);stroke:var(--rule2);stroke-width:1.2"/>
+        <text x="26" y="170" style="font-size:11px;fill:var(--ink2)">props.usda</text>
+
+        <path d="M220 105 L300 105" style="stroke:var(--acc);stroke-width:1.5;fill:none" marker-end="url(#c2c-a)"/>
+        <text x="260" y="96" text-anchor="middle" style="font-size:10.5px;fill:var(--acctxt)">Composition</text>
+
+        <rect x="312" y="30" width="294" height="150" rx="4" style="fill:var(--wash);stroke:var(--acc);stroke-width:1.5"/>
+        <text x="326" y="52" style="font-size:11px;fill:var(--acctxt)">内存中 —— 一个 Stage</text>
+        <text x="326" y="82" style="font-size:11px;fill:var(--ink2)">/World</text>
+        <text x="346" y="106" style="font-size:11px;fill:var(--ink2)">/World/Ball</text>
+        <text x="346" y="130" style="font-size:11px;fill:var(--ink2)">/World/Table</text>
+        <text x="346" y="154" style="font-size:11px;fill:var(--ink2)">/World/KeyLight</text>
+
+        <text x="14" y="208" style="font-size:10px;fill:var(--ink3)">箭头只有一个方向：打开 Stage 永远不会改写构建它的那些 Layer。</text>
+      </svg>
+      <figcaption class="figc">Composition 就是中间那根箭头 —— 它把一堆文件变成一个场景，让你可以在里面选中东西。</figcaption>
+    </figure>
+
+    <div class="mosaic">
+      <div class="t t--text">
+        <h4>它为什么存在</h4>
+        <p>把场景拆进多个文件，只有在有东西把它们重新拼起来时才有用。这个东西就是 Composition，每次打开 Stage 时它都会运行。</p>
+      </div>
+      <div class="t t--text">
+        <h4>两个 Layer 意见不一致时</h4>
+        <p>其中一个整个胜出。值从不取平均，落败的陈述原封不动地留在它的文件里。<em>哪一个</em>胜出，是第 3 章的主题。</p>
+      </div>
+      <div class="t t--fact"><svg class="ic" aria-hidden="true"><use href="#i-stage"/></svg> <b>多 → 一</b><span>任意数量的 Layer，恰好一个合成后的场景</span></div>
+    </div>
+
+    <a class="tryit" href="sandbox.html">
+      <svg class="ic" aria-hidden="true"><use href="#i-layer"/></svg>
+      <span><b>看两个 Layer 变成一个场景</b>沙盒打开时有两个 Layer，它们对一个球体放在哪里意见不一。把其中一个静音（mute），看另一个接管 —— 视口里和 <code>.usda</code> 文本里同时发生。</span>
+      <s>USD 沙盒 →</s>
+    </a>
+
+    <p class="takeaway">多个 Layer 合成为一个 Stage —— 这就是 Composition，其余都是细节。</p>
+  </section>
+
+  <section class="sect sect--end" id="s-tutorial" data-label="小教程">
+    <div class="shead"><span class="n">06</span><h2>小教程</h2><span class="mins">4 分钟</span></div>
+    <div class="brief"><em>简而言之</em><p>五个名词，一个小立方体。下面的一切，都是把本章的词汇变成可以动手点的东西：一个你可以移动的 Prim，一个你可以修改的 Attribute，还有一直跟着你变化的 <code>.usda</code> 文本。</p></div>
+
+    <p>场景只有两层 Prim —— 一个 <code>Xform</code>，名叫 <code>World</code>，里面有一个 <code>Cube</code>，名叫 <code>Box</code>。这个立方体带着你刚认识的两个 Attribute：<code>xformOp:translate</code> 和 <code>primvars:displayColor</code>。用 −X/+X 和 −Z/+Z 按钮推动立方体，或者直接拖动它；给它换个颜色；再在 Name（名称）字段里输入一个新名字。Reset（重置）会把一切复原，所以你在这里怎么操作都不会出错。</p>
+
+    <div class="tut" data-tut="edit"></div>
+
+    <p>留意每次是哪一行文本在变。拖动立方体只会改写一个 Attribute 的值，Prim 的其余部分不受影响。改名改写的则是 Prim 的路径 —— 如果这是一个真实场景，还有别的文件指向 <code>/World/Box</code>，那么就在这一刻，那些指向它的地方会再也找不到它。</p>
+
+    <p class="takeaway">USD 场景不只是一个文件。它是一个由 Prim、Attribute、Layer 和 Composition 组成的结构化场景。</p>
+
+    <div class="endcap" data-endcap>
+      <b data-endcap-title></b> <span data-endcap-next></span>
+      <br><button type="button" data-endcap-go hidden></button>
+    </div>
+  </section>

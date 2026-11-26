@@ -1,0 +1,879 @@
+<section class="sect" id="s-before-you-start" data-label="开始之前">
+  <div class="shead"><span class="n">00</span><h2>构建你自己的 USD Composer</h2><span class="mins">先读这里</span></div>
+  <div class="brief"><em>简而言之</em><p>一份独立的安装指南，和各章分开。读完时，你会用 NVIDIA 的 Kit App Template 编译并启动一个属于你自己的 OpenUSD 创作应用。</p></div>
+
+  <div class="abstract">
+    <p class="abstract__h">本页内容</p>
+    <ol class="abstract__l">
+      <li><a href="#s-before-you-start"><b>开始之前</b><span>谁写的，对照什么核实过</span></a></li>
+      <li><a href="#s-what-youre-building"><b>你要构建什么</b><span>三个想法，以及时间和磁盘预算</span></a></li>
+      <li><a href="#s-prerequisites"><b>前置条件</b><span>八项检查，每项都附一个测试</span></a></li>
+      <li><a href="#s-clone"><b>克隆</b><span>第 1 步 —— 获取仓库</span></a></li>
+      <li><a href="#s-generate"><b>生成</b><span>第 2–5 步 —— 选模板，跑向导</span></a></li>
+      <li><a href="#s-build"><b>构建</b><span>第 6 步 —— 漫长的下载</span></a></li>
+      <li><a href="#s-first-launch"><b>首次启动</b><span>第 7–8 步 —— 外加一件值得一试的事</span></a></li>
+      <li><a href="#s-file-map"><b>文件地图</b><span>哪些文件归你，哪些归工具链</span></a></li>
+      <li><a href="#s-troubleshooting"><b>故障排查</b><span>十二种症状 —— 找到你的那一条，展开它</span></a></li>
+      <li><a href="#s-next"><b>下一步去哪</b><span>打包、测试、串流，以及该读什么</span></a></li>
+    </ol>
+  </div>
+
+  <div class="mosaic">
+    <div class="t t--text"><h4>本站是非官方的</h4><p>与 NVIDIA 没有从属关系，未获其背书，也未经其审阅。这里的一切都依据公开仓库和公开文档写成，两者在文中随处都有链接。</p></div>
+    <div class="t t--text"><h4>来源说法不一时</h4><p>本页会直说，而不是去猜。凡是我们无法确认的内容，都带有一个醒目的<em>未核实</em>标记 —— 在相信旁边的数字之前，先读这些标记。</p></div>
+    <div class="t t--fact"><b>110.2.0</b><span>本文核实时对照的 Kit 版本 —— 更新日志条目日期为 2026-07-20</span></div>
+    <div class="t t--text"><h4>仓库一直在变</h4><p>大约每月一次。如果这里的某条命令和你看到的对不上，以 <a href="https://github.com/NVIDIA-Omniverse/kit-app-template/blob/main/README.md">README</a> 为准，而不是本页。</p></div>
+  </div>
+
+  <figure class="band band--wash">
+    <svg class="dgm" viewBox="0 0 940 320" role="img">
+      <title>本指南中的四条命令，每条下载什么，以及每条在磁盘上留下什么</title>
+      <rect x="238" y="14" width="460" height="74" rx="4" style="fill:none;stroke:var(--rule2);stroke-width:1.1;stroke-dasharray:5 4"/>
+      <text x="250" y="32" style="font-family:var(--sans);font-size:11px;fill:var(--ink3)">网络 —— 45 分钟里几乎全耗在这里</text>
+      <g style="fill:var(--wash);stroke:var(--acc);stroke-width:1.2">
+        <rect x="250" y="40" width="196" height="36" rx="4"/>
+        <rect x="488" y="40" width="196" height="36" rx="4"/>
+      </g>
+      <g style="font-family:var(--sans);font-size:11px;fill:var(--acctxt)">
+        <text x="262" y="63">repo 工具链 + packman</text>
+        <text x="500" y="63">Kit SDK + 列出的每个扩展</text>
+      </g>
+      <g style="fill:none;stroke:var(--rule2);stroke-width:1.2">
+        <path d="M348 88 V126"/><path d="M586 88 V126"/>
+        <path d="M226 162 H244"/><path d="M464 162 H482"/><path d="M702 162 H720"/>
+      </g>
+      <g style="fill:var(--rule2)">
+        <path d="M348 130 l-4 -8 h8 z"/><path d="M586 130 l-4 -8 h8 z"/>
+        <path d="M248 162 l-8 -4 v8 z"/><path d="M486 162 l-8 -4 v8 z"/><path d="M724 162 l-8 -4 v8 z"/>
+      </g>
+      <g style="fill:var(--card);stroke:var(--rule2);stroke-width:1">
+        <rect x="10" y="130" width="212" height="98" rx="4"/>
+        <rect x="248" y="130" width="212" height="98" rx="4"/>
+        <rect x="486" y="130" width="212" height="98" rx="4"/>
+        <rect x="724" y="130" width="206" height="98" rx="4"/>
+      </g>
+      <g style="font-family:var(--sans);font-size:12px;fill:var(--ink2)">
+        <text x="24" y="154">git clone</text>
+        <text x="262" y="154">repo template new</text>
+        <text x="500" y="154">repo build</text>
+        <text x="738" y="154">repo launch</text>
+      </g>
+      <g style="font-family:var(--sans);font-size:11px;fill:var(--acctxt)">
+        <text x="24" y="176">几秒钟</text>
+        <text x="262" y="176">1–2 分钟</text>
+        <text x="500" y="176">10–30 分钟</text>
+        <text x="738" y="176">5–8 分钟，仅一次</text>
+      </g>
+      <g style="font-family:var(--sans);font-size:10px;fill:var(--ink3)">
+        <text x="24" y="198">留下：repo.toml、premake5.lua、</text>
+        <text x="24" y="212">tools/ —— 除此之外什么都没有</text>
+        <text x="262" y="198">留下：含你 .kit 文件的 source/，</text>
+        <text x="262" y="212">以及为注册它而改动的三个文件</text>
+        <text x="500" y="198">留下：_build/ —— 体积大、可丢弃，</text>
+        <text x="500" y="212">随时可从 source/ 重新生成</text>
+        <text x="738" y="198">留下：一份编译好的着色器缓存，</text>
+        <text x="738" y="212">所以第二次运行只要几秒</text>
+      </g>
+      <g style="font-family:var(--sans);font-size:11px;fill:var(--ink3)">
+        <text x="10" y="258">只有最后一格需要 GPU。前三格是一个披着构建系统外衣的包管理器 ——</text>
+        <text x="10" y="276">所以启动前出的问题，几乎都是网络、路径或文件系统问题，而不是编译器问题。</text>
+        <text x="10" y="302" style="fill:var(--ink2)">本页第 03 到 06 节就是这四格，每格一节。</text>
+      </g>
+    </svg>
+    <figcaption class="figc">时间到底花在哪：四步里有两步是下载，所以受限的网络是构建失败最常见的单一原因。</figcaption>
+  </figure>
+</section>
+
+<section class="sect sect--mid" id="s-what-youre-building" data-label="你要构建什么">
+  <div class="shead"><span class="n">01</span><h2>你即将构建的东西</h2><span class="mins">4 分钟</span></div>
+  <div class="brief"><em>简而言之</em><p>一个属于你自己的桌面应用 —— 视口、舞台树（stage tree）、属性面板、材质工具、导入器 —— 用的是你选的名字，源码放在你掌控的目录里。</p></div>
+
+  <h3 class="subhead">你现在就能做吗？</h3>
+
+  <div class="facts">
+    <div class="tile"><b>约 45 分钟</b><span>总计，大部分时间在等下载和着色器编译</span></div>
+    <div class="tile"><b>50 GB</b><span>需要预留的空闲磁盘 —— 一个估算，见下方说明</span></div>
+    <div class="tile"><b>1 块 GPU</b><span>一块装了最新驱动的 RTX 显卡。不存在软件回退方案</span></div>
+    <div class="tile"><b>0 个账号</b><span>这里的每一步都不需要登录 NVIDIA</span></div>
+  </div>
+
+  <p class="note note--unverified"><b>50 GB 这个数字是我们自己推算的，不是 NVIDIA 给的。</b>README 和配套教程都没有写磁盘要求 —— 两者我们都查过。把它当作下限，而不是规格。</p>
+
+  <p class="note note--unverified"><b>这个估算是怎么来的。</b>NVIDIA 的 NGC 列表里，Kit SDK 压缩后约 1 GB，离线（air-gapped）安装包压缩后约 5.7 GB。解压后，再加上一棵构建树，以及着色器、扩展和 packman 的缓存，50 GB 是一个稳妥的工作数字 —— 但它仍然是我们自己定的。</p>
+
+  <p class="note note--unverified">本指南的任何一步都不需要 NVIDIA 账号或登录。这是一个“没找到反证”的结论：README 和模板文档里都没有出现登录步骤，而且克隆的是一个公开仓库。</p>
+
+  <h3 class="subhead">让这一切说得通的三个想法</h3>
+
+  <div class="mosaic">
+    <div class="t t--text"><h4>Kit 是一个框架</h4><p>渲染器、UI 工具包、OpenUSD 集成、扩展加载器。它不是一个你启动的程序 —— 而是组成程序的东西。</p></div>
+    <div class="t t--text"><h4>一切都是扩展</h4><p>视口、舞台树、文件菜单都是。没有一个外挂插件的庞大内核；只有一个加载器和非常多的扩展。</p></div>
+    <div class="t t--text"><h4>一个应用就是一份清单</h4><p>一个 <code>.kit</code> 文件是一份 TOML，写明要加载哪些扩展、要应用哪些设置。事情差不多就是这么多。</p></div>
+  </div>
+
+  <figure class="stack">
+    <svg class="dgm" viewBox="0 0 620 340" role="img">
+      <title>一个 .kit 文件从可用扩展中选出一个子集，而这个选择本身就是应用</title>
+      <rect x="8" y="286" width="604" height="46" rx="4" style="fill:var(--sunk);stroke:var(--rule2);stroke-width:1"/>
+      <g style="font-family:var(--sans);fill:var(--ink2)">
+        <text x="22" y="308" style="font-size:12px">Kit SDK 运行时</text>
+        <text x="22" y="324" style="font-size:10px;fill:var(--ink3)">渲染器 · UI 工具包 · OpenUSD 集成 · 扩展加载器</text>
+      </g>
+      <text x="8" y="180" style="font-family:var(--sans);font-size:11px;fill:var(--ink3)">注册表能提供的所有扩展</text>
+      <g style="fill:var(--card);stroke:var(--rule2);stroke-width:1">
+        <rect x="8" y="190" width="88" height="34" rx="4"/>
+        <rect x="188" y="190" width="88" height="34" rx="4"/>
+        <rect x="368" y="190" width="88" height="34" rx="4"/>
+        <rect x="458" y="190" width="88" height="34" rx="4"/>
+        <rect x="8" y="234" width="88" height="34" rx="4"/>
+        <rect x="188" y="234" width="88" height="34" rx="4"/>
+        <rect x="278" y="234" width="88" height="34" rx="4"/>
+        <rect x="458" y="234" width="88" height="34" rx="4"/>
+      </g>
+      <g style="fill:var(--wash);stroke:var(--acc);stroke-width:1.3">
+        <rect x="98" y="190" width="88" height="34" rx="4"/>
+        <rect x="278" y="190" width="88" height="34" rx="4"/>
+        <rect x="98" y="234" width="88" height="34" rx="4"/>
+        <rect x="368" y="234" width="88" height="34" rx="4"/>
+      </g>
+      <g style="font-family:var(--sans);font-size:10px;fill:var(--acctxt);text-anchor:middle">
+        <text x="142" y="211">视口</text>
+        <text x="322" y="211">舞台树</text>
+        <text x="142" y="255">属性面板</text>
+        <text x="412" y="255">文件菜单</text>
+      </g>
+      <g style="font-family:var(--sans);font-size:10px;fill:var(--ink3);text-anchor:middle">
+        <text x="52" y="211">物理</text>
+        <text x="232" y="211">串流</text>
+        <text x="412" y="211">图层视图</text>
+        <text x="502" y="211">仓库</text>
+        <text x="52" y="255">动画</text>
+        <text x="232" y="255">材质库</text>
+        <text x="322" y="255">录制器</text>
+        <text x="502" y="255">遥测</text>
+      </g>
+      <rect x="556" y="190" width="56" height="78" rx="4" style="fill:var(--card);stroke:var(--acc);stroke-width:1.3"/>
+      <g style="font-family:var(--sans);font-size:10px;fill:var(--acctxt);text-anchor:middle">
+        <text x="584" y="216">你的</text>
+        <text x="584" y="230">.kit</text>
+        <text x="584" y="244">文件</text>
+      </g>
+      <g style="fill:none;stroke:var(--acc);stroke-width:1.2">
+        <path d="M556 208 C520 200 460 196 372 205"/>
+        <path d="M556 252 C520 258 470 254 462 250"/>
+      </g>
+      <g style="fill:var(--acc)">
+        <path d="M368 206 l9 -3 v7 z"/>
+        <path d="M458 250 l9 -3 v7 z"/>
+      </g>
+      <text x="8" y="284" style="font-family:var(--sans);font-size:10px;fill:var(--ink3)">灰色格子存在，但没被列出，所以永远不会加载</text>
+      <g style="fill:none;stroke:var(--rule2);stroke-width:1.2">
+        <path d="M300 190 V152"/>
+      </g>
+      <g style="fill:var(--rule2)"><path d="M300 148 l-4 8 h8 z"/></g>
+      <rect x="120" y="30" width="380" height="112" rx="4" style="fill:var(--card);stroke:var(--rule2);stroke-width:1"/>
+      <path d="M120 52 H500" style="stroke:var(--rule);stroke-width:1"/>
+      <g style="fill:none;stroke:var(--rule);stroke-width:1">
+        <path d="M214 52 V142"/><path d="M406 52 V142"/>
+      </g>
+      <g style="font-family:var(--sans);font-size:10px;fill:var(--ink3);text-anchor:middle">
+        <text x="167" y="100">舞台树</text>
+        <text x="310" y="100">视口</text>
+        <text x="453" y="100">属性</text>
+      </g>
+      <text x="134" y="46" style="font-family:var(--sans);font-size:11px;fill:var(--ink2)">你的应用 —— 标题栏上是你选的名字</text>
+      <text x="120" y="20" style="font-family:var(--sans);font-size:11px;fill:var(--ink3)">你启动的就是这份选择，在启动时组装起来</text>
+    </svg>
+    <figcaption class="figc">没有一个需要配置的应用二进制文件：<code>.kit</code> 清单<em>就是</em>应用本身。所以想永久加一个面板，要改的是这个文件，而不是点什么按钮。</figcaption>
+  </figure>
+
+  <h3 class="subhead">它和 USD Composer 是什么关系</h3>
+
+  <ul class="keys">
+    <li><b>产品</b> USD Composer 是 NVIDIA 在启动器（launcher）时代产品线中发布的一款场景创作应用。</li>
+    <li><b>模板</b> <code>kit-app-template</code> 包含一个名为 <b>USD Composer</b> 的模板。仓库里把它描述为创作复杂 OpenUSD 场景的起点，尤其面向配置器（configurator）类应用（<a href="https://github.com/NVIDIA-Omniverse/kit-app-template/blob/main/templates/apps/usd_composer/README.md">模板 README</a>）。</li>
+    <li><b>你下载的不是这个产品</b> 你是在生成一个属于你自己的新应用，功能集和布局与 Composer 相似。</li>
+    <li><b>刻意做了精简</b> 这个模板是一组必要的扩展，不是零售版应用的逐字节克隆。</li>
+  </ul>
+
+  <p class="takeaway">它是一个供你扩展的基础，而不是一个拿来就跑的产品。</p>
+
+  <h3 class="subhead">时间预算，一步一步看</h3>
+
+  <div class="ledger">
+    <div class="lrow"><span class="term">克隆</span><span class="def">几秒钟</span></div>
+    <div class="lrow"><span class="term"><code>template new</code></span><span class="def">1–2 分钟，回答提示问题</span></div>
+    <div class="lrow"><span class="term">首次构建</span><span class="def">10–30 分钟，大部分在下载</span></div>
+    <div class="lrow"><span class="term">首次启动</span><span class="def"><b>5 到 8 分钟</b> —— 编译着色器。有文档记载，属于预期，不是卡死</span></div>
+    <div class="lrow"><span class="term">之后的启动</span><span class="def">几十秒</span></div>
+  </div>
+
+  <p class="note note--unverified"><b>10 到 30 分钟</b>的构建时长是我们的估算，不是 NVIDIA 给的。NVIDIA 记载了 5–8 分钟的着色器编译时间，但对构建时长只字未提。构建时间主要取决于下载速度，所以把这个范围当作大致轮廓，而不是一个确切数字。5–8 分钟的着色器数字<em>确实</em>有文档记载，而且在两个地方。</p>
+
+  <h3 class="subhead">开始之前要知道的一件事</h3>
+
+  <ul class="keys">
+    <li><b>这是一个功能分支</b> 公开的 <code>kit-app-template</code> 仓库跟踪的是 Kit SDK 的一个功能分支 —— 定期更新，用于原型开发和测试。</li>
+    <li><b>生产版本在别处</b> 对于生产工作，NVIDIA 指向通过 NGC 分发的生产分支（Production Branch），README 顶部就写着。</li>
+    <li><b>用来学习，它正合适</b> 只是它在你脚下变化时，别感到意外。</li>
+  </ul>
+</section>
+
+<section class="sect sect--end" id="s-prerequisites" data-label="前置条件">
+  <div class="shead"><span class="n">02</span><h2>前置条件</h2><span class="mins">5 分钟</span></div>
+  <div class="brief"><em>简而言之</em><p>每一项都有一个测试。跑一下测试，别想当然。现在检查驱动只花一分钟 —— 等三十分钟的构建跑完才发现驱动太旧，赔掉的是你一整个晚上。</p></div>
+
+  <ul class="check">
+    <li><b><svg class="ic" aria-hidden="true"><use href="#i-gpu"/></svg> 一块 NVIDIA RTX GPU</b><span>README 要求一块支持 RTX 的 NVIDIA GPU，推荐 RTX 3070 或更好。运行 <code>nvidia-smi</code>。如果提示找不到命令，说明你没有装 NVIDIA 驱动。如果它打印出一张表，从表头读出 GPU 名称。</span></li>
+    <li><b><svg class="ic" aria-hidden="true"><use href="#i-driver"/></svg> 足够新的驱动</b><span>最低版本是 <b>Linux 上 550.54.15</b> 和 <b>Windows 上 551.78</b>。读出 <code>Driver Version</code> 列（就在同一份 <code>nvidia-smi</code> 输出里）；如果低于最低版本，从 <a href="https://www.nvidia.com/en-us/drivers/">nvidia.com/drivers</a> 更新。</span></li>
+    <li><b>受支持的操作系统</b><span>Windows 10 或 11，或者 Linux（Ubuntu 22.04 或更新）。在 Linux 上运行 <code>lsb_release -a</code>。不支持 macOS，也没有任何办法让它支持。</span></li>
+    <li><b>Git</b><span>运行 <code>git --version</code>。如果没有，从 <a href="https://git-scm.com/downloads">git-scm.com</a> 安装。</span></li>
+    <li><b><svg class="ic" aria-hidden="true"><use href="#i-disk"/></svg> 磁盘空间</b><span>没有官方数字。按 <b>50 GB 空闲</b>来准备 —— 这是我们的估算，第 01 节解释过。缓存并不放在你的项目目录里。</span></li>
+    <li><b>互联网访问</b><span>构建会从 NVIDIA 托管的注册表下载 Kit SDK、repo 工具链和每一个扩展。既不可省，量也不小。</span></li>
+    <li><b>一个可写的 NTFS 或 ext4 卷</b><span>工具链依赖目录联接（junction）和符号链接。在 Linux 上运行 <code>df -T</code>，在 Windows 上查看驱动器属性。exFAT 会失败。</span></li>
+    <li><b>一条短路径</b><span>把仓库放在靠近驱动器根目录的地方 —— <code>C:\kit\</code> 就很好。用户目录下很深的路径，可能在构建或打包时撑爆 Windows 的路径长度限制。</span></li>
+  </ul>
+
+  <figure class="offset offset--right">
+    <svg class="dgm" viewBox="0 0 760 300" role="img">
+      <title>构建会写入你的项目目录，也会写入机器上别处的三个全局缓存</title>
+      <rect x="8" y="112" width="150" height="60" rx="4" style="fill:var(--wash);stroke:var(--acc);stroke-width:1.3"/>
+      <g style="font-family:var(--sans);text-anchor:middle">
+        <text x="83" y="138" style="font-size:12px;fill:var(--acctxt)">repo build</text>
+        <text x="83" y="156" style="font-size:10px;fill:var(--ink3)">一条命令</text>
+      </g>
+      <g style="fill:none;stroke:var(--rule2);stroke-width:1.2">
+        <path d="M158 142 C196 142 200 60 236 60"/>
+        <path d="M158 142 C196 142 200 148 236 148"/>
+        <path d="M158 142 C196 142 200 200 236 200"/>
+        <path d="M158 142 C196 142 200 252 236 252"/>
+      </g>
+      <g style="fill:var(--rule2)">
+        <path d="M240 60 l-8 -4 v8 z"/><path d="M240 148 l-8 -4 v8 z"/>
+        <path d="M240 200 l-8 -4 v8 z"/><path d="M240 252 l-8 -4 v8 z"/>
+      </g>
+      <rect x="240" y="26" width="504" height="70" rx="4" style="fill:none;stroke:var(--acc);stroke-width:1.3"/>
+      <text x="252" y="46" style="font-family:var(--sans);font-size:11px;fill:var(--acctxt)">项目内部 —— 整个文件夹都可以放心删除</text>
+      <g style="fill:var(--card);stroke:var(--rule2);stroke-width:1">
+        <rect x="252" y="54" width="150" height="32" rx="4"/>
+        <rect x="414" y="54" width="150" height="32" rx="4"/>
+        <rect x="576" y="54" width="156" height="32" rx="4"/>
+      </g>
+      <g style="font-family:var(--sans);font-size:11px;fill:var(--ink2)">
+        <text x="264" y="74">_build/</text>
+        <text x="426" y="74">_repo/</text>
+        <text x="588" y="74">source/ —— 归你</text>
+      </g>
+      <rect x="240" y="118" width="504" height="164" rx="4" style="fill:none;stroke:var(--rule2);stroke-width:1.1;stroke-dasharray:5 4"/>
+      <text x="252" y="138" style="font-family:var(--sans);font-size:11px;fill:var(--ink3)">项目外部 —— 删掉项目它也还在，而且会占满另一块磁盘</text>
+      <g style="fill:var(--sunk);stroke:var(--rule2);stroke-width:1">
+        <rect x="252" y="146" width="480" height="38" rx="4"/>
+        <rect x="252" y="192" width="480" height="38" rx="4"/>
+        <rect x="252" y="238" width="480" height="38" rx="4"/>
+      </g>
+      <g style="font-family:var(--sans);font-size:11px;fill:var(--ink2)">
+        <text x="264" y="163">packman 包缓存</text>
+        <text x="264" y="209">Omniverse 扩展与应用数据</text>
+        <text x="264" y="255">uv 缓存</text>
+      </g>
+      <g style="font-family:var(--sans);font-size:10px;fill:var(--ink3)">
+        <text x="264" y="177">%PM_PACKAGES_ROOT% · $HOME/.cache/packman</text>
+        <text x="264" y="223">%LOCALAPPDATA%\ov · $HOME/.local/share/ov</text>
+        <text x="264" y="269">%LOCALAPPDATA%\uv\cache · $HOME/.cache/uv</text>
+      </g>
+    </svg>
+    <figcaption class="figc">这就是“项目明明在 D: 盘，为什么 C: 盘满了”的答案 —— 四个去处里有三个在你克隆的目录之外，而且 <code>repo build -c</code> 一个都不会清理。</figcaption>
+  </figure>
+
+  <h3 class="subhead">两样你<em>不</em>需要的东西</h3>
+
+  <div class="mosaic">
+    <div class="t t--text"><h4>不要安装 Python</h4><p>仓库通过 packman 自带了一份 —— <code>repo.sh</code> 会执行 <code>tools/packman/python.sh</code>。你系统里的 Python 不会被用到，它的版本也无关紧要。不需要 virtualenv，也没有 <code>pip install</code> 这一步。</p></div>
+    <div class="t t--text"><h4>不要安装 Git LFS</h4><p>110.1.2 的更新日志条目记录了它已从前置条件中移除。较早的指南和博客文章仍然会叫你安装它。别理它们。</p></div>
+  </div>
+
+  <p class="note note--unverified">“不需要 Python”这一点是我们的结论，不是 NVIDIA 的原话。README 从没直接这么说过 —— 但 <code>repo.sh</code> 明显用的是 packman 提供的解释器，而且前置条件列表里没有出现 Python。有把握，但属于推断。</p>
+
+  <h3 class="subhead">构建工具 —— 只有写 C++ 时才需要</h3>
+
+  <p>按生成出来的样子使用 USD Composer 模板时，这些你<b>不</b>需要；它的 setup 扩展是 Python 写的。只有在你决定写一个 C++ 扩展时，再装它们。</p>
+
+  <div class="versus">
+    <div class="pane">
+      <h4>Windows</h4>
+      <p>Visual Studio 2019 或 2022，带上 <em>Desktop development with C++</em>（使用 C++ 的桌面开发）工作负载，外加 Windows SDK。</p>
+    </div>
+    <div class="pane">
+      <h4>Linux</h4>
+      <pre><code>sudo apt-get install build-essential</code></pre>
+    </div>
+  </div>
+
+  <p class="note note--warn"><b>受限网络。</b>如果你在公司代理、严格的防火墙或激进的终端防护软件后面，预计在构建这一步会遇到麻烦。NVIDIA 在 NGC 上发布了一个离线（air-gapped）SDK 包，供真正断网的环境使用，但那是一套和本指南不同的流程。</p>
+</section>
+
+<section class="sect" id="s-clone" data-label="克隆">
+  <div class="shead"><span class="n">03</span><h2>克隆仓库</h2><span class="mins">1 分钟</span></div>
+  <div class="brief"><em>简而言之</em><p>8 步中的第 1 步。一次很小的克隆 —— 工具链、SDK 和模板包都要等到第一次用时才会下载。</p></div>
+
+  <ol class="steps">
+    <li class="step">
+      <h4><svg class="ic" aria-hidden="true"><use href="#i-clone-repo"/></svg> 克隆仓库</h4>
+      <div class="versus">
+        <div class="pane">
+          <h4>Windows（PowerShell）</h4>
+          <pre><code>cd C:\
+git clone https://github.com/NVIDIA-Omniverse/kit-app-template.git
+cd kit-app-template</code></pre>
+        </div>
+        <div class="pane">
+          <h4>Linux</h4>
+          <pre><code>git clone https://github.com/NVIDIA-Omniverse/kit-app-template.git
+cd kit-app-template</code></pre>
+        </div>
+      </div>
+      <p class="expect">你应该看到：一个几十 MB 大小的克隆。列出目录，能看到 <code>repo.bat</code>、<code>repo.sh</code>、<code>repo.toml</code>、<code>premake5.lua</code>、<code>templates/</code> 和 <code>tools/</code>。现在还没有 <code>source/</code>，也没有 <code>_build/</code>。</p>
+    </li>
+  </ol>
+
+  <p class="takeaway">从这里开始，每条命令都在这个目录里运行。</p>
+</section>
+
+<section class="sect sect--mid" id="s-generate" data-label="生成">
+  <div class="shead"><span class="n">04</span><h2>生成应用</h2><span class="mins">6 分钟</span></div>
+  <div class="brief"><em>简而言之</em><p>第 2 到 5 步。<code>repo</code> 是这个仓库的任务运行器 —— Windows 上是 <code>repo.bat</code>，Linux 上是 <code>repo.sh</code>。同一个工具，同样的子命令；下面每条命令唯一的区别就是这个前缀。</p></div>
+
+  <ol class="steps" start="2">
+    <li class="step">
+      <h4>看看有哪些模板</h4>
+      <div class="versus">
+        <div class="pane"><h4>Windows</h4><pre><code>.\repo.bat template list</code></pre></div>
+        <div class="pane"><h4>Linux</h4><pre><code>./repo.sh template list</code></pre></div>
+      </div>
+      <p class="expect">你应该看到：你运行的第一条 <code>repo</code> 命令会引导安装工具链，把 packman 和各个 <code>repo_*</code> 包下载到 <code>_repo/</code>。会有一两分钟的下载进度。之后的命令都会立即启动。</p>
+    </li>
+  </ol>
+
+  <p class="note note--warn"><b>你会被要求接受 Omniverse 许可条款</b>，时间是第一次使用模板工具时。接受记录会以一个标记文件 <code>.omniverse_eula_accepted.txt</code> 的形式留在仓库根目录。接受即表示你受 <a href="https://www.nvidia.com/en-us/agreements/enterprise-software/nvidia-software-license-agreement/">NVIDIA 软件许可协议（NVIDIA Software License Agreement）</a>和 <a href="https://www.nvidia.com/en-us/agreements/enterprise-software/product-specific-terms-for-omniverse/">NVIDIA Omniverse 产品特定条款（Product-Specific Terms for NVIDIA Omniverse）</a>约束。</p>
+
+  <h3 class="subhead">五个应用模板</h3>
+
+  <div class="ledger">
+    <div class="lrow"><span class="term">Kit Service</span><span class="def">无头（headless），没有 UI。用于基于 Kit 功能构建的服务。</span></div>
+    <div class="lrow"><span class="term">Kit Base Editor</span><span class="def">最精简的图形应用 —— 通过 GUI 加载、操作和渲染 USD。</span></div>
+    <div class="lrow"><span class="term">USD Composer</span><span class="def"><b>你要的就是它。</b>面向复杂 USD 的场景创作，主要针对配置器。</span></div>
+    <div class="lrow"><span class="term">USD Explorer</span><span class="def">浏览大型场景并在上面协作。偏向审阅，而不是创作。</span></div>
+    <div class="lrow"><span class="term">USD Viewer</span><span class="def">只有视口，专为串流到网页而做。</span></div>
+  </div>
+
+  <div class="mosaic">
+    <div class="t t--text"><h4>确切的名字是 <code>USD Composer</code></h4><p>这是你在向导里选择的显示字符串。它内部的模板键是 <code>omni_usd_composer</code>，由 <code>apps/usd_composer/omni.usd_composer.kit</code> 渲染而来 —— 两者都能在 <a href="https://github.com/NVIDIA-Omniverse/kit-app-template/blob/main/templates/sample_templates.toml"><code>templates/sample_templates.toml</code></a> 里看到。</p></div>
+    <div class="t t--text"><h4>这个键为什么重要</h4><p>在向导里你不会输入它。但如果之后要用 <code>template replay</code> 把这一过程写成脚本，你就需要它。</p></div>
+    <div class="t t--text"><h4>想要更轻量的？</h4><p>改选 <b>Kit Base Editor</b>。这里的一切都原样适用，只是它没有 setup 扩展那一问。</p></div>
+  </div>
+
+  <ol class="steps" start="3">
+    <li class="step">
+      <h4>运行向导</h4>
+      <div class="versus">
+        <div class="pane"><h4>Windows</h4><pre><code>.\repo.bat template new</code></pre></div>
+        <div class="pane"><h4>Linux</h4><pre><code>./repo.sh template new</code></pre></div>
+      </div>
+      <p class="expect">你应该看到：一串交互式提示，用方向键和回车键操作。</p>
+    </li>
+
+    <li class="step">
+      <h4>回答提示问题</h4>
+      <ol>
+        <li><b>What do you want to create?</b>（你想创建什么？）→ <code>Application</code></li>
+        <li><b>Which template?</b>（哪个模板？）→ <code>USD Composer</code></li>
+        <li><b>Name of the application <code>.kit</code> file</b>（应用 .kit 文件的名称）—— 带命名空间、小写、只含字母和数字。模板默认值是 <code>my_company.my_usd_composer</code>。用你自己的命名空间：<code>mystudio.composer</code>。它会变成一个真实的文件名，所以这些命名规则不是摆设。</li>
+        <li><b>Application display name</b>（应用显示名称）—— 自由文本，显示在标题栏上。默认值 <code>My USD Composer</code>。</li>
+        <li><b>Version</b>（版本）—— 推荐使用语义化版本。默认值 <code>0.1.0</code>。</li>
+      </ol>
+      <p>接着，因为 USD Composer 需要一个 <b>setup 扩展</b>，向导会就它向你提问。向导给它起的名字是：<code>omni_usd_composer_setup</code>。</p>
+      <ol start="6">
+        <li><b>Extension name</b>（扩展名称）—— 默认值 <code>my_company.my_usd_composer_setup_extension</code>。和你的命名空间保持一致：<code>mystudio.composer.setup</code>。</li>
+        <li><b>Extension display name</b>（扩展显示名称）和 <b>version</b>（版本）—— 同上。</li>
+      </ol>
+      <p class="expect">你应该看到：工具报告它创建的路径。如果只是测试，每一项都用默认值就行。</p>
+    </li>
+
+    <li class="step">
+      <h4>确认向导做完了它的事</h4>
+      <p>这个工具会替你改动好几处：</p>
+      <ul class="keys">
+        <li><b><code>source/apps/&lt;your-app&gt;.kit</code></b> 你的应用定义，现在已经落到磁盘上</li>
+        <li><b><code>premake5.lua</code></b> 多了一行 <code>define_app("&lt;your-app&gt;.kit")</code>，好让构建系统找到它</li>
+        <li><b><code>repo.toml</code></b> 你的应用路径被加进 <code>repo_precache_exts.apps</code></li>
+        <li><b><code>source/rendered_template_metadata.json</code></b> 记录渲染了什么 —— 正是它让 <code>template modify</code> 和 <code>template list</code> 之后能正常工作</li>
+      </ul>
+      <p class="expect">你应该看到：<code>git status</code> 显示 <code>premake5.lua</code> 和 <code>repo.toml</code> 有改动，外加一个新的 <code>source/</code> 目录。</p>
+    </li>
+  </ol>
+
+  <figure class="stack">
+    <svg class="dgm" viewBox="0 0 620 340" role="img">
+      <title>向导把两样东西渲染进 source，并在三个必须保持一致的地方分别注册这个应用</title>
+      <rect x="8" y="20" width="164" height="86" rx="4" style="fill:var(--wash);stroke:var(--acc);stroke-width:1.3"/>
+      <g style="font-family:var(--sans);fill:var(--acctxt)">
+        <text x="22" y="44" style="font-size:12px">template new</text>
+      </g>
+      <g style="font-family:var(--sans);font-size:10px;fill:var(--ink3)">
+        <text x="22" y="62">你的回答：</text>
+        <text x="22" y="76">模板、.kit 名称、</text>
+        <text x="22" y="90">显示名称、版本</text>
+      </g>
+      <g style="fill:none;stroke:var(--rule2);stroke-width:1.2">
+        <path d="M172 44 C210 44 214 40 246 40"/>
+        <path d="M172 62 C210 62 214 96 246 96"/>
+        <path d="M172 82 C210 82 214 176 246 176"/>
+        <path d="M172 90 C210 90 214 226 246 226"/>
+        <path d="M172 98 C210 98 214 276 246 276"/>
+      </g>
+      <g style="fill:var(--rule2)">
+        <path d="M250 40 l-8 -4 v8 z"/><path d="M250 96 l-8 -4 v8 z"/>
+        <path d="M250 176 l-8 -4 v8 z"/><path d="M250 226 l-8 -4 v8 z"/><path d="M250 276 l-8 -4 v8 z"/>
+      </g>
+      <text x="250" y="18" style="font-family:var(--sans);font-size:11px;fill:var(--ink3)">替你写好的 —— 这是归你所有的代码</text>
+      <g style="fill:var(--card);stroke:var(--rule2);stroke-width:1">
+        <rect x="252" y="24" width="360" height="34" rx="4"/>
+        <rect x="252" y="80" width="360" height="34" rx="4"/>
+      </g>
+      <g style="font-family:var(--sans);font-size:11px;fill:var(--ink2)">
+        <text x="264" y="45">source/apps/&lt;your-app&gt;.kit</text>
+        <text x="264" y="101">source/extensions/&lt;your-setup-extension&gt;/</text>
+      </g>
+      <rect x="240" y="140" width="372" height="160" rx="4" style="fill:none;stroke:var(--acc);stroke-width:1.3"/>
+      <text x="252" y="160" style="font-family:var(--sans);font-size:11px;fill:var(--acctxt)">注册 —— 三处必须指向同一个 .kit 文件</text>
+      <g style="fill:var(--wash);stroke:var(--rule2);stroke-width:1">
+        <rect x="252" y="168" width="348" height="34" rx="4"/>
+        <rect x="252" y="218" width="348" height="34" rx="4"/>
+        <rect x="252" y="258" width="348" height="34" rx="4"/>
+      </g>
+      <g style="font-family:var(--sans);font-size:11px;fill:var(--ink2)">
+        <text x="264" y="189">premake5.lua — define_app()</text>
+        <text x="264" y="239">repo.toml — repo_precache_exts.apps</text>
+        <text x="264" y="279">source/rendered_template_metadata.json</text>
+      </g>
+      <g style="font-family:var(--sans);font-size:11px;fill:var(--ink3)">
+        <text x="8" y="322">手动改动三者中的任意一个，应用就会从启动列表里消失 —— 这就是故障排查第二条，提前讲了。</text>
+      </g>
+    </svg>
+    <figcaption class="figc">向导真正的工作在下面那个框里。生成两个文件供你编辑；另外改动三个文件，让构建系统能找到它们。让这三个文件保持同步是向导的事，不是你的事。</figcaption>
+  </figure>
+
+  <h3 class="subhead">关于 setup 扩展</h3>
+
+  <p>这个扩展保存着应用的布局、窗口排列和扩展配置。它以可编辑源码的形式生成在你的项目里 —— 想改应用的外观时，你第一个要改的就是它。</p>
+
+  <h3 class="subhead">应用层</h3>
+
+  <p>你可能还会被问到是否要<b>添加应用层（application layers）</b>。选 <b>No</b>（否）。应用层会增加一些可选能力 —— 最典型的是串流到浏览器 —— 本地运行用不到。之后你也可以再加，不用重新生成任何东西：</p>
+
+  <div class="versus">
+    <div class="pane"><h4>Windows</h4><pre><code>.\repo.bat template modify</code></pre></div>
+    <div class="pane"><h4>Linux</h4><pre><code>./repo.sh template modify</code></pre></div>
+  </div>
+
+  <h3 class="subhead">写成脚本（可选）</h3>
+
+  <p>想在 CI 里让这一步可复现，就把回答录下来，再回放：</p>
+
+  <div class="versus">
+    <div class="pane"><h4>Windows</h4><pre><code>.\repo.bat template new --generate-playback my_playback.toml
+.\repo.bat template replay my_playback.toml</code></pre></div>
+    <div class="pane"><h4>Linux</h4><pre><code>./repo.sh template new --generate-playback my_playback.toml
+./repo.sh template replay my_playback.toml</code></pre></div>
+  </div>
+
+  <p class="note note--unverified"><b>向导的提示措辞可能和这里不完全一样。</b>实质内容 —— 应用名称、显示名称、版本，然后是 setup 扩展的名称、显示名称、版本 —— 在模板 README 里有记载，但确切的措辞和顺序来自文档，而不是实际运行。真实的向导总会和文档有出入。</p>
+
+  <p class="note note--unverified"><b>两条小提醒。</b>“add application layers”（添加应用层）这一问在 Kit Base Editor 的文档里有，但在 USD Composer 的提示列表里<em>没有</em>出现，所以流程可能不同。另外，<code>my_playback.toml</code> 是我们用来替换 NVIDIA 的 <code>{playback_file_name}.toml</code> 占位符的名字。</p>
+</section>
+
+<section class="sect sect--end" id="s-build" data-label="构建">
+  <div class="shead"><span class="n">05</span><h2>构建</h2><span class="mins">3 分钟 + 等待</span></div>
+  <div class="brief"><em>简而言之</em><p>第 6 步。十到三十分钟，几乎全花在网络上，而不是 CPU 上。你在下载 Kit SDK，以及你的 <code>.kit</code> 文件依赖的每一个扩展。</p></div>
+
+  <ol class="steps" start="6">
+    <li class="step">
+      <h4><svg class="ic" aria-hidden="true"><use href="#i-build"/></svg> 构建应用</h4>
+      <div class="versus">
+        <div class="pane"><h4>Windows</h4><pre><code>.\repo.bat build</code></pre></div>
+        <div class="pane"><h4>Linux</h4><pre><code>./repo.sh build</code></pre></div>
+      </div>
+      <p class="expect">你应该看到 README 记载的那行成功信息，一字不差：</p>
+      <pre><code>BUILD (RELEASE) SUCCEEDED (Took XX.XX seconds)</code></pre>
+      <p class="expect">还有一个之前没有的 <code>_build/</code> 目录。它很大。它也可以随时丢弃 —— 能从 <code>source/</code> 重新生成，而且已经正确地写进了 gitignore。</p>
+    </li>
+  </ol>
+
+  <h3 class="subhead">值得记住的那个参数</h3>
+
+  <pre><code>./repo.sh build -c   # clean the build directory first</code></pre>
+
+  <p class="note note--tip">每当你手动改过配置、构建开始表现古怪时，就用 <code>-c</code>。这是第一个该试的办法，除了时间什么都不花。</p>
+
+  <h3 class="subhead">实际构建了什么</h3>
+
+  <ul class="keys">
+    <li><b><code>source/</code> 里的一切</b> 构建不会只挑你的那个应用。</li>
+    <li><b>每次 <code>template new</code> 都会往里加</b> 又一个应用落进 <code>source/</code>，并加入构建。</li>
+    <li><b>拿来试验没问题</b> 一旦项目要动真格，仓库自己的建议是把项目拆开，免得为了测一个应用而重建四个。</li>
+  </ul>
+</section>
+
+<section class="sect" id="s-first-launch" data-label="首次启动">
+  <div class="shead"><span class="n">06</span><h2>首次启动</h2><span class="mins">4 分钟 + 等待</span></div>
+  <div class="brief"><em>简而言之</em><p>第 7 和第 8 步。第一次运行要花 5 到 8 分钟编译着色器。NVIDIA 在自己的文档里把这一点写了两遍，因为每个人都以为它卡死了。它没有。别去动它。</p></div>
+
+  <ol class="steps" start="7">
+    <li class="step">
+      <h4><svg class="ic" aria-hidden="true"><use href="#i-launch"/></svg> 启动</h4>
+      <div class="versus">
+        <div class="pane"><h4>Windows</h4><pre><code>.\repo.bat launch</code></pre></div>
+        <div class="pane"><h4>Linux</h4><pre><code>./repo.sh launch</code></pre></div>
+      </div>
+      <p class="expect">你应该看到：一个提示，让你选择运行哪个 <code>.kit</code> 文件。选你的 Composer 应用。</p>
+    </li>
+
+    <li class="step">
+      <h4>熬过着色器编译</h4>
+      <p>窗口可能很早就出现，然后一动不动，看起来像冻住了。去泡杯咖啡吧。之后的启动只要几秒，因为编译好的着色器已经缓存了。如果你在编译途中把它杀掉，下次只会再付一遍同样的代价。</p>
+      <p class="expect">5 到 8 分钟后，你应该看到：一个完整的创作环境 —— 视口在中间，舞台树（stage tree）列出各个图元（Prim），一个显示所选 Prim 的属性面板，一个内容浏览器，顶部是一排菜单。标题栏显示的是你选的显示名称。</p>
+    </li>
+  </ol>
+
+  <p class="note note--unverified">上面对启动窗口的描述是推断出来的，不是亲眼看到的 —— 本站没有人实际跑过这次构建。它依据的是一个 USD 创作应用通常包含什么，以及 NVIDIA 的 README 里引用、但我们没有看过的截图。说得通，但未经确认。一张真实的截图就能补上这个缺口。</p>
+
+  <h3 class="subhead">做一件真事</h3>
+
+  <p>光看着视口，它不会让你觉得是自己的。试试这两件事，都直接来自模板自己的 README。</p>
+
+  <div class="mosaic">
+    <div class="t t--text"><h4>Window → Browsers → Configurator Samples（窗口 → 浏览器 → 配置器示例）</h4><p>打开一个配置器示例内容的浏览器。加载一个示例，绕着它旋转视角，在舞台树里选中点什么，再在属性面板里改一个值。现在你已经亲手驾驶过自己构建的东西了。</p></div>
+    <div class="t t--text"><h4>Developer → Extensions（开发者 → 扩展）</h4><p>也就是 Extension Manager（扩展管理器）。每一项都是一个组件；打开其中一个，它会立刻加载进正在运行的应用，不用重启。打开某样东西，看着一个新面板出现。</p></div>
+  </div>
+
+  <p class="note note--unverified">这两条菜单路径在模板 README 里都有记载，但我们没有测试过。菜单路径恰恰是那种会在 Kit 各版本之间漂移的东西 —— 如果你的不一样，以正在运行的应用为准。</p>
+
+  <h3 class="subhead">人人都会踩的那个细节</h3>
+
+  <figure class="inset inset--right">
+    <svg class="dgm" viewBox="0 0 400 300" role="img">
+      <title>启用的扩展被记在哪里 —— 运行中的会话会忘记它，.kit 文件不会</title>
+      <rect x="8" y="26" width="384" height="112" rx="4" style="fill:var(--card);stroke:var(--rule2);stroke-width:1"/>
+      <text x="8" y="18" style="font-family:var(--sans);font-size:11px;fill:var(--ink3)">Extension Manager —— 仅限本次会话</text>
+      <g style="font-family:var(--sans);font-size:11px;fill:var(--ink2)">
+        <text x="22" y="52">打开 omni.kit.widget.layers</text>
+      </g>
+      <g style="fill:none;stroke:var(--rule2);stroke-width:1.2">
+        <path d="M120 58 V80"/>
+        <path d="M120 108 V186"/>
+        <path d="M300 108 V186"/>
+      </g>
+      <g style="fill:var(--rule2)">
+        <path d="M120 84 l-4 -8 h8 z"/><path d="M120 190 l-4 -8 h8 z"/><path d="M300 190 l-4 -8 h8 z"/>
+      </g>
+      <rect x="22" y="86" width="196" height="34" rx="4" style="fill:var(--wash);stroke:var(--acc);stroke-width:1.2"/>
+      <text x="34" y="107" style="font-family:var(--sans);font-size:11px;fill:var(--acctxt)">面板立刻出现</text>
+      <rect x="240" y="86" width="140" height="34" rx="4" style="fill:none;stroke:var(--rule2);stroke-width:1;stroke-dasharray:4 4"/>
+      <text x="252" y="107" style="font-family:var(--sans);font-size:11px;fill:var(--ink3)">磁盘上什么都没有</text>
+      <g style="fill:var(--sunk);stroke:var(--rule2);stroke-width:1">
+        <rect x="8" y="192" width="180" height="56" rx="4"/>
+      </g>
+      <rect x="212" y="192" width="180" height="56" rx="4" style="fill:var(--wash);stroke:var(--acc);stroke-width:1.3"/>
+      <g style="font-family:var(--sans);font-size:11px;fill:var(--ink2)">
+        <text x="22" y="214">重启</text>
+        <text x="226" y="214">加进 [dependencies]</text>
+      </g>
+      <g style="font-family:var(--sans);font-size:10px;fill:var(--ink3)">
+        <text x="22" y="234">面板又不见了</text>
+        <text x="226" y="234">然后重新构建 —— 它现在</text>
+        <text x="226" y="246">成了应用的一部分</text>
+        <text x="8" y="278">在管理器里挑选；在 .kit 文件里落定。</text>
+        <text x="8" y="292">这个循环就是整个开发周期。</text>
+      </g>
+    </svg>
+    <figcaption class="figc">管理器写进内存，<code>.kit</code> 文件写进磁盘 —— 试用一个扩展和正式发布一个扩展的全部区别就在这里。</figcaption>
+  </figure>
+
+  <p><b>在管理器里启用扩展只是临时的。</b>它只在本次会话里有效。要让它永久成为应用的一部分，就把它加到 <code>[dependencies]</code> 部分里 —— 这部分在你的 <code>.kit</code> 文件中 —— 然后重新构建。比如要加上图层视图，就是加上 <code>omni.kit.widget.layers</code>：</p>
+
+  <pre><code>[dependencies]
+"omni.kit.widget.layers" = {}</code></pre>
+
+  <p class="takeaway">Extension Manager 是你逛店的地方。<code>.kit</code> 文件是你下单的地方。挑选、试用，然后把它写进 <code>.kit</code> 文件并重新构建 —— 这个循环就是 Kit 应用的核心开发周期。</p>
+</section>
+
+<section class="sect sect--mid" id="s-file-map" data-label="文件地图">
+  <div class="shead"><span class="n">07</span><h2>值得关注的文件在哪里</h2><span class="mins">3 分钟</span></div>
+  <div class="brief"><em>简而言之</em><p>两个目录归你，两个归工具链。改错了地方，会白白浪费一个下午。</p></div>
+
+  <div class="versus">
+    <div class="pane good">
+      <h4>你要编辑的文件</h4>
+      <ul class="keys">
+        <li><b><code>source/apps/&lt;your-app&gt;.kit</code></b> 项目里最重要的文件。TOML 格式。它的 <code>[dependencies]</code> 表就是定义你的应用的那份扩展清单；其余都是设置。</li>
+        <li><b><code>source/extensions/&lt;your-setup-extension&gt;/</code></b> 布局、窗口排列、启动配置。想改应用的外观，就从这里开始。</li>
+        <li><b><code>premake5.lua</code></b> 构建配置，每个应用一个 <code>define_app()</code> 调用。由 <code>template new</code> 维护。</li>
+        <li><b><code>repo.toml</code></b> 工具链配置，包括 <code>repo_precache_exts.apps</code> 和 <code>repo package</code> 使用的包名。</li>
+        <li><b><code>tools/VERSION.md</code></b> <code>repo package</code> 给包打上的版本号。它刻意与任何 <code>.kit</code> 版本分开 —— 一个包里可以装好几个应用。</li>
+      </ul>
+    </div>
+    <div class="pane bad">
+      <h4>归工具链所有的目录</h4>
+      <p>不要编辑。不要提交。</p>
+      <ul class="keys">
+        <li><b><code>_build/</code></b> 构建输出。可运行的应用大致位于 <code>_build/{platform}/{config}/</code>。可丢弃。</li>
+        <li><b><code>_repo/</code></b> 下载的工具链包，<em>以及</em>从 110.1.0 起的模板包本身。可丢弃。</li>
+        <li><b>其他任何以 <code>_</code> 开头的东西</b> <code>.gitignore</code> 会把 <code>_*/</code> 整个排除掉。</li>
+      </ul>
+    </div>
+  </div>
+
+  <figure class="band band--wash">
+    <svg class="dgm" viewBox="0 0 920 320" role="img">
+      <title>仓库目录树被分成两部分：你编写的文件，以及工具链会重新生成的目录</title>
+      <rect x="8" y="34" width="430" height="238" rx="4" style="fill:none;stroke:var(--acc);stroke-width:1.4"/>
+      <text x="20" y="26" style="font-family:var(--sans);font-size:12px;fill:var(--acctxt)">由你编写 · 要提交</text>
+      <g style="fill:var(--card);stroke:var(--rule2);stroke-width:1">
+        <rect x="22" y="48" width="402" height="42" rx="4"/>
+        <rect x="22" y="98" width="402" height="42" rx="4"/>
+        <rect x="22" y="148" width="196" height="42" rx="4"/>
+        <rect x="228" y="148" width="196" height="42" rx="4"/>
+        <rect x="22" y="198" width="402" height="42" rx="4"/>
+      </g>
+      <g style="font-family:var(--sans);font-size:11px;fill:var(--ink2)">
+        <text x="34" y="66">source/apps/&lt;your-app&gt;.kit</text>
+        <text x="34" y="116">source/extensions/&lt;your-setup-extension&gt;/</text>
+        <text x="34" y="166">premake5.lua</text>
+        <text x="240" y="166">repo.toml</text>
+        <text x="34" y="216">tools/VERSION.md</text>
+      </g>
+      <g style="font-family:var(--sans);font-size:10px;fill:var(--ink3)">
+        <text x="34" y="82">扩展清单 —— 这个文件就是应用本身</text>
+        <text x="34" y="132">布局和窗口排列 —— 想改外观就改这里</text>
+        <text x="34" y="182">每个应用一个 define_app()</text>
+        <text x="240" y="182">预缓存清单、包名</text>
+        <text x="34" y="232">打在包上的版本号 —— 不是你的 .kit 版本</text>
+      </g>
+      <text x="22" y="262" style="font-family:var(--sans);font-size:10px;fill:var(--ink3)">删掉其中任何一个都会丢失工作成果</text>
+      <rect x="482" y="34" width="430" height="238" rx="4" style="fill:none;stroke:var(--rule2);stroke-width:1.2;stroke-dasharray:5 4"/>
+      <text x="494" y="26" style="font-family:var(--sans);font-size:12px;fill:var(--ink3)">由工具链重新生成 · 永远不要提交</text>
+      <g style="fill:var(--sunk);stroke:var(--rule2);stroke-width:1">
+        <rect x="496" y="48" width="402" height="66" rx="4"/>
+        <rect x="496" y="122" width="402" height="66" rx="4"/>
+        <rect x="496" y="196" width="402" height="44" rx="4"/>
+      </g>
+      <g style="font-family:var(--sans);font-size:11px;fill:var(--ink2)">
+        <text x="508" y="70">_build/</text>
+        <text x="508" y="144">_repo/</text>
+        <text x="508" y="218">其他任何以 _ 开头的东西</text>
+      </g>
+      <g style="font-family:var(--sans);font-size:10px;fill:var(--ink3)">
+        <text x="508" y="88">可运行的应用，位于 _build/{platform}/{config}/</text>
+        <text x="508" y="104">整个由左栏重新构建而来</text>
+        <text x="508" y="162">repo 工具链，以及从 110.1.0 起的模板包</text>
+        <text x="508" y="178">向导从这里读取模板，而不是从 templates/</text>
+        <text x="508" y="234">.gitignore 把 _*/ 整个排除掉</text>
+      </g>
+      <text x="494" y="262" style="font-family:var(--sans);font-size:10px;fill:var(--ink3)">把这些全删掉，代价只是重新构建一次</text>
+      <g style="fill:none;stroke:var(--acc);stroke-width:1.3">
+        <path d="M438 92 H488"/>
+      </g>
+      <g style="fill:var(--acc)"><path d="M492 92 l-8 -4 v8 z"/></g>
+      <text x="440" y="84" style="font-family:var(--sans);font-size:10px;fill:var(--acctxt)">repo build</text>
+      <g style="fill:none;stroke:var(--rule2);stroke-width:1.2;stroke-dasharray:4 4">
+        <path d="M488 158 H442"/>
+      </g>
+      <g style="fill:var(--rule2)"><path d="M438 158 l8 -4 v8 z"/></g>
+      <text x="440" y="150" style="font-family:var(--sans);font-size:10px;fill:var(--ink3)">只读取</text>
+      <text x="8" y="300" style="font-family:var(--sans);font-size:11px;fill:var(--ink3)">箭头永远只指向右边。左栏里没有任何东西是生成的，右栏里没有任何东西值得备份。</text>
+    </svg>
+    <figcaption class="figc">如果你拿不准该不该编辑某个文件，就看看它在这张图的哪一边 —— 下次构建时，工具链会悄无声息地覆盖右边的任何东西。</figcaption>
+  </figure>
+
+  <h3 class="subhead">一个值得知道的结构变化</h3>
+
+  <p>从 110.1.0 版本开始，模板不再是仓库里的普通文件。它们是带版本号的包（<code>kit_core_templates</code>、<code>kit_sample_templates</code>），在 <code>tools/deps/repo-deps.packman.xml</code> 中声明，并解析到 <code>_repo/deps/</code>。两者目前都固定在 <code>110.2.0+feature.11994.96415c1d.gl</code>。</p>
+
+  <ul class="keys">
+    <li><b>你的目录保持干净</b> 里面只有你自己的代码和配置。模板的样板代码不会混进来。</li>
+    <li><b><code>templates/</code> 只是一份参考副本</b> 仓库根目录下仍然能看到的这个目录，并不是向导读取的地方。向导读取的是 <code>_repo/deps/</code>。</li>
+    <li><b>旧教程在这一点上是错的</b> 凡是叫你编辑 <code>templates/</code> 下的文件来改变生成结果的，描述的都是一个已经不再适用的模型。</li>
+  </ul>
+
+  <p class="note note--unverified">本指南通篇引用的模板键和默认值，都是从仓库内的 <code>templates/</code> 副本读出来的，因为 packman 包的内容无法通过普通 HTTP 获取。它们应该和打包的副本完全一致，但我们没法核实。如果打包的模板已经漂移，键和默认值可能会不同。风险低，但不是零。</p>
+</section>
+
+<section class="sect sect--end" id="s-troubleshooting" data-label="故障排查">
+  <div class="shead"><span class="n">08</span><h2>故障排查</h2><span class="mins">6 分钟</span></div>
+  <div class="brief"><em>简而言之</em><p>十二种症状，大致按大家遇到的频率排序。扫一眼标题，只展开你的那一条。大多数是有文档记载的故障模式，而不是坊间传说 —— 出处见本指南的 Markdown 版本。</p></div>
+
+  <div class="asks">
+    <details>
+      <summary>应用在首次启动时似乎卡死了</summary>
+      <p><b>原因：</b>它在编译着色器。这是有文档记载的行为。</p>
+      <p><b>解决：</b>等 5 到 8 分钟。别杀掉它 —— 那样只会让你再付一遍代价。如果过了十五分钟还是没有响应，那时再开始怀疑驱动。</p>
+    </details>
+
+    <details>
+      <summary>构建失败，或者应用构建成功却没出现在启动列表里</summary>
+      <p><b>原因：</b>应用必须注册的三个地方之间不同步了。NVIDIA 的故障排查文档写得很明确，一次构建由以下三者决定：</p>
+      <ol>
+        <li><code>apps</code> 数组 —— 在 <code>[[repo_precache_exts]]</code> 下，位于 <code>repo.toml</code> 中</li>
+        <li><code>define_app()</code> 调用，位于 <code>premake5.lua</code> 中</li>
+        <li><code>.kit</code> 文件 —— 实际存在于 <code>source/apps/</code> 中的那些</li>
+      </ol>
+      <p><b>解决：</b>三者必须列出相同的 <code>.kit</code> 文件。<code>template new</code> 会让它们保持同步；手动编辑会把它们弄乱。把三者都打开，对比、修正，然后干净地重新构建。</p>
+      <pre><code>./repo.sh build -c</code></pre>
+    </details>
+
+    <details>
+      <summary>在 Windows 上构建失败，报路径错误或找不到文件</summary>
+      <p><b>原因：</b>Windows 路径长度限制。</p>
+      <p><b>解决：</b>把仓库挪到离驱动器根目录更近的地方 —— 用 <code>C:\kit\kit-app-template</code>，而不是嵌在用户目录下的某个位置 —— 然后干净地重新构建。这是有文档记载的建议，不是坊间传说。</p>
+    </details>
+
+    <details>
+      <summary>构建失败，报符号链接或目录联接错误</summary>
+      <p><b>原因：</b>你在一个 exFAT 卷上。工具链需要一个支持目录联接和符号链接的文件系统。</p>
+      <p><b>解决：</b>换到 NTFS 或 ext4。在外置或可移动硬盘上工作时很常见。</p>
+    </details>
+
+    <details>
+      <summary>依赖过期、出错或缺失</summary>
+      <p><b>解决，第一步：</b>在启动时清除应用自己的缓存。<code>--</code> 分隔符很重要：它后面的所有内容都会直接传给 Kit，而不会被 <code>repo</code> 吃掉。</p>
+      <pre><code>.\repo.bat launch -- --clear-cache --clear-data --reset-user</code></pre>
+      <pre><code>./repo.sh launch -- --clear-cache --clear-data --reset-user</code></pre>
+      <p class="note note--warn"><b>解决，最后手段。</b>你的项目之外还有全局缓存。清除它们会迫使你机器上的一切全部重新构建。</p>
+      <div class="ledger">
+        <div class="lrow"><span class="term">扩展与应用数据</span><span class="def">Windows <code>%LOCALAPPDATA%\ov</code> · Linux <code>$HOME/.local/share/ov</code></span></div>
+        <div class="lrow"><span class="term">packman 包</span><span class="def">Windows <code>%PM_PACKAGES_ROOT%</code>，默认为 <code>{drive}\packman-repo</code> · Linux <code>$PM_PACKAGES_ROOT</code>，默认为 <code>$HOME/.cache/packman</code></span></div>
+        <div class="lrow"><span class="term">uv</span><span class="def">Windows <code>%LOCALAPPDATA%\uv\cache</code> · Linux <code>$HOME/.cache/uv</code></span></div>
+      </div>
+      <p>这张表也回答了“项目明明在 D: 盘，为什么 C: 盘满了” —— 这些缓存并不和你的项目放在一起。</p>
+    </details>
+
+    <details>
+      <summary>应用在启动时崩溃，或者渲染器无法初始化</summary>
+      <p><b>原因：</b>绝大多数情况下，是你的驱动版本。</p>
+      <p><b>解决：</b>对照最低版本检查 —— Linux 550.54.15，Windows 551.78。在 Linux 上，还要确认你用的是 NVIDIA 专有驱动而不是 Nouveau，并且你不是在一个无法访问 GPU 的远程会话里运行。</p>
+    </details>
+
+    <details>
+      <summary>自定义扩展无法导入，或者把其他扩展弄坏了</summary>
+      <p><b>原因：</b>顶层命名空间和某个 Python 标准库模块撞名了 —— 比如 <code>random</code>、<code>sys</code>、<code>xml</code> 之类。Kit 可能会试图从这些模块里加载扩展，由此产生的失败会让人一头雾水。</p>
+      <p><b>解决：</b>好好起命名空间 —— 用 <code>mystudio.composer.myfeature</code>，而不是 <code>random.myfeature</code>。</p>
+    </details>
+
+    <details>
+      <summary>我启用的扩展在重启后不见了</summary>
+      <p><b>原因：</b>设计如此。Extension Manager 只在当前会话里启用东西。</p>
+      <p><b>解决：</b>把这个扩展加到 <code>[dependencies]</code> 里（在你的 <code>.kit</code> 文件中）并重新构建，让它持久保留。</p>
+    </details>
+
+    <details>
+      <summary>Linux 上出现 <code>./repo.sh: Permission denied</code></summary>
+      <p><b>解决：</b></p>
+      <pre><code>chmod +x repo.sh</code></pre>
+      <p>如果你是在 Windows 上克隆、再把目录树复制到 Linux 的，文件可能还带着 CRLF 换行符，会报 <code>bad interpreter</code> 错误；用 <code>dos2unix repo.sh</code> 就能修好。</p>
+      <p class="note note--unverified">仓库里没有记载。这是根据 shell 脚本入口的一般经验推断出来的，不是出自任何 NVIDIA 来源。</p>
+    </details>
+
+    <details>
+      <summary>构建这一步下载失败或卡住</summary>
+      <p><b>原因：</b>公司代理、防火墙或终端防护软件干扰了 packman 从 NVIDIA 注册表下载。</p>
+      <p><b>解决：</b>换一个不受限的网络试试，以确认诊断。对于真正离线的环境，NVIDIA 在 NGC 上发布了离线（air-gapped）SDK 包，但那是另一套流程。</p>
+      <p class="note note--unverified">原因是从症状推断出来的，没有文档记载。离线包倒是真实存在。</p>
+    </details>
+
+    <details>
+      <summary><code>launch --package</code> 不再像某篇教程说的那样工作了</summary>
+      <p><b>原因：</b>它从 110.1.2 起已被弃用，并计划移除。</p>
+      <p><b>解决：</b>解压包归档，直接运行解压出来的应用的 <code>.bat</code> 或 <code>.sh</code>。从解压出的包里运行时没有 <code>repo</code> 工具可用 —— 直接把参数传给脚本：</p>
+      <pre><code>my.app.kit.sh --/app/auto_load_usd=/absolute/path/to/asset.usd</code></pre>
+    </details>
+
+    <details>
+      <summary>Docker 在吃我的磁盘（Linux）</summary>
+      <p><b>原因：</b>只有当你一直在用 <code>repo package_container</code> 时才相关。</p>
+      <p><b>解决：</b>先用 <code>docker system df</code> 检查，日常清理用 <code>docker container prune</code>。<code>docker system prune</code> 要激进得多 —— 同意之前，先读清楚它打算删除什么。</p>
+    </details>
+  </div>
+</section>
+
+<section class="sect" id="s-next" data-label="下一步">
+  <div class="shead"><span class="n">09</span><h2>下一步去哪</h2><span class="mins">2 分钟</span></div>
+  <div class="brief"><em>简而言之</em><p>你已经有了一个跑起来的应用。接下来要做的是打包、测试、串流，再读两份文档，它们能回答你将来的大部分问题。</p></div>
+
+  <div class="mosaic">
+    <div class="t t--code"><h4><svg class="ic" aria-hidden="true"><use href="#i-package"/></svg> 发布你构建的东西</h4><pre><code>.\repo.bat package</code></pre><pre><code>./repo.sh package</code></pre><p>用 <code>-n</code> / <code>--name</code> 显式命名。或者用 <code>--thin</code> 生成一个精简包（thin package）—— 只含你的自定义扩展，外加从注册表拉取其余部分的配置。版本号来自 <code>tools/VERSION.md</code>，而不是你的 <code>.kit</code> 文件。</p></div>
+
+    <div class="t t--code"><h4>测试它</h4><pre><code>./repo.sh test</code></pre><p>每个应用模板都自带一套入门测试。先构建 —— 测试是针对构建目录运行的。</p></div>
+
+    <div class="t t--text"><h4>把它串流到浏览器</h4><p>用 <code>template modify</code> 加一个串流层，再配合 <a href="https://github.com/NVIDIA-Omniverse/web-viewer-sample">web-viewer-sample</a> 使用。启动时加上 <code>-- --no-window</code>，免得桌面窗口和串流客户端打架。</p></div>
+
+    <div class="t t--code"><h4>摸清工具链</h4><pre><code>./repo.sh -h
+./repo.sh template -h</code></pre><p>每条命令都自带说明。</p></div>
+  </div>
+
+  <figure class="offset offset--left">
+    <svg class="dgm" viewBox="0 0 760 260" role="img">
+      <title>完整包和精简包各自包含什么，以及差出来的那部分从哪里获取</title>
+      <g style="font-family:var(--sans);font-size:11px;fill:var(--ink3)">
+        <text x="8" y="20">repo package</text>
+        <text x="392" y="20">repo package --thin</text>
+      </g>
+      <rect x="8" y="28" width="352" height="150" rx="4" style="fill:var(--card);stroke:var(--rule2);stroke-width:1"/>
+      <rect x="392" y="28" width="352" height="150" rx="4" style="fill:var(--card);stroke:var(--rule2);stroke-width:1"/>
+      <g style="fill:var(--wash);stroke:var(--acc);stroke-width:1.2">
+        <rect x="22" y="42" width="324" height="32" rx="4"/>
+        <rect x="406" y="42" width="324" height="32" rx="4"/>
+      </g>
+      <g style="font-family:var(--sans);font-size:11px;fill:var(--acctxt)">
+        <text x="34" y="63">你的扩展和 .kit 文件</text>
+        <text x="418" y="63">你的扩展和 .kit 文件</text>
+      </g>
+      <g style="fill:var(--sunk);stroke:var(--rule2);stroke-width:1">
+        <rect x="22" y="82" width="324" height="38" rx="4"/>
+        <rect x="22" y="128" width="324" height="38" rx="4"/>
+      </g>
+      <g style="font-family:var(--sans);font-size:11px;fill:var(--ink2)">
+        <text x="34" y="105">Kit SDK 运行时</text>
+        <text x="34" y="151">它依赖的每一个扩展</text>
+      </g>
+      <rect x="406" y="82" width="324" height="84" rx="4" style="fill:none;stroke:var(--rule2);stroke-width:1;stroke-dasharray:4 4"/>
+      <g style="font-family:var(--sans);font-size:11px;fill:var(--ink3)">
+        <text x="418" y="106">不包含 —— 只有一份配置，</text>
+        <text x="418" y="126">写明首次运行时</text>
+        <text x="418" y="146">从哪个注册表拉取它们</text>
+      </g>
+      <g style="font-family:var(--sans);font-size:11px;fill:var(--ink2)">
+        <text x="8" y="200">体积大，可离线运行，一次交付</text>
+        <text x="392" y="200">体积小，第一次启动时需要联网</text>
+      </g>
+      <g style="font-family:var(--sans);font-size:11px;fill:var(--ink3)">
+        <text x="8" y="228">无论哪种，打在归档上的版本号都来自 tools/VERSION.md，从不来自 .kit 文件 ——</text>
+        <text x="8" y="246">因为一个包里可能装着好几个应用。</text>
+      </g>
+    </svg>
+    <figcaption class="figc">选择的其实是下载发生在哪里：在你打包归档时下载一次，还是在每台机器第一次运行时各下载一次。</figcaption>
+  </figure>
+
+  <h3 class="subhead">权威读物，按我们会读的顺序排列</h3>
+
+  <ul class="keys">
+    <li><b><a href="https://docs.omniverse.nvidia.com/kit/docs/kit-app-template/latest/docs/intro.html">Kit SDK Companion Tutorial</a></b> Kit SDK 配套教程：手把手讲解模板替你隐藏掉的那些东西</li>
+    <li><b><a href="https://github.com/NVIDIA-Omniverse/kit-app-template">kit-app-template 仓库</a></b> 它的 README 和各模板的 README；本页与它不一致时，以它为准</li>
+    <li><b><a href="https://github.com/NVIDIA-Omniverse/kit-app-template/blob/main/readme-assets/additional-docs/kit_app_template_tooling_guide.md">Kit SDK Tooling Guide</a></b> Kit SDK 工具链指南：每个 <code>repo</code> 子命令的完整选项</li>
+    <li><b><a href="https://github.com/NVIDIA-Omniverse/kit-app-template/blob/main/readme-assets/additional-docs/usage_and_troubleshooting.md">Usage and Troubleshooting</a></b> 使用与故障排查：第 08 节大部分内容的出处</li>
+    <li><b><a href="https://docs.omniverse.nvidia.com/kit/docs/kit-manual/latest/index.html">Omniverse Kit SDK Manual</a></b> Omniverse Kit SDK 手册：框架本身的参考资料</li>
+    <li><b><a href="https://learn.nvidia.com/courses/course-detail?course_id=course-v1:DLI+S-OV-11+V1">Developing an Omniverse Kit-Based Application</a></b> 开发基于 Omniverse Kit 的应用：NVIDIA 的免费 DLI 课程；需要账号</li>
+    <li><b><a href="https://github.com/NVIDIA-Omniverse/kit-app-template/blob/main/CHANGELOG.md">CHANGELOG</a></b> 更新日志：升级前先读；破坏性变更都在这里公布</li>
+  </ul>
+
+  <p class="takeaway">下次拉取这个仓库时，先读更新日志。110.1.0 的条目悄悄挪动了模板存放的位置。110.1.2 的条目去掉了一项前置条件，还弃用了一个参数。正是这类变化，会让一篇旧教程 —— 包括这一篇 —— 悄无声息地变成错的。</p>
+</section>

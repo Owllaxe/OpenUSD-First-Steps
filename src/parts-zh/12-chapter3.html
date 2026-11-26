@@ -1,0 +1,468 @@
+<div class="abstract">
+  <p class="abstract__h">本页内容</p>
+  <ol class="abstract__l">
+    <li><a href="#s-problem"><b>问题</b><span>为什么复制一个资产（Asset），会拖垮建立在它之上的每一条管线</span></a></li>
+    <li><a href="#s-reference"><b>引用（Reference）</b><span>在很多地方使用同一个 Asset，而不复制它</span></a></li>
+    <li><a href="#s-override"><b>覆写（Override）</b><span>修改其中一份，而不损坏源头</span></a></li>
+    <li><a href="#s-payload"><b>载荷（Payload）</b><span>一个允许你不加载的 reference</span></a></li>
+    <li><a href="#s-tutorial"><b>小教程</b><span>给一辆车装上轮子，看着源文件纹丝不动</span></a></li>
+  </ol>
+</div>
+
+<section class="sect" id="s-problem" data-label="问题">
+  <div class="shead"><span class="n">01</span><h2>问题：复制会拖垮管线</h2><span class="mins">3 分钟</span></div>
+  <div class="brief"><em>简而言之</em><p>本章的每一种机制，都是为了同一件事：一件事只说一次，然后在很多地方使用。复制在你动手的那天更省事，之后的每一天都更糟。</p></div>
+
+  <figure class="stack">
+    <svg class="dgm" viewBox="0 0 660 216" role="img" style="font-family:var(--sans)">
+      <title>复制的 Asset 每份副本都要改一次；引用的 Asset 只需在源头改一次</title>
+      <defs>
+        <marker id="c3a-p" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0 L10 5 L0 10 z" style="fill:var(--ink3)"/></marker>
+        <marker id="c3a-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0 L10 5 L0 10 z" style="fill:var(--acc)"/></marker>
+      </defs>
+      <line x1="330" y1="8" x2="330" y2="208" style="stroke:var(--rule);stroke-width:1.2"/>
+
+      <text x="8" y="16" style="font-size:12px;fill:var(--ink);font-weight:600">复制</text>
+      <rect x="8" y="28" width="118" height="26" rx="4" style="fill:var(--wash);stroke:var(--rule2);stroke-width:1.2"/>
+      <text x="67" y="45" text-anchor="middle" style="font-size:11px;fill:var(--ink2)">chair.usd</text>
+      <path d="M67 54 L67 78 L52 78 L52 92" style="stroke:var(--ink3);stroke-width:1.2;fill:none" marker-end="url(#c3a-p)"/>
+      <path d="M67 54 L67 78 L150 78 L150 92" style="stroke:var(--ink3);stroke-width:1.2;fill:none" marker-end="url(#c3a-p)"/>
+      <path d="M67 54 L67 78 L248 78 L248 92" style="stroke:var(--ink3);stroke-width:1.2;fill:none" marker-end="url(#c3a-p)"/>
+      <rect x="6" y="96" width="92" height="26" rx="4" style="fill:var(--sunk);stroke:var(--rule2);stroke-width:1.2"/>
+      <text x="52" y="113" text-anchor="middle" style="font-size:11px;fill:var(--ink2)">A 中的副本</text>
+      <rect x="104" y="96" width="92" height="26" rx="4" style="fill:var(--sunk);stroke:var(--rule2);stroke-width:1.2"/>
+      <text x="150" y="113" text-anchor="middle" style="font-size:11px;fill:var(--ink2)">B 中的副本</text>
+      <rect x="202" y="96" width="92" height="26" rx="4" style="fill:var(--sunk);stroke:var(--rule2);stroke-width:1.2"/>
+      <text x="248" y="113" text-anchor="middle" style="font-size:11px;fill:var(--ink2)">C 中的副本</text>
+      <path d="M52 160 L52 126" style="stroke:var(--acc);stroke-width:1.5;fill:none" marker-end="url(#c3a-a)"/>
+      <path d="M150 160 L150 126" style="stroke:var(--acc);stroke-width:1.5;fill:none" marker-end="url(#c3a-a)"/>
+      <path d="M248 160 L248 126" style="stroke:var(--acc);stroke-width:1.5;fill:none" marker-end="url(#c3a-a)"/>
+      <circle cx="52" cy="172" r="10" style="fill:var(--card);stroke:var(--acc);stroke-width:1.5"/>
+      <text x="52" y="176" text-anchor="middle" style="font-size:11px;fill:var(--acctxt)">修</text>
+      <circle cx="150" cy="172" r="10" style="fill:var(--card);stroke:var(--acc);stroke-width:1.5"/>
+      <text x="150" y="176" text-anchor="middle" style="font-size:11px;fill:var(--acctxt)">修</text>
+      <circle cx="248" cy="172" r="10" style="fill:var(--card);stroke:var(--acc);stroke-width:1.5"/>
+      <text x="248" y="176" text-anchor="middle" style="font-size:11px;fill:var(--acctxt)">修</text>
+      <text x="150" y="203" text-anchor="middle" style="font-size:10px;fill:var(--ink3)">改三次 —— 就有三次改错的机会</text>
+
+      <text x="356" y="16" style="font-size:12px;fill:var(--ink);font-weight:600">引用</text>
+      <rect x="356" y="28" width="92" height="26" rx="4" style="fill:var(--wash);stroke:var(--rule2);stroke-width:1.2"/>
+      <text x="402" y="45" text-anchor="middle" style="font-size:11px;fill:var(--ink2)">场景 A</text>
+      <rect x="454" y="28" width="92" height="26" rx="4" style="fill:var(--wash);stroke:var(--rule2);stroke-width:1.2"/>
+      <text x="500" y="45" text-anchor="middle" style="font-size:11px;fill:var(--ink2)">场景 B</text>
+      <rect x="552" y="28" width="92" height="26" rx="4" style="fill:var(--wash);stroke:var(--rule2);stroke-width:1.2"/>
+      <text x="598" y="45" text-anchor="middle" style="font-size:11px;fill:var(--ink2)">场景 C</text>
+      <path d="M500 96 L500 74 L402 74 L402 58" style="stroke:var(--ink3);stroke-width:1.2;fill:none" marker-end="url(#c3a-p)"/>
+      <path d="M500 96 L500 74 L500 58" style="stroke:var(--ink3);stroke-width:1.2;fill:none" marker-end="url(#c3a-p)"/>
+      <path d="M500 96 L500 74 L598 74 L598 58" style="stroke:var(--ink3);stroke-width:1.2;fill:none" marker-end="url(#c3a-p)"/>
+      <rect x="441" y="96" width="118" height="26" rx="4" style="fill:var(--card);stroke:var(--acc);stroke-width:1.5"/>
+      <text x="500" y="113" text-anchor="middle" style="font-size:11px;fill:var(--acctxt)">chair.usd</text>
+      <path d="M500 160 L500 126" style="stroke:var(--acc);stroke-width:1.5;fill:none" marker-end="url(#c3a-a)"/>
+      <circle cx="500" cy="172" r="10" style="fill:var(--card);stroke:var(--acc);stroke-width:1.5"/>
+      <text x="500" y="176" text-anchor="middle" style="font-size:11px;fill:var(--acctxt)">修</text>
+      <text x="500" y="203" text-anchor="middle" style="font-size:10px;fill:var(--ink3)">改一次 —— 三个场景下次加载时都会读到</text>
+    </svg>
+    <figcaption class="figc">左右两半的箭头方向相同。变的是一处修正要录入多少个地方，也就是有多少个地方可能被忘掉。</figcaption>
+  </figure>
+
+  <div class="mosaic">
+    <div class="t t--quote t--w2">
+      <p>复用不是为了省文件体积。它让一次修正能到达这个 Asset 被用到的每一个地方，不需要任何人去到处找副本。</p>
+      <cite>本章为什么存在</cite>
+    </div>
+
+    <div class="t t--text">
+      <h4>集中编辑</h4>
+      <p>一份权威描述，只改一次。另一种做法是在四十个场景里手动做同样的修改，其中三十九个改对了。</p>
+    </div>
+
+    <div class="t t--text">
+      <h4>目录与资产库</h4>
+      <p>复用保证一个对象<em>就是</em>库里那个对象的版本，而不是从它慢慢走样出去的后代。</p>
+    </div>
+
+    <div class="t t--text">
+      <h4>广播修改</h4>
+      <p>源头的一次修改，会在每个使用者下次加载时传到他们那里。不需要给谁发邮件，请他们重新导入。</p>
+    </div>
+
+    <div class="t t--text">
+      <h4>共享内存与遍历</h4>
+      <p>去重后的变换、几何、材质（Material）和纹理，占用更少的内存和显存。共享的场景图数据让加载和渲染转换都更快。</p>
+    </div>
+  </div>
+
+  <h3 class="subhead">你会反复遇到的两个词</h3>
+
+  <div class="ledger">
+    <div class="lrow"><span class="term">资产（Asset）</span><span class="def">一个封装好的 OpenUSD 结构，它的根图元（Prim）的种类（<code>kind</code>）是 <b>component</b> 或 <b>assembly</b>。有名字、有版本、有结构，并且预期会长期存在。</span></div>
+    <div class="lrow"><span class="term">会话产物（Session artifact）</span><span class="def">为某一个进程或会话生成的场景描述，不打算复用。USD 描述的东西并不都是 Asset。</span></div>
+  </div>
+
+  <p class="note note--tip">这些概念在别的系统里看着眼熟，这恰恰是陷阱。在 OpenUSD 里，“reference”和“override”有特定的行为，和大多数 DCC 应用里这两个词的用法并不一致。</p>
+
+  <p class="takeaway">模块化和内容复用，是 OpenUSD 最核心的好处。本章其余的一切，都是兑现它们的机制。</p>
+</section>
+
+<section class="sect sect--mid" id="s-reference" data-label="引用">
+  <div class="shead"><span class="n">02</span><h2>Reference：使用同一个 Asset，而不复制它</h2><span class="mins">5 分钟</span></div>
+  <div class="brief"><em>简而言之</em><p>Reference 把一个 Prim 和它下面的一切，合成到另一个 Prim 上。它是最常用的合成弧（Composition arc）—— 唯一一种既能在一个舞台（Stage）内部、又能跨文件工作的弧。</p></div>
+
+  <figure class="band band--wash">
+    <svg class="dgm" viewBox="0 0 900 268" role="img" style="font-family:var(--sans)">
+      <title>Reference 把源 Prim 层级合成到目标 Prim 上，而不修改源 Layer</title>
+      <defs>
+        <marker id="c3b-p" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0 L10 5 L0 10 z" style="fill:var(--ink3)"/></marker>
+        <marker id="c3b-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 L10 5 L0 10 z" style="fill:var(--acc)"/></marker>
+      </defs>
+
+      <rect x="12" y="26" width="240" height="196" rx="4" style="fill:var(--sunk);stroke:var(--rule);stroke-width:1.2;stroke-dasharray:4 3"/>
+      <text x="12" y="18" style="font-size:11px;fill:var(--ink3)">源 Layer —— chair.usd</text>
+      <rect x="28" y="42" width="208" height="26" rx="4" style="fill:var(--wash);stroke:var(--rule2);stroke-width:1.2"/>
+      <text x="38" y="59" style="font-size:11px;fill:var(--ink2)">Chair</text>
+      <path d="M40 68 L40 96 L54 96" style="stroke:var(--rule2);stroke-width:1.2;fill:none"/>
+      <path d="M40 68 L40 130 L54 130" style="stroke:var(--rule2);stroke-width:1.2;fill:none"/>
+      <rect x="54" y="84" width="182" height="24" rx="4" style="fill:var(--wash);stroke:var(--rule2);stroke-width:1.2"/>
+      <text x="64" y="100" style="font-size:11px;fill:var(--ink2)">Geometry</text>
+      <rect x="54" y="118" width="182" height="24" rx="4" style="fill:var(--wash);stroke:var(--rule2);stroke-width:1.2"/>
+      <text x="64" y="134" style="font-size:11px;fill:var(--ink2)">Materials</text>
+      <text x="28" y="176" style="font-size:10px;fill:var(--ink3)">不会被打开写入，</text>
+      <text x="28" y="190" style="font-size:10px;fill:var(--ink3)">不会被改动，也不知道</text>
+      <text x="28" y="204" style="font-size:10px;fill:var(--ink3)">有谁在引用它</text>
+
+      <path d="M256 100 L392 100" style="stroke:var(--acc);stroke-width:1.5;fill:none" marker-end="url(#c3b-a)"/>
+      <text x="324" y="86" text-anchor="middle" style="font-size:11px;fill:var(--acctxt)">引用</text>
+      <text x="324" y="118" text-anchor="middle" style="font-size:10px;fill:var(--ink3)">@chair.usd@&lt;/Chair&gt;</text>
+
+      <rect x="400" y="26" width="488" height="196" rx="4" style="fill:var(--sunk);stroke:var(--rule);stroke-width:1.2;stroke-dasharray:4 3"/>
+      <text x="400" y="18" style="font-size:11px;fill:var(--ink3)">本 Layer —— scene.usd</text>
+      <rect x="416" y="42" width="248" height="26" rx="4" style="fill:var(--card);stroke:var(--acc);stroke-width:1.5"/>
+      <text x="426" y="59" style="font-size:11px;fill:var(--acctxt)">World/Chair_1</text>
+      <text x="676" y="59" style="font-size:10px;fill:var(--ink3)">你唯一创作的 Prim</text>
+      <path d="M428 68 L428 96 L442 96" style="stroke:var(--rule2);stroke-width:1.2;fill:none"/>
+      <path d="M428 68 L428 130 L442 130" style="stroke:var(--rule2);stroke-width:1.2;fill:none"/>
+      <rect x="442" y="84" width="222" height="24" rx="4" style="fill:var(--sunk);stroke:var(--rule);stroke-width:1.2;stroke-dasharray:4 3"/>
+      <text x="452" y="100" style="font-size:11px;fill:var(--ink2)">Geometry</text>
+      <rect x="442" y="118" width="222" height="24" rx="4" style="fill:var(--sunk);stroke:var(--rule);stroke-width:1.2;stroke-dasharray:4 3"/>
+      <text x="452" y="134" style="font-size:11px;fill:var(--ink2)">Materials</text>
+      <text x="676" y="107" style="font-size:10px;fill:var(--ink3)">存在于合成后的</text>
+      <text x="676" y="121" style="font-size:10px;fill:var(--ink3)">Stage 里，这里并不存储</text>
+      <rect x="416" y="164" width="248" height="26" rx="4" style="fill:var(--wash);stroke:var(--acc);stroke-width:1.2"/>
+      <text x="426" y="181" style="font-size:11px;fill:var(--acctxt)">over Chair_1 —— 你的 override</text>
+      <path d="M540 164 L540 146" style="stroke:var(--acc);stroke-width:1.5;fill:none" marker-end="url(#c3b-a)"/>
+      <text x="676" y="181" style="font-size:10px;fill:var(--ink3)">比引入的内容更强</text>
+
+      <path d="M400 244 L264 244" style="stroke:var(--ink3);stroke-width:1.2;fill:none;stroke-dasharray:5 4" marker-end="url(#c3b-p)"/>
+      <path d="M326 236 L342 252 M342 236 L326 252" style="stroke:var(--ink);stroke-width:1.6"/>
+      <text x="412" y="248" style="font-size:10px;fill:var(--ink3)">永远不会有任何东西写回源头</text>
+    </svg>
+    <figcaption class="figc">右边那两棵虚线子树存在于 Stage 上，却不在右侧的任何文件里。删掉 <code>scene.usd</code>，你失去的是 override；删掉 <code>chair.usd</code>，你失去的是椅子。</figcaption>
+  </figure>
+
+  <ul class="keys">
+    <li><b>外部 reference</b> 把另一个图层（Layer）里的 Prim 层级拉进当前 Layer。</li>
+    <li><b>内部 reference</b> 从同一个 Stage 里别处的 Prim 拉取 —— 目标是一条不带 Layer 的 Prim 路径（Path）。</li>
+    <li><b>一种弧覆盖两种情况。</b>所以 reference 是你首先要想到的东西。</li>
+    <li><b>源头永远不会被修改。</b>你创作的 override 叠在 reference 带进来的内容之上。</li>
+  </ul>
+
+  <div class="mosaic">
+    <div class="t t--code t--w2"><h4>USDA —— 一个 Prim，一个 reference</h4>
+<pre><span class="k">def</span> Xform <span class="k">"World"</span>
+{
+    <span class="k">def</span> <span class="k">"Chair_1"</span> (
+        references = @./chair.usd@&lt;/Chair&gt;
+    )
+    {
+        double3 <span class="k">xformOp:translate</span> = (0, 0.9, 0)
+        uniform token[] <span class="k">xformOpOrder</span> = [<span class="k">"xformOp:translate"</span>]
+    }
+}</pre>
+      <p>一个简短的 Prim，代替了整把椅子。<code>Chair_1</code> 下面的几何、材质和名字，都在 Stage 合成时从 <code>chair.usd</code> 进来，这个文件里哪儿都没有存。</p>
+    </div>
+  </div>
+
+  <h3 class="subhead">用 Asset 搭建场景</h3>
+
+  <figure class="stack">
+    <svg class="dgm" viewBox="0 0 640 268" role="img" style="font-family:var(--sans)">
+      <title>聚合结构的每一层都多次引用下一层，而每一层都只有一个文件</title>
+      <defs><marker id="c3h-p" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0 L10 5 L0 10 z" style="fill:var(--ink3)"/></marker></defs>
+      <text x="12" y="16" style="font-size:10px;fill:var(--ink3)">读者打开的是</text>
+      <rect x="230" y="24" width="180" height="28" rx="4" style="fill:var(--card);stroke:var(--acc);stroke-width:1.5"/>
+      <text x="320" y="42" text-anchor="middle" style="font-size:11px;fill:var(--acctxt)">facility.usd</text>
+      <path d="M300 52 L300 74 L250 74 L250 90" style="stroke:var(--ink3);stroke-width:1.2;fill:none" marker-end="url(#c3h-p)"/>
+      <path d="M340 52 L340 74 L390 74 L390 90" style="stroke:var(--ink3);stroke-width:1.2;fill:none" marker-end="url(#c3h-p)"/>
+      <text x="430" y="42" style="font-size:10px;fill:var(--ink3)">×1 个文件，×2 条弧</text>
+
+      <rect x="176" y="94" width="288" height="28" rx="4" style="fill:var(--wash);stroke:var(--rule2);stroke-width:1.2"/>
+      <text x="320" y="112" text-anchor="middle" style="font-size:11px;fill:var(--ink2)">workcell.usd</text>
+      <path d="M250 122 L250 142 L200 142 L200 158" style="stroke:var(--ink3);stroke-width:1.2;fill:none" marker-end="url(#c3h-p)"/>
+      <path d="M320 122 L320 142 L320 158" style="stroke:var(--ink3);stroke-width:1.2;fill:none" marker-end="url(#c3h-p)"/>
+      <path d="M390 122 L390 142 L440 142 L440 158" style="stroke:var(--ink3);stroke-width:1.2;fill:none" marker-end="url(#c3h-p)"/>
+      <text x="480" y="112" style="font-size:10px;fill:var(--ink3)">×1 个文件，×3 条弧</text>
+
+      <rect x="140" y="162" width="360" height="28" rx="4" style="fill:var(--wash);stroke:var(--rule2);stroke-width:1.2"/>
+      <text x="320" y="180" text-anchor="middle" style="font-size:11px;fill:var(--ink2)">rack.usd</text>
+      <path d="M180 190 L180 210 L150 210 L150 226" style="stroke:var(--ink3);stroke-width:1.2;fill:none" marker-end="url(#c3h-p)"/>
+      <path d="M260 190 L260 210 L240 210 L240 226" style="stroke:var(--ink3);stroke-width:1.2;fill:none" marker-end="url(#c3h-p)"/>
+      <path d="M380 190 L380 210 L400 210 L400 226" style="stroke:var(--ink3);stroke-width:1.2;fill:none" marker-end="url(#c3h-p)"/>
+      <path d="M460 190 L460 210 L490 210 L490 226" style="stroke:var(--ink3);stroke-width:1.2;fill:none" marker-end="url(#c3h-p)"/>
+      <text x="516" y="180" style="font-size:10px;fill:var(--ink3)">×1 个文件，×6 条弧</text>
+
+      <rect x="100" y="230" width="440" height="28" rx="4" style="fill:var(--card);stroke:var(--acc);stroke-width:1.5"/>
+      <text x="320" y="248" text-anchor="middle" style="font-size:11px;fill:var(--acctxt)">part.usd —— 最先创作，只改一次，出现 36 次</text>
+      <text x="12" y="248" style="font-size:10px;fill:var(--ink3)">作者最先</text>
+      <text x="12" y="262" style="font-size:10px;fill:var(--ink3)">搭建的东西</text>
+    </svg>
+    <figcaption class="figc">往下读，它是一份物料清单；往上读，它是搭建顺序。数量的相乘只发生在 Stage 上 —— 在磁盘上，每一层始终只有一个文件。</figcaption>
+  </figure>
+
+  <ul class="keys">
+    <li><b>零件</b>是一个 component 类型的 Asset，有自己的 USD 文件。</li>
+    <li><b>货架</b>多次引用同一个零件。</li>
+    <li><b>工作单元</b>引用货架、围栏和储物架。</li>
+    <li><b>厂区</b>引用工作单元 —— 而它本身也可以被引用。</li>
+  </ul>
+
+  <p>这座金字塔里没有一样东西是副本。每一层都是一个文件，点名引用下一层，所以对 <code>part.usd</code> 的一次修正，会在下次加载时出现在全部三十六个地方。从下往上搭，场景就自己拼起来了。</p>
+
+  <h3 class="subhead">合成（Composition）的封装</h3>
+
+  <figure class="inset inset--right">
+    <svg class="dgm" viewBox="0 0 380 232" role="img" style="font-family:var(--sans)">
+      <title>Reference 弧只在本地 layer stack 中求值，所以 Stage 里别处后来出现的 opinion 无法进入它内部</title>
+      <defs><marker id="c3c-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 L10 5 L0 10 z" style="fill:var(--acc)"/></marker></defs>
+      <rect x="86" y="40" width="240" height="132" rx="4" style="fill:var(--wash);stroke:var(--acc);stroke-width:1.5"/>
+      <text x="96" y="58" style="font-size:11px;fill:var(--acctxt)">Chair_1 的本地 layer stack</text>
+      <rect x="102" y="70" width="208" height="24" rx="4" style="fill:var(--card);stroke:var(--rule2);stroke-width:1.2"/>
+      <text x="112" y="86" style="font-size:11px;fill:var(--ink2)">reference 弧，只解析一次</text>
+      <rect x="102" y="102" width="208" height="24" rx="4" style="fill:var(--card);stroke:var(--rule2);stroke-width:1.2"/>
+      <text x="112" y="118" style="font-size:11px;fill:var(--ink2)">Geometry, Materials</text>
+      <rect x="102" y="134" width="208" height="24" rx="4" style="fill:var(--card);stroke:var(--rule2);stroke-width:1.2"/>
+      <text x="112" y="150" style="font-size:11px;fill:var(--ink2)">本 Layer 的子图层</text>
+
+      <text x="10" y="18" style="font-size:11px;fill:var(--ink);font-weight:600">来自外部</text>
+      <path d="M14 100 L80 100" style="stroke:var(--acc);stroke-width:1.5;fill:none" marker-end="url(#c3c-a)"/>
+      <path d="M64 92 L80 108 M80 92 L64 108" style="stroke:var(--ink);stroke-width:1.6"/>
+      <text x="10" y="86" style="font-size:10px;fill:var(--ink3)">一条 opinion，</text>
+      <text x="10" y="132" style="font-size:10px;fill:var(--ink3)">后来创作于</text>
+      <text x="10" y="146" style="font-size:10px;fill:var(--ink3)">Stage 的别处</text>
+
+      <path d="M206 210 L206 178" style="stroke:var(--acc);stroke-width:1.5;fill:none" marker-end="url(#c3c-a)"/>
+      <text x="206" y="226" text-anchor="middle" style="font-size:10px;fill:var(--ink3)">唯一的入口：直接在 Chair_1 上创作</text>
+    </svg>
+    <figcaption class="figc">边界画在引入这条弧的 Prim 上，而不是画在文件上。所以一个被引用的 Asset，在每个把它拉进来的场景里，表现都一样。</figcaption>
+  </figure>
+
+  <div class="mosaic">
+    <div class="t t--text">
+      <h4>Reference 不会实时更新</h4>
+      <p>Reference 弧只在引入它的那个 Prim 的本地图层栈（Layer stack）中求值。一旦合成完成，它就不再盯着自己的目标；之后有人在那里创作意见（Opinion），它也不会更新。</p>
+    </div>
+
+    <div class="t t--fact"><b>固化</b><span>reference 只解析一次，就在 Stage 合成的时候</span></div>
+  </div>
+
+  <p class="note note--tip">“不实时”是一个特性，不是限制。正是封装让被引用的 Asset 变得可预测：你合成了什么，就得到什么，不管 Stage 的其余部分之后做了什么。</p>
+
+  <p class="takeaway">首先想到 reference。一千把椅子的场景，就是一个椅子文件，加上一千个简短的 Prim。</p>
+</section>
+
+<section class="sect sect--end" id="s-override" data-label="覆写">
+  <div class="shead"><span class="n">03</span><h2>Override：修改一份，而不损坏源头</h2><span class="mins">4 分钟</span></div>
+  <div class="brief"><em>简而言之</em><p>Reference 把 Asset 按作者做好的样子交给你。而 <b>override</b>，是你在自己的 Layer 里重新声明其中某个值的方式 —— 只有一行，写在你的文件里，Asset 的文件原封不动。</p></div>
+
+  <p>这是非破坏性编辑里，单靠 reference 给不了你的那一半。你把一个机器人引用进了厂区，而这一台需要是黄色的。你不去打开机器人的文件，也不复制这个机器人。你在厂区的 Layer 里创作一条关于它颜色的 opinion，合成后的 Stage 给出的答案就是黄色。</p>
+
+  <figure class="inset inset--right">
+    <svg class="dgm" viewBox="0 0 380 244" role="img" style="font-family:var(--sans)">
+      <title>稀疏的 override 只贡献一个值；其余每个值仍然从被引用的源头解析而来</title>
+      <defs><marker id="c3i-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0 L10 5 L0 10 z" style="fill:var(--acc)"/></marker>
+      <marker id="c3i-p" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0 L10 5 L0 10 z" style="fill:var(--ink3)"/></marker></defs>
+      <text x="10" y="16" style="font-size:10px;fill:var(--acctxt)">facility.usd —— 更强</text>
+      <rect x="10" y="24" width="130" height="26" rx="4" style="fill:var(--card);stroke:var(--acc);stroke-width:1.5"/>
+      <text x="20" y="41" style="font-size:11px;fill:var(--acctxt)">displayColor</text>
+
+      <text x="10" y="82" style="font-size:10px;fill:var(--ink3)">robot.usd —— 更弱</text>
+      <rect x="10" y="90" width="130" height="122" rx="4" style="fill:var(--wash);stroke:var(--rule2);stroke-width:1.2"/>
+      <text x="20" y="108" style="font-size:11px;fill:var(--ink2)">displayColor</text>
+      <text x="20" y="130" style="font-size:11px;fill:var(--ink2)">points</text>
+      <text x="20" y="152" style="font-size:11px;fill:var(--ink2)">normals</text>
+      <text x="20" y="174" style="font-size:11px;fill:var(--ink2)">xformOp</text>
+      <text x="20" y="196" style="font-size:11px;fill:var(--ink2)">material:binding</text>
+      <path d="M28 100 L44 116 M44 100 L28 116" style="stroke:var(--ink);stroke-width:1.5"/>
+
+      <text x="230" y="16" style="font-size:10px;fill:var(--ink3)">Stage 上的解析结果</text>
+      <rect x="230" y="24" width="140" height="188" rx="4" style="fill:var(--card);stroke:var(--rule2);stroke-width:1.2"/>
+      <text x="240" y="108" style="font-size:11px;fill:var(--acctxt)">displayColor</text>
+      <text x="240" y="130" style="font-size:11px;fill:var(--ink2)">points</text>
+      <text x="240" y="152" style="font-size:11px;fill:var(--ink2)">normals</text>
+      <text x="240" y="174" style="font-size:11px;fill:var(--ink2)">xformOp</text>
+      <text x="240" y="196" style="font-size:11px;fill:var(--ink2)">material:binding</text>
+      <path d="M144 37 L200 37 L200 104 L226 104" style="stroke:var(--acc);stroke-width:1.5;fill:none" marker-end="url(#c3i-a)"/>
+      <path d="M144 126 L226 126" style="stroke:var(--ink3);stroke-width:1.2;fill:none" marker-end="url(#c3i-p)"/>
+      <path d="M144 148 L226 148" style="stroke:var(--ink3);stroke-width:1.2;fill:none" marker-end="url(#c3i-p)"/>
+      <path d="M144 170 L226 170" style="stroke:var(--ink3);stroke-width:1.2;fill:none" marker-end="url(#c3i-p)"/>
+      <path d="M144 192 L226 192" style="stroke:var(--ink3);stroke-width:1.2;fill:none" marker-end="url(#c3i-p)"/>
+      <text x="10" y="236" style="font-size:10px;fill:var(--ink3)">只创作了一行，另外四行仍然来自源头</text>
+    </svg>
+    <figcaption class="figc">Override 只有一行，所以之后对机器人几何的修改仍然会到达。如果改成复制整个 Prim，这四个箭头就全都断了。</figcaption>
+  </figure>
+
+  <div class="mosaic">
+    <div class="t t--code"><h4>USDA —— 一个 <code>over</code> 块</h4>
+<pre><span class="k">over</span> <span class="k">"Chair_1"</span>
+{
+    color3f[] <span class="k">primvars:displayColor</span> = [(0.9, 0.7, 0.1)]
+}</pre>
+      <p>只重新声明了一个值。椅子的其他方面一概没提，所以其他方面都不会变。</p>
+    </div>
+
+    <div class="t t--code"><h4>USDA —— 同样的修改，放在弧旁边</h4>
+<pre><span class="k">def</span> <span class="k">"Chair_1"</span> (
+    references = @./chair.usd@&lt;/Chair&gt;
+)
+{
+    color3f[] <span class="k">primvars:displayColor</span> = [(0.9, 0.7, 0.1)]
+}</pre>
+      <p>如果你本来就在这里创作 reference，本地修改可以放进同一个块。两种写法合成出来的结果相同。</p>
+    </div>
+  </div>
+
+  <h3 class="subhead"><code>over</code> 与 <code>def</code></h3>
+
+  <div class="ledger">
+    <div class="lrow"><span class="term">def</span><span class="def">定义一个 Prim。它表示这个对象存在，块里的一切都在描述它。一个没有 reference 的 <code>def</code>，就是在这里从无到有创作出来的对象。</span></div>
+    <div class="lrow"><span class="term">over</span><span class="def">覆写一个由别处定义的 Prim。它对这个对象是否存在只字不提 —— 只说如果它存在，要改什么。一个什么都匹配不上的 <code>over</code>，合成出来什么都没有。</span></div>
+  </div>
+
+  <p>正因为这个区别，一个厂区 Layer 可以满是 <code>over</code> 块，却依然很小。它承载的是修正，而不是任何内容。</p>
+
+  <h3 class="subhead">为什么本地 opinion 会赢</h3>
+
+  <p>Opinion 是分强弱排序的：直接创作在 Prim 上的值，强过 reference 带进来的任何东西。对同一个值来说，reference 是更弱的来源，所以你没说话的地方由它补上，你说了话的地方它就让开。这一切都不需要删除任何东西 —— 被引用的 opinion 仍然在 <code>chair.usd</code> 里，仍然正确，对每个合成它的其他场景来说仍然是答案。</p>
+
+  <p>源文件从来不会被写入。合成只会读取它。删掉你的 override，Asset 自己的颜色就回来了，因为它从来没离开过。</p>
+
+  <div class="mosaic">
+    <div class="t t--text">
+      <h4>编辑源头</h4>
+      <p>打开机器人的 USD，改它的材质颜色，保存。每个引用了这个机器人的 USD 都会拿到这个修改 —— 除非它自己覆写了这个值。</p>
+    </div>
+
+    <div class="t t--text">
+      <h4>编辑聚合场景</h4>
+      <p>在厂区里，改其中一台被引用机器人的材质颜色。机器人的源 USD 没被碰过；只有这个聚合场景另有说法。</p>
+    </div>
+
+    <div class="t t--text">
+      <h4>稀疏覆写</h4>
+      <p>只创作你要改的那一个值。其余一切继续来自更弱的 Layer —— 几何完好无损，只有一个颜色不同。</p>
+    </div>
+  </div>
+
+  <p class="note note--tip">让 override 保持稀疏。只重新声明你想改的那一个值，而不是整个 Prim —— 臃肿的 override 会悄悄冻结它重复的每一样东西，源头的下一次修正就再也到不了。</p>
+
+  <p class="takeaway">Reference 让你复用一个 Asset；override 让你在本地调整它，而不改动原件。</p>
+</section>
+
+<section class="sect" id="s-payload" data-label="载荷">
+  <div class="shead"><span class="n">04</span><h2>Payload：重型 Asset 在需要之前先不加载</h2><span class="mins">3 分钟</span></div>
+  <div class="brief"><em>简而言之</em><p>Payload 的行为就像一个外部 reference，只多了一点：它可以不加载。正是这唯一的区别，让超大的场景也能打开。</p></div>
+
+  <div class="figrow figrow--2">
+    <figure>
+      <svg class="dgm" viewBox="0 0 360 236" role="img" style="font-family:var(--sans)">
+        <title>未加载的 payload 会把 Prim 留在 Stage 上，但不合成它的任何内容</title>
+        <defs><marker id="c3d-p" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0 L10 5 L0 10 z" style="fill:var(--ink3)"/></marker></defs>
+        <text x="10" y="16" style="font-size:12px;fill:var(--ink);font-weight:600">payload 未加载</text>
+        <rect x="10" y="28" width="212" height="26" rx="4" style="fill:var(--card);stroke:var(--acc);stroke-width:1.5"/>
+        <text x="20" y="45" style="font-size:11px;fill:var(--acctxt)">World/Building</text>
+        <text x="232" y="45" style="font-size:10px;fill:var(--ink3)">在 Stage 上</text>
+        <path d="M22 54 L22 84 L36 84" style="stroke:var(--rule);stroke-width:1.2;fill:none;stroke-dasharray:4 3"/>
+        <rect x="36" y="72" width="186" height="76" rx="4" style="fill:var(--sunk);stroke:var(--rule);stroke-width:1.2;stroke-dasharray:4 3"/>
+        <text x="129" y="106" text-anchor="middle" style="font-size:11px;fill:var(--ink3)">building.usd 的内容</text>
+        <text x="129" y="124" text-anchor="middle" style="font-size:11px;fill:var(--ink3)">未合成</text>
+        <path d="M14 176 L60 176" style="stroke:var(--ink3);stroke-width:1.2;fill:none" marker-end="url(#c3d-p)"/>
+        <text x="66" y="180" style="font-size:11px;fill:var(--ink2)">遍历在这个 Prim 处停下</text>
+        <path d="M14 202 L60 202" style="stroke:var(--ink3);stroke-width:1.2;fill:none" marker-end="url(#c3d-p)"/>
+        <text x="66" y="206" style="font-size:11px;fill:var(--ink2)">后代无法被发现</text>
+      </svg>
+      <figcaption class="figc">Prim、它的 <code>kind</code> 和它的元数据（Metadata）都还在 —— 所以需要一个接口，来告诉别人 payload 里装着什么。</figcaption>
+    </figure>
+    <figure>
+      <svg class="dgm" viewBox="0 0 360 236" role="img" style="font-family:var(--sans)">
+        <title>加载 payload 后，合成出的内容和 reference 无条件带进来的内容相同</title>
+        <defs><marker id="c3e-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0 L10 5 L0 10 z" style="fill:var(--acc)"/></marker></defs>
+        <text x="10" y="16" style="font-size:12px;fill:var(--ink);font-weight:600">payload 已加载</text>
+        <rect x="10" y="28" width="212" height="26" rx="4" style="fill:var(--card);stroke:var(--acc);stroke-width:1.5"/>
+        <text x="20" y="45" style="font-size:11px;fill:var(--acctxt)">World/Building</text>
+        <text x="232" y="45" style="font-size:10px;fill:var(--ink3)">在 Stage 上</text>
+        <path d="M22 54 L22 84 L36 84" style="stroke:var(--rule2);stroke-width:1.2;fill:none"/>
+        <path d="M22 54 L22 116 L36 116" style="stroke:var(--rule2);stroke-width:1.2;fill:none"/>
+        <path d="M22 54 L22 148 L36 148" style="stroke:var(--rule2);stroke-width:1.2;fill:none"/>
+        <rect x="36" y="72" width="186" height="24" rx="4" style="fill:var(--wash);stroke:var(--rule2);stroke-width:1.2"/>
+        <text x="46" y="88" style="font-size:11px;fill:var(--ink2)">Floors</text>
+        <rect x="36" y="104" width="186" height="24" rx="4" style="fill:var(--wash);stroke:var(--rule2);stroke-width:1.2"/>
+        <text x="46" y="120" style="font-size:11px;fill:var(--ink2)">Interior</text>
+        <rect x="36" y="136" width="186" height="24" rx="4" style="fill:var(--wash);stroke:var(--rule2);stroke-width:1.2"/>
+        <text x="46" y="152" style="font-size:11px;fill:var(--ink2)">Lights</text>
+        <path d="M14 190 L36 190 L36 84" style="stroke:var(--acc);stroke-width:1.5;fill:none" marker-end="url(#c3e-a)"/>
+        <text x="66" y="194" style="font-size:11px;fill:var(--ink2)">遍历继续向下</text>
+        <text x="66" y="212" style="font-size:11px;fill:var(--ink2)">你要付出全部的合成开销</text>
+      </svg>
+      <figcaption class="figc">加载状态是运行时的决定，不是对文件的编辑。同一个 Stage 可以在未加载时打开，加载后工作，然后关闭，两种选择都不会被持久化到场景描述里。</figcaption>
+    </figure>
+  </div>
+
+  <div class="versus">
+    <div class="pane">
+      <h4>Reference</h4>
+      <ul>
+        <li>Stage 合成时，它就跟着合成。</li>
+        <li>内容的开销你总是要付。</li>
+        <li>适合你总是需要的东西。</li>
+      </ul>
+    </div>
+    <div class="pane good">
+      <h4>Payload</h4>
+      <ul>
+        <li>只在加载时才合成。</li>
+        <li>可以在一次工作会话中加载和卸载。</li>
+        <li>适合有时才需要的重型内容。</li>
+      </ul>
+    </div>
+  </div>
+
+  <h3 class="subhead">放在哪里</h3>
+
+  <ul class="keys">
+    <li><b>放在 component 层级</b>是常见的约定 —— 对一个模型（Model）的内容使用 payload，而不是对它里面的每个 Prim。</li>
+    <li><b>优先只用一层 payload</b>：一个层级结构里只有一层。有些工具和某些 OpenUSD API 正是围绕这个前提设计的。</li>
+    <li><b>Payload 会让后代的发现变复杂</b> —— 没加载的东西无法通过遍历找到，因为它根本没有被合成。</li>
+    <li><b>用关系（Relationship）来声明内容</b>，这样使用者不必先加载，就能知道某个 payload 里装着什么，比如实景灯光。</li>
+  </ul>
+
+  <p class="note note--warn">只有当使用者真的让 payload 保持未加载，它省下的东西才是真的。一条打开时就加载一切的管线，付出了复杂度，却一点好处都没留下。</p>
+
+  <p class="takeaway">Reference 关乎结构。Payload 关乎你何时为它付出代价。</p>
+</section>
+
+<section class="sect sect--end" id="s-tutorial" data-label="小教程">
+  <div class="shead"><span class="n">05</span><h2>小教程</h2><span class="mins">4 分钟</span></div>
+  <div class="brief"><em>简而言之</em><p>两个 Asset 文件，加上一个使用它们的场景。下面的一切，就是把这一章变成可以点击的东西：引用 Asset 的 Prim、摆放它们的 override，以及一直跟着你同步的 <code>.usda</code> 文本。</p></div>
+
+  <p>左侧的树里有三个文件。<code>car_body.usd</code> 和 <code>wheel.usd</code> 是 Asset；<code>shot.usda</code> 是唯一被编辑的文件。在它里面，一个 <code>Xform</code>，名为 <code>Car</code>，包含一个 <code>Body</code> Prim，它引用 <code>@car_body.usd@</code>；还有几个 <code>Wheel_*</code> Prim，每个都引用 <code>@wheel.usd@</code>，并各自带着自己的 <code>xformOp:translate</code>。Add Wheel（添加轮子）会再加一个被引用的轮子，Move Wheel（移动轮子）会改变选中那个轮子的变换，Reset（重置）则把场景恢复原样。</p>
+
+  <div class="tut" data-tut="refs"></div>
+
+  <p>留意文本是在哪个文件里变的。你每添加一个轮子、每移动一个轮子，改写的都是 <code>shot.usda</code>，而且只有 <code>shot.usda</code>。磁盘上的 <code>wheel.usd</code> 从来不变 —— 一个轮子只描述一次，四个轮子就是四个简短的 Prim，各自说明那一个轮子该放在哪里。</p>
+
+  <p class="takeaway">引用 Asset，覆写摆放位置，唯一的事实来源就始终只有一层文件那么深。</p>
+
+  <div class="endcap" data-endcap>
+    <b data-endcap-title></b> <span data-endcap-next></span>
+    <br><button type="button" data-endcap-go hidden></button>
+  </div>
+</section>

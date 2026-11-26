@@ -1,0 +1,428 @@
+<div class="abstract">
+  <p class="abstract__h">本页内容</p>
+  <ol class="abstract__l">
+    <li><a href="#s-what-it-is"><b>它是什么</b><span>定义，以及它底下的两个想法</span></a></li>
+    <li><a href="#s-the-problem"><b>要解决的问题</b><span>为什么把场景从一个工具导出到另一个工具总会出问题</span></a></li>
+    <li><a href="#s-four-names"><b>四个名字</b><span>USD、OpenUSD、AOUSD、Omniverse —— 不能混用</span></a></li>
+    <li><a href="#s-who-uses-it"><b>谁在用</b><span>电影、游戏、机器人、工业孪生</span></a></li>
+    <li><a href="#s-try-it"><b>动手试试</b><span>在这里搭一个小场景，一次按一个按钮</span></a></li>
+  </ol>
+</div>
+
+<section class="sect" id="s-what-it-is" data-label="它是什么">
+  <div class="shead"><span class="n">01</span><h2>OpenUSD 是什么</h2><span class="mins">4 分钟</span></div>
+  <div class="brief"><em>简而言之</em><p>分成两半。一半是把 3D 场景里有什么记下来的方法，另一半是一套规则，把许多份这样记下来的场景合并成一个。</p></div>
+
+  <div class="mosaic">
+    <div class="t t--quote t--w2">
+      <p>OpenUSD 是对一个 3D 场景的描述，也是一份配方：用许多个独立的文件拼出这份描述 —— 而不修改其中任何一个。</p>
+      <cite>值得记住的那一句话</cite>
+    </div>
+
+    <div class="t t--text">
+      <h4>前一半 —— 描述</h4>
+      <p>磁盘上的一个 USD 文件，记录了有哪些物体、它们在哪里、由什么构成，以及它们如何随时间变化。</p>
+    </div>
+
+    <div class="t t--text">
+      <h4>后一半 —— 合并</h4>
+      <p>一个 USD 文件可以指向其他文件。打开它，你就得到它们合起来所说的一切，当场拼装好。原文件保持原样。</p>
+    </div>
+
+    <div class="t t--fact"><b>.usda</b><span>文本格式 —— 任何编辑器都能读</span></div>
+    <div class="t t--fact"><b>.usdc</b><span>二进制格式 —— 内容相同，加载更快</span></div>
+    <div class="t t--fact"><b>.usd</b><span>两者皆可；由文件自己决定</span></div>
+
+    <div class="t t--text">
+      <h4>它从哪里来</h4>
+      <p>全称是 <b>Universal Scene Description</b>（通用场景描述）。Pixar 为自己的电影打造了它，并在 2016 年开源。代码是 C++，带有 Python 绑定，几乎每个人都从 Python 起步。</p>
+    </div>
+  </div>
+
+  <figure class="stack">
+    <svg class="dgm" viewBox="0 0 660 320" role="img">
+      <title>四个 USD 文件被读取并合并成一个舞台，没有任何东西被写回它们</title>
+      <g style="fill:var(--card);stroke:var(--rule2);stroke-width:1">
+        <rect x="8" y="18" width="160" height="50" rx="4"/>
+        <rect x="8" y="82" width="160" height="50" rx="4"/>
+        <rect x="8" y="146" width="160" height="50" rx="4"/>
+        <rect x="8" y="210" width="160" height="50" rx="4"/>
+      </g>
+      <g style="font-family:var(--sans);font-size:12px;fill:var(--ink2)">
+        <text x="22" y="40">body.usd</text>
+        <text x="22" y="112">paint.usd</text>
+        <text x="22" y="176">wheels.usd</text>
+        <text x="22" y="240">shot.usd</text>
+      </g>
+      <g style="font-family:var(--sans);font-size:10px;fill:var(--ink3)">
+        <text x="22" y="56">一个网格，若干个面</text>
+        <text x="22" y="128">一个材质，粗糙度 0.4</text>
+        <text x="22" y="192">一个引用，用了四次</text>
+        <text x="22" y="256">一台相机和一盏灯</text>
+      </g>
+      <g style="fill:none;stroke:var(--rule2);stroke-width:1.2">
+        <path d="M168 43 C212 43 214 160 246 160"/>
+        <path d="M168 107 C212 107 214 160 246 160"/>
+        <path d="M168 171 C212 171 214 160 246 160"/>
+        <path d="M168 235 C212 235 214 160 246 160"/>
+        <path d="M372 160 H424"/>
+      </g>
+      <g style="fill:var(--rule2)">
+        <path d="M248 160 l-8 -4 v8 z"/>
+        <path d="M428 160 l-8 -4 v8 z"/>
+      </g>
+      <rect x="250" y="128" width="122" height="64" rx="4" style="fill:var(--wash);stroke:var(--acc);stroke-width:1.2"/>
+      <g style="font-family:var(--sans);fill:var(--acctxt);text-anchor:middle">
+        <text x="311" y="153" style="font-size:12px">合成</text>
+        <text x="311" y="172" style="font-size:10px;fill:var(--ink3)">最强的意见胜出</text>
+      </g>
+      <rect x="430" y="36" width="222" height="224" rx="4" style="fill:var(--sunk);stroke:var(--rule2);stroke-width:1"/>
+      <g style="fill:none;stroke:var(--ink2);stroke-width:1.3">
+        <rect x="470" y="128" width="140" height="46" rx="4"/>
+        <circle cx="500" cy="184" r="15"/>
+        <circle cx="580" cy="184" r="15"/>
+        <path d="M540 92 v22"/>
+        <path d="M528 92 h24"/>
+      </g>
+      <g style="font-family:var(--sans);fill:var(--ink3);font-size:11px;text-anchor:middle">
+        <text x="541" y="60">舞台 —— 一个场景，存在内存里</text>
+        <text x="541" y="228">这里没有任何东西是磁盘上的文件</text>
+      </g>
+      <g style="fill:none;stroke:var(--rule2);stroke-width:1.1;stroke-dasharray:4 4">
+        <path d="M430 292 H180"/>
+      </g>
+      <g style="stroke:var(--acctxt);stroke-width:1.4">
+        <path d="M298 285 l14 14 M312 285 l-14 14"/>
+      </g>
+      <g style="font-family:var(--sans);font-size:11px;fill:var(--ink3)">
+        <text x="8" y="296">保持不变</text>
+        <text x="330" y="296">不存在写回的路径</text>
+      </g>
+    </svg>
+    <figcaption class="figc">箭头只朝一个方向。合成（Composition）读取这四个文件，构建出舞台（Stage）；没有回去的路，所以覆写（Override）永远不会破坏它所覆写的东西。</figcaption>
+  </figure>
+
+  <h3 class="subhead">底下的两个想法</h3>
+
+  <!-- These two ideas used to be consecutive sections. They are not sequential
+       steps, though — they are the two halves of the definition above, and a
+       reader gets them faster seeing one answer the other. Hence .duo--even:
+       equal columns, no figure, collapsing to one column on narrow screens. -->
+  <div class="duo duo--even">
+    <div>
+      <h3 class="subhead">其一 —— 它负责描述，不负责绘制</h3>
+      <p>一个 USD 文件就是一串陈述。一个带有这些点和面的网格（Mesh）。一个放在这里的变换。一个粗糙度为 <code>0.4</code> 的材质（Material）。</p>
+      <p>它从来不保存像素。路径追踪器、游戏引擎和物理模拟器都可以读同一个文件，各自用自己的方式去解读。USD 描述场景，却一点也不画。</p>
+    </div>
+    <div>
+      <h3 class="subhead">其二 —— 许多文件，一个场景</h3>
+      <p>一个 USD 文件可以指向其他 USD 文件。打开它，你得到的是合并后的结果，而且为此没有修改任何一个源文件。这种合并就是<b>合成</b>。</p>
+      <p>撑起它的是两个词。<b>图层（Layer）</b>就是一个 USD 文件。<b>舞台</b>是合成从一个图层及其指向的一切构建出来的合并场景。你打开的是图层；你操作的是舞台，而舞台永远不是磁盘上的文件。</p>
+    </div>
+  </div>
+
+
+  <h3 class="subhead">读到这里，大家常问的问题</h3>
+
+  <div class="asks">
+    <details>
+      <summary>OpenUSD 是一种文件格式，还是更大的东西？</summary>
+      <p class="dbody">部分是格式。<code>.usda</code>、<code>.usdc</code>、<code>.usd</code> 和 <code>.usdz</code> 都是磁盘上真实存在的文件。但 OpenUSD 的大部分内容在它们之上：把许多文件合并成一个场景的合成规则，以及一套用来读取和创作场景的 C++ 与 Python API。</p>
+      <p class="dbody">一个文件格式，一个周末就能照抄出来。合成规则才是大家真正采纳的部分。</p>
+    </details>
+
+    <details>
+      <summary>如果舞台不是文件，那它是什么？</summary>
+      <p class="dbody">它是打开一个图层、顺着这个图层指向的一切走下去之后，在内存中拼装出的结果。保存时，你写回的是图层 —— 而不是“舞台”，因为根本没有这样一个文件。</p>
+      <p class="dbody">两个人可以打开同一个图层，各自加载不同的覆写，从磁盘上完全相同的文件得到两个不同的舞台。</p>
+    </details>
+
+    <details>
+      <summary>我能直接双击一个 <code>.usd</code> 文件来查看吗？</summary>
+      <p class="dbody">通常不行。你需要一个能读懂 USD 的东西：usdview（第 7 章），或者 Blender、Houdini、Maya，或某个 Omniverse 应用。</p>
+      <p class="dbody">大多数人会遇到的唯一例外，是 macOS 和 iOS 上的 <code>.usdz</code>：Quick Look（快速查看）不用装任何额外软件就能预览它。</p>
+    </details>
+  </div>
+
+  <p class="takeaway">后一半 —— 合并 —— 正是 USD 与你以前用过的所有 3D 格式的区别所在。</p>
+</section>
+
+<section class="sect sect--mid" id="s-the-problem" data-label="要解决的问题">
+  <div class="shead"><span class="n">02</span><h2>它解决的问题</h2><span class="mins">3 分钟</span></div>
+  <div class="brief"><em>简而言之</em><p>在 USD 出现之前，场景只活在构建它的那个应用里。要搬走它，就得导出一份副本 —— 而原件一被修改，副本就过时了。</p></div>
+
+  <h3 class="subhead">一辆车，五个工具</h3>
+
+  <div class="versus">
+    <div class="pane bad">
+      <h4>从一个工具导出到另一个工具</h4>
+      <ul>
+        <li>车身在这里建模，材质在那里创作，动画又在第三个工具里做。</li>
+        <li>每一跳都是一次导出，再加一次导入。</li>
+        <li>每一跳都会丢掉目标工具表达不了的东西。</li>
+        <li>两周后改了车身，下游的每一份副本就全错了。</li>
+      </ul>
+    </div>
+    <div class="pane good">
+      <h4>大家读同一批文件</h4>
+      <ul>
+        <li>每个工具都读写共享的 USD 文件。</li>
+        <li>一个文件可以指向另一个文件，所以原件始终是唯一的事实来源。</li>
+        <li>一次修改是一条独立的、可以移除的陈述，叠在别人的数据之上。</li>
+        <li>车身修一次，每个使用方都能看到这次修正。</li>
+      </ul>
+    </div>
+  </div>
+
+  <figure class="band band--wash">
+    <img src="files/usd-interchange-pipeline.png" alt="上方：五个工具从左到右串成一条链，每次交接都用一个撕破的文件标出。下方：同样五个工具全都与中央的一个 .usd 文件双向相连，没有任何撕破。" loading="lazy">
+    <figcaption class="figc">没有 OpenUSD 时，每个工具都导出给下一个，并丢掉一些东西；有了它，每个工具都读写中间同一个 <code>.usd</code>。</figcaption>
+  </figure>
+
+  <div class="mosaic">
+    <div class="t t--text">
+      <h4>机器人领域撞上同一堵墙</h4>
+      <p>机器人的结构是一个文件，传感器是另一个，仓库来自 CAD，道具来自资产库。在二十个环境里测试一台机器人，不该需要二十次转换。</p>
+    </div>
+
+    <div class="t t--text">
+      <h4>为什么不用 FBX 或 glTF？</h4>
+      <p>它们是<b>交付</b>格式：把一个完成的场景扁平化成一个文件，交给运行时。最清楚的例子见 <a href="https://www.khronos.org/gltf/">glTF</a>。</p>
+    </div>
+  </div>
+
+  <ul class="keys">
+    <li><b>交付格式回答的是：</b>怎样把这个场景发出去。</li>
+    <li><b>USD 回答的是：</b>在接下来的十八个月里，怎样跨团队、跨工具地持续构建它。</li>
+  </ul>
+
+
+  <h3 class="subhead">可是，难道不能直接……</h3>
+
+  <div class="asks">
+    <details>
+      <summary>……改用 FBX、OBJ 或 glTF？</summary>
+      <p class="dbody">它们回答的是另一个问题：<em>怎样把这个场景发出去</em>。它们擅长把一个完成的结果交给别人。</p>
+      <p class="dbody">它们做不到的，是让五个人同时修改一个场景的不同部分，而不会有人覆盖掉别人的工作。第 5 章会具体衡量每种格式带上了什么、丢掉了什么。</p>
+    </details>
+
+    <details>
+      <summary>……干脆统一用一个工具，绕开这个问题？</summary>
+      <p class="dbody">团队确实会这么试。它能撑到第一位专家到来为止 —— 那个人的模拟工具或 CAD 软件，是唯一能完成他工作的东西。</p>
+      <p class="dbody">它还假设你今天统一选定的工具，三年后仍然是对的那个，而正是这个假设，一开始就造成了这个问题。</p>
+    </details>
+
+    <details>
+      <summary>OpenUSD 会取代我的建模工具吗？</summary>
+      <p class="dbody">不会。你仍然在 Blender、Maya 或 Houdini 里建模。USD 是这些工具写出去、再读回来的东西，让它们的成果能一起放进同一个场景。</p>
+      <p class="dbody">它是大家会面的地方，而不是桌边又多出来的一个座位。</p>
+    </details>
+  </div>
+
+  <p class="takeaway">问题不在于把场景搬一次，而在于许多人同时修改一个场景时，让它一直活着。</p>
+</section>
+
+<section class="sect sect--end" id="s-four-names" data-label="四个名字">
+  <div class="shead"><span class="n">03</span><h2>USD、OpenUSD、AOUSD、Omniverse</h2><span class="mins">2 分钟</span></div>
+  <div class="brief"><em>简而言之</em><p>第一周你就会碰到这四个名字。它们彼此相关，但不能混用。</p></div>
+
+  <div class="mosaic">
+    <div class="t t--text">
+      <h4>USD —— 技术</h4>
+      <p>数据模型和合成规则。属于 Pixar，最初是为他们自己的电影打造的。</p>
+    </div>
+
+    <div class="t t--text">
+      <h4>OpenUSD —— 项目</h4>
+      <p>开源项目和参考实现：你安装的代码，你提交 issue 的那个仓库。两个名字指的是同一个东西；OpenUSD 是业界现在更偏爱的叫法，也是本站使用的叫法。</p>
+    </div>
+
+    <div class="t t--text">
+      <h4>AOUSD —— 标准组织</h4>
+      <p><a href="https://aousd.org/">Alliance for OpenUSD</a>（OpenUSD 联盟）于 2023 年由 Pixar、Adobe、Apple、Autodesk 和 NVIDIA 在 Linux 基金会旗下的 Joint Development Foundation 中成立。它不发布软件；它把规范写下来，让各自独立的实现能保持一致。</p>
+    </div>
+
+    <div class="t t--text">
+      <h4>Omniverse —— 构建在上面的一个平台</h4>
+      <p>NVIDIA 基于 OpenUSD 构建的应用和 SDK。如果你在用 Omniverse，你就在用 USD；反过来则不成立。</p>
+    </div>
+
+  </div>
+
+  <figure class="offset offset--left">
+    <img src="files/00-usd-openusd-aousd.png" alt="三个面板：一个齿轮加图层的标志，标注为“技术”；同一个标志放在一个打开的板条箱里，标注为“开源项目，2016”；一张有五个座位的圆桌，标注为“管理机构，2023”。一个箭头从技术指向项目；另一个从圆桌出发，越过两者弯回去。" loading="lazy">
+    <figcaption class="figc">USD 是技术，OpenUSD 是它在 2016 年发布时所用的开源项目，AOUSD 是从 2023 年起负责为它制定标准的组织。</figcaption>
+  </figure>
+
+
+  <h3 class="subhead">关于这四个名字的问题</h3>
+
+  <div class="asks">
+    <details>
+      <summary>“USD”和“OpenUSD”是一回事吗？</summary>
+      <p class="dbody">实际上，是的 —— 大家混着用，什么也不会丢。</p>
+      <p class="dbody">严格来说：USD 是 Pixar 为自己的电影打造的技术；OpenUSD 是它作为开源项目所用的名字，2016 年发布。如果你在一份文档里同时看到这两个词，那并不是在作区分。</p>
+    </details>
+
+    <details>
+      <summary>用 OpenUSD 需要 Omniverse 吗？</summary>
+      <p class="dbody"><b>不需要。</b>这是本页最有用的一件事。OpenUSD 免费、开源，运行时身边完全不需要任何 NVIDIA 软件。</p>
+      <p class="dbody">Omniverse 是构建在它之上的一组应用。如果你想要，第 0 章会带你构建一个；本书的其他部分都用不到它。</p>
+    </details>
+
+    <details>
+      <summary>AOUSD 到底做什么？</summary>
+      <p class="dbody">OpenUSD 联盟（Alliance for OpenUSD）成立于 2023 年，负责把规范标准化，让这个格式不会按厂商分裂成各自的方言。</p>
+      <p class="dbody">你永远不会直接和它打交道。当一个“某样东西应该怎样表现”的问题只有一个答案、而不是四个时，你就感觉到它的存在了。</p>
+    </details>
+  </div>
+
+  <p class="takeaway">USD ≠ Omniverse。这是这里最有用的区分，因为网上大多数文档都随意地把两者混在一起。</p>
+</section>
+
+<section class="sect" id="s-who-uses-it" data-label="谁在用">
+  <div class="shead"><span class="n">04</span><h2>谁在用它，用来做什么</h2><span class="mins">2 分钟</span></div>
+  <div class="brief"><em>简而言之</em><p>四个行业，四个理由，一个共同的需求：许多参与者，许多工具，一个场景。</p></div>
+
+  <div class="mosaic">
+    <div class="t t--text">
+      <h4><svg class="ic" aria-hidden="true"><use href="#i-domain-media"/></svg> 电影与视觉特效</h4>
+      <p>它最初的家。一个镜头由数百个资产（Asset）拼成，建模、绑定、动画、灯光和特效同时在改动它们。当一个主角资产很晚才改动时，引用（Reference）胜过复制。</p>
+    </div>
+
+    <div class="t t--text">
+      <h4><svg class="ic" aria-hidden="true"><use href="#i-domain-robotics"/></svg> 机器人与仿真</h4>
+      <p>机器人的连杆、关节、传感器和物理属性，作为普通的 USD 数据存在于场景中。一台机器人可以放进许多测试环境；一个环境可以容纳许多机器人。NVIDIA 的 Isaac Sim 把 USD 用作原生场景格式。</p>
+    </div>
+
+    <div class="t t--text">
+      <h4><svg class="ic" aria-hidden="true"><use href="#i-domain-manufacturing"/></svg> 工业数字孪生</h4>
+      <p>数字孪生是一个真实设施（比如一座工厂）的实时 3D 模型。它从十几家厂商的 CAD 工具里拉取几何体，而且必须随着真实设施的变化保持最新：这是一个引用问题，而不是导出问题。</p>
+    </div>
+
+    <div class="t t--text">
+      <h4><svg class="ic" aria-hidden="true"><use href="#i-domain-architecture"/></svg> 建筑与施工</h4>
+      <p>一栋建筑由结构、机电和室内等不同团队分别创作。每个团队拥有自己的文件；协调后的模型是所有这些文件的合并，而不是某个人要维护的一份副本。</p>
+    </div>
+
+    <div class="t t--text">
+      <h4>游戏 —— 管线，而不是运行时</h4>
+      <p>主要用作内容工具和引擎之间的交换主干。Unreal 有一流的 USD 导入支持。工作室发给玩家的仍然是运行时格式，所以 USD 是管线运行的基础，而不是玩家下载的东西。</p>
+    </div>
+
+    <div class="t t--fact"><b>USDZ</b><span>USD 的一种压缩打包的单文件格式，Apple 平台用它把 AR 物体交给手机</span></div>
+  </div>
+
+  <figure class="band band--wash">
+    <svg class="dgm" viewBox="0 0 900 300" role="img">
+      <title>四个行业，参与者不同、产出不同，却共享中间同一个被引用的场景</title>
+      <g style="fill:var(--card);stroke:var(--rule2);stroke-width:1">
+        <rect x="10" y="14" width="204" height="66" rx="4"/>
+        <rect x="238" y="14" width="204" height="66" rx="4"/>
+        <rect x="466" y="14" width="204" height="66" rx="4"/>
+        <rect x="694" y="14" width="204" height="66" rx="4"/>
+      </g>
+      <g style="font-family:var(--sans);font-size:12px;fill:var(--ink2)">
+        <text x="24" y="36">电影与视觉特效</text>
+        <text x="252" y="36">机器人与仿真</text>
+        <text x="480" y="36">工业数字孪生</text>
+        <text x="708" y="36">建筑与施工</text>
+      </g>
+      <g style="font-family:var(--sans);font-size:10px;fill:var(--ink3)">
+        <text x="24" y="54">建模 · 绑定 · 动画</text>
+        <text x="24" y="70">灯光 · 特效</text>
+        <text x="252" y="54">机器人连杆 · 关节 · 传感器</text>
+        <text x="252" y="70">环境库</text>
+        <text x="480" y="54">十几家厂商的 CAD 工具</text>
+        <text x="480" y="70">实时工厂数据</text>
+        <text x="708" y="54">结构 · 机电</text>
+        <text x="708" y="70">室内</text>
+      </g>
+      <g style="fill:none;stroke:var(--rule2);stroke-width:1.2">
+        <path d="M112 80 V118"/><path d="M340 80 V118"/><path d="M568 80 V118"/><path d="M796 80 V118"/>
+        <path d="M112 182 V220"/><path d="M340 182 V220"/><path d="M568 182 V220"/><path d="M796 182 V220"/>
+      </g>
+      <g style="fill:var(--rule2)">
+        <path d="M112 122 l-4 -8 h8 z"/><path d="M340 122 l-4 -8 h8 z"/>
+        <path d="M568 122 l-4 -8 h8 z"/><path d="M796 122 l-4 -8 h8 z"/>
+        <path d="M112 224 l-4 -8 h8 z"/><path d="M340 224 l-4 -8 h8 z"/>
+        <path d="M568 224 l-4 -8 h8 z"/><path d="M796 224 l-4 -8 h8 z"/>
+      </g>
+      <rect x="10" y="126" width="888" height="54" rx="4" style="fill:var(--wash);stroke:var(--acc);stroke-width:1.4"/>
+      <g style="font-family:var(--sans);text-anchor:middle">
+        <text x="454" y="150" style="font-size:13px;fill:var(--acctxt)">一个合成后的场景 —— 每位参与者的文件都被引用，从不复制</text>
+        <text x="454" y="170" style="font-size:10px;fill:var(--ink3)">源文件修一次，四列在下次打开时都能看到修正</text>
+      </g>
+      <g style="font-family:var(--sans);font-size:11px;fill:var(--ink2)">
+        <text x="24" y="244">一个完成的镜头</text>
+        <text x="252" y="244">数千个测试回合</text>
+        <text x="480" y="244">一个始终保持最新的孪生</text>
+        <text x="708" y="244">一个协调后的模型</text>
+      </g>
+      <g style="font-family:var(--sans);font-size:10px;fill:var(--ink3)">
+        <text x="24" y="278">各列只有标签不同。中间那一条在四列里完全相同，所以一种格式能服务所有这些行业。</text>
+      </g>
+    </svg>
+    <figcaption class="figc">横着读，而不是竖着读：四个在其他方面毫无共同点的行业，共享中间这一条；正是这一条共享的横栏，让 USD 走出了电影行业。</figcaption>
+  </figure>
+
+  <p class="note note--unverified">Unity 曾多次推出 USD 包，但它们经历过弃用又复活的循环。在围绕它做计划之前，先自己确认一下当前的状态。</p>
+
+
+  <h3 class="subhead">这适合我吗？</h3>
+
+  <div class="asks">
+    <details>
+      <summary>一定要在电影行业工作，学这个才值得吗？</summary>
+      <p class="dbody">不用。上面四个行业恰好只共享一件事：参与者太多、工具太多，没有哪一个文件能独占整个场景。</p>
+      <p class="dbody">这种形态在两个人的团队里出现得和在两百人的团队里一样容易。只是要过更久才开始让人头疼。</p>
+    </details>
+
+    <details>
+      <summary>如果我一个人工作，这是不是大材小用？</summary>
+      <p class="dbody">说实话，有时候是。如果你只在一个工具里做一个场景，而且从不交给别人，那个工具自己的文件更简单，你就该用它。</p>
+      <p class="dbody">一旦出现第二个工具、第二个人或第二个版本，USD 就开始回本了 —— 而六个月后的你，就是第二个人。</p>
+    </details>
+  </div>
+
+  <p class="takeaway">行业不同，问题的形态相同：参与者太多、工具太多，没有哪一个文件能独占整个场景。</p>
+</section>
+
+<section class="sect sect--mid" id="s-try-it" data-label="动手试试">
+  <div class="shead"><span class="n">05</span><h2>自己动手试试</h2><span class="mins">3 分钟</span></div>
+  <div class="brief"><em>简而言之</em><p>上面说的一切，都是关于一个文本文件的说法。这就是那个文本文件，而且是实时的：按一个按钮，读一读变了什么。</p></div>
+
+  <p>并没有一个你启动之后用来搭场景的 USD 应用 —— 你用 Python 或 C++ 创作 USD，或者通过一个能读懂它的应用来创作，比如 Houdini、Maya、Blender 或 Omniverse 应用。下面的内容就是它们的替身：同样的创作，简化成五个按钮。</p>
+
+  <!-- Authoring contract for the tutorial widget is exactly this one element:
+       it renders its own heading, sub-line, controls and caption from the
+       preset named in data-tut. No wrapper, no children, no heading here. -->
+  <div class="tut" data-tut="build"></div>
+
+  <p>看代码清单，而不是看图。每个按钮都写下一条陈述 —— 一个图元（Prim）、一个变换、一种颜色 —— 右边的视图永远只是对这些陈述的一次解读。你按下的按钮都不画任何东西；它只是说了点什么，由别的东西来画。</p>
+
+
+  <h3 class="subhead">继续之前</h3>
+
+  <div class="asks">
+    <details>
+      <summary>那我到底要装什么？</summary>
+      <p class="dbody">读这本书，什么都不用装。要打开真实文件，用 usdview —— 见第 7 章。要用代码创作，装 OpenUSD 的 Python 库。</p>
+      <p class="dbody">想在你已经熟悉的工具里工作：Blender、Houdini 和 Maya 现在都能读写 USD。</p>
+    </details>
+
+    <details>
+      <summary><code>.usda</code> 和 <code>.usd</code> 是一回事吗？</summary>
+      <p class="dbody">同样的数据，不同的编码。<code>.usda</code> 是人能读懂的文本 —— 上面面板里给你看的就是它。<code>.usdc</code> 是二进制形式：小得多，加载快得多，在编辑器里却读不了。</p>
+      <p class="dbody"><code>.usd</code> 两者皆可；由文件自己的内容决定。你可以在它们之间来回转换，什么也不会丢。</p>
+    </details>
+
+    <details>
+      <summary>用 OpenUSD 必须先学 Python 吗？</summary>
+      <p class="dbody">起步时不用。接下来几章里的一切，都能当文本来读，也都能在应用里完成。</p>
+      <p class="dbody">等你知道自己想自动化什么，Python 就是你用来自动化的手段，而现在还没到那一步。</p>
+    </details>
+  </div>
+
+  <p class="takeaway">这就是核心思想：OpenUSD 描述一个场景，而工具可以读取、合成并显示它。</p>
+</section>
