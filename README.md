@@ -1,5 +1,7 @@
 # OpenUSD First Steps — OpenUSD & NVIDIA Omniverse Learning Portal
 
+**English** · [简体中文](README.zh-CN.md)
+
 Two static, self-contained learning sites for **OpenUSD** and **NVIDIA
 Omniverse**, reorganized from NVIDIA's documentation. No build step and no
 server required.
@@ -7,6 +9,7 @@ server required.
 | | Live | Source |
 |---|---|---|
 | **First Steps in OpenUSD** (current) | [`/`](https://owllaxe.github.io/OpenUSD-First-Steps/) | `index.html` + `files/` |
+| **First Steps in OpenUSD — 中文** (Simplified Chinese) | [`/zh/`](https://owllaxe.github.io/OpenUSD-First-Steps/zh/) | `zh/index.html` + `files/` |
 | **USD Sandbox** — the interactive tool | [`/sandbox.html`](https://owllaxe.github.io/OpenUSD-First-Steps/sandbox.html) | `sandbox.html` + `files/24-*` |
 | **v13 learning portal** (previous) | [`/v13/`](https://owllaxe.github.io/OpenUSD-First-Steps/v13/) | `v13/` |
 
@@ -27,10 +30,23 @@ only uses words an earlier one introduced.
   `prefers-reduced-motion`, skips on any interaction, plays once per tab, and
   degrades to nothing if WebGL is unavailable.
 
+### Chinese edition
+
+`/zh/` is the whole reader in Simplified Chinese — home, menu, rail, the
+install guide and all six chapters. A toggle in the masthead and in the menu
+switches language, and keeps your place when you switch mid-chapter.
+
+- Terms are Chinese with the English in parentheses on first use, bare English
+  after, so they match what usdview and Composer show on screen.
+- Code, `.usda`, API names and paths are never translated.
+- `src/parts-zh/GLOSSARY.md` fixes every term once.
+- The interactive tutorials and the USD Sandbox UI are still English.
+
 ### Structure
 
 ```
 index.html          the whole site — all 6 chapters in one document
+zh/index.html       the Chinese edition, built from src/parts-zh/
 sandbox.html        the USD Sandbox (below) — a separate document
 files/              stylesheets, scripts and diagram assets for both
 src/                the sources the two pages are built from
@@ -63,7 +79,12 @@ files under `src/parts/` and rebuild:
 
 ```
 python -X utf8 src/build-v4.py --deploy
+python -X utf8 src/build-v4.py --deploy --lang zh
 ```
+
+The second line builds `zh/index.html` from the twins in `src/parts-zh/`,
+which must carry the same section ids, chapter links and icon references as
+their English originals or the build stops.
 
 That writes `index.html`, `sandbox.html` and `files/` in place — the same tree
 Pages serves, so there is no copy step to forget. Without `--deploy` it writes
