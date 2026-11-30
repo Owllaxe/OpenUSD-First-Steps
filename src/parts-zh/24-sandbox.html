@@ -1,0 +1,225 @@
+<!doctype html>
+<html lang="{{LANG}}">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>USD 沙盒 — OpenUSD 入门第一步</title>
+<meta name="description" content="一个在浏览器里运行的小型 OpenUSD 创作界面：添加图元、变换它们，看着图层栈合成为舞台——.usda 文本会随你的操作同步更新。">
+<link rel="stylesheet" href="files/24-sandbox.css">{{ZHCSS}}
+</head>
+<body>
+
+<div class="app">
+
+  <!-- ================================================================ bar -->
+  <div class="bar">
+    <a class="back" href="{{HOME}}">
+      <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M10 3L5 8l5 5"/></svg>
+      <span>返回 <b>OpenUSD 入门第一步</b></span>
+    </a>
+    <span class="sep"></span>
+    <span class="appname">
+      <svg width="15" height="15" viewBox="0 0 32 32" aria-hidden="true">
+        <rect x="2" y="4" width="28" height="24" fill="none" stroke="#8E877C" stroke-width="2"/>
+        <rect x="6" y="8" width="20" height="7" fill="#D2AE55"/>
+        <rect x="11" y="21" width="10" height="3" rx="1.5" fill="#8E877C"/>
+      </svg>USD 沙盒
+    </span>
+    <span class="sep"></span>
+
+    <button class="mbtn" id="mCreate" aria-expanded="false" aria-haspopup="true">创建</button>
+    <button class="mbtn" id="mEdit"   aria-expanded="false" aria-haspopup="true">编辑</button>
+    <button class="mbtn" id="mLayer"  aria-expanded="false" aria-haspopup="true">图层</button>
+    <button class="mbtn" id="mCam"    aria-expanded="false" aria-haspopup="true">相机</button>
+    <button class="mbtn" id="mScene"  aria-expanded="false" aria-haspopup="true">场景</button>
+    <button class="mbtn" id="mHelp" title="键盘与鼠标操作说明（F1）">操作</button>
+
+    <span class="grow"></span>
+    {{SBLANG}}
+    <a class="exit" href="{{HOME}}">退出沙盒 ✕</a>
+  </div>
+
+  <!-- ======================================================== tool strip -->
+  <div class="tools" role="toolbar" aria-label="变换工具">
+    <button class="tool" data-tool="select" aria-pressed="true" title="选择 — Q">
+      <svg viewBox="0 0 20 20"><path d="M5 3l10 6.2-4.3 1.1-1.5 4.3z"/></svg><s>Q</s></button>
+    <button class="tool" data-tool="move" title="移动 — W">
+      <svg viewBox="0 0 20 20"><path d="M10 2v16M2 10h16M10 2L7.6 4.6M10 2l2.4 2.6M10 18l-2.4-2.6M10 18l2.4-2.6M2 10l2.6-2.4M2 10l2.6 2.4M18 10l-2.6-2.4M18 10l-2.6 2.4"/></svg><s>W</s></button>
+    <button class="tool" data-tool="rotate" title="旋转 — R">
+      <svg viewBox="0 0 20 20"><path d="M16.2 7.4A7 7 0 1 0 17 10"/><path d="M17 3.4V7.6h-4.2"/></svg><s>R</s></button>
+    <button class="tool" data-tool="scale" title="缩放 — S">
+      <svg viewBox="0 0 20 20"><rect x="2.5" y="11.5" width="6" height="6"/><path d="M11 9l6.5-6.5M12.4 2.5h5.1v5.1"/></svg><s>S</s></button>
+
+    <hr>
+
+    <button class="tool" id="snapBtn" title="平移吸附到 0.25 m，旋转吸附到 15°">
+      <svg viewBox="0 0 20 20"><path d="M3 3v14h14"/><path d="M3 8h5v5M8 8l4.5-4.5M17 3.5v4.5h-4.5"/></svg><s>吸附</s></button>
+    <button class="tool" id="spaceBtn" aria-pressed="true" title="在图元自身的局部空间或世界空间中操作">
+      <svg viewBox="0 0 20 20"><circle cx="10" cy="10" r="7"/><path d="M3 10h14M10 3c2.5 2.6 2.5 11.4 0 14M10 3c-2.5 2.6-2.5 11.4 0 14"/></svg><s>局部</s></button>
+    <button class="tool" id="gridBtn" aria-pressed="true" title="显示或隐藏地面网格">
+      <svg viewBox="0 0 20 20"><path d="M2 7h16M2 13h16M7 2v16M13 2v16"/></svg><s>网格</s></button>
+    <button class="tool" id="frameBtn" title="框显所选 — F">
+      <svg viewBox="0 0 20 20"><path d="M3 7V3h4M17 7V3h-4M3 13v4h4M17 13v4h-4"/><circle cx="10" cy="10" r="2.6"/></svg><s>F</s></button>
+  </div>
+
+  <!-- ============================================================= centre -->
+  <div class="centre">
+
+    <div class="vbar">
+      <span class="vpill" title="这个沙盒用普通 WebGL 绘制。USD Composer 会在这里提供 RTX Real-Time、RTX Interactive 和 Iray。">
+        <em>渲染器</em> WebGL — 实体</span>
+      <button class="vpill" id="camPick" title="标准视图"><em>相机</em> <b>透视</b> ▾</button>
+      <span class="grow"></span>
+      <span class="vpill vpill--tool" id="toolName"><em>工具</em> <b>选择</b></span>
+      <span class="vpill" id="editPill" title="你的每一次编辑都写入这里"><em>编辑图层</em> <b>—</b></span>
+    </div>
+
+    <div class="view" id="view">
+      <canvas id="gl"></canvas>
+
+      <div class="stats" id="stats"></div>
+      <svg class="axis" id="axisGizmo" viewBox="-50 -50 100 100" aria-hidden="true"></svg>
+      <div class="hud" id="hudLeft"></div>
+
+      <div class="hint" id="hint">
+        <b>当前没有选中任何东西</b>
+        点击一个图元，或用 <kbd>创建</kbd> 添加一个。<br>
+        <kbd>Alt</kbd>+拖动 环绕 · <kbd>MMB</kbd> 平移 · 滚轮 推拉 · <kbd>F1</kbd> 查看全部操作
+      </div>
+      <div class="tiphint" id="tipHint"></div>
+    </div>
+
+  </div>
+
+  <!-- ---------------------------------------------------- bottom dock -->
+  <section class="bottom" id="usdPane">
+    <div class="tabs" id="usdTabs">
+      <span class="grow"></span>
+      <button class="iconbtn" id="copyUsd" title="复制这段文本">复制</button>
+      <button class="iconbtn" id="foldUsd" title="折叠面板">▾</button>
+    </div>
+    <div class="pane"><pre id="usdText"></pre></div>
+  </section>
+
+  <!-- ========================================================= right dock -->
+  <div class="right">
+    <div class="dtabs" role="tablist">
+      <button class="dtab" data-dock="stage" role="tab" aria-selected="true">舞台</button>
+      <button class="dtab" data-dock="layer" role="tab" aria-selected="false">图层</button>
+      <button class="dtab" data-dock="render" role="tab" aria-selected="false">渲染设置</button>
+    </div>
+
+    <div class="dsearch">
+      <input id="dq" type="search" placeholder="搜索" aria-label="在此面板中搜索">
+    </div>
+
+    <!-- Stage -------------------------------------------------------- -->
+    <div class="dock" data-dock="stage">
+      <div class="thead"><span>名称</span><span class="ty">类型</span><span class="ey">可见</span></div>
+      <div class="dbody"><div class="tree" id="tree"></div></div>
+    </div>
+
+    <!-- Layer -------------------------------------------------------- -->
+    <div class="dock" data-dock="layer" hidden>
+      <div class="thead"><span>图层——从强到弱</span><span class="ty">Spec</span></div>
+      <div class="dbody">
+        <div class="lay" id="layers"></div>
+        <p class="laynote">编辑会创作到标有 <b>✎</b> 的图层里。点击一行，把它设为编辑目标；<b>M</b> 会静音该图层，舞台随即在没有它的情况下重新合成。</p>
+        <button class="wide" id="addLayer">+ 新建子图层</button>
+      </div>
+    </div>
+
+    <!-- Render Settings ---------------------------------------------- -->
+    <div class="dock" data-dock="render" hidden>
+      <div class="dbody" id="renderDock"></div>
+    </div>
+
+    <!-- Property ----------------------------------------------------- -->
+    <div class="prop">
+      <div class="dtabs"><button class="dtab" aria-selected="true">属性</button></div>
+      <div class="dsearch">
+        <input id="pq" type="search" placeholder="搜索属性" aria-label="搜索属性">
+      </div>
+      <div class="pth" id="selPath"></div>
+      <div class="props" id="props"></div>
+    </div>
+  </div>
+
+  <!-- ============================================================= status -->
+  <div class="status">
+    <span id="stEdit"></span>
+    <span class="sep"></span>
+    <span id="stPrims"></span>
+    <span class="grow"></span>
+    <span id="stHint">选中一个图元，按 <b>W</b> 移动它，然后拖动箭头——或者直接拖动图元本身。</span>
+  </div>
+
+</div>
+
+<!-- ============================================================= overlays -->
+<div class="drop" id="dropCreate" role="menu"></div>
+<div class="drop" id="dropEdit"   role="menu"></div>
+<div class="drop" id="dropLayer"  role="menu"></div>
+<div class="drop" id="dropCam"    role="menu"></div>
+<div class="drop" id="dropScene"  role="menu"></div>
+<div class="opin" id="opin" role="dialog" aria-label="此属性的意见"></div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<div class="sheet" id="sheet" role="dialog" aria-modal="true" aria-label="操作说明">
+  <div class="card">
+    <header>
+      <h2>操作说明</h2>
+      <button id="sheetClose" aria-label="关闭">✕</button>
+    </header>
+    <div class="cols">
+      <div>
+        <h3>导航——与 USD Composer 一致</h3>
+        <dl>
+          <dt>Alt + LMB</dt><dd>绕兴趣点环绕</dd>
+          <dt>MMB 拖动</dt><dd>平移；兴趣点随你一起移动</dd>
+          <dt>RMB 拖动</dt><dd>站在原地环顾四周</dd>
+          <dt>滚轮</dt><dd>朝兴趣点推近或拉远</dd>
+          <dt>Alt + RMB</dt><dd>拖动推拉，便于精细控制</dd>
+          <dt>F</dt><dd>框显所选——没有选中时框显整个舞台</dd>
+          <dt>Shift + 拖动</dt><dd>环绕、平移或推拉时放慢速度</dd>
+        </dl>
+        <h3>操纵</h3>
+        <dl>
+          <dt>Q W R S</dt><dd>选择 · 移动 · 旋转 · 缩放 <i>（E 也是旋转——Composer 自己的绑定是 W E R）</i></dd>
+          <dt>拖动手柄</dt><dd>沿一个轴移动；扁平的方块在一个平面内移动</dd>
+          <dt>拖动图元</dt><dd>启用移动工具时，直接拖动图元会让它沿地面滑动</dd>
+          <dt>Ctrl</dt><dd>拖动时按住，临时反转吸附设置</dd>
+          <dt>X</dt><dd>在局部空间与世界空间之间切换</dd>
+        </dl>
+      </div>
+      <div>
+        <h3>图元</h3>
+        <dl>
+          <dt>单击</dt><dd>选择 · 点击空白处清除选择</dd>
+          <dt>Ctrl + D</dt><dd>复制到当前编辑图层</dd>
+          <dt>Del</dt><dd>删除——如果更弱的图层定义了它，则改为停用</dd>
+          <dt>G</dt><dd>把所选编组到一个新的 Xform 下</dd>
+          <dt>Esc</dt><dd>清除选择</dd>
+        </dl>
+        <h3>舞台</h3>
+        <dl>
+          <dt>Ctrl + Z / Y</dt><dd>撤销 · 重做</dd>
+          <dt>Ctrl + S</dt><dd>把舞台保存到你的浏览器</dd>
+          <dt>1 – 5</dt><dd>设置编辑图层</dd>
+          <dt>F1 / ?</dt><dd>打开本页说明</dd>
+        </dl>
+      </div>
+    </div>
+    <div class="foot">
+      这是一个模拟，不是 USD 运行时：它模拟了图层、强度排序、<code>def</code> 与 <code>over</code> spec、意见解析、静音和停用。
+      引用、载荷、变体和时间采样被刻意省略——<a href="{{HOME}}">OpenUSD 入门第一步</a> 的第 3、4 章会正式讲解这些合成弧。
+      这里没有任何内容与服务器通信；舞台只存在于这个标签页中。
+    </div>
+  </div>
+</div>
+
+{{ZHJS}}<script src="files/24-sandbox-gl.js"></script>
+<script src="files/24-sandbox-usd.js"></script>
+<script src="files/24-sandbox-app.js"></script>
+</body>
+</html>

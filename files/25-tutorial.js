@@ -61,6 +61,23 @@
 (function (global, doc) {
   'use strict';
 
+  /* ------------------------------------------------------------------ l10n ---
+     Every string a reader sees goes through t(). With no dictionary loaded —
+     the English pages load none — t() hands back exactly what it was given, so
+     the English build behaves byte-for-byte as before. The Chinese pages load
+     files/29-zh-*.js first, which fills global.L10N with English -> Chinese.
+     Keys are the English literals themselves, so a sentence edited in English
+     simply shows in English until its translation catches up; the build reports
+     both missing and stale keys. {name} placeholders are filled from `vars`. */
+  var L10N = (global.L10N && global.L10N.strings) || {};
+  function t(s, vars) {
+    var out = Object.prototype.hasOwnProperty.call(L10N, s) ? L10N[s] : s;
+    if (vars) out = out.replace(/\{(\w+)\}/g, function (m, k) {
+      return Object.prototype.hasOwnProperty.call(vars, k) ? String(vars[k]) : m;
+    });
+    return out;
+  }
+
   var GL = global.SandboxGL;
 
   /* ---------------------------------------------------------------- palette ---
@@ -340,23 +357,20 @@
      label: there is nothing further to do, and the button says so instead of
      sitting there doing nothing. */
   var CLEAN_STEPS = [
-    { tag: 'Start — four prims, no structure',
-      label: 'Create a root' },
-    { tag: 'Step 1 of 4 — one root',
-      label: 'Group parts',
-      say: 'Everything is under /Robot. One prim to move, hide, or reference.' },
-    { tag: 'Step 2 of 4 — parts grouped',
-      label: 'Rename clearly',
-      say: 'Four groups, and each one places its part. The old prims are ' +
-           'still inside, still badly named.' },
-    { tag: 'Step 3 of 4 — names that say what things are',
-      label: 'Version it',
-      say: 'Body_Geo and Head_Geo are meshes. LeftArm and RightArm stay ' +
-           'Xforms, because an arm holds geometry rather than being it.' },
-    { tag: 'Step 4 of 4 — versioned on disk',
+    { tag: t('Start — four prims, no structure'),
+      label: t('Create a root') },
+    { tag: t('Step 1 of 4 — one root'),
+      label: t('Group parts'),
+      say: t('Everything is under /Robot. One prim to move, hide, or reference.') },
+    { tag: t('Step 2 of 4 — parts grouped'),
+      label: t('Rename clearly'),
+      say: t('Four groups, and each one places its part. The old prims are still inside, still badly named.') },
+    { tag: t('Step 3 of 4 — names that say what things are'),
+      label: t('Version it'),
+      say: t('Body_Geo and Head_Geo are meshes. LeftArm and RightArm stay Xforms, because an arm holds geometry rather than being it.') },
+    { tag: t('Step 4 of 4 — versioned on disk'),
       label: '',
-      say: 'Nothing inside the file changed. Versioning is about the file, ' +
-           'not its contents: robot_latest.usd now points at v002.' }
+      say: t('Nothing inside the file changed. Versioning is about the file, not its contents: robot_latest.usd now points at v002.') }
   ];
 
   /* One entry per object. `mess` and `home` are the two places it is ever
@@ -419,16 +433,14 @@
 
   var FORMAT_ROUTES = [
     { id: 'obj', label: 'OBJ', file: 'model.obj',
-      note: 'vertices, faces, one group',
-      say: 'The OBJ route. The shape arrives, and almost nothing else does.' },
+      note: t('vertices, faces, one group'),
+      say: t('The OBJ route. The shape arrives, and almost nothing else does.') },
     { id: 'gltf', label: 'glTF', file: 'model.gltf',
-      note: 'a scene graph and PBR materials',
-      say: 'The glTF route. Named parts and real materials arrive; the ' +
-           'structure behind them does not.' },
+      note: t('a scene graph and PBR materials'),
+      say: t('The glTF route. Named parts and real materials arrive; the structure behind them does not.') },
     { id: 'usd', label: 'USD', file: 'model.usda',
-      note: 'the scene, and how it is put together',
-      say: 'The USD route. The structure arrives with the shape — ' +
-           'references, overrides, variants and all.' }
+      note: t('the scene, and how it is put together'),
+      say: t('The USD route. The structure arrives with the shape — references, overrides, variants and all.') }
   ];
 
   /* One row per thing a scene knows about itself, in the order the chapter
@@ -438,40 +450,30 @@
      would let a reader conclude that OBJ has no materials at all, which is
      not true. */
   var FORMAT_ROWS = [
-    { name: 'Geometry', v: [2, 2, 2],
-      why: ['Points and faces, in full. This is all OBJ was ever for.',
-            'Points and faces, in full, as buffers a viewer can draw at once.',
-            'Points and faces on a UsdGeomMesh, in full.'] },
-    { name: 'Materials', v: [1, 2, 2],
-      why: ['A colour and a texture name in a sidecar .mtl. No shading ' +
-              'graph, and no agreement on what the numbers mean.',
-            'A physically based material — base colour, metallic, ' +
-              'roughness and textures — that two viewers will agree on.',
-            'A UsdShade network, bound by relationship and editable in place.'] },
-    { name: 'Hierarchy', v: [1, 2, 2],
-      why: ['Flat groups, with no transforms and no nesting. Most exporters ' +
-              'write a single group and leave it there.',
-            'A real scene graph: named nodes, children, and a transform on ' +
-              'each of them.',
-            'A namespace of prims, each with a path anything else can point at.'] },
-    { name: 'Variants', v: [0, 1, 2],
-      why: ['No notion of an alternative anywhere in the format.',
-            'KHR_materials_variants can swap materials on a mesh, and that ' +
-              'is the whole of it.',
-            'Variant sets swap entire subtrees — geometry, materials and ' +
-              'structure together.'] },
-    { name: 'References and layers', v: [0, 0, 2],
-      why: ['The .mtl sits beside it, but the scene itself is one file.',
-            'Buffers and textures may sit beside the file; scene content ' +
-              'cannot come from another one.',
-            'A prim can be a reference, and opinions stack in layers above it.'] },
-    { name: 'Collaboration', v: [0, 1, 2],
-      why: ['One file, one author, re-exported whole every time.',
-            'Assets can be split across files and shared, but nothing can ' +
-              'override anyone else’s opinion, so changes are merged by ' +
-              'exporting again.',
-            'Separate layers over one scene, so two people can work on it at ' +
-              'the same time without waiting for each other.'] }
+    { name: t('Geometry'), v: [2, 2, 2],
+      why: [t('Points and faces, in full. This is all OBJ was ever for.'),
+            t('Points and faces, in full, as buffers a viewer can draw at once.'),
+            t('Points and faces on a UsdGeomMesh, in full.')] },
+    { name: t('Materials'), v: [1, 2, 2],
+      why: [t('A colour and a texture name in a sidecar .mtl. No shading graph, and no agreement on what the numbers mean.'),
+            t('A physically based material — base colour, metallic, roughness and textures — that two viewers will agree on.'),
+            t('A UsdShade network, bound by relationship and editable in place.')] },
+    { name: t('Hierarchy'), v: [1, 2, 2],
+      why: [t('Flat groups, with no transforms and no nesting. Most exporters write a single group and leave it there.'),
+            t('A real scene graph: named nodes, children, and a transform on each of them.'),
+            t('A namespace of prims, each with a path anything else can point at.')] },
+    { name: t('Variants'), v: [0, 1, 2],
+      why: [t('No notion of an alternative anywhere in the format.'),
+            t('KHR_materials_variants can swap materials on a mesh, and that is the whole of it.'),
+            t('Variant sets swap entire subtrees — geometry, materials and structure together.')] },
+    { name: t('References and layers'), v: [0, 0, 2],
+      why: [t('The .mtl sits beside it, but the scene itself is one file.'),
+            t('Buffers and textures may sit beside the file; scene content cannot come from another one.'),
+            t('A prim can be a reference, and opinions stack in layers above it.')] },
+    { name: t('Collaboration'), v: [0, 1, 2],
+      why: [t('One file, one author, re-exported whole every time.'),
+            t('Assets can be split across files and shared, but nothing can override anyone else’s opinion, so changes are merged by exporting again.'),
+            t('Separate layers over one scene, so two people can work on it at the same time without waiting for each other.')] }
   ];
 
   /* The three files. Positional ids, because a route change swaps the
@@ -602,28 +604,19 @@
   var PRESETS = {
 
     build: {
-      title: 'What can you do with OpenUSD today? Build a tiny scene.',
-      sub: 'Press a button. Watch the text on the left and the picture on the ' +
-           'right change together — because they are the same thing.',
-      cap: 'The listing is the scene. Nothing is generated from the picture; ' +
-           'the picture is drawn from the listing. The light is drawn as a ' +
-           'marker where it sits — this preview lights the scene with a fixed ' +
-           'studio rig rather than the light you authored.',
-      hint: 'Click a prim to select it, drag it to move it, drag the ' +
-            'background to orbit.',
+      title: t('What can you do with OpenUSD today? Build a tiny scene.'),
+      sub: t('Press a button. Watch the text on the left and the picture on the right change together — because they are the same thing.'),
+      cap: t('The listing is the scene. Nothing is generated from the picture; the picture is drawn from the listing. The light is drawn as a marker where it sits — this preview lights the scene with a fixed studio rig rather than the light you authored.'),
+      hint: t('Click a prim to select it, drag it to move it, drag the background to orbit.'),
       controls: ['addCube', 'addLight', 'move', 'colour', 'reset'],
       start: function () { return []; }
     },
 
     edit: {
-      title: 'Edit one prim, three ways.',
-      sub: 'One cube, one transform, one colour. Move it, recolour it, rename ' +
-           'it — and read what each edit does to the .usda.',
-      cap: 'Dragging the cube writes xformOp:translate. The name you type is ' +
-           'the prim’s path component, so it must be a valid identifier: ' +
-           'letters, digits and underscores, not starting with a digit.',
-      hint: 'Drag the cube to move it, or focus this view and use the arrow ' +
-            'keys. Drag the background to orbit.',
+      title: t('Edit one prim, three ways.'),
+      sub: t('One cube, one transform, one colour. Move it, recolour it, rename it — and read what each edit does to the .usda.'),
+      cap: t('Dragging the cube writes xformOp:translate. The name you type is the prim’s path component, so it must be a valid identifier: letters, digits and underscores, not starting with a digit.'),
+      hint: t('Drag the cube to move it, or focus this view and use the arrow keys. Drag the background to orbit.'),
       controls: ['nudge', 'colour', 'rename', 'reset'],
       start: function () {
         return [{ key: 1, kind: 'prim', type: 'Cube', name: 'Box',
@@ -637,25 +630,17 @@
        of cubes. Every one of them is read with a fallback, so the two presets
        above are unaffected by their absence. */
     refs: {
-      title: 'One wheel file, four wheels.',
-      sub: 'Add and move wheels. Watch which of the three files the edit ' +
-           'lands in — it is always the same one.',
-      cap: 'Every wheel is the same asset, referenced four times. Adding or ' +
-           'moving one rewrites shot.usda and nothing else: wheel.usd is ' +
-           'never opened, never copied and never modified. Notice too that ' +
-           'the wheel sits on the ground without shot.usda saying so — the ' +
-           'height is geometry inside wheel.usd, and this file only says ' +
-           'where each instance goes. /Car/Body authors no transform at all, ' +
-           'so it is a reference and nothing else.',
-      hint: 'Click a wheel to select it and see which file it comes from. ' +
-            'Drag it to move it; drag the background to orbit.',
+      title: t('One wheel file, four wheels.'),
+      sub: t('Add and move wheels. Watch which of the three files the edit lands in — it is always the same one.'),
+      cap: t('Every wheel is the same asset, referenced four times. Adding or moving one rewrites shot.usda and nothing else: wheel.usd is never opened, never copied and never modified. Notice too that the wheel sits on the ground without shot.usda saying so — the height is geometry inside wheel.usd, and this file only says where each instance goes. /Car/Body authors no transform at all, so it is a reference and nothing else.'),
+      hint: t('Click a wheel to select it and see which file it comes from. Drag it to move it; drag the background to orbit.'),
       controls: ['addWheel', 'moveWheel', 'reset'],
       ser: serialiseRefs,
       root: 'Car',
       cam: { yaw: 34, pitch: 20, dist: 8.4, target: [0, 0.5, 0] },
       tree: {
-        name: 'files',
-        note: 'three files on disk',
+        name: t('files'),
+        note: t('three files on disk'),
         edited: 'shot.usda',
         files: [
           { name: 'car_body.usd', role: 'ref' },
@@ -680,18 +665,10 @@
        a component at every step, and the flat `/root/name` the other presets
        want would have flattened exactly what is being taught. */
     clean: {
-      title: 'Turn a messy scene into a clean asset.',
-      sub: 'Four prims, no structure and no useful names. Press Next step ' +
-           'four times and watch the file and the view tidy up together.',
-      cap: 'Only grouping moves anything you can see; the other three steps ' +
-           'leave the picture alone and change the file completely. That is ' +
-           'the point: a scene that ' +
-           'draws correctly is only half an asset. The other half is a shape ' +
-           'someone else can read, names that say what things are, and a ' +
-           'version on disk to come back to — which is what makes the file ' +
-           'safe to reuse and safe to change.',
-      hint: 'Click a part to select it and read its path. Drag the ' +
-            'background to orbit.',
+      title: t('Turn a messy scene into a clean asset.'),
+      sub: t('Four prims, no structure and no useful names. Press Next step four times and watch the file and the view tidy up together.'),
+      cap: t('Only grouping moves anything you can see; the other three steps leave the picture alone and change the file completely. That is the point: a scene that draws correctly is only half an asset. The other half is a shape someone else can read, names that say what things are, and a version on disk to come back to — which is what makes the file safe to reuse and safe to change.'),
+      hint: t('Click a part to select it and read its path. Drag the background to orbit.'),
       controls: ['steps', 'reset'],
       ser: serialiseClean,
       steps: CLEAN_STEPS,
@@ -709,22 +686,18 @@
                (p.finalType === 'Xform' ? '/Arm_Geo' : '');
       },
       tree: {
-        name: 'files',
-        note: 'what is on disk',
+        name: t('files'),
+        note: t('what is on disk'),
         edited: 'robot.usda',
         stageOf: function (st) { return (st.step || 0) >= 4 ? 1 : 0; },
         stages: [
-          { foot: 'One working file, rewritten in place. Every step above ' +
-                  'lands here, and there is nothing to go back to.',
+          { foot: t('One working file, rewritten in place. Every step above lands here, and there is nothing to go back to.'),
             files: [{ name: 'robot.usda', role: 'edit' }] },
-          { foot: 'The same asset under three names. A shot that references ' +
-                  'robot_latest.usd follows the newest version without being ' +
-                  'edited itself, and v001 is still there if this clean-up ' +
-                  'turns out to have broken something.',
+          { foot: t('The same asset under three names. A shot that references robot_latest.usd follows the newest version without being edited itself, and v001 is still there if this clean-up turns out to have broken something.'),
             files: [
-              { name: 'robot_v001.usd', role: 'ref', tag: 'the messy one, kept' },
-              { name: 'robot_v002.usd', role: 'ref', tag: 'this clean-up' },
-              { name: 'robot_latest.usd', role: 'edit', tag: 'points at v002' }
+              { name: 'robot_v001.usd', role: 'ref', tag: t('the messy one, kept') },
+              { name: 'robot_v002.usd', role: 'ref', tag: t('this clean-up') },
+              { name: 'robot_latest.usd', role: 'edit', tag: t('points at v002') }
             ] }
         ],
         files: [{ name: 'robot.usda', role: 'edit' }]
@@ -744,26 +717,14 @@
        hierarchy": on the OBJ route there are not four parts to select, there
        is one lump, so selecting any of it selects all of it. */
     formats: {
-      title: 'Import, compare, and inspect a model.',
-      sub: 'One small model, three ways out of the building. Pick a route ' +
-           'and read what it carries — in the file on the left, on the card ' +
-           'in the middle, and in the view on the right.',
-      cap: 'Every route delivers the geometry, which is why a poor import ' +
-           'can look right at a glance. What separates them is everything ' +
-           'underneath: whether the surface still knows what it is made of, ' +
-           'whether the parts still know they belong together, whether the ' +
-           'alternatives are still there to choose from, and whether anyone ' +
-           'else can pick the scene up. Opening the file is the easy half. ' +
-           'Carrying the meaning across is the half that decides whether the ' +
-           'work survives the trip. On the USD route the pale shell around ' +
-           'the shade is the asset as shade.usd ships it; the solid colour ' +
-           'inside it is the opinion this layer holds instead.',
-      hint: 'Click a part to see what this route still knows about it. Drag ' +
-            'the background to orbit.',
+      title: t('Import, compare, and inspect a model.'),
+      sub: t('One small model, three ways out of the building. Pick a route and read what it carries — in the file on the left, on the card in the middle, and in the view on the right.'),
+      cap: t('Every route delivers the geometry, which is why a poor import can look right at a glance. What separates them is everything underneath: whether the surface still knows what it is made of, whether the parts still know they belong together, whether the alternatives are still there to choose from, and whether anyone else can pick the scene up. Opening the file is the easy half. Carrying the meaning across is the half that decides whether the work survives the trip. On the USD route the pale shell around the shade is the asset as shade.usd ships it; the solid colour inside it is the opinion this layer holds instead.'),
+      hint: t('Click a part to see what this route still knows about it. Drag the background to orbit.'),
       controls: ['routes'],
       ser: serialiseFormats,
       routes: FORMAT_ROUTES,
-      card: { name: 'fidelity', note: 'what this route carries',
+      card: { name: t('fidelity'), note: t('what this route carries'),
               rows: FORMAT_ROWS },
       /* Nothing here is about transforms, and a reader who dragged the shade
          off the stem would be practising the wrong chapter. */
@@ -858,7 +819,7 @@
     }
     if (!silent) {
       this.prev = null;                   /* a reset is not a diff worth marking */
-      this.sync('Stage reset.');
+      this.sync(t('Stage reset.'));
     }
   };
 
@@ -900,7 +861,7 @@
     this.pre = doc.createElement('pre');
     this.pre.className = 'tut__code';
     this.pre.setAttribute('role', 'region');
-    this.pre.setAttribute('aria-label', this.fileName() + ' listing');
+    this.pre.setAttribute('aria-label', t('{file} listing', { file: this.fileName() }));
     this.pre.setAttribute('tabindex', '0');   /* it scrolls, so it must be reachable */
     left.appendChild(this.pre);
     panes.appendChild(left);
@@ -914,14 +875,14 @@
     /* --- right: the view --- */
     var right = el('div', 'tut__pane tut__view');
     var lab2 = el('div', 'tut__label');
-    lab2.appendChild(el('b', null, 'viewport'));
-    lab2.appendChild(el('span', null, 'the same scene, drawn'));
+    lab2.appendChild(el('b', null, t('viewport')));
+    lab2.appendChild(el('span', null, t('the same scene, drawn')));
     right.appendChild(lab2);
     this.stage = el('div', 'tut__stage');
     this.canvas = doc.createElement('canvas');
     this.canvas.setAttribute('tabindex', '0');
     this.canvas.setAttribute('aria-label',
-      'Interactive 3D view of the stage. Arrow keys move the selected prim.');
+      t('Interactive 3D view of the stage. Arrow keys move the selected prim.'));
     this.stage.appendChild(this.canvas);
     this.nameTag = el('span', 'tut__name');
     this.stage.appendChild(this.nameTag);
@@ -937,17 +898,17 @@
     var has = {};
     for (var i = 0; i < this.p.controls.length; i++) has[this.p.controls[i]] = true;
 
-    if (has.addCube) ctl.appendChild(this.mkBtn('addCube', 'Add Cube', function () { self.addCube(); }));
-    if (has.addLight) ctl.appendChild(this.mkBtn('addLight', 'Add Light', function () { self.addLight(); }));
-    if (has.move) ctl.appendChild(this.mkBtn('move', 'Move Object', function () { self.step(1, 0); }));
+    if (has.addCube) ctl.appendChild(this.mkBtn('addCube', t('Add Cube'), function () { self.addCube(); }));
+    if (has.addLight) ctl.appendChild(this.mkBtn('addLight', t('Add Light'), function () { self.addLight(); }));
+    if (has.move) ctl.appendChild(this.mkBtn('move', t('Move Object'), function () { self.step(1, 0); }));
     if (has.nudge) {
-      ctl.appendChild(this.mkBtn('nx-', 'Move −X', function () { self.step(-0.5, 0); }));
-      ctl.appendChild(this.mkBtn('nx+', 'Move +X', function () { self.step(0.5, 0); }));
-      ctl.appendChild(this.mkBtn('nz-', 'Move −Z', function () { self.step(0, -0.5); }));
-      ctl.appendChild(this.mkBtn('nz+', 'Move +Z', function () { self.step(0, 0.5); }));
+      ctl.appendChild(this.mkBtn('nx-', t('Move −X'), function () { self.step(-0.5, 0); }));
+      ctl.appendChild(this.mkBtn('nx+', t('Move +X'), function () { self.step(0.5, 0); }));
+      ctl.appendChild(this.mkBtn('nz-', t('Move −Z'), function () { self.step(0, -0.5); }));
+      ctl.appendChild(this.mkBtn('nz+', t('Move +Z'), function () { self.step(0, 0.5); }));
     }
     if (has.colour) {
-      var b = this.mkBtn('colour', 'Change Color', function () { self.cycleColour(); });
+      var b = this.mkBtn('colour', t('Change Color'), function () { self.cycleColour(); });
       this.swatch = el('span', 'tut__swatch');
       b.insertBefore(this.swatch, b.firstChild);
       b.style.display = 'inline-flex';
@@ -957,7 +918,7 @@
     }
     if (has.rename) {
       var wrap = el('label', 'tut__field');
-      wrap.appendChild(doc.createTextNode('Name'));
+      wrap.appendChild(doc.createTextNode(t('Name')));
       this.input = doc.createElement('input');
       this.input.type = 'text';
       this.input.value = 'Box';
@@ -987,10 +948,10 @@
           routePick(this, ri), 'tut__route'));
       }
     }
-    if (has.addWheel) ctl.appendChild(this.mkBtn('addWheel', 'Add Wheel', function () { self.addWheel(); }));
-    if (has.moveWheel) ctl.appendChild(this.mkBtn('moveWheel', 'Move Wheel', function () { self.moveWheel(); }));
+    if (has.addWheel) ctl.appendChild(this.mkBtn('addWheel', t('Add Wheel'), function () { self.addWheel(); }));
+    if (has.moveWheel) ctl.appendChild(this.mkBtn('moveWheel', t('Move Wheel'), function () { self.moveWheel(); }));
     if (has.reset) {
-      ctl.appendChild(this.mkBtn('reset', 'Reset', function () { self.reset(false); }, 'tut__reset'));
+      ctl.appendChild(this.mkBtn('reset', t('Reset'), function () { self.reset(false); }, 'tut__reset'));
     }
     r.appendChild(ctl);
 
@@ -1010,23 +971,22 @@
      no-WebGL path leaves it standing and still correct: the tree is a claim
      about files, not about pixels. */
   Tut.prototype.buildTree = function (panes) {
-    var t = this.p.tree;
+    var tr = this.p.tree;
     var pane = el('div', 'tut__pane tut__files');
     var lab = el('div', 'tut__label');
-    lab.appendChild(el('b', null, t.name));
-    lab.appendChild(el('span', null, t.note));
+    lab.appendChild(el('b', null, tr.name));
+    lab.appendChild(el('span', null, tr.note));
     pane.appendChild(lab);
 
     this.treeUl = doc.createElement('ul');
     this.treeUl.className = 'tut__tree';
     pane.appendChild(this.treeUl);
-    this.treeFoot = el('p', 'tut__treenote', t.foot ||
-      'The two referenced files are inputs. Nothing on this page writes to ' +
-      'them; every edit below lands in ' + t.edited + '.');
+    this.treeFoot = el('p', 'tut__treenote', tr.foot ||
+      t('The two referenced files are inputs. Nothing on this page writes to them; every edit below lands in {file}.', { file: tr.edited }));
     pane.appendChild(this.treeFoot);
     panes.appendChild(pane);
 
-    this.setFiles(t.files);
+    this.setFiles(tr.files);
   };
 
   /* The rows themselves. Split out from buildTree so a preset whose file list
@@ -1042,12 +1002,12 @@
       var li = el('li', 'tut__file' + (f.role === 'edit' ? ' tut__file--edit' : ''));
       li.appendChild(el('span', 'tut__fname', f.name));
       var tag = el('span', 'tut__ftag',
-        f.tag || (f.role === 'edit' ? 'edited here' : 'unchanged'));
+        f.tag || (f.role === 'edit' ? t('edited here') : t('unchanged')));
       li.appendChild(tag);
       /* Why a row is lit, said in words rather than left to a colour. Present
          from the start and hidden by the stylesheet until its row is the one
          the selection came from, so nothing reflows when selection moves. */
-      var why = el('span', 'tut__fwhy', 'selection comes from here');
+      var why = el('span', 'tut__fwhy', t('selection comes from here'));
       li.appendChild(why);
       this.treeUl.appendChild(li);
       this.rows.push({ name: f.name, role: f.role, label: f.tag, li: li, tag: tag });
@@ -1076,7 +1036,7 @@
          preset is a file that has stopped being rewritten. */
       if (row.role === 'edit' && !row.label) {
         row.tag.textContent = this.edits ?
-          ('rewritten ' + this.edits + '×') : 'edited here';
+          t('rewritten {n}×', { n: this.edits }) : t('edited here');
       }
     }
   };
@@ -1120,6 +1080,9 @@
   };
 
   var LEVELS = ['none', 'partial', 'intact'];
+  /* LEVELS doubles as a class-name suffix, so the words a reader sees are a
+     separate list in the same order. */
+  var LEVEL_WORDS = [t('none'), t('partial'), t('intact')];
 
   Tut.prototype.paintCard = function () {
     var ix = this.st.route || 0, kept = 0;
@@ -1127,11 +1090,11 @@
       var c = this.cardRows[i], v = c.row.v[ix];
       if (v === 2) kept++;
       c.li.className = 'tut__row tut__row--' + LEVELS[v];
-      c.lvl.textContent = LEVELS[v];
+      c.lvl.textContent = LEVEL_WORDS[v];
       c.why.textContent = c.row.why[ix];
     }
-    this.cardFoot.textContent = this.p.routes[ix].label + ' carries ' + kept +
-      ' of these ' + this.cardRows.length + ' rows across intact.';
+    this.cardFoot.textContent = t('{route} carries {kept} of these {n} rows across intact.',
+      { route: this.p.routes[ix].label, kept: kept, n: this.cardRows.length });
   };
 
   /* ------------------------------------------------------------- routes -----
@@ -1163,7 +1126,7 @@
     this.prev = null;
     this.fileTag.textContent = this.fileName();
     this.fileSay.textContent = this.fileNote();
-    this.pre.setAttribute('aria-label', this.fileName() + ' listing');
+    this.pre.setAttribute('aria-label', t('{file} listing', { file: this.fileName() }));
     this.sync(r.say);
   };
 
@@ -1189,7 +1152,7 @@
   Tut.prototype.fileNote = function () {
     var r = this.p.routes && this.p.routes[this.st.route || 0];
     if (r) return r.note;
-    return this.p.tree ? 'the only file these controls write' : 'the scene, as text';
+    return this.p.tree ? t('the only file these controls write') : t('the scene, as text');
   };
 
   Tut.prototype.mkBtn = function (key, label, fn, cls) {
@@ -1225,7 +1188,7 @@
       colour: PALETTE[n % PALETTE.length].slice(), ci: n % PALETTE.length
     });
     this.st.sel = this.st.prims.length - 1;
-    this.sync('Added Cube ' + name + '.');
+    this.sync(t('Added Cube {name}.', { name: name }));
   };
 
   Tut.prototype.addLight = function () {
@@ -1237,7 +1200,7 @@
       t: [2 + n, 3, 2 - n], colour: LIGHT_COLOUR.slice(), ci: 0
     });
     this.st.sel = this.st.prims.length - 1;
-    this.sync('Added SphereLight ' + name + '.');
+    this.sync(t('Added SphereLight {name}.', { name: name }));
   };
 
   /* Another instance of the same asset. Nothing about wheel.usd is read,
@@ -1246,12 +1209,12 @@
   Tut.prototype.addWheel = function () {
     var n = 0, i;
     for (i = 0; i < this.st.prims.length; i++) if (this.st.prims[i].geo === 'wheel') n++;
-    if (n >= 8) { this.announce('That is enough wheels.'); return; }
+    if (n >= 8) { this.announce(t('That is enough wheels.')); return; }
     var w = wheelPrim(n, this.st.nextKey++);
     this.st.prims.push(w);
     this.st.sel = this.st.prims.length - 1;
-    this.sync('Added ' + w.name + '. That is ' + (n + 1) + ' references to ' +
-              'the same wheel.usd, which is still unchanged.');
+    this.sync(t('Added {name}. That is {n} references to the same wheel.usd, which is still unchanged.',
+              { name: w.name, n: n + 1 }));
   };
 
   /* The Move Wheel button. Deliberately not `step`: the body authors no
@@ -1261,8 +1224,8 @@
     var p = this.sel();
     if (!p || p.fixed) return;
     p.t[0] = clamp(p.t[0] + 0.5);
-    this.sync(p.name + ' translate is now (' + triple(p.t) +
-              ') — written in ' + this.p.tree.edited + ' only.');
+    this.sync(t('{name} translate is now ({xyz}) — written in {file} only.',
+              { name: p.name, xyz: triple(p.t), file: this.p.tree.edited }));
   };
 
   /* One nudge. In the `build` preset this is the Move Object button, which
@@ -1277,7 +1240,7 @@
     if (this.p.nodrag) return;
     p.t[0] = clamp(p.t[0] + dx);
     p.t[2] = clamp(p.t[2] + dz);
-    this.sync(p.name + ' translate is now (' + triple(p.t) + ').');
+    this.sync(t('{name} translate is now ({xyz}).', { name: p.name, xyz: triple(p.t) }));
   };
 
   function clamp(v) {
@@ -1291,7 +1254,7 @@
     if (!p) return;
     p.ci = (p.ci + 1) % PALETTE.length;
     p.colour = PALETTE[p.ci].slice();
-    this.sync(p.name + ' colour is now (' + triple(p.colour) + ').');
+    this.sync(t('{name} colour is now ({rgb}).', { name: p.name, rgb: triple(p.colour) }));
   };
 
   /* A prim name is a path component, so USD only accepts an identifier. We
@@ -1306,7 +1269,7 @@
     if (!clean) clean = 'Box';
     p.name = clean;
     if (settle && this.input && this.input.value !== clean) this.input.value = clean;
-    this.sync(settle ? ('Prim renamed to ' + clean + '.') : null);
+    this.sync(settle ? t('Prim renamed to {name}.', { name: clean }) : null);
   };
 
   /* -------------------------------------------------------------- render --- */
@@ -1343,7 +1306,7 @@
     }
     if (!this.st.prims.length) {
       html += '<span class="tut__line tut__empty">' +
-              '# empty stage — press a button to author into it</span>';
+              t('# empty stage — press a button to author into it') + '</span>';
     }
     this.pre.innerHTML = html;
     this.prev = next;
@@ -1418,18 +1381,18 @@
     var steps = this.p.steps, i = this.st.step || 0, last = i >= steps.length - 1;
     if (this.btn.stepNext) {
       this.btn.stepNext.textContent = last ?
-        'Done — the asset is clean' : ('Next step — ' + steps[i].label);
+        t('Done — the asset is clean') : t('Next step — {label}', { label: steps[i].label });
       this.btn.stepNext.disabled = last;
     }
     if (this.stepTag) this.stepTag.textContent = steps[i].tag;
     /* The file pane follows the step, and is rebuilt only when the list it
        should be showing actually changes — not on every repaint. */
-    var t = this.p.tree;
-    if (t && t.stages) {
-      var ix = t.stageOf(this.st);
+    var tr = this.p.tree;
+    if (tr && tr.stages) {
+      var ix = tr.stageOf(this.st);
       if (ix !== this.treeStage) {
         this.treeStage = ix;
-        this.setFiles(t.stages[ix].files, t.stages[ix].foot);
+        this.setFiles(tr.stages[ix].files, tr.stages[ix].foot);
       }
     }
   };
@@ -1543,18 +1506,18 @@
      same scene and leaves every control working. */
   Tut.prototype.ensure = function () {
     if (this.r || this.glDead) return;
-    if (!GL || !GL.Renderer) { this.failGL('The 3D view could not load its renderer.'); return; }
+    if (!GL || !GL.Renderer) { this.failGL(t('The 3D view could not load its renderer.')); return; }
     try {
       this.r = new GL.Renderer(this.canvas);
     } catch (e) {
-      this.failGL('This browser could not create a WebGL context.');
+      this.failGL(t('This browser could not create a WebGL context.'));
       return;
     }
     var self = this;
     this.canvas.addEventListener('webglcontextlost', function (ev) {
       ev.preventDefault();
       self.r = null;
-      self.failGL('The browser dropped this page’s WebGL context.');
+      self.failGL(t('The browser dropped this page’s WebGL context.'));
     });
     this.r.resize();
     this.drawNow();
@@ -1576,9 +1539,7 @@
     this.fallback = el('div', 'tut__nogl');
     this.fallback.appendChild(el('b', null, why));
     this.fallback.appendChild(el('p', null,
-      'The 3D view needs WebGL, so it is not drawn here. The listing on the ' +
-      'left is the whole scene, and every control still works — the result of ' +
-      'each one is written out below.'));
+      t('The 3D view needs WebGL, so it is not drawn here. The listing on the left is the whole scene, and every control still works — the result of each one is written out below.')));
     this.list = doc.createElement('ul');
     this.fallback.appendChild(this.list);
     this.stage.appendChild(this.fallback);
@@ -1589,23 +1550,25 @@
     if (!this.list) return;
     this.list.innerHTML = '';
     for (var i = 0; i < this.st.prims.length; i++) {
-      var p = this.st.prims[i], sfx = (i === this.st.sel ? ' — selected' : '');
+      var p = this.st.prims[i], sfx = (i === this.st.sel ? t(' — selected') : '');
       /* A referenced prim has no type and no colour of its own to report; what
          it has is the file it came from, so that is what the words say. */
       if (p.ref) {
         this.list.appendChild(el('li', null,
-          this.path(p) + ' references @' + p.ref + '@' +
-          (p.fixed ? '' : ' at (' + triple(p.t) + ')') + sfx));
+          (p.fixed ?
+            t('{path} references @{ref}@', { path: this.path(p), ref: p.ref }) :
+            t('{path} references @{ref}@ at ({xyz})',
+              { path: this.path(p), ref: p.ref, xyz: triple(p.t) })) + sfx));
         continue;
       }
       /* this.path() rather than a literal /World: it returns exactly that for
          the two presets that always had one, and the truth for a preset whose
          hierarchy the reader is rearranging. */
       this.list.appendChild(el('li', null,
-        p.type + ' ' + this.path(p) + ' at (' + triple(p.t) + '), colour (' +
-        triple(p.colour) + ')' + sfx));
+        t('{type} {path} at ({xyz}), colour ({rgb})',
+          { type: p.type, path: this.path(p), xyz: triple(p.t), rgb: triple(p.colour) }) + sfx));
     }
-    if (!this.st.prims.length) this.list.appendChild(el('li', null, 'the stage is empty'));
+    if (!this.st.prims.length) this.list.appendChild(el('li', null, t('the stage is empty')));
   };
 
   /* ---------------------------------------------------------------- scene --- */
@@ -1759,8 +1722,9 @@
            what this widget exists to show. */
         self.drag = (p.fixed || self.p.nodrag) ? { mode: 'none' } :
           { mode: 'move', off: hit ? GL.V3.sub(p.t, hit) : [0, 0, 0] };
-        self.sync(p.name + ' selected.' +
-          (p.fixed ? ' It authors no transform, so it cannot be moved.' : ''));
+        self.sync(p.fixed ?
+          t('{name} selected. It authors no transform, so it cannot be moved.', { name: p.name }) :
+          t('{name} selected.', { name: p.name }));
       } else {
         /* Nothing under the pointer: the gesture is a camera orbit. A reader
            who cannot see the far side of the scene cannot check that the
@@ -1800,7 +1764,7 @@
       /* One gesture, one edit. paintCode deliberately does not count while a
          drag is live, so the whole drag is charged to the file here. */
       if (moved && dirty && self.rows) { self.edits++; self.paintTree(); }
-      if (moved && p) self.announce(p.name + ' translate is now (' + triple(p.t) + ').');
+      if (moved && p) self.announce(t('{name} translate is now ({xyz}).', { name: p.name, xyz: triple(p.t) }));
     }
     cv.addEventListener('pointerup', end);
     cv.addEventListener('pointercancel', end);
@@ -1816,7 +1780,7 @@
       else if (ev.key === 'Tab' || !self.st.prims.length) return;
       else if (ev.key === ' ' || ev.key === 'Enter') {
         self.st.sel = (self.st.sel + 1) % self.st.prims.length;
-        self.sync(self.st.prims[self.st.sel].name + ' selected.');
+        self.sync(t('{name} selected.', { name: self.st.prims[self.st.sel].name }));
         ev.preventDefault();
         return;
       } else return;
@@ -1839,7 +1803,7 @@
       if (!preset) {
         n.setAttribute('data-tut-ready', '1');
         n.appendChild(el('p', 'tut__cap',
-          'Unknown tutorial preset "' + n.getAttribute('data-tut') + '".'));
+          t('Unknown tutorial preset "{name}".', { name: n.getAttribute('data-tut') })));
         continue;
       }
       try { new Tut(n, preset); } catch (e) {

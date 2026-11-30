@@ -1,11 +1,11 @@
 <!doctype html>
-<html lang="en">
+<html lang="{{LANG}}">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>USD Sandbox — First Steps in OpenUSD</title>
 <meta name="description" content="A small OpenUSD authoring surface in the browser: add prims, transform them, and watch a layer stack compose into a stage — with the .usda text updating as you work.">
-<link rel="stylesheet" href="files/24-sandbox.css">
+<link rel="stylesheet" href="files/24-sandbox.css">{{ZHCSS}}
 </head>
 <body>
 
@@ -35,6 +35,7 @@
     <button class="mbtn" id="mHelp" title="Keyboard and mouse reference (F1)">Controls</button>
 
     <span class="grow"></span>
+    {{SBLANG}}
     <a class="exit" href="{{HOME}}">Exit the sandbox ✕</a>
   </div>
 
@@ -220,7 +221,7 @@
   </div>
 </div>
 
-<script src="files/24-sandbox-gl.js"></script>
+{{ZHJS}}<script src="files/24-sandbox-gl.js"></script>
 <script src="files/24-sandbox-usd.js"></script>
 <script src="files/24-sandbox-app.js"></script>
 </body>

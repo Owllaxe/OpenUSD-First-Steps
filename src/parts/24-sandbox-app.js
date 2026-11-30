@@ -14,6 +14,37 @@
 (function (global, doc) {
 'use strict';
 
+/* ------------------------------------------------------------------ l10n ---
+   Every string a reader sees goes through t(). With no dictionary loaded —
+   the English pages load none — t() hands back exactly what it was given, so
+   the English build behaves byte-for-byte as before. The Chinese pages load
+   files/29-zh-*.js first, which fills global.L10N with English -> Chinese.
+   Keys are the English literals themselves, so a sentence edited in English
+   simply shows in English until its translation catches up; the build reports
+   both missing and stale keys. {name} placeholders are filled from `vars`. */
+var L10N = (global.L10N && global.L10N.strings) || {};
+function t(s, vars) {
+  var out = Object.prototype.hasOwnProperty.call(L10N, s) ? L10N[s] : s;
+  if (vars) out = out.replace(/\{(\w+)\}/g, function (m, k) {
+    return Object.prototype.hasOwnProperty.call(vars, k) ? String(vars[k]) : m;
+  });
+  return out;
+}
+
+/* Values the app also uses as state, or keeps in the layer stack, stay English
+   in that role; only the copy shown on screen goes through t(). Layer notes are
+   written into each .usda as its doc string, so they are translated here, at
+   the panel, and never in the stored layer. */
+var TOOL_LABEL  = { select: t('select'), move: t('move'), rotate: t('rotate'), scale: t('scale') };
+var SPACE_LABEL = { local: t('local'), world: t('world') };
+var ATTR_LABEL  = { Size: t('Size'), Radius: t('Radius'), Height: t('Height') };
+var NOTE_LABEL  = { 'Colour and display opinions': t('Colour and display opinions'),
+                    'Where things stand': t('Where things stand'),
+                    'What exists at all': t('What exists at all'),
+                    'Everything, for now': t('Everything, for now'),
+                    'A new sublayer': t('A new sublayer') };
+function shown(map, v) { return Object.prototype.hasOwnProperty.call(map, v) ? map[v] : v; }
+
 var GL = global.SandboxGL, USD = global.SandboxUSD;
 var M4 = GL.M4, V3 = GL.V3, Geo = GL.Geo;
 
@@ -529,7 +560,7 @@ function round4(v) { return Math.round(v * 10000) / 10000; }
 
 function endDrag() {
   if (drag && drag.moved) {
-    stage.pushUndo('Transform ' + USD.leafName(drag.path), drag.before);
+    stage.pushUndo(t('Transform {name}', { name: USD.leafName(drag.path) }), drag.before);
     save();
     refreshPanels();
   }
@@ -543,10 +574,7 @@ function initViewport() {
     renderer = new GL.Renderer(canvas);
   } catch (err) {
     var n = el('div', 'nogl');
-    n.innerHTML = '<div><b>This viewport needs WebGL.</b><br>' +
-      'Your browser reports it is unavailable, so the 3D view cannot start. ' +
-      'The stage tree, the layer stack and the .usda text on this page all still work — ' +
-      'they never needed the GPU.</div>';
+    n.innerHTML = '<div>' + t('<b>This viewport needs WebGL.</b><br>Your browser reports it is unavailable, so the 3D view cannot start. The stage tree, the layer stack and the .usda text on this page all still work — they never needed the GPU.') + '</div>';
     view.appendChild(n);
     return false;
   }
@@ -734,8 +762,8 @@ function updateHud() {
     n++; tris += renderer.geometry(it.key, it.build).count / 3;
   });
   $('stats').textContent =
-    fps + ' fps\n' + n + ' gprims · ' + Math.round(tris).toLocaleString() + ' tris\n' +
-    'space ' + space + ' · snap ' + (snap ? 'on' : 'off');
+    fps + ' fps\n' + t('{n} gprims · {tris} tris', { n: n, tris: Math.round(tris).toLocaleString() }) + '\n' +
+    t('space {space} · snap {snap}', { space: shown(SPACE_LABEL, space), snap: snap ? t('on') : t('off') });
   $('hint').style.display = sel ? 'none' : '';
   $('tipHint').innerHTML = tipFor();
 }
@@ -746,11 +774,11 @@ function tipFor() {
   if (!sel || !comp.prims[sel]) return '';
   var name = USD.leafName(sel);
   if (tool === 'select')
-    return '<kbd>W</kbd> move · <kbd>R</kbd> rotate · <kbd>S</kbd> scale &nbsp;—&nbsp; ' + escape_(name) + ' selected';
+    return t('<kbd>W</kbd> move · <kbd>R</kbd> rotate · <kbd>S</kbd> scale &nbsp;—&nbsp; {name} selected', { name: escape_(name) });
   if (tool === 'move')
-    return 'Drag an arrow for one axis, a square for a plane, or drag ' + escape_(name) + ' itself to slide it along the ground';
-  if (tool === 'rotate') return 'Drag a ring to rotate ' + escape_(name) + ' about that axis';
-  return 'Drag a handle to scale ' + escape_(name) + ' along that axis, or the centre cube for all three';
+    return t('Drag an arrow for one axis, a square for a plane, or drag {name} itself to slide it along the ground', { name: escape_(name) });
+  if (tool === 'rotate') return t('Drag a ring to rotate {name} about that axis', { name: escape_(name) });
+  return t('Drag a handle to scale {name} along that axis, or the centre cube for all three', { name: escape_(name) });
 }
 function f2(v) { return (Math.round(v * 100) / 100).toFixed(2); }
 
@@ -780,7 +808,7 @@ function createPrim(type, preset) {
   var name = stage.uniqueName(parent === '/' ? '' : parent, base);
   var path = (parent === '/' ? '' : parent) + '/' + name;
 
-  stage.edit('Create ' + base, function () {
+  stage.edit(t('Create {name}', { name: base }), function () {
     if (!comp.prims['/World']) stage.definePrim('/World', 'Xform');
     stage.definePrim(path, type);
     var attrs = {};
@@ -809,8 +837,7 @@ function createPrim(type, preset) {
   });
   recompose();
   selectPath(path);
-  toast('Created <b>' + path + '</b> in <b>' + stage.editLayer().name + '</b>. ' +
-        'A prim is only defined in the layer you were editing.');
+  toast(t('Created <b>{path}</b> in <b>{layer}</b>. A prim is only defined in the layer you were editing.', { path: path, layer: stage.editLayer().name }));
   save();
 }
 
@@ -829,7 +856,7 @@ function duplicateSel() {
   var parent = USD.parentPath(sel);
   var name = stage.uniqueName(parent, p.name.replace(/_\d+$/, ''));
   var np = (parent === '/' ? '' : parent) + '/' + name;
-  stage.edit('Duplicate ' + p.name, function () {
+  stage.edit(t('Duplicate {name}', { name: p.name }), function () {
     stage.definePrim(np, p.type);
     Object.keys(p.resolved).forEach(function (a) {
       if (a in p.attrs) stage.setAttr(np, a, JSON.parse(JSON.stringify(p.attrs[a].value)));
@@ -840,8 +867,7 @@ function duplicateSel() {
        opinions in the edit layer, because there is nowhere else to put them. */
   });
   recompose(); selectPath(np);
-  toast('Duplicated into <b>' + stage.editLayer().name + '</b> — the copy carries the ' +
-        '<i>composed</i> values as its own opinions.');
+  toast(t('Duplicated into <b>{layer}</b> — the copy carries the <i>composed</i> values as its own opinions.', { layer: stage.editLayer().name }));
   save();
 }
 
@@ -850,10 +876,8 @@ function groupSel() {
   var p = comp.prims[sel], parent = USD.parentPath(sel);
   var gname = stage.uniqueName(parent, 'Group');
   var gpath = (parent === '/' ? '' : parent) + '/' + gname;
-  toast('Grouping re-paths a prim, which is a different operation from ' +
-        'authoring an opinion — so it is done here by defining <b>' + gpath +
-        '</b> and moving the prim under it in the edit layer only.');
-  stage.edit('Group ' + p.name, function () {
+  toast(t('Grouping re-paths a prim, which is a different operation from authoring an opinion — so it is done here by defining <b>{path}</b> and moving the prim under it in the edit layer only.', { path: gpath }));
+  stage.edit(t('Group {name}', { name: p.name }), function () {
     stage.definePrim(gpath, 'Xform');
     var t = (p.resolved['xformOp:translate'] || [0,0,0]).slice();
     stage.setAttr(gpath, 'xformOp:translate', t);
@@ -872,20 +896,19 @@ function groupSel() {
 function deleteSel() {
   if (!sel) return;
   var name = USD.leafName(sel), r;
-  stage.edit('Delete ' + name, function () { r = stage.removePrim(sel); });
+  stage.edit(t('Delete {name}', { name: name }), function () { r = stage.removePrim(sel); });
   if (r === 'deactivated')
-    toast('<b>' + name + '</b> is defined in a weaker layer, so <b>' + stage.editLayer().name +
-          '</b> cannot erase it. USD\'s answer is <b>active = false</b> — the prim is still ' +
-          'authored, just not composed. Unmute or clear that opinion to bring it back.');
+    toast(t('<b>{name}</b> is defined in a weaker layer, so <b>{layer}</b> cannot erase it. USD\'s answer is <b>active = false</b> — the prim is still authored, just not composed. Unmute or clear that opinion to bring it back.',
+          { name: name, layer: stage.editLayer().name }));
   else if (r === 'none')
-    toast('Nothing to delete in <b>' + stage.editLayer().name + '</b> — this prim has no spec there.');
+    toast(t('Nothing to delete in <b>{layer}</b> — this prim has no spec there.', { layer: stage.editLayer().name }));
   else
-    toast('Removed the spec for <b>' + name + '</b> from <b>' + stage.editLayer().name + '</b>.');
+    toast(t('Removed the spec for <b>{name}</b> from <b>{layer}</b>.', { name: name, layer: stage.editLayer().name }));
   recompose(); selectPath(null); save();
 }
 
 function setAttrUndoable(path, name, value, label) {
-  stage.edit(label || ('Set ' + name), function () { stage.setAttr(path, name, value); });
+  stage.edit(label || t('Set {name}', { name: name }), function () { stage.setAttr(path, name, value); });
   recompose(); save();
 }
 
@@ -902,11 +925,12 @@ function updateChrome() {
     if (comp.prims[p].defined) n++; else o++;
   });
   var live = stage.layers.filter(function (l) { return !l.muted; }).length;
-  $('stPrims').textContent = n + ' prim' + (n === 1 ? '' : 's') +
-    (o ? ' · ' + o + ' orphan over' : '') + ' · ' + live + '/' + stage.layers.length + ' layers composed';
-  $('stEdit').innerHTML = 'edit layer <b>' + escape_(stage.editLayer().name) + '</b>';
-  $('editPill').innerHTML = '<em>edit layer</em> <b>' + escape_(stage.editLayer().name) + '</b>';
-  $('toolName').innerHTML = '<em>tool</em> <b>' + tool + '</b>';
+  $('stPrims').textContent = (n === 1 ? t('{n} prim', { n: n }) : t('{n} prims', { n: n })) +
+    (o ? ' · ' + t('{o} orphan over', { o: o }) : '') + ' · ' +
+    t('{live}/{total} layers composed', { live: live, total: stage.layers.length });
+  $('stEdit').innerHTML = t('edit layer') + ' <b>' + escape_(stage.editLayer().name) + '</b>';
+  $('editPill').innerHTML = '<em>' + t('edit layer') + '</em> <b>' + escape_(stage.editLayer().name) + '</b>';
+  $('toolName').innerHTML = '<em>' + t('tool') + '</em> <b>' + shown(TOOL_LABEL, tool) + '</b>';
   $('tipHint').innerHTML = tipFor();
 }
 
@@ -930,7 +954,7 @@ function renderTree() {
 
   comp.roots.forEach(function (r) { row(r, 0); });
   if (q && !host.childNodes.length) {
-    var none = el('div', 'sel-empty', 'No prim matches “' + search + '”.');
+    var none = el('div', 'sel-empty', t('No prim matches “{q}”.', { q: search }));
     host.appendChild(none);
   }
 
@@ -946,8 +970,8 @@ function renderTree() {
                        (hidden ? ' hid' : '') +
                        (!p.defined ? ' orphan' : ''));
     r.style.paddingLeft = (depth * 12 + 4) + 'px';
-    r.title = path + (p.defined ? '  ·  def ' + p.type + ' in ' + nameOf(p.typeLayer)
-                                : '  ·  an over with no def — invisible, but addressable');
+    r.title = path + '  ·  ' + (p.defined ? t('def {type} in {layer}', { type: p.type, layer: nameOf(p.typeLayer) })
+                                         : t('an over with no def — invisible, but addressable'));
 
     var tw = el('span', 'tw', kids.length ? (open ? '▾' : '▸') : '');
     tw.onclick = function (e) { e.stopPropagation(); expanded[path] = !open; renderTree(); };
@@ -963,10 +987,10 @@ function renderTree() {
 
     if (p.defined && p.type !== 'Xform' && p.type !== 'Scope') {
       var eye = el('button', 'ey', hidden ? '◌' : '◉');
-      eye.title = hidden ? 'visibility = invisible — click to show' : 'visible — click to hide';
+      eye.title = hidden ? t('visibility = invisible — click to show') : t('visible — click to hide');
       eye.onclick = function (e) {
         e.stopPropagation();
-        setAttrUndoable(path, 'visibility', hidden ? 'inherited' : 'invisible', 'Set visibility');
+        setAttrUndoable(path, 'visibility', hidden ? 'inherited' : 'invisible', t('Set {name}', { name: 'visibility' }));
       };
       r.appendChild(eye);
     }
@@ -988,45 +1012,46 @@ function renderLayers() {
     if (q && l.name.toLowerCase().indexOf(q) < 0) return;
     var r = el('div', 'lyr' + (l.id === stage.editId ? ' edit' : '') +
                       (l.muted ? ' muted' : '') + (l.root ? ' root' : ''));
-    r.title = (l.root ? 'Root layer — stronger than every sublayer.' : l.note) +
-              '\nClick to make this the edit target.';
+    r.title = (l.root ? t('Root layer — stronger than every sublayer.') : shown(NOTE_LABEL, l.note)) +
+              '\n' + t('Click to make this the edit target.');
     r.appendChild(el('span', 'pen', l.id === stage.editId ? '✎' : ''));
     var nm = el('span', 'nm', l.name);
     r.appendChild(nm);
 
     var acts = el('span', 'acts');
-    acts.appendChild(mini(l.muted ? 'U' : 'M', l.muted ? 'Unmute this layer' : 'Mute this layer', function (e) {
+    acts.appendChild(mini(l.muted ? 'U' : 'M', l.muted ? t('Unmute this layer') : t('Mute this layer'), function (e) {
       e.stopPropagation();
-      stage.edit((l.muted ? 'Unmute ' : 'Mute ') + l.name, function () { l.muted = !l.muted; });
+      stage.edit(l.muted ? t('Unmute {name}', { name: l.name }) : t('Mute {name}', { name: l.name }),
+                 function () { l.muted = !l.muted; });
       recompose();
       toast(l.muted
-        ? '<b>' + l.name + '</b> is muted. Its opinions still exist in the file — they are simply not composed.'
-        : '<b>' + l.name + '</b> is composed again.');
+        ? t('<b>{name}</b> is muted. Its opinions still exist in the file — they are simply not composed.', { name: l.name })
+        : t('<b>{name}</b> is composed again.', { name: l.name }));
       save();
     }));
     if (!l.root) {
-      acts.appendChild(mini('▲', 'Make stronger', function (e) {
+      acts.appendChild(mini('▲', t('Make stronger'), function (e) {
         e.stopPropagation();
         if (i <= 1) return;
-        stage.edit('Reorder ' + l.name, function () {
+        stage.edit(t('Reorder {name}', { name: l.name }), function () {
           stage.layers.splice(i, 1); stage.layers.splice(i - 1, 0, l);
         });
         recompose(); save();
-        toast('<b>' + l.name + '</b> is now stronger than <b>' + stage.layers[i].name + '</b>. ' +
-              'In the root layer\'s <b>subLayers</b> list, earlier means stronger.');
+        toast(t('<b>{name}</b> is now stronger than <b>{other}</b>. In the root layer\'s <b>subLayers</b> list, earlier means stronger.',
+              { name: l.name, other: stage.layers[i].name }));
       }));
-      acts.appendChild(mini('▼', 'Make weaker', function (e) {
+      acts.appendChild(mini('▼', t('Make weaker'), function (e) {
         e.stopPropagation();
         if (i >= stage.layers.length - 1) return;
-        stage.edit('Reorder ' + l.name, function () {
+        stage.edit(t('Reorder {name}', { name: l.name }), function () {
           stage.layers.splice(i, 1); stage.layers.splice(i + 1, 0, l);
         });
         recompose(); save();
       }));
-      acts.appendChild(mini('✕', 'Remove this layer and everything authored in it', function (e) {
+      acts.appendChild(mini('✕', t('Remove this layer and everything authored in it'), function (e) {
         e.stopPropagation();
-        if (stage.layers.length <= 2) { toast('A stage needs at least one sublayer to demonstrate anything.'); return; }
-        stage.edit('Remove ' + l.name, function () {
+        if (stage.layers.length <= 2) { toast(t('A stage needs at least one sublayer to demonstrate anything.')); return; }
+        stage.edit(t('Remove {name}', { name: l.name }), function () {
           stage.layers.splice(stage.layers.indexOf(l), 1);
           if (stage.editId === l.id) stage.editId = stage.layers[0].id;
         });
@@ -1038,7 +1063,7 @@ function renderLayers() {
     r.onclick = function () {
       stage.editId = l.id;
       renderLayers(); updateBar(); renderProps();
-      toast('Edits now go into <b>' + l.name + '</b>.');
+      toast(t('Edits now go into <b>{name}</b>.', { name: l.name }));
       save();
     };
     host.appendChild(r);
@@ -1057,25 +1082,23 @@ function renderProps() {
   var host = $('props'), head = $('selPath');
   host.innerHTML = '';
   if (!sel || !comp.prims[sel]) {
-    head.innerHTML = '<span style="color:var(--ink3)">no selection</span>';
+    head.innerHTML = '<span style="color:var(--ink3)">' + t('no selection') + '</span>';
     var e = el('div', 'sel-empty');
-    e.innerHTML = 'Select a prim in the viewport or the stage tree.<br><br>' +
-      'Its properties appear here with the layer that won each one — click a layer name ' +
-      'to see every opinion in the stack.';
+    e.innerHTML = t('Select a prim in the viewport or the stage tree.<br><br>Its properties appear here with the layer that won each one — click a layer name to see every opinion in the stack.');
     host.appendChild(e);
     return;
   }
   var p = comp.prims[sel];
   head.innerHTML = escape_(sel) + '<s>' + (p.defined
-      ? 'def ' + p.type + ' — defined in ' + escape_(nameOf(p.typeLayer))
-      : 'over only — no def anywhere, so it is not on the stage') + '</s>';
+      ? t('def {type} — defined in {layer}', { type: p.type, layer: escape_(nameOf(p.typeLayer)) })
+      : t('over only — no def anywhere, so it is not on the stage')) + '</s>';
 
   /* --- transform ------------------------------------------------------- */
   if (p.type !== 'Scope') {
-    var g1 = group('Transform', true);
-    vecRow(g1, 'Translate', 'xformOp:translate', p, 0.05);
-    vecRow(g1, 'Rotate',    'xformOp:rotateXYZ', p, 1);
-    vecRow(g1, 'Scale',     'xformOp:scale',     p, 0.02);
+    var g1 = group(t('Transform'), true);
+    vecRow(g1, t('Translate'), 'xformOp:translate', p, 0.05);
+    vecRow(g1, t('Rotate'),    'xformOp:rotateXYZ', p, 1);
+    vecRow(g1, t('Scale'),     'xformOp:scale',     p, 0.02);
     var note = el('p');
     note.style.cssText = 'margin:.5rem 0 0;font-size:.65rem;color:var(--ink3);line-height:1.5';
     note.innerHTML = 'xformOpOrder: <span style="font-family:var(--mono)">translate → rotateXYZ → scale</span>';
@@ -1088,14 +1111,14 @@ function renderProps() {
     return a.indexOf('xformOp') !== 0 && a.indexOf('primvars') !== 0 && a !== 'visibility';
   });
   if (geoNames.length) {
-    var g2 = group(p.type + ' attributes', true);
+    var g2 = group(t('{type} attributes', { type: p.type }), true);
     geoNames.forEach(function (a) {
       if (a === 'points' || a === 'faceVertexCounts' || a === 'faceVertexIndices') {
         arrayRow(g2, a, p);
       } else if (a === 'axis') {
-        tokenRow(g2, 'Axis', a, p, ['X','Y','Z']);
+        tokenRow(g2, t('Axis'), a, p, ['X','Y','Z']);
       } else {
-        numRow(g2, cap(a), a, p, 0.02);
+        numRow(g2, shown(ATTR_LABEL, cap(a)), a, p, 0.02);
       }
     });
     host.appendChild(g2.parentNode);
@@ -1103,14 +1126,14 @@ function renderProps() {
 
   /* --- display --------------------------------------------------------- */
   if (p.type !== 'Xform' && p.type !== 'Scope') {
-    var g3 = group('Display', true);
+    var g3 = group(t('Display'), true);
     colourRow(g3, p);
-    tokenRow(g3, 'Visibility', 'visibility', p, ['inherited','invisible']);
+    tokenRow(g3, t('Visibility'), 'visibility', p, ['inherited','invisible']);
     host.appendChild(g3.parentNode);
   }
 
   /* --- composition ----------------------------------------------------- */
-  var g4 = group('Composition', true);
+  var g4 = group(t('Composition'), true);
   var tbl = el('div');
   tbl.style.cssText = 'font-size:.7rem;color:var(--ink2);line-height:1.7';
   var specs = stage.layers.map(function (l) {
@@ -1120,7 +1143,7 @@ function renderProps() {
              n: Object.keys(s.attrs).length, muted: l.muted,
              deact: s.meta && s.meta.active === false };
   }).filter(Boolean);
-  tbl.innerHTML = '<div style="font-size:.62rem;letter-spacing:.08em;text-transform:uppercase;color:var(--ink3);margin-bottom:.25rem">Specs, strongest first</div>' +
+  tbl.innerHTML = '<div style="font-size:.62rem;letter-spacing:.08em;text-transform:uppercase;color:var(--ink3);margin-bottom:.25rem">' + t('Specs, strongest first') + '</div>' +
     specs.map(function (s) {
       return '<div style="display:flex;gap:.4rem;' + (s.muted ? 'opacity:.45;text-decoration:line-through' : '') + '">' +
         '<span style="font-family:var(--mono);color:' + (s.kind.indexOf('def') === 0 ? 'var(--acc)' : 'var(--ink3)') + '">' +
@@ -1132,10 +1155,10 @@ function renderProps() {
   g4.appendChild(tbl);
 
   if (p.active === false) {
-    var rb = el('button', 'pill', 'reactivate this prim');
+    var rb = el('button', 'pill', t('reactivate this prim'));
     rb.style.marginTop = '.5rem';
     rb.onclick = function () {
-      stage.edit('Reactivate', function () { stage.reactivate(sel); });
+      stage.edit(t('Reactivate'), function () { stage.reactivate(sel); });
       recompose(); save();
     };
     g4.appendChild(rb);
@@ -1189,10 +1212,12 @@ function badgeFor(p, attr, host) {
   var op = p.opinions[attr] || [];
   var live = op.filter(function (o) { return !o.muted; });
   var b = el('button', 'badge ' + (live.length ? 'wins' : 'fallback'),
-             live.length ? nameOf(live[0].layer) : 'fallback');
+             live.length ? nameOf(live[0].layer) : t('fallback'));
   b.title = live.length
-    ? 'Won by ' + nameOf(live[0].layer) + (op.length > 1 ? ' — ' + op.length + ' opinions in the stack' : '') + '. Click for the stack.'
-    : 'No opinion anywhere — this is the schema fallback. Click for detail.';
+    ? (op.length > 1
+        ? t('Won by {layer} — {n} opinions in the stack. Click for the stack.', { layer: nameOf(live[0].layer), n: op.length })
+        : t('Won by {layer}. Click for the stack.', { layer: nameOf(live[0].layer) }))
+    : t('No opinion anywhere — this is the schema fallback. Click for detail.');
   b.onclick = function (e) { showOpinions(e.currentTarget, p, attr); };
   host.appendChild(b);
   return b;
@@ -1204,13 +1229,13 @@ function rowHead(host, label, p, attr) {
   badgeFor(p, attr, h);
   var authoredHere = stage.editLayer().specs[sel] && (attr in stage.editLayer().specs[sel].attrs);
   if (authoredHere) {
-    var c = el('button', 'clear', 'clear');
-    c.title = 'Remove this opinion from ' + stage.editLayer().name + ' and let the next layer win';
+    var c = el('button', 'clear', t('clear'));
+    c.title = t('Remove this opinion from {layer} and let the next layer win', { layer: stage.editLayer().name });
     c.onclick = function () {
-      stage.edit('Clear ' + attr, function () { stage.clearAttr(sel, attr); });
+      stage.edit(t('Clear {name}', { name: attr }), function () { stage.clearAttr(sel, attr); });
       recompose(); save();
-      toast('Cleared <b>' + attr + '</b> from <b>' + stage.editLayer().name +
-            '</b>. Whatever the next layer says now wins.');
+      toast(t('Cleared <b>{attr}</b> from <b>{layer}</b>. Whatever the next layer says now wins.',
+              { attr: attr, layer: stage.editLayer().name }));
     };
     h.appendChild(c);
   }
@@ -1229,7 +1254,7 @@ function vecRow(host, label, attr, p, step) {
       out[i] = nv;
       stage.setAttr(sel, attr, out.map(round4));
       recompose(true);
-    }, function () { commit('Set ' + attr); }));
+    }, function () { commit(t('Set {name}', { name: attr })); }));
   });
   r.appendChild(v3);
   host.appendChild(r);
@@ -1243,7 +1268,7 @@ function numRow(host, label, attr, p, step) {
   wrap.appendChild(numField(p.resolved[attr], step, '', '↔', function (nv) {
     stage.setAttr(sel, attr, round4(Math.max(0.001, nv)));
     recompose(true);
-  }, function () { commit('Set ' + attr); }));
+  }, function () { commit(t('Set {name}', { name: attr })); }));
   r.appendChild(wrap);
   host.appendChild(r);
 }
@@ -1286,7 +1311,7 @@ function numField(value, step, cls, axLabel, onInput, onCommit) {
   /* Drag the axis letter to scrub, the way every DCC numeric field works. */
   var lab = w.firstChild;
   if (lab && lab.tagName === 'I') {
-    lab.title = 'Drag to scrub — hold Shift for fine control';
+    lab.title = t('Drag to scrub — hold Shift for fine control');
     lab.onpointerdown = function (e) {
       lab.setPointerCapture(e.pointerId);
       var x0 = e.clientX, v0 = read();
@@ -1316,7 +1341,7 @@ function tokenRow(host, label, attr, p, opts) {
     if (p.resolved[attr] === o) op.selected = true;
     s.appendChild(op);
   });
-  s.onchange = function () { setAttrUndoable(sel, attr, s.value, 'Set ' + attr); };
+  s.onchange = function () { setAttrUndoable(sel, attr, s.value, t('Set {name}', { name: attr })); };
   r.appendChild(s);
   host.appendChild(r);
 }
@@ -1334,7 +1359,7 @@ function colourRow(host, p) {
     var same = Math.abs(c[0]-cur[0]) < 0.01 && Math.abs(c[1]-cur[1]) < 0.01 && Math.abs(c[2]-cur[2]) < 0.01;
     b.setAttribute('aria-pressed', same ? 'true' : 'false');
     b.title = 'color3f[] primvars:displayColor = [(' + c.join(', ') + ')]';
-    b.onclick = function () { setAttrUndoable(sel, 'primvars:displayColor', [c.slice()], 'Set display colour'); };
+    b.onclick = function () { setAttrUndoable(sel, 'primvars:displayColor', [c.slice()], t('Set display colour')); };
     sw.appendChild(b);
   });
   host.appendChild(sw);
@@ -1362,29 +1387,27 @@ function escape_(s) {
 /* ------------------------------------------------------- opinion popover --- */
 function showOpinions(anchor, p, attr) {
   var box = $('opin'), op = (p.opinions[attr] || []);
-  var t = USD.attrType(p.type, attr);
-  var fb = p.schema[attr] ? USD.fmtValue(p.schema[attr].v, t) : '(no schema fallback)';
+  var ty = USD.attrType(p.type, attr);
+  var fb = p.schema[attr] ? USD.fmtValue(p.schema[attr].v, ty) : t('(no schema fallback)');
   var winner = op.filter(function (o) { return !o.muted; })[0];
-  var html = '<h4>Opinions for <b>' + escape_(attr) + '</b></h4><ol>';
+  var html = '<h4>' + t('Opinions for <b>{attr}</b>', { attr: escape_(attr) }) + '</h4><ol>';
   if (!op.length) {
-    html += '<li class="win"><em>schema fallback</em><b>' + escape_(fb) +
-            '</b><s>No layer says anything, so the schema\'s own default applies.</s></li>';
+    html += '<li class="win"><em>' + t('schema fallback') + '</em><b>' + escape_(fb) +
+            '</b><s>' + t('No layer says anything, so the schema\'s own default applies.') + '</s></li>';
   } else {
     op.forEach(function (o) {
       var win = winner && o === winner;
       html += '<li class="' + (win ? 'win' : '') + (o.muted ? ' mute' : '') + '">' +
               '<em>' + escape_(nameOf(o.layer)) + '</em>' +
-              '<b>' + escape_(USD.fmtValue(o.value, t)) + '</b>' +
-              (win ? '<s>Strongest opinion — this is the composed value.</s>' :
-               o.muted ? '<s>In a muted layer, so it takes no part in composition.</s>' :
-                         '<s>Present, but a stronger layer already answered.</s>') +
+              '<b>' + escape_(USD.fmtValue(o.value, ty)) + '</b><s>' + (win ? t('Strongest opinion — this is the composed value.') :
+               o.muted ? t('In a muted layer, so it takes no part in composition.') :
+                         t('Present, but a stronger layer already answered.')) + '</s>' +
               '</li>';
     });
-    if (winner) html += '<li><em>schema fallback</em><b>' + escape_(fb) +
-                        '</b><s>What you would get if every opinion above went away.</s></li>';
+    if (winner) html += '<li><em>' + t('schema fallback') + '</em><b>' + escape_(fb) +
+                        '</b><s>' + t('What you would get if every opinion above went away.') + '</s></li>';
   }
-  html += '</ol><p>Layers are listed strongest first. Value resolution stops at the first ' +
-          'opinion it finds — it never blends them.</p>';
+  html += '</ol><p>' + t('Layers are listed strongest first. Value resolution stops at the first opinion it finds — it never blends them.') + '</p>';
   box.innerHTML = html;
   box.classList.add('open');
   var r = anchor.getBoundingClientRect();
@@ -1411,7 +1434,7 @@ function renderUsd() {
     tabs.insertBefore(b, first);
   }
   stage.layers.forEach(function (l) { addTab(l.id, l.name, l.muted); });
-  addTab('composed', 'composed', false);
+  addTab('composed', t('composed'), false);
 
   var text = usdTab === 'composed' ? stage.toFlattened(comp) : stage.toUsda(usdTab, comp);
   $('usdText').innerHTML = highlight(text);
@@ -1487,92 +1510,92 @@ function sec(drop, label) { drop.appendChild(el('div', 'dsec', label)); }
 
 function buildMenus() {
   menu('mCreate', 'dropCreate', function (d) {
-    sec(d, 'Gprims — geometry the schema describes');
+    sec(d, t('Gprims — geometry the schema describes'));
     item(d, '◻', 'Cube',     '', function () { createPrim('Cube'); });
     item(d, '●', 'Sphere',   '', function () { createPrim('Sphere'); });
     item(d, '▮', 'Cylinder', '', function () { createPrim('Cylinder'); });
     item(d, '▲', 'Cone',     '', function () { createPrim('Cone'); });
     item(d, '◍', 'Capsule',  '', function () { createPrim('Capsule'); });
-    sec(d, 'Mesh — geometry you supply point by point');
+    sec(d, t('Mesh — geometry you supply point by point'));
     item(d, '▭', 'Mesh · Plane',   '', function () { createPrim('Mesh', 'Plane'); });
     item(d, '◭', 'Mesh · Pyramid', '', function () { createPrim('Mesh', 'Pyramid'); });
     item(d, '◪', 'Mesh · Wedge',   '', function () { createPrim('Mesh', 'Wedge'); });
-    sec(d, 'Structure');
-    item(d, '⊞', 'Xform — a transformable group', '', function () { createPrim('Xform'); });
-    item(d, '⊟', 'Scope — a group with no transform', '', function () { createPrim('Scope'); });
+    sec(d, t('Structure'));
+    item(d, '⊞', t('Xform — a transformable group'), '', function () { createPrim('Xform'); });
+    item(d, '⊟', t('Scope — a group with no transform'), '', function () { createPrim('Scope'); });
   });
 
   menu('mEdit', 'dropEdit', function (d) {
-    item(d, '↶', 'Undo', 'Ctrl Z', function () { doUndo(); }, !stage.canUndo());
-    item(d, '↷', 'Redo', 'Ctrl Y', function () { doRedo(); }, !stage.canRedo());
+    item(d, '↶', t('Undo'), 'Ctrl Z', function () { doUndo(); }, !stage.canUndo());
+    item(d, '↷', t('Redo'), 'Ctrl Y', function () { doRedo(); }, !stage.canRedo());
     d.appendChild(el('hr'));
-    item(d, '⧉', 'Duplicate', 'Ctrl D', duplicateSel, !sel);
-    item(d, '⊞', 'Group under a new Xform', 'G', groupSel, !sel);
-    item(d, '␡', 'Delete', 'Del', deleteSel, !sel);
+    item(d, '⧉', t('Duplicate'), 'Ctrl D', duplicateSel, !sel);
+    item(d, '⊞', t('Group under a new Xform'), 'G', groupSel, !sel);
+    item(d, '␡', t('Delete'), 'Del', deleteSel, !sel);
     d.appendChild(el('hr'));
-    item(d, '⌖', 'Reset transform', '', function () {
+    item(d, '⌖', t('Reset transform'), '', function () {
       if (!sel) return;
-      stage.edit('Reset transform', function () {
+      stage.edit(t('Reset transform'), function () {
         stage.setAttr(sel, 'xformOp:translate', [0,0,0]);
         stage.setAttr(sel, 'xformOp:rotateXYZ', [0,0,0]);
         stage.setAttr(sel, 'xformOp:scale', [1,1,1]);
       });
       recompose(); save();
     }, !sel);
-    item(d, '⊘', 'Deselect', 'Esc', function () { selectPath(null); }, !sel);
+    item(d, '⊘', t('Deselect'), 'Esc', function () { selectPath(null); }, !sel);
   });
 
   menu('mLayer', 'dropLayer', function (d) {
-    sec(d, 'Edit target — where new opinions go');
+    sec(d, t('Edit target — where new opinions go'));
     stage.layers.forEach(function (l, i) {
       item(d, l.id === stage.editId ? '✎' : ' ', l.name, String(i + 1), function () {
         stage.editId = l.id; refreshPanels(); save();
-        toast('Edits now go into <b>' + l.name + '</b>.');
+        toast(t('Edits now go into <b>{name}</b>.', { name: l.name }));
       });
     });
     d.appendChild(el('hr'));
-    item(d, '＋', 'New sublayer', '', newLayer);
-    item(d, '◑', (stage.editLayer().muted ? 'Unmute ' : 'Mute ') + stage.editLayer().name, '', function () {
+    item(d, '＋', t('New sublayer'), '', newLayer);
+    item(d, '◑', stage.editLayer().muted ? t('Unmute {name}', { name: stage.editLayer().name })
+                                       : t('Mute {name}', { name: stage.editLayer().name }), '', function () {
       var l = stage.editLayer();
-      stage.edit('Mute', function () { l.muted = !l.muted; });
+      stage.edit(t('Mute'), function () { l.muted = !l.muted; });
       recompose(); save();
     });
     d.appendChild(el('hr'));
-    item(d, '⇩', 'Show the flattened stage', '', function () {
+    item(d, '⇩', t('Show the flattened stage'), '', function () {
       usdTab = 'composed'; renderUsd(); $('usdPane').classList.remove('collapsed');
-      toast('This is what <b>usdcat --flatten</b> gives you: every winning opinion, ' +
-            'and no trace of which layer said it.');
+      toast(t('This is what <b>usdcat --flatten</b> gives you: every winning opinion, and no trace of which layer said it.'));
     });
   });
 
   menu('mCam', 'dropCam', function (d) {
-    sec(d, 'Standard views');
-    item(d, '⬔', 'Perspective', '', function () { cam.yaw = 0.72; cam.pitch = 0.42; needsDraw = true; });
-    item(d, '⬒', 'Top',   '', function () { cam.yaw = 0; cam.pitch = 1.52; needsDraw = true; });
-    item(d, '⬓', 'Front', '', function () { cam.yaw = 0; cam.pitch = 0; needsDraw = true; });
-    item(d, '◨', 'Right', '', function () { cam.yaw = Math.PI / 2; cam.pitch = 0; needsDraw = true; });
+    sec(d, t('Standard views'));
+    item(d, '⬔', t('Perspective'), '', function () { cam.yaw = 0.72; cam.pitch = 0.42; needsDraw = true; });
+    item(d, '⬒', t('Top'),   '', function () { cam.yaw = 0; cam.pitch = 1.52; needsDraw = true; });
+    item(d, '⬓', t('Front'), '', function () { cam.yaw = 0; cam.pitch = 0; needsDraw = true; });
+    item(d, '◨', t('Right'), '', function () { cam.yaw = Math.PI / 2; cam.pitch = 0; needsDraw = true; });
     d.appendChild(el('hr'));
-    item(d, '⛶', 'Frame selection', 'F', function () { frame(sel ? [sel] : null); }, !sel);
-    item(d, '⛶', 'Frame all', 'A', function () { frame(null); });
+    item(d, '⛶', t('Frame selection'), 'F', function () { frame(sel ? [sel] : null); }, !sel);
+    item(d, '⛶', t('Frame all'), 'A', function () { frame(null); });
     d.appendChild(el('hr'));
-    sec(d, 'Focal length');
-    [['Wide — 24 mm', 62], ['Normal — 35 mm', 47], ['Long — 50 mm', 34]].forEach(function (f) {
+    sec(d, t('Focal length'));
+    [[t('Wide — 24 mm'), 62], [t('Normal — 35 mm'), 47], [t('Long — 50 mm'), 34]].forEach(function (f) {
       item(d, cam.fov === f[1] ? '•' : ' ', f[0], '', function () { cam.fov = f[1]; needsDraw = true; });
     });
   });
 
   menu('mScene', 'dropScene', function (d) {
-    item(d, '▤', 'Save into this browser', 'Ctrl S', function () { save(true); });
-    item(d, '↺', 'Reload the saved stage', '', function () {
-      if (load()) { recompose(); refreshPanels(); toast('Loaded the stage saved in this browser.'); }
-      else toast('Nothing saved yet.');
+    item(d, '▤', t('Save into this browser'), 'Ctrl S', function () { save(true); });
+    item(d, '↺', t('Reload the saved stage'), '', function () {
+      if (load()) { recompose(); refreshPanels(); toast(t('Loaded the stage saved in this browser.')); }
+      else toast(t('Nothing saved yet.'));
     });
     d.appendChild(el('hr'));
-    item(d, '⌫', 'Reset to the sample stage', '', function () {
+    item(d, '⌫', t('Reset to the sample stage'), '', function () {
       sampleStage(); recompose(); refreshPanels(); frame(null); save();
-      toast('Back to the sample stage — four layers, and a ball two of them disagree about.');
+      toast(t('Back to the sample stage — four layers, and a ball two of them disagree about.'));
     });
-    item(d, '␀', 'Empty stage', '', function () {
+    item(d, '␀', t('Empty stage'), '', function () {
       stage = new USD.Stage();
       var root = stage.addLayer('stage.usda', { root:true });
       stage.addLayer('main.usda', { note:'Everything, for now' });
@@ -1582,8 +1605,8 @@ function buildMenus() {
       recompose(); refreshPanels(); save();
     });
     d.appendChild(el('hr'));
-    item(d, '⤓', 'Download the composed .usda', '', function () { download('stage.usda', stage.toFlattened(comp)); });
-    item(d, '⤓', 'Download the edit layer', '', function () {
+    item(d, '⤓', t('Download the composed .usda'), '', function () { download('stage.usda', stage.toFlattened(comp)); });
+    item(d, '⤓', t('Download the edit layer'), '', function () {
       var l = stage.editLayer();
       download(l.name, stage.toUsda(l.id, comp));
     });
@@ -1596,13 +1619,12 @@ function buildMenus() {
 
 function newLayer() {
   var n = stage.layers.length;
-  stage.edit('New sublayer', function () {
+  stage.edit(t('New sublayer'), function () {
     var l = stage.addLayer('layer' + n + '.usda', { at: 1, note:'A new sublayer' });
     stage.editId = l.id;
   });
   recompose(); save();
-  toast('New sublayer, inserted just under the root layer — so it is stronger than ' +
-        'everything below it, and edits now go there.');
+  toast(t('New sublayer, inserted just under the root layer — so it is stronger than everything below it, and edits now go there.'));
 }
 
 function download(name, text) {
@@ -1621,13 +1643,13 @@ function bindChrome() {
   });
   $('spaceBtn').onclick = function () {
     space = space === 'local' ? 'world' : 'local';
-    $('spaceBtn').querySelector('s').textContent = space;
+    $('spaceBtn').querySelector('s').textContent = shown(SPACE_LABEL, space);
     $('spaceBtn').setAttribute('aria-pressed', space === 'local' ? 'true' : 'false');
     invalidateScene(); updateChrome();
   };
   $('snapBtn').onclick = function () {
     snap = !snap;
-    $('snapBtn').querySelector('s').textContent = snap ? '.25' : 'snap';
+    $('snapBtn').querySelector('s').textContent = snap ? '.25' : t('snap');
     $('snapBtn').setAttribute('aria-pressed', snap ? 'true' : 'false');
     needsDraw = true;
   };
@@ -1664,11 +1686,11 @@ function bindChrome() {
     needsDraw = true;
   };
   $('copyUsd').onclick = function () {
-    var t = usdTab === 'composed' ? stage.toFlattened(comp) : stage.toUsda(usdTab, comp);
-    if (global.navigator.clipboard) global.navigator.clipboard.writeText(t).then(
-      function () { toast('Copied — it will parse as a real <b>.usda</b> file.'); },
-      function () { toast('The browser refused clipboard access. Select the text instead.'); });
-    else toast('This browser has no clipboard API. Select the text instead.');
+    var txt = usdTab === 'composed' ? stage.toFlattened(comp) : stage.toUsda(usdTab, comp);
+    if (global.navigator.clipboard) global.navigator.clipboard.writeText(txt).then(
+      function () { toast(t('Copied — it will parse as a real <b>.usda</b> file.')); },
+      function () { toast(t('The browser refused clipboard access. Select the text instead.')); });
+    else toast(t('This browser has no clipboard API. Select the text instead.'));
   };
   $('addLayer').onclick = newLayer;
 }
@@ -1690,7 +1712,7 @@ function setDock(which) {
     d.hidden = d.dataset.dock !== which;
   });
   var q = $('dq');
-  q.placeholder = which === 'stage' ? 'Search prims' : which === 'layer' ? 'Search layers' : 'Search';
+  q.placeholder = which === 'stage' ? t('Search prims') : which === 'layer' ? t('Search layers') : t('Search');
   q.parentNode.hidden = which === 'render';
   if (which === 'stage') renderTree(); else if (which === 'layer') renderLayers();
   else renderRenderDock();
@@ -1704,27 +1726,22 @@ function renderRenderDock() {
   host.innerHTML = '';
   var d = el('div', 'rset');
   d.innerHTML =
-    '<h4>Renderer</h4>' +
-    '<p>Plain WebGL, solid shading, two keys and a bounce. USD Composer would list ' +
-    'RTX&nbsp;Real-Time, RTX&nbsp;Interactive and Iray here; none of them fits in a browser tab, ' +
-    'and pretending otherwise would teach you something false.</p>' +
-    '<h4>Viewport</h4>';
+    '<h4>' + t('Renderer') + '</h4><p>' + t('Plain WebGL, solid shading, two keys and a bounce. USD Composer would list RTX&nbsp;Real-Time, RTX&nbsp;Interactive and Iray here; none of them fits in a browser tab, and pretending otherwise would teach you something false.') + '</p><h4>' + t('Viewport') + '</h4>';
   host.appendChild(d);
 
-  d.appendChild(toggle('Ground grid', showGrid, function (v) {
+  d.appendChild(toggle(t('Ground grid'), showGrid, function (v) {
     showGrid = v; if (_scene) _scene.showGrid = showGrid; needsDraw = true;
   }));
-  d.appendChild(slider('Focal — field of view', cam.fov, 18, 90, 1, '°', function (v) {
+  d.appendChild(slider(t('Focal — field of view'), cam.fov, 18, 90, 1, '°', function (v) {
     cam.fov = v; needsDraw = true;
   }));
 
-  var h = el('h4', null, 'Stage');
+  var h = el('h4', null, t('Stage'));
   d.appendChild(h);
   var info = el('p');
   info.innerHTML = 'upAxis <b style="color:var(--acc)">Y</b> · metersPerUnit ' +
     '<b style="color:var(--acc)">1</b> · defaultPrim ' +
-    '<b style="color:var(--acc)">/World</b><br>Set in the root layer\'s metadata — ' +
-    'see the <code>stage.usda</code> tab below.';
+    '<b style="color:var(--acc)">/World</b><br>' + t('Set in the root layer\'s metadata — see the <code>stage.usda</code> tab below.');
   d.appendChild(info);
 }
 
@@ -1762,8 +1779,8 @@ function toast(html) {
   toastT = setTimeout(function () { el2.classList.remove('on'); }, 6500);
 }
 
-function doUndo() { var l = stage.undo(); if (l) { recompose(); refreshPanels(); toast('Undid <b>' + escape_(l) + '</b>.'); save(); } }
-function doRedo() { var l = stage.redo(); if (l) { recompose(); refreshPanels(); toast('Redid <b>' + escape_(l) + '</b>.'); save(); } }
+function doUndo() { var l = stage.undo(); if (l) { recompose(); refreshPanels(); toast(t('Undid <b>{label}</b>.', { label: escape_(l) })); save(); } }
+function doRedo() { var l = stage.redo(); if (l) { recompose(); refreshPanels(); toast(t('Redid <b>{label}</b>.', { label: escape_(l) })); save(); } }
 
 function bindKeys() {
   doc.addEventListener('keydown', function (e) {
@@ -1794,7 +1811,7 @@ function bindKeys() {
     else if (k === 'F1' || k === '?') { e.preventDefault(); $('sheet').classList.toggle('open'); }
     else if (k >= '1' && k <= '9') {
       var l = stage.layers[parseInt(k, 10) - 1];
-      if (l) { stage.editId = l.id; refreshPanels(); save(); toast('Edits now go into <b>' + l.name + '</b>.'); }
+      if (l) { stage.editId = l.id; refreshPanels(); save(); toast(t('Edits now go into <b>{name}</b>.', { name: l.name })); }
     } else return;
     e.preventDefault();
   });
@@ -1810,9 +1827,9 @@ function save(loud) {
         v: 1, layers: stage.layers, editId: stage.editId, seq: stage._seq,
         sel: sel, cam: cam, expanded: expanded
       }));
-      if (loud) toast('Saved into this browser. Nothing left your machine.');
+      if (loud) toast(t('Saved into this browser. Nothing left your machine.'));
     } catch (err) {
-      if (loud) toast('The browser refused to store the stage — private mode, most likely.');
+      if (loud) toast(t('The browser refused to store the stage — private mode, most likely.'));
     }
   }, loud ? 0 : 400);
 }
@@ -1844,9 +1861,7 @@ function boot() {
     requestAnimationFrame(loop);
     global.addEventListener('resize', function () { needsDraw = true; });
     setTimeout(function () {
-      toast('Two layers disagree about where <b>/World/Ball</b> sits. Select it, then click the ' +
-            '<b>layout.usda</b> badge next to Translate — or mute that layer in the <b>Layer</b> tab ' +
-            'and watch it drop.');
+      toast(t('Two layers disagree about where <b>/World/Ball</b> sits. Select it, then click the <b>layout.usda</b> badge next to Translate — or mute that layer in the <b>Layer</b> tab and watch it drop.'));
     }, 900);
   }
 }

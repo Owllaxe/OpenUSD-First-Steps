@@ -453,7 +453,7 @@
   <div class="shead"><span class="n">05</span><h2>小教程</h2><span class="mins">4 分钟</span></div>
   <div class="brief"><em>简而言之</em><p>两个 Asset 文件，加上一个使用它们的场景。下面的一切，就是把这一章变成可以点击的东西：引用 Asset 的 Prim、摆放它们的 override，以及一直跟着你同步的 <code>.usda</code> 文本。</p></div>
 
-  <p>左侧的树里有三个文件。<code>car_body.usd</code> 和 <code>wheel.usd</code> 是 Asset；<code>shot.usda</code> 是唯一被编辑的文件。在它里面，一个 <code>Xform</code>，名为 <code>Car</code>，包含一个 <code>Body</code> Prim，它引用 <code>@car_body.usd@</code>；还有几个 <code>Wheel_*</code> Prim，每个都引用 <code>@wheel.usd@</code>，并各自带着自己的 <code>xformOp:translate</code>。Add Wheel（添加轮子）会再加一个被引用的轮子，Move Wheel（移动轮子）会改变选中那个轮子的变换，Reset（重置）则把场景恢复原样。</p>
+  <p>左侧的树里有三个文件。<code>car_body.usd</code> 和 <code>wheel.usd</code> 是 Asset；<code>shot.usda</code> 是唯一被编辑的文件。在它里面，一个 <code>Xform</code>，名为 <code>Car</code>，包含一个 <code>Body</code> Prim，它引用 <code>@car_body.usd@</code>；还有几个 <code>Wheel_*</code> Prim，每个都引用 <code>@wheel.usd@</code>，并各自带着自己的 <code>xformOp:translate</code>。“添加轮子”会再加一个被引用的轮子，“移动轮子”会改变选中那个轮子的变换，“重置”则把场景恢复原样。</p>
 
   <div class="tut" data-tut="refs"></div>
 

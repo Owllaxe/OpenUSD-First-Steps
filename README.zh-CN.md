@@ -8,7 +8,7 @@
 |---|---|---|
 | **First Steps in OpenUSD**（当前版本） | [`/`](https://owllaxe.github.io/OpenUSD-First-Steps/) | `index.html` + `files/` |
 | **First Steps in OpenUSD 中文版** | [`/zh/`](https://owllaxe.github.io/OpenUSD-First-Steps/zh/) | `zh/index.html` + `files/` |
-| **USD Sandbox（USD 沙盒）** —— 交互式工具 | [`/sandbox.html`](https://owllaxe.github.io/OpenUSD-First-Steps/sandbox.html) | `sandbox.html` + `files/24-*` |
+| **USD Sandbox（USD 沙盒）** —— 交互式工具 | [`/zh/sandbox.html`](https://owllaxe.github.io/OpenUSD-First-Steps/zh/sandbox.html) · [English](https://owllaxe.github.io/OpenUSD-First-Steps/sandbox.html) | `sandbox.html` + `files/24-*` |
 | **v13 学习门户**（旧版） | [`/v13/`](https://owllaxe.github.io/OpenUSD-First-Steps/v13/) | `v13/` |
 
 ---
@@ -29,7 +29,7 @@
 - 术语第一次出现时写成中文并附英文，例如 舞台（Stage）、图元（Prim）；之后直接用英文，方便你对照 usdview 和 Composer 里的界面。
 - 代码、`.usda` 内容、API 名称和文件路径从不翻译。
 - 统一的术语表在 `src/parts-zh/GLOSSARY.md`。
-- 交互教程和 USD Sandbox 的界面目前仍是英文。
+- 五个交互教程和 USD Sandbox 也都是中文的：沙盒有自己的中文页面 `zh/sandbox.html`。它们的文字写在 JS 里，所以通过 `t()` 查表；中文页面加载 `files/29-zh-*.js` 词典，英文页面不加载，因此英文输出完全不变。词典缺词或有过时条目时，构建会失败。
 
 ### 结构
 
@@ -54,7 +54,7 @@ src/                两个页面的构建源文件
 
 ### 构建
 
-`index.html`、`zh/index.html` 和 `sandbox.html` 都是生成的，不要手工编辑。编辑 `src/parts/`（英文）或 `src/parts-zh/`（中文）下的源文件，然后重新构建：
+`index.html`、`zh/index.html`、`sandbox.html` 和 `zh/sandbox.html` 都是生成的，不要手工编辑。编辑 `src/parts/`（英文）或 `src/parts-zh/`（中文）下的源文件，然后重新构建：
 
 ```
 python -X utf8 src/build-v4.py --deploy

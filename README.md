@@ -10,7 +10,7 @@ server required.
 |---|---|---|
 | **First Steps in OpenUSD** (current) | [`/`](https://owllaxe.github.io/OpenUSD-First-Steps/) | `index.html` + `files/` |
 | **First Steps in OpenUSD — 中文** (Simplified Chinese) | [`/zh/`](https://owllaxe.github.io/OpenUSD-First-Steps/zh/) | `zh/index.html` + `files/` |
-| **USD Sandbox** — the interactive tool | [`/sandbox.html`](https://owllaxe.github.io/OpenUSD-First-Steps/sandbox.html) | `sandbox.html` + `files/24-*` |
+| **USD Sandbox** — the interactive tool | [`/sandbox.html`](https://owllaxe.github.io/OpenUSD-First-Steps/sandbox.html) · [中文](https://owllaxe.github.io/OpenUSD-First-Steps/zh/sandbox.html) | `sandbox.html` + `files/24-*` |
 | **v13 learning portal** (previous) | [`/v13/`](https://owllaxe.github.io/OpenUSD-First-Steps/v13/) | `v13/` |
 
 ---
@@ -40,7 +40,11 @@ switches language, and keeps your place when you switch mid-chapter.
   after, so they match what usdview and Composer show on screen.
 - Code, `.usda`, API names and paths are never translated.
 - `src/parts-zh/GLOSSARY.md` fixes every term once.
-- The interactive tutorials and the USD Sandbox UI are still English.
+- The five interactive tutorials and the USD Sandbox are Chinese too: the sandbox
+  has its own page at `zh/sandbox.html`. Their strings live in JS, so they go
+  through a `t()` lookup; the Chinese pages load `files/29-zh-*.js` dictionaries
+  and the English pages load none, so English output is unchanged. The build
+  fails if a dictionary is missing a string or carries a stale one.
 
 ### Structure
 

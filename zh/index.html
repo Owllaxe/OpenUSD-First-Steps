@@ -772,7 +772,7 @@ body[data-view=home] .wrap{margin-right:0;padding-bottom:0}
         <li>静音一个图层，调整强度顺序，看谁赢了</li>
         <li>看着 <code>.usda</code> 自己改写自己</li>
       </ul>
-      <a class="go" href="../sandbox.html">打开 USD 沙盒 <s>→</s></a>
+      <a class="go" href="sandbox.html">打开 USD 沙盒 <s>→</s></a>
     </aside>
   </section>
 
@@ -2427,7 +2427,7 @@ stage.<span class="k">GetRootLayer</span>().<span class="k">Save</span>()</pre><
       <div class="t t--fact"><svg class="ic" aria-hidden="true"><use href="#i-stage"/></svg> <b>多 → 一</b><span>任意数量的 Layer，恰好一个合成后的场景</span></div>
     </div>
 
-    <a class="tryit" href="../sandbox.html">
+    <a class="tryit" href="sandbox.html">
       <svg class="ic" aria-hidden="true"><use href="#i-layer"/></svg>
       <span><b>看两个 Layer 变成一个场景</b>沙盒打开时有两个 Layer，它们对一个球体放在哪里意见不一。把其中一个静音（mute），看另一个接管 —— 视口里和 <code>.usda</code> 文本里同时发生。</span>
       <s>USD 沙盒 →</s>
@@ -2440,7 +2440,7 @@ stage.<span class="k">GetRootLayer</span>().<span class="k">Save</span>()</pre><
     <div class="shead"><span class="n">06</span><h2>小教程</h2><span class="mins">4 分钟</span></div>
     <div class="brief"><em>简而言之</em><p>五个名词，一个小立方体。下面的一切，都是把本章的词汇变成可以动手点的东西：一个你可以移动的 Prim，一个你可以修改的 Attribute，还有一直跟着你变化的 <code>.usda</code> 文本。</p></div>
 
-    <p>场景只有两层 Prim —— 一个 <code>Xform</code>，名叫 <code>World</code>，里面有一个 <code>Cube</code>，名叫 <code>Box</code>。这个立方体带着你刚认识的两个 Attribute：<code>xformOp:translate</code> 和 <code>primvars:displayColor</code>。用 −X/+X 和 −Z/+Z 按钮推动立方体，或者直接拖动它；给它换个颜色；再在 Name（名称）字段里输入一个新名字。Reset（重置）会把一切复原，所以你在这里怎么操作都不会出错。</p>
+    <p>场景只有两层 Prim —— 一个 <code>Xform</code>，名叫 <code>World</code>，里面有一个 <code>Cube</code>，名叫 <code>Box</code>。这个立方体带着你刚认识的两个 Attribute：<code>xformOp:translate</code> 和 <code>primvars:displayColor</code>。用 −X/+X 和 −Z/+Z 按钮推动立方体，或者直接拖动它；给它换个颜色；再在“名称”字段里输入一个新名字。“重置”会把一切复原，所以你在这里怎么操作都不会出错。</p>
 
     <div class="tut" data-tut="edit"></div>
 
@@ -2911,7 +2911,7 @@ stage.<span class="k">GetRootLayer</span>().<span class="k">Save</span>()</pre><
   <div class="shead"><span class="n">05</span><h2>小教程</h2><span class="mins">4 分钟</span></div>
   <div class="brief"><em>简而言之</em><p>两个 Asset 文件，加上一个使用它们的场景。下面的一切，就是把这一章变成可以点击的东西：引用 Asset 的 Prim、摆放它们的 override，以及一直跟着你同步的 <code>.usda</code> 文本。</p></div>
 
-  <p>左侧的树里有三个文件。<code>car_body.usd</code> 和 <code>wheel.usd</code> 是 Asset；<code>shot.usda</code> 是唯一被编辑的文件。在它里面，一个 <code>Xform</code>，名为 <code>Car</code>，包含一个 <code>Body</code> Prim，它引用 <code>@car_body.usd@</code>；还有几个 <code>Wheel_*</code> Prim，每个都引用 <code>@wheel.usd@</code>，并各自带着自己的 <code>xformOp:translate</code>。Add Wheel（添加轮子）会再加一个被引用的轮子，Move Wheel（移动轮子）会改变选中那个轮子的变换，Reset（重置）则把场景恢复原样。</p>
+  <p>左侧的树里有三个文件。<code>car_body.usd</code> 和 <code>wheel.usd</code> 是 Asset；<code>shot.usda</code> 是唯一被编辑的文件。在它里面，一个 <code>Xform</code>，名为 <code>Car</code>，包含一个 <code>Body</code> Prim，它引用 <code>@car_body.usd@</code>；还有几个 <code>Wheel_*</code> Prim，每个都引用 <code>@wheel.usd@</code>，并各自带着自己的 <code>xformOp:translate</code>。“添加轮子”会再加一个被引用的轮子，“移动轮子”会改变选中那个轮子的变换，“重置”则把场景恢复原样。</p>
 
   <div class="tut" data-tut="refs"></div>
 
@@ -3287,7 +3287,7 @@ stage.<span class="k">GetRootLayer</span>().<span class="k">Save</span>()</pre><
   <div class="shead"><span class="n">06</span><h2>小教程</h2><span class="mins">4 分钟</span></div>
   <div class="brief"><em>简而言之</em><p>一个凌乱的场景、四个步骤，<code>.usda</code> 文本一路紧跟着你。这就是把整章内容变成了可以动手点的东西。</p></div>
 
-  <p>左边的 Stage 就是某人实际留下的样子：几个 Prim 散落在文件根部，按碰巧创建的顺序命名，被自己覆盖保存了不知多少次。它没有任何地方是坏的。它只是没法交给别人。按四次 <b>Next step</b>（下一步），读一读每一步做了什么。Create a root（创建根）在顶部放一个具名 Prim；Group parts（归组部件）把散落的 Prim 移到它下面；Rename clearly（清晰重命名）给它们陌生人也读得懂的名字；Version it（加版本号）把结果写成 <code>_v001</code>，而不是盖在原来的东西上。Reset（重置）把乱局恢复原样。</p>
+  <p>左边的 Stage 就是某人实际留下的样子：几个 Prim 散落在文件根部，按碰巧创建的顺序命名，被自己覆盖保存了不知多少次。它没有任何地方是坏的。它只是没法交给别人。按四次 <b>下一步</b>，读一读每一步做了什么。“创建根”在顶部放一个具名 Prim；“归组部件”把散落的 Prim 移到它下面；“清晰重命名”给它们陌生人也读得懂的名字；“加版本号”把结果写成 <code>_v001</code>，而不是盖在原来的东西上。“重置”把乱局恢复原样。</p>
 
   <div class="tut" data-tut="clean"></div>
 
@@ -4066,7 +4066,7 @@ stage.<span class="k">GetRootLayer</span>().<span class="k">Save</span>()</pre><
     <li class="step"><h4>看谁胜出</h4><p>每个属性（Property，即 Attribute 与 Relationship 的统称）都写明了设置它的 Layer。上面每一个场景要问的，都是这个问题。</p></li>
   </ol>
 
-  <a class="tryit" href="../sandbox.html">
+  <a class="tryit" href="sandbox.html">
     <svg class="ic" aria-hidden="true"><use href="#i-stage"/></svg>
     <span><b>打开沙盒</b>一棵 Stage 树、一个视口和 <code>.usda</code> 文本，并排摆在一起。移动一个 Prim，文本跟着变；静音一个 Layer，看着较弱的 opinion 接管。</span>
     <s>打开沙盒 &#8594;</s>
@@ -4164,6 +4164,8 @@ stage.<span class="k">GetRootLayer</span>().<span class="k">Save</span>()</pre><
 <!-- The tutorial widget reuses the sandbox's renderer, so 24-sandbox-gl.js is
      loaded here too. It defines window.SandboxGL and does nothing else on its
      own; 25-tutorial.js must follow it. -->
+<script src="../files/29-zh-loader.js"></script>
+<script src="../files/29-zh-tutorial.js"></script>
 <script src="../files/24-sandbox-gl.js"></script>
 <script src="../files/25-tutorial.js"></script>
 <script>
@@ -4207,7 +4209,7 @@ document.getElementById('menuNav').innerHTML=
  +'<button class="mrow"><em>?</em><b>参考与搜索</b><s>'+SECTCOUNT+' 节</s></button>'
  +'<button class="mrow"><em>i</em><b>关于与来源</b><s></s></button>'
  +'<div class="msec">工具</div>'
- +'<a class="mrow" href="../sandbox.html"><em>◆</em><b>USD 沙盒</b><s>打开一个工具</s></a>'
+ +'<a class="mrow" href="sandbox.html"><em>◆</em><b>USD 沙盒</b><s>打开一个工具</s></a>'
  +'<div class="msec">指南</div>'
  +'<button class="mrow" data-goto-chapter="0"><em>▶</em><b>'+GUIDE.t+'</b><s>约 '+GUIDE.m+' 分钟</s></button>'
  +'<div class="msec">章节</div>'

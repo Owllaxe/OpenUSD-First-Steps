@@ -10,6 +10,7 @@ so re-running an agent does not silently lose a fix. Each one is reported.
 """
 from __future__ import annotations
 
+import json
 import re
 import shutil
 from pathlib import Path
@@ -30,7 +31,7 @@ LANG = "en"
 TWINNED = {
     "v4-template.html", "10-install.html", "09-chapter1.html", "08-chapter2.html",
     "12-chapter3.html", "13-chapter4.html", "14-chapter5.html",
-    "26-chapter6-scenes.html",
+    "26-chapter6-scenes.html", "24-sandbox.html",
 }
 
 # Two output shapes. `--deploy` writes the tree GitHub Pages actually serves:
@@ -45,7 +46,12 @@ CSS = ["02-layout.css", "07-tiles.css", "03-motion.css", "11-scan.css",
        "28-zh.css"]
 JS = ["01-scroll-engine.js", "03-motion.js", "11-scan.js", "23-intro.js",
       "24-sandbox-gl.js", "24-sandbox-usd.js", "24-sandbox-app.js",
-      "25-tutorial.js"]
+      "25-tutorial.js", "29-zh-loader.js", "29-zh-tutorial.js", "29-zh-sandbox.js"]
+
+# UI strings that live in JS rather than in markup. Each dictionary is
+# English -> Chinese for one script; the build checks it against every t('…')
+# literal in that script, both ways.
+DICTS = {"29-zh-tutorial.js": "25-tutorial.js", "29-zh-sandbox.js": "24-sandbox-app.js"}
 
 # The sandbox is its own page, not a chapter — a WebGL authoring tool has no
 # business sharing a document with a hundred-section reader. `--home` is the only
@@ -313,10 +319,39 @@ def chrome(lang: str) -> dict[str, str]:
         "{{LANGBAR}}": bar,
         "{{LANGMENU}}": f'<span class="langseg">{en_a}{zh_a}</span>',
         "{{LANGJS}}": LANG_JS % ("zh" if zh else "en"),
-        # The sandbox is not translated yet, so the Chinese reader links to the
-        # one English copy rather than shipping a second identical page.
-        "{{SANDBOX}}": "../sandbox.html" if zh else "sandbox.html",
+        "{{SANDBOX}}": "sandbox.html",
+        "{{ZHJS}}": zh_scripts("29-zh-tutorial.js") if zh else "",
     }
+
+
+def zh_scripts(*dicts: str) -> str:
+    """The loader and the named dictionaries, ahead of the scripts that read
+    them. English pages get an empty slot, so their markup is unchanged."""
+    return "".join(f'<script src="files/{f}"></script>' + chr(10)
+                   for f in ("29-zh-loader.js",) + dicts)
+
+
+def dict_check() -> None:
+    """Every t('literal') in a script needs an entry, and every entry needs a
+    t('literal') — a key nobody asks for is a sentence whose English changed."""
+    for dname, script in DICTS.items():
+        d = PARTS / dname
+        if not d.exists():
+            raise SystemExit(f"missing dictionary {dname}")
+        body = d.read_text(encoding="utf-8")
+        m = re.search(r"L10N\.add\((\{.*\})\);", body, re.S)
+        if not m:
+            raise SystemExit(f"{dname}: expected one L10N.add({{...}}); call")
+        keys = set(json.loads(m.group(1)))
+        src = (PARTS / script).read_text(encoding="utf-8")
+        # The only escapes a t() literal may use are \' and \\ — decode those.
+        used = {re.sub(r"\\(['\\])", r"\1", u)
+                for u in re.findall(r"\bt\('((?:[^'\\]|\\.)*)'", src)}
+        missing, stale = sorted(used - keys), sorted(keys - used)
+        if missing or stale:
+            raise SystemExit(f"{dname}: missing {missing[:8]}{'…' if len(missing) > 8 else ''}"
+                             f" ({len(missing)}), stale {stale[:8]} ({len(stale)})")
+        report.append(f"{dname}: {len(keys)} strings, matches {script}")
 
 
 def main(home: str = "spine-v4.html", reader: str = "spine-v4.html") -> int:
@@ -376,7 +411,8 @@ def main(home: str = "spine-v4.html", reader: str = "spine-v4.html") -> int:
         # This is scoped to real src/href attributes. A blind string replace
         # would also rewrite "files/" where it appears in prose or in a code
         # sample, and those are not paths.
-        skip = ("#", "/", "./", "../", "http:", "https:", "mailto:", "data:", "tel:")
+        skip = ("#", "/", "./", "../", "http:", "https:", "mailto:", "data:", "tel:",
+                "sandbox.html")  # zh/sandbox.html exists, so it stays a sibling link
         moved = []
 
         def relativise(m):
@@ -399,19 +435,28 @@ def main(home: str = "spine-v4.html", reader: str = "spine-v4.html") -> int:
 
     (OUT / reader).write_text(out_page, encoding="utf-8")
 
-    # The sandbox is not translated yet; the Chinese reader links back to the
-    # single English copy, so there is nothing to write for zh.
-    sandbox = ""
-    if LANG == "en":
-        sandbox = read(SANDBOX).replace("{{HOME}}", home)
-        left_sb = re.findall(r"\{\{[A-Z0-9]+\}\}", sandbox)
-        if left_sb:
-            raise SystemExit(f"UNSUBSTITUTED in sandbox: {left_sb}")
-        (OUT / "sandbox.html").write_text(sandbox, encoding="utf-8")
-        report.append(f"sandbox: wrote sandbox.html ({len(sandbox):,} bytes), home -> {home}")
+    # The sandbox is a page of its own in each language: zh/sandbox.html sits
+    # beside zh/index.html, so {{HOME}} is the same relative hop in both.
+    parity(SANDBOX)
+    if LANG != "en":
+        dict_check()
+    zh = LANG != "en"
+    sb_lang = ('<a class="exit lang" href="../sandbox.html" hreflang="en">EN</a>' if zh else
+               '<a class="exit lang" href="zh/sandbox.html" hreflang="zh-Hans" lang="zh-Hans">中文</a>')
+    sandbox = (read(SANDBOX).replace("{{HOME}}", home).replace("{{LANG}}", "zh-Hans" if zh else "en")
+               .replace("{{ZHJS}}", zh_scripts("29-zh-sandbox.js") if zh else "")
+               .replace("{{SBLANG}}", sb_lang)
+               .replace("{{ZHCSS}}", (chr(10) + '<link rel="stylesheet" href="files/28-zh.css">') if zh else ""))
+    if zh:
+        sandbox = re.sub(r'((?:src|href)=")(files/[^"]*)"', r'\1../\2"', sandbox)
+    left_sb = re.findall(r"\{\{[A-Z0-9]+\}\}", sandbox)
+    if left_sb:
+        raise SystemExit(f"UNSUBSTITUTED in sandbox: {left_sb}")
+    (OUT / "sandbox.html").write_text(sandbox, encoding="utf-8")
+    report.append(f"sandbox: wrote {OUT.name}/sandbox.html ({len(sandbox):,} bytes), home -> {home}")
 
     # ---- checks that must pass ------------------------------------------------
-    missing = sorted({s for s in re.findall(r'(?:src|href)="files/([^"#]+)"', page + sandbox)
+    missing = sorted({s for s in re.findall(r'(?:src|href)="(?:\.\./)?files/([^"#]+)"', page + sandbox)
                       if not (ASSETS / s).exists()})
     used = set(re.findall(r'<use href="#([a-z0-9-]+)"', page))
     have = set(re.findall(r'<symbol[^>]*\bid="([a-z0-9-]+)"', page))
